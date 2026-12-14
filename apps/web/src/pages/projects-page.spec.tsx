@@ -172,6 +172,9 @@ describe('ProjectsPage', () => {
     await waitFor(() => expect(screen.getByText(/No videos yet/u)).toBeTruthy());
     fireEvent.click(screen.getByTestId('toolbar-action'));
     fireEvent.change(screen.getByLabelText('Video name'), { target: { value: 'fresh-one' } });
+    fireEvent.change(screen.getByLabelText('Folder'), { target: { value: '__new__' } });
+    fireEvent.change(screen.getByLabelText('New folder name'), { target: { value: 'Clientes' } });
+    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Reels' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create video' }));
 
     await waitFor(() => expect(screen.getByText('fresh-one')).toBeTruthy());

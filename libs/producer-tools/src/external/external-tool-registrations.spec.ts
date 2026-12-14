@@ -212,12 +212,12 @@ describe('external tool registrations', () => {
       }),
     );
 
-    const created = await client.callTool({ name: 'create_project', arguments: { slug: 'plugin-smoke' } });
+    const created = await client.callTool({ name: 'create_project', arguments: { slug: 'plugin-smoke', folder: 'Pruebas', category: 'Plugin' } });
     const listed = await client.callTool({ name: 'list_projects', arguments: {} });
     const status = await client.callTool({ name: 'studio_status', arguments: {} });
 
     expect(created.structuredContent).toMatchObject({ slug: 'plugin-smoke' });
-    expect(JSON.parse(String(requests[0]?.body))).toEqual({ slug: 'plugin-smoke' });
+    expect(JSON.parse(String(requests[0]?.body))).toEqual({ slug: 'plugin-smoke', folder: 'Pruebas', category: 'Plugin' });
     expect(listed.structuredContent).toEqual({ projects: [{ slug: 'plugin-smoke' }] });
     expect(status.structuredContent).toMatchObject({ apiUrl: ENDPOINT.apiUrl, source: 'dev', version: '0.4.3', status: 'ok' });
   });

@@ -158,6 +158,8 @@ export type CreateProjectInput = {
   title?: string;
   mode?: ProjectMode;
   brand?: string;
+  folder?: string;
+  category?: string;
 };
 
 export type VideoCategory = {

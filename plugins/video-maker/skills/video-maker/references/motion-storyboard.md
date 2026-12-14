@@ -39,6 +39,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.lines` | object[] (minItems 1, maxItems 2) | yes |  |  | `kind=hook` |  |
 | `scenes[].props.lines[].title` | string | yes |  |  | `kind=hook` |  |
 | `scenes[].props.lines[].accent` | string | no |  |  | `kind=hook` | Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title |
+| `scenes[].props.lines[].accentColor` | enum | no | `brand`, `highlight` |  | `kind=hook` | Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand |
 | `scenes[].props.lines[].cue` | string | no |  |  | `kind=hook` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.screen` | object | no |  |  | `kind=hook` |  |
 | `scenes[].props.screen.kicker` | string | no |  |  | `kind=hook` |  |
@@ -54,6 +55,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.strike` | boolean | yes |  |  | `kind=problem` |  |
 | `scenes[].props.tagline` | string | no |  |  | `kind=brand-reveal`, `kind=cta` |  |
 | `scenes[].props.accent` | string | no |  |  | `kind=brand-reveal`, `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=suggestion`, `kind=product`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont`, `kind=cta` | Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title |
+| `scenes[].props.accentColor` | enum | no | `brand`, `highlight` |  | `kind=brand-reveal`, `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont`, `kind=cta` | Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand |
 | `scenes[].props.chips` | string[] (maxItems 3) / object[] (minItems 1, maxItems 4) / object[] (maxItems 4) | no |  |  | `kind=brand-reveal`, `kind=context`, `kind=step` |  |
 | `scenes[].props.title` | string | no |  |  | `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont` |  |
 | `scenes[].props.text` | string | no |  |  | `kind=feature`, `kind=suggestion`, `kind=product`, `kind=step` |  |
@@ -90,11 +92,18 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.visual.icon` | enum | no | `alert`, `bell`, `box`, `cable`, `calendar`, `chart`, `check`, `clock`, `cloud`, `dollar`, `image`, `lock`, `message`, `monitor-off`, `phone`, `pin`, `play`, `plug`, `router`, `shield`, `signal`, `sparkles`, `sun`, `trending-up`, `tv`, `usb`, `users`, `wifi`, `wifi-off`, `x`, `zap` |  | `kind=icon`, `kind=countdown` |  |
 | `scenes[].props.visual.seconds` | integer (min 2, max 30) | yes |  |  | `kind=countdown` |  |
 | `scenes[].props.visual.cue` | string | no |  |  | `kind=countdown`, `kind=timer`, `kind=animation` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
-| `scenes[].props.visual.labels` | string[] (minItems 2, maxItems 6) | yes |  |  | `kind=timer` |  |
+| `scenes[].props.visual.labels` | string[] (minItems 2, maxItems 6) / object | no |  |  | `kind=timer`, `kind=animation` | Texts of old-screen, hdmi-plug and ai-design: kicker, headline and detail of the promo shown on the screen, offText of the switched-off screen (old-screen), prompt typed to the AI and sticker (ai-design). Omitted texts keep the default ice-cream promo, so set them for any other business |
 | `scenes[].props.visual.caption` | string | no |  |  | `kind=timer` |  |
 | `scenes[].props.visual.images` | any[] (minItems 3, maxItems 3) | yes |  |  | `kind=devices` | Full-page captures of the same site for [desktop monitor, tablet, phone] |
 | `scenes[].props.visual.scroll` | boolean | no |  |  | `kind=devices` | Scroll each capture inside its frame during the scene |
-| `scenes[].props.visual.name` | enum | yes | `delivery`, `payment`, `orders`, `secure-cloud`, `domain`, `publish` |  | `kind=animation` | Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published) |
+| `scenes[].props.visual.name` | enum | yes | `delivery`, `payment`, `orders`, `secure-cloud`, `domain`, `publish`, `old-screen`, `hdmi-plug`, `ai-design` |  | `kind=animation` | Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published), old-screen (an unused dusty tv or monitor that powers on showing a promo), hdmi-plug (the back of a screen in perspective with the HDMI port marked in red, the player plugs in and the screen turns around switched on), ai-design (a prompt typed to the AI and a screen in perspective where a full promo design paints itself layer by layer) |
+| `scenes[].props.visual.labels.kicker` | string | no |  |  | `kind=animation` |  |
+| `scenes[].props.visual.labels.headline` | string | no |  |  | `kind=animation` |  |
+| `scenes[].props.visual.labels.detail` | string | no |  |  | `kind=animation` |  |
+| `scenes[].props.visual.labels.offText` | string | no |  |  | `kind=animation` |  |
+| `scenes[].props.visual.labels.prompt` | string | no |  |  | `kind=animation` |  |
+| `scenes[].props.visual.labels.sticker` | string | no |  |  | `kind=animation` |  |
+| `scenes[].props.visual.motif` | string | no |  |  | `kind=animation` | ai-design only: image painted on the design instead of the default ice cream (product photo, logo with transparency) |
 | `scenes[].props.campaign` | object | yes |  |  | `kind=remote-update` |  |
 | `scenes[].props.campaign.name` | string | yes |  |  | `kind=remote-update` |  |
 | `scenes[].props.campaign.meta` | string | no |  |  | `kind=remote-update` |  |

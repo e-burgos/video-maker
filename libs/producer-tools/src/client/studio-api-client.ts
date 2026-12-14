@@ -47,6 +47,8 @@ export interface StudioApiClient {
   getCapabilities(): Promise<Readonly<Record<string, unknown>>>;
   listProjects(): Promise<readonly unknown[]>;
   createProject(body: Readonly<Record<string, unknown>>): Promise<unknown>;
+  listFolders(): Promise<unknown>;
+  placeProject(slug: string, body: Readonly<Record<string, unknown>>): Promise<unknown>;
   uploadProjectAsset(slug: string, role: string, upload: StudioFileUpload): Promise<unknown>;
   listBrands(): Promise<unknown>;
   getBrand(id: string): Promise<unknown>;
@@ -132,6 +134,8 @@ export function createStudioApiClient(options: StudioApiClientOptions): StudioAp
     getCapabilities: async () => (await getJson('/capabilities')) as Record<string, unknown>,
     listProjects: async () => (await getJson('/projects')) as readonly unknown[],
     createProject: (body) => sendJson('POST', '/projects', body),
+    listFolders: () => getJson('/folders'),
+    placeProject: (slug, body) => sendJson('PUT', `/projects/${encodeURIComponent(slug)}/placement`, body),
     uploadProjectAsset: (slug, role, upload) =>
       putFile(`/projects/${encodeURIComponent(slug)}/assets/${encodeURIComponent(role)}/${encodeURIComponent(upload.fileName ?? basename(upload.filePath))}`, upload),
     listBrands: () => getJson('/brands'),

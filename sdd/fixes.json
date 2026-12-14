@@ -7434,6 +7434,81 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-101",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-101.md",
+      "type": "IMPROVEMENT",
+      "severity": "high",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "title": "Cada video nace en una carpeta y una categoría",
+      "estimation_hours": 3,
+      "description": "POST /projects acepta folder y category (id o nombre; se crean si no existen) y ubica el video al crearlo; PUT /projects/:slug/placement acepta lo mismo por nombre; GET /projects devuelve folder y category de cada video. El MCP exige folder y category en create_project y suma list_folders y place_project. La skill video-maker decide la ubicación antes de crear. La web pide carpeta y categoría en el formulario de nuevo video.",
+      "justification": "Pedido del dev (2026-12-14): los videos quedaban sueltos en «sin categoría» (unos 24 de 120) porque ni la API ni el MCP pedían ubicación al crear.",
+      "related_modules": [
+        "render-api",
+        "producer-tools",
+        "web"
+      ],
+      "affected_files": [
+        "apps/render-api/src/store/ensure-placement.ts",
+        "apps/render-api/src/store/ensure-placement.spec.ts",
+        "apps/render-api/src/store/organization.ts",
+        "apps/render-api/src/http/handlers/projects-handler.ts",
+        "apps/render-api/src/http/handlers/projects-handler.spec.ts",
+        "libs/producer-tools/src/client/studio-api-client.ts",
+        "libs/producer-tools/src/external/external-tool-definitions.ts",
+        "libs/producer-tools/src/external/external-tool-registrations.ts",
+        "plugins/video-maker/skills/video-maker/SKILL.md",
+        "apps/web/src/components/create-project-form.tsx",
+        "apps/web/src/api/render-api-types.ts",
+        "apps/web/src/components/videos/create-video-modal.tsx",
+        "apps/web/src/pages/projects-page.tsx",
+        "apps/web/src/i18n/messages-es.ts",
+        "apps/web/src/i18n/messages-en.ts",
+        "plugins/video-maker/skills/video-maker/references"
+      ],
+      "test_reference": "apps/render-api/src/store/ensure-placement.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 70000,
+        "tokens_out": 10000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 70000,
+            "tokens_out": 10000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          },
+          {
+            "agent": "implementor-front",
+            "provider_model": "claude/sonnet",
+            "effort": "medium",
+            "tokens_in": 96225,
+            "tokens_out": 16981,
+            "tokens_total": 113206,
+            "approx": false,
+            "source": "agent-usage-notification",
+            "recorded_at": "2026-12-14",
+            "tool_uses": 8,
+            "duration_minutes": 4.3
+          }
+        ]
+      }
     }
   ]
 }

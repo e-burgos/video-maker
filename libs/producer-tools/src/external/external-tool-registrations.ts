@@ -78,6 +78,14 @@ function createExternalOnlyHandlers(
       input('list_projects', raw);
       return { data: { projects: await (await studioFor()).client.listProjects() } };
     },
+    list_folders: async (raw) => {
+      input('list_folders', raw);
+      return { data: asRecord(await (await studioFor()).client.listFolders()) };
+    },
+    place_project: async (raw) => {
+      const { slug, folder, category } = input<{ slug: string; folder: string; category: string }>('place_project', raw);
+      return { data: asRecord(await (await studioFor()).client.placeProject(slug, { folder, category })) };
+    },
     create_project: async (raw) => {
       const body = input<Record<string, unknown>>('create_project', raw);
       return { data: asRecord(await (await studioFor()).client.createProject(body)) };

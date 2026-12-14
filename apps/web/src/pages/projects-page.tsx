@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { useRenderApi } from '../api/render-api-context';
-import { ALL_FOLDERS, effectiveFolderSelection, filterVideosByQuery, visibleGroups } from '../api/video-filter';
+import { ALL_FOLDERS, UNASSIGNED_FOLDER, effectiveFolderSelection, filterVideosByQuery, visibleGroups } from '../api/video-filter';
 import { archivedVideos, groupVideos } from '../api/video-grouping';
 import { useT } from '../i18n/language-context';
 import { useAsyncResource } from '../hooks/use-async-resource';
@@ -186,6 +186,7 @@ export function ProjectsPage() {
         isOpen={createVideoOpen}
         setIsOpen={setCreateVideoOpen}
         existingSlugs={existingSlugs}
+        initialFolderId={selectedFolder === ALL_FOLDERS || selectedFolder === UNASSIGNED_FOLDER ? undefined : selectedFolder}
         onCreated={() => {
           setCreateVideoOpen(false);
           reloadAll();

@@ -7,10 +7,11 @@ export type CreateVideoModalProps = {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
   existingSlugs: readonly string[];
+  initialFolderId?: string;
   onCreated: () => void;
 };
 
-export function CreateVideoModal({ isOpen, setIsOpen, existingSlugs, onCreated }: CreateVideoModalProps) {
+export function CreateVideoModal({ isOpen, setIsOpen, existingSlugs, initialFolderId, onCreated }: CreateVideoModalProps) {
   const t = useT();
 
   return (
@@ -24,7 +25,11 @@ export function CreateVideoModal({ isOpen, setIsOpen, existingSlugs, onCreated }
       data-testid="create-video-modal"
     >
       <div className="pt-2">
-        <CreateProjectForm existingSlugs={existingSlugs} onCreated={onCreated} onCancel={() => setIsOpen(false)} />
+        <CreateProjectForm
+          existingSlugs={existingSlugs}
+          initialFolderId={initialFolderId}
+          onCreated={onCreated} onCancel={() => setIsOpen(false)}
+        />
       </div>
     </Modal>
   );

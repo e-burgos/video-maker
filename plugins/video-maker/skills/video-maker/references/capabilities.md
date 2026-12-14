@@ -116,7 +116,10 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "orders",
       "secure-cloud",
       "domain",
-      "publish"
+      "publish",
+      "old-screen",
+      "hdmi-plug",
+      "ai-design"
     ],
     "icons": [
       "alert",

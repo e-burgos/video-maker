@@ -20,6 +20,10 @@ Machine-readable schema: `schemas/brand.schema.json`.
 | `palette.accent` | string (pattern ^#[0-9a-fA-F]{6}$) | yes |  |  |  |  |
 | `palette.accent2` | string (pattern ^#[0-9a-fA-F]{6}$) | yes |  |  |  |  |
 | `palette.text` | string (pattern ^#[0-9a-fA-F]{6}$) | yes |  |  |  |  |
+| `palette.highlight` | string (pattern ^#[0-9a-fA-F]{6}$) | no |  |  |  | Highlight color for walkthrough boxes, clicks and accent words; defaults to accent2 |
+| `palette.cta` | string (pattern ^#[0-9a-fA-F]{6}$) | no |  |  |  | Background of the call-to-action button; defaults to the accent gradient |
+| `palette.progress` | string (pattern ^#[0-9a-fA-F]{6}$) | no |  |  |  | Color of the progress bar; defaults to the accent gradient |
+| `palette.danger` | string (pattern ^#[0-9a-fA-F]{6}$) | no |  |  |  | Color for errors and the bad side of comparisons |
 | `tokens` | record<string, string> | no |  |  |  |  |
 | `typography` | object | no |  |  |  |  |
 | `typography.display` | string | yes |  |  |  |  |

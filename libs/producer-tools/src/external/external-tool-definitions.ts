@@ -8,7 +8,9 @@ export const EXTERNAL_ONLY_TOOL_NAMES = [
   'studio_status',
   'get_capabilities',
   'list_projects',
+  'list_folders',
   'create_project',
+  'place_project',
   'upload_asset',
   'list_brands',
   'get_brand',
@@ -33,6 +35,7 @@ export const ProjectSlugSchema = z
   .describe('The video project this call applies to (the slug from list_projects or create_project)');
 
 const BrandIdSchema = z.string().min(1).describe('The brand id');
+const PlacementReferenceSchema = z.string().trim().min(1).max(60);
 const LocalFilePathSchema = z.string().min(1).describe('Absolute path of a file on this machine (for example in the repository you are working in)');
 const FileNameSchema = z.string().min(1).regex(/^[^/\\]+$/u, 'a plain file name without folders').optional();
 
@@ -58,18 +61,34 @@ export const EXTERNAL_ONLY_TOOLS: Readonly<Record<ExternalOnlyToolName, External
     output: AnyObject,
   },
   list_projects: {
-    description: 'List the video projects of the studio (slug, mode, brand, title, layout flags and last publication).',
+    description: 'List the video projects of the studio (slug, mode, brand, title, folder and category where the video lives, layout flags and last publication).',
     input: z.strictObject({}),
     output: z.looseObject({ projects: z.array(z.unknown()) }),
   },
   create_project: {
     description:
-      'Create a new video project. `slug` is kebab-case and unique; `mode` is footage (montage of recordings, default) or motion (animated video made from a brief and storyboard); `brand` is a brand id from list_brands. Fails when the slug exists.',
+      'Create a new video project. `slug` is kebab-case and unique; `mode` is footage (montage of recordings, default) or motion (animated video made from a brief and storyboard); `brand` is a brand id from list_brands. `folder` and `category` say where the video lives in the studio and are required: call list_folders first and reuse an existing folder and category; a new one is created only when none fits (ask the user before inventing one). Fails when the slug exists.',
     input: z.strictObject({
       slug: ProjectSlugSchema,
       mode: ProjectModeSchema.optional(),
       brand: z.string().min(1).optional().describe('Brand id to apply to the project'),
       title: z.string().min(1).max(120).optional(),
+      folder: PlacementReferenceSchema.describe('Folder (the business or product line, for example «IA Gestión») by id or name'),
+      category: PlacementReferenceSchema.describe('Category inside the folder (the series, for example «Contable - Tutoriales» or «Reels») by id or name'),
+    }),
+    output: AnyObject,
+  },
+  list_folders: {
+    description: 'List the folders of the studio with their categories (id and name), and where each video is placed. Read it before create_project or place_project to reuse the existing organization.',
+    input: z.strictObject({}),
+    output: AnyObject,
+  },
+  place_project: {
+    description: 'Move an existing video to a folder and category (by id or name; missing ones are created). Use it to file videos that were left without a folder.',
+    input: z.strictObject({
+      slug: ProjectSlugSchema,
+      folder: PlacementReferenceSchema.describe('Folder by id or name'),
+      category: PlacementReferenceSchema.describe('Category inside the folder by id or name'),
     }),
     output: AnyObject,
   },

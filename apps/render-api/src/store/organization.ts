@@ -47,7 +47,7 @@ export function toIdentifier(name: string): string {
     .replace(/^-+|-+$/gu, '');
 }
 
-function uniqueIdentifier(base: string, taken: ReadonlySet<string>): string {
+export function uniqueIdentifier(base: string, taken: ReadonlySet<string>): string {
   if (!taken.has(base)) {
     return base;
   }

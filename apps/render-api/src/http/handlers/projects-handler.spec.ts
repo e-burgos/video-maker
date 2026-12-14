@@ -41,7 +41,7 @@ async function caughtErrorPayload(promise: Promise<unknown>): Promise<ReturnType
   );
 }
 
-const PROJECT_SUMMARY_KEYS = ['brand', 'lastPublication', 'layout', 'mode', 'slug', 'title'];
+const PROJECT_SUMMARY_KEYS = ['brand', 'category', 'folder', 'lastPublication', 'layout', 'mode', 'slug', 'title'];
 const PROJECT_DETAIL_KEYS = ['assetCounts', 'assetSource', 'brand', 'brandMissing', 'captionTheme', 'layout', 'mode', 'slug', 'title'];
 const PLACEMENT_BODY_KEYS = ['placement', 'slug'];
 const PLACEMENT_KEYS = ['archived', 'categoryId', 'folderId'];
@@ -115,6 +115,8 @@ describe('handleListProjects', () => {
         title: null,
         layout: { raw: true, catalog: true, timeline: false, edl: false, out: true },
         lastPublication: { platform: 'youtube', url: 'https://youtu.be/abc', status: 'published' },
+        folder: null,
+        category: null,
       },
       {
         slug: 'zeta-project',
@@ -122,6 +124,8 @@ describe('handleListProjects', () => {
         brand: null,
         title: null,
         lastPublication: null,
+        folder: null,
+        category: null,
         layout: { raw: false, catalog: false, timeline: false, edl: false, out: false },
       },
     ]);
@@ -149,6 +153,8 @@ describe('handleListProjects', () => {
         brand: null,
         title: null,
         lastPublication: null,
+        folder: null,
+        category: null,
         layout: { raw: false, catalog: false, timeline: false, edl: false, out: false },
       },
     ]);
@@ -600,6 +606,36 @@ describe('project title', () => {
     const request = requestLine({ method: 'POST', path: '/projects', body: jsonBody({ slug: 'sin-titulo', title: '   ' }) });
 
     await expect(handleCreateProject(deps, STORE, undefined, request)).rejects.toThrow();
+  });
+});
+
+describe('project placement on create', () => {
+  it('places the new video in the folder and category it names, creating them when missing', async () => {
+    const callLog = createCallLog();
+    const deps = createFakeRenderApiDependencies(callLog, { storage: createFakeObjectStorage(callLog) });
+    const request = requestLine({
+      method: 'POST',
+      path: '/projects',
+      body: jsonBody({ slug: 'ubicado', folder: 'IA Gestión', category: 'Contable - Tutoriales' }),
+    });
+
+    const response = await handleCreateProject(deps, STORE, undefined, request);
+
+    expect(response.status).toBe(201);
+    const list = await handleListProjects(deps, STORE);
+    expect((list.body as readonly object[])[0]).toMatchObject({
+      folder: { id: 'ia-gestion', name: 'IA Gestión' },
+      category: { id: 'contable-tutoriales', name: 'Contable - Tutoriales' },
+    });
+  });
+
+  it('rejects a category without a folder before creating the project', async () => {
+    const callLog = createCallLog();
+    const deps = createFakeRenderApiDependencies(callLog, { storage: createFakeObjectStorage(callLog) });
+    const request = requestLine({ method: 'POST', path: '/projects', body: jsonBody({ slug: 'sin-carpeta', category: 'Reels' }) });
+
+    await expect(handleCreateProject(deps, STORE, undefined, request)).rejects.toThrow();
+    expect(deps.localStore.projects.get('sin-carpeta')).toBeNull();
   });
 });
 

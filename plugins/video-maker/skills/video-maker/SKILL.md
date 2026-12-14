@@ -28,7 +28,9 @@ confirms decisions and, at the end, publishes from the studio.
 
 Call `studio_status` first.
 
-- It answers → note the version and go on.
+- It answers → note the version and go on. If `outdated` is not null, the installed app is older than
+  this plugin: tell the user to update the Video Maker app and do not use the animations or scene kinds it
+  lists until then.
 - It fails → the studio is not running. Tell the user, in their words, one of these:
   - Install and open the **Video Maker** desktop app (macOS): download from
     https://video.estebanburgos.com.ar (installation guide at
@@ -95,10 +97,15 @@ user if it does not. Then summarize the plan in three lines in their words and w
 
 1. Brand: run `video-maker-brand` — it reuses a brand that already exists (`list_brands`) or derives one
    from this repo, proposes it and creates it after the OK.
-2. Create the project with `create_project`: a kebab-case slug made of the product and the topic
-   (`acme-invoices-promo`), the mode from §3, the brand id and a human title. `list_projects` first: never
-   reuse a slug that belongs to another video.
-3. Route to the sub-skill. It returns when the material, brief or storyboard is ready.
+2. Decide where the video lives BEFORE creating it. `list_folders` shows the folders (one per business
+   or product line, e.g. «IA Gestión») and their categories (one per series, e.g. «Contable - Tutoriales»,
+   «Reels»). Reuse the folder and category that fit; propose a new one only when none does, and put the
+   choice in the plan the user approves. A video never stays without a folder and category.
+3. Create the project with `create_project`: a kebab-case slug made of the product and the topic
+   (`acme-invoices-promo`), the mode from §3, the brand id, a human title, and the `folder` and `category`
+   from step 2. `list_projects` first: never reuse a slug that belongs to another video. If a video of this
+   product shows up without a folder in `list_projects`, file it with `place_project`.
+4. Route to the sub-skill. It returns when the material, brief or storyboard is ready.
 
 ## 6. Produce
 

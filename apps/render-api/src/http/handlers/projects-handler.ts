@@ -21,6 +21,8 @@ import { createKeyedSerializer } from '../../store/serialize-by-key';
 import type { KeyedSerializer } from '../../store/serialize-by-key';
 import { assertBrandExists, brandExists } from '../../store/project-brand';
 import { isValidProjectSlug } from '../../store/project-slug';
+import { ensurePlacement, namedPlacement, readPlacementRequest } from '../../store/ensure-placement';
+import type { NamedPlacement } from '../../store/ensure-placement';
 import { findCategory, findFolder, placementOf } from '../../store/organization';
 import type { Organization, VideoPlacement } from '../../store/organization';
 import { directoryHasAnyFile, layoutFlagsFrom } from '../../store/project-layout';
@@ -45,9 +47,11 @@ export interface ProjectSummary {
   readonly title: string | null;
   readonly layout: ProjectLayoutFlags;
   readonly lastPublication: ProjectLastPublication | null;
+  readonly folder: NamedPlacement['folder'];
+  readonly category: NamedPlacement['category'];
 }
 
-export interface ProjectDetail extends Omit<ProjectSummary, 'lastPublication'> {
+export interface ProjectDetail extends Omit<ProjectSummary, 'lastPublication' | 'folder' | 'category'> {
   readonly brandMissing: boolean;
   readonly captionTheme: CaptionTheme | null;
   readonly assetSource: 'catalog' | 'raw-scan';
@@ -164,6 +168,11 @@ async function buildProjectDetail(
   };
 }
 
+function placementSummary(organization: Organization, slug: string): NamedPlacement {
+  const placement = placementOf(organization, slug);
+  return namedPlacement(organization, placement.folderId, placement.categoryId);
+}
+
 function toLastPublication(record: PublicationRecord | undefined): ProjectLastPublication | null {
   return record === undefined ? null : { platform: record.platform, url: record.url, status: record.status };
 }
@@ -174,6 +183,7 @@ export async function handleListProjects(
 ): Promise<HttpResponse> {
   const summaries: ProjectSummary[] = [];
   const latestPublications = deps.localStore.publications.latestByProject();
+  const organization = deps.localStore.organization.getOrganization();
 
   for (const record of deps.localStore.projects.list()) {
     const project = resolveMediaProject(join(store.mediaRoot, record.slug));
@@ -188,6 +198,7 @@ export async function handleListProjects(
       title: record.title,
       layout: await computeLayoutFlags(deps.storage, project),
       lastPublication: toLastPublication(latestPublications.get(record.slug)),
+      ...placementSummary(organization, record.slug),
     });
   }
 
@@ -231,6 +242,7 @@ export async function handleCreateProject(
   const mode = extractModeFromBody(bodyResult.value);
   const brand = extractBrandFromBody(bodyResult.value);
   const title = extractTitleFromBody(bodyResult.value);
+  const placementRequest = readPlacementRequest(bodyResult.value);
   if (brand !== null) {
     await assertBrandExists(deps, store, brand);
   }
@@ -243,6 +255,9 @@ export async function handleCreateProject(
   }
 
   deps.localStore.projects.insert(slug, null, mode, brand, title);
+  if (placementRequest !== null) {
+    deps.localStore.organization.setPlacement(slug, { ...ensurePlacement(deps.localStore.organization, placementRequest), archived: false });
+  }
 
   const directoriesInOrder = [
     join(project.rawDir, 'aroll'),
@@ -421,6 +436,11 @@ function extractPlacementFromBody(value: unknown): {
   };
 }
 
+function readArchived(value: unknown): boolean | null {
+  const archived = (value as { archived?: unknown }).archived;
+  return typeof archived === 'boolean' ? archived : null;
+}
+
 function assertPlacementExists(
   organization: Organization,
   folderId: string | null,
@@ -490,7 +510,8 @@ export async function handlePutProjectPlacement(
     });
   }
 
-  const requested = extractPlacementFromBody(bodyResult.value);
+  const named = readPlacementRequest(bodyResult.value);
+  const requested = named === null ? extractPlacementFromBody(bodyResult.value) : { ...ensurePlacement(deps.localStore.organization, named), archived: readArchived(bodyResult.value) };
   const current = deps.localStore.organization.getOrganization();
   assertPlacementExists(current, requested.folderId, requested.categoryId);
 

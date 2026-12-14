@@ -220,6 +220,14 @@
                           "minLength": 1,
                           "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
                         },
+                        "accentColor": {
+                          "type": "string",
+                          "enum": [
+                            "brand",
+                            "highlight"
+                          ],
+                          "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
+                        },
                         "cue": {
                           "type": "string",
                           "minLength": 1,
@@ -600,6 +608,14 @@
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
                   },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
+                  },
                   "chips": {
                     "maxItems": 3,
                     "type": "array",
@@ -743,6 +759,14 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
                   },
                   "kicker": {
                     "type": "string",
@@ -1914,14 +1938,53 @@
                               "orders",
                               "secure-cloud",
                               "domain",
-                              "publish"
+                              "publish",
+                              "old-screen",
+                              "hdmi-plug",
+                              "ai-design"
                             ],
-                            "description": "Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published)"
+                            "description": "Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published), old-screen (an unused dusty tv or monitor that powers on showing a promo), hdmi-plug (the back of a screen in perspective with the HDMI port marked in red, the player plugs in and the screen turns around switched on), ai-design (a prompt typed to the AI and a screen in perspective where a full promo design paints itself layer by layer)"
                           },
                           "cue": {
                             "type": "string",
                             "minLength": 1,
                             "description": "Prefix of a word spoken in this scene voice line; the element appears when the voice says it"
+                          },
+                          "labels": {
+                            "type": "object",
+                            "properties": {
+                              "kicker": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "headline": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "detail": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "offText": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "prompt": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "sticker": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Texts of old-screen, hdmi-plug and ai-design: kicker, headline and detail of the promo shown on the screen, offText of the switched-off screen (old-screen), prompt typed to the AI and sticker (ai-design). Omitted texts keep the default ice-cream promo, so set them for any other business"
+                          },
+                          "motif": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "ai-design only: image painted on the design instead of the default ice cream (product photo, logo with transparency)"
                           }
                         },
                         "required": [
@@ -2071,6 +2134,14 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
                   },
                   "campaign": {
                     "type": "object",
@@ -2271,6 +2342,14 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
                   },
                   "axis": {
                     "type": "object",
@@ -2541,6 +2620,14 @@
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
                   },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
+                  },
                   "rows": {
                     "minItems": 1,
                     "maxItems": 5,
@@ -2768,6 +2855,14 @@
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
                   },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
+                  },
                   "label": {
                     "type": "string",
                     "minLength": 1
@@ -2973,6 +3068,14 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
                   },
                   "chips": {
                     "minItems": 1,
@@ -4476,14 +4579,53 @@
                               "orders",
                               "secure-cloud",
                               "domain",
-                              "publish"
+                              "publish",
+                              "old-screen",
+                              "hdmi-plug",
+                              "ai-design"
                             ],
-                            "description": "Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published)"
+                            "description": "Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published), old-screen (an unused dusty tv or monitor that powers on showing a promo), hdmi-plug (the back of a screen in perspective with the HDMI port marked in red, the player plugs in and the screen turns around switched on), ai-design (a prompt typed to the AI and a screen in perspective where a full promo design paints itself layer by layer)"
                           },
                           "cue": {
                             "type": "string",
                             "minLength": 1,
                             "description": "Prefix of a word spoken in this scene voice line; the element appears when the voice says it"
+                          },
+                          "labels": {
+                            "type": "object",
+                            "properties": {
+                              "kicker": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "headline": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "detail": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "offText": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "prompt": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "sticker": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Texts of old-screen, hdmi-plug and ai-design: kicker, headline and detail of the promo shown on the screen, offText of the switched-off screen (old-screen), prompt typed to the AI and sticker (ai-design). Omitted texts keep the default ice-cream promo, so set them for any other business"
+                          },
+                          "motif": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "ai-design only: image painted on the design instead of the default ice cream (product photo, logo with transparency)"
                           }
                         },
                         "required": [
@@ -4792,6 +4934,14 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
                   },
                   "text": {
                     "type": "string",
@@ -5959,14 +6109,53 @@
                               "orders",
                               "secure-cloud",
                               "domain",
-                              "publish"
+                              "publish",
+                              "old-screen",
+                              "hdmi-plug",
+                              "ai-design"
                             ],
-                            "description": "Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published)"
+                            "description": "Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published), old-screen (an unused dusty tv or monitor that powers on showing a promo), hdmi-plug (the back of a screen in perspective with the HDMI port marked in red, the player plugs in and the screen turns around switched on), ai-design (a prompt typed to the AI and a screen in perspective where a full promo design paints itself layer by layer)"
                           },
                           "cue": {
                             "type": "string",
                             "minLength": 1,
                             "description": "Prefix of a word spoken in this scene voice line; the element appears when the voice says it"
+                          },
+                          "labels": {
+                            "type": "object",
+                            "properties": {
+                              "kicker": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "headline": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "detail": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "offText": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "prompt": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "sticker": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Texts of old-screen, hdmi-plug and ai-design: kicker, headline and detail of the promo shown on the screen, offText of the switched-off screen (old-screen), prompt typed to the AI and sticker (ai-design). Omitted texts keep the default ice-cream promo, so set them for any other business"
+                          },
+                          "motif": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "ai-design only: image painted on the design instead of the default ice cream (product photo, logo with transparency)"
                           }
                         },
                         "required": [
@@ -6116,6 +6305,14 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
                   },
                   "device": {
                     "type": "string",
@@ -6500,6 +6697,14 @@
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
                   },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
+                  },
                   "image": {
                     "type": "string",
                     "minLength": 1,
@@ -6800,6 +7005,14 @@
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
                   },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
+                  },
                   "bad": {
                     "type": "object",
                     "properties": {
@@ -6996,6 +7209,14 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
                   },
                   "button": {
                     "type": "string",

@@ -57,6 +57,26 @@
         "text": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "highlight": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Highlight color for walkthrough boxes, clicks and accent words; defaults to accent2"
+        },
+        "cta": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Background of the call-to-action button; defaults to the accent gradient"
+        },
+        "progress": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Color of the progress bar; defaults to the accent gradient"
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Color for errors and the bad side of comparisons"
         }
       },
       "required": [
