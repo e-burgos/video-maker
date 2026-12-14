@@ -1,6 +1,7 @@
 import type { AnimationName } from '../storyboard/motion-storyboard.schema';
 import { animAttrs, esc } from './scene-html';
 import type { Anim } from './scene-html';
+import { aiMenuPromo, chalkMenu, daySchedule, foodServiceSfx, menuBoard } from './food-service-animations';
 import { campaignPublish, groupChat, networkSfx, screenMonitor, screenWall, storeMap } from './store-network-animations';
 import type { AnimationItem, NetworkSfxKind } from './store-network-animations';
 
@@ -153,13 +154,17 @@ const RENDERERS: Record<AnimationName, (at: Timing, options: AnimationOptions) =
   'campaign-publish': campaignPublish,
   'screen-monitor': screenMonitor,
   'store-map': storeMap,
+  'chalk-menu': chalkMenu,
+  'menu-board': menuBoard,
+  'day-schedule': daySchedule,
+  'ai-menu-promo': aiMenuPromo,
 };
 
 const SCREEN_ANIMATIONS: ReadonlySet<AnimationName> = new Set<AnimationName>(['old-screen', 'hdmi-plug', 'ai-design']);
 
 const MOCKUP_ANIMATIONS: ReadonlySet<AnimationName> = new Set<AnimationName>(['domain', 'publish']);
 
-const PANEL_ANIMATIONS: ReadonlySet<AnimationName> = new Set<AnimationName>(['screen-wall', 'group-chat', 'campaign-publish', 'screen-monitor', 'store-map']);
+const PANEL_ANIMATIONS: ReadonlySet<AnimationName> = new Set<AnimationName>(['screen-wall', 'group-chat', 'campaign-publish', 'screen-monitor', 'store-map', 'chalk-menu', 'menu-board', 'day-schedule', 'ai-menu-promo']);
 
 export function isMockupAnimation(name: AnimationName): boolean {
   return MOCKUP_ANIMATIONS.has(name);
@@ -183,5 +188,5 @@ export interface AnimationSfxCue {
 }
 
 export function animationSfxCues(name: AnimationName, cue: string | undefined, options: AnimationOptions = {}): readonly AnimationSfxCue[] {
-  return networkSfx(name, options).map((event) => ({ kind: event.kind, word: cue ?? null, offset: cue ? event.after - CUE_LEAD : START_WITHOUT_CUE + event.after }));
+  return [...networkSfx(name, options), ...foodServiceSfx(name, options)].map((event) => ({ kind: event.kind, word: cue ?? null, offset: cue ? event.after - CUE_LEAD : START_WITHOUT_CUE + event.after }));
 }

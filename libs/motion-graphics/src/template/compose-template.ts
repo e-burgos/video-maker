@@ -50,9 +50,9 @@ function whooshTracks(timeline: MotionTimeline, script: MotionScript, sfx: Motio
     .join('\n      ');
 }
 
-const EVENT_SFX = /^event-(click|shimmer|impact)-/u;
-const EVENT_VOLUME: Readonly<Record<string, number>> = { click: 0.32, shimmer: 0.3, impact: 0.34 };
-const EVENT_MAX_DURATION: Readonly<Record<string, number>> = { click: 0.5, shimmer: 1.3, impact: 1 };
+const EVENT_SFX = /^event-(click|shimmer|impact|typing|whoosh)-/u;
+const EVENT_VOLUME: Readonly<Record<string, number>> = { click: 0.32, shimmer: 0.3, impact: 0.34, typing: 0.22, whoosh: 0.26 };
+const EVENT_MAX_DURATION: Readonly<Record<string, number>> = { click: 0.5, shimmer: 1.3, impact: 1, typing: 1.2, whoosh: 0.7 };
 
 function eventTracks(script: MotionScript, timeline: MotionTimeline, words: SceneWords, sfx: MotionSfxPicks): string {
   return script.sfx

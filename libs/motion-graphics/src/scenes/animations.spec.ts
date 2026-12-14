@@ -141,6 +141,29 @@ describe('store network animations', () => {
     expect(animationVisual('screen-monitor', undefined, { labels: { sticker: '30/30 en línea' } })).toContain('data-from="0" data-to="30" data-prefix="" data-suffix="/30 en línea"');
   });
 
+  it('changes the menu on the tv when the clock reaches each menu start hour', () => {
+    const html = animationVisual('menu-board', undefined);
+    expect(html).toContain('data-times="11:59|12:00|16:00"');
+    expect(html.match(/data-anim="slide-in"/gu)).toHaveLength(2);
+    expect(html).toContain('class="tv3d"');
+  });
+
+  it('erases the chalk menu while the queue waits and schedules the day with the repeat switch', () => {
+    const chalk = animationVisual('chalk-menu', undefined, { labels: { kicker: '12:07' } });
+    expect(chalk.match(/data-anim="rub"/gu)).toHaveLength(4);
+    expect(chalk.match(/class="person"/gu)).toHaveLength(5);
+    const schedule = animationVisual('day-schedule', undefined);
+    expect(schedule).toContain('top:35.71%;height:28.57%');
+    expect(schedule).toContain('data-anim="toggle-on"');
+  });
+
+  it('types the prompt, generates the menu with its AI badge and sounds each step', () => {
+    const html = animationVisual('ai-menu-promo', undefined, { labels: { prompt: 'Promo de medialunas' } });
+    expect(html).toContain('data-text="Promo de medialunas"');
+    expect(html).toContain('class="ai-badge"');
+    expect(animationSfxCues('ai-menu-promo', undefined).map((cue) => cue.kind)).toEqual(['typing', 'click', 'shimmer', 'impact']);
+  });
+
   it('marks the sound of each event on the scene clock, or on the cue word when there is one', () => {
     expect(animationSfxCues('campaign-publish', undefined).map((cue) => cue.kind)).toEqual(['click', 'shimmer']);
     expect(animationSfxCues('campaign-publish', undefined)[0]).toEqual({ kind: 'click', word: null, offset: 1.85 });

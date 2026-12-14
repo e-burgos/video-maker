@@ -215,6 +215,36 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
     },
     'open-lid': (el, t) => tl.fromTo(el, { rotationX: -86 }, { rotationX: 0, duration: dur(el, 1), ease: 'power3.out' }, t),
     'pin-fall': (el, t) => tl.fromTo(el, { z: 360, opacity: 0 }, { z: 0, opacity: 1, duration: dur(el, 0.6), ease: 'bounce.out' }, t),
+    clock: (el, t) => {
+      const times = (el.dataset.times || '').split('|');
+      const steps = (el.dataset.steps || '').split('|').map(Number);
+      const last = Math.max(0.1, steps[steps.length - 1] || 0.1);
+      const state = { s: 0 };
+      el.textContent = times[0];
+      tl.to(state, { s: last, duration: last, ease: 'none', onUpdate: () => {
+        let index = 0;
+        steps.forEach((step, i) => { if (state.s >= step) index = i; });
+        el.textContent = times[index];
+      } }, t);
+      steps.slice(1).forEach((step) => tl.fromTo(el, { scale: 1 }, { scale: 1.22, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, t + step));
+    },
+    'slide-in': (el, t) => {
+      tl.fromTo(el, { xPercent: 100 }, { xPercent: 0, duration: dur(el, 0.6), ease: 'power3.inOut' }, t);
+      const prev = el.previousElementSibling;
+      if (prev) tl.to(prev, { xPercent: -100, duration: dur(el, 0.6), ease: 'power3.inOut' }, t);
+    },
+    rub: (el, t) => tl.to(el, { opacity: 0.12, filter: 'blur(4px)', duration: 0.35, ease: 'power1.out' }, t),
+    erase: (el, t) => {
+      tl.fromTo(el, { opacity: 0, x: 0, y: 0 }, { opacity: 1, duration: 0.15 }, t);
+      [[300, 30], [40, 90], [320, 150], [60, 210], [260, 260]].forEach(([x, y], i) => tl.to(el, { x, y, duration: 0.3, ease: 'sine.inOut' }, t + 0.15 + i * 0.3));
+      tl.to(el, { opacity: 0, duration: 0.2 }, t + 1.75);
+    },
+    bob: (el, t, id) => tl.fromTo(el, { y: 0 }, { y: -7, duration: 0.32, yoyo: true, repeat: Math.max(1, Math.floor((E(id) - t) / 0.32) - 1), ease: 'sine.inOut', immediateRender: false }, t),
+    'grow-down': (el, t) => tl.fromTo(el, { opacity: 0, scaleY: 0, transformOrigin: '50% 0%' }, { opacity: 1, scaleY: 1, duration: dur(el, 0.4), ease: 'power3.out' }, t),
+    'toggle-on': (el, t) => {
+      tl.to(el, { backgroundColor: '#22c55e', duration: 0.25 }, t);
+      tl.to(el.firstElementChild, { x: 30, duration: 0.25, ease: 'power2.out' }, t);
+    },
     drift: (el, t, id) => tl.fromTo(el, { scale: 0.97 }, { scale: 1.04, duration: Math.max(1, E(id) - t), ease: 'sine.inOut' }, t),
     flicker: (el, t) => tl.fromTo(el, { opacity: 0 }, { opacity: 0.55, duration: 0.05, yoyo: true, repeat: 9, ease: 'steps(1)' }, t),
     jitter: (el, t, id) => tl.fromTo(el, { x: -6 }, { x: 6, duration: 0.06, yoyo: true, repeat: Math.max(1, Math.floor((E(id) - t) / 0.06) - 1), ease: 'steps(2)' }, t),

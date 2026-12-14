@@ -8218,6 +8218,57 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-115",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-115.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 3,
+      "title": "Animaciones de gastronomía: pizarra, carta en la tele, programación por horario y promo con IA",
+      "description": "Cuatro animaciones nuevas para comercios gastronómicos, con objetos en 3D y sonido por evento: chalk-menu (pizarra que se borra con el local lleno), menu-board (tele con la carta que cambia sola con el reloj), day-schedule (celular con la programación del día y repetir todos los días) y ai-menu-promo (celular donde la IA arma la promo y queda programada). Los ítems de animación suman filas (rows) para las cartas.",
+      "justification": "Reel 3 de Display Ads (cafeterías y gastronomía), pedido del dev 2026-12-14.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/scenes/food-service-animations.ts",
+        "libs/motion-graphics/src/scenes/animations.ts",
+        "libs/motion-graphics/src/storyboard/motion-storyboard.schema.ts",
+        "libs/motion-graphics/src/template/compose-template.ts",
+        "libs/motion-graphics/assets/runtime/motion-runtime.js",
+        "libs/motion-graphics/assets/runtime/scenes.css",
+        "libs/motion-graphics/src/scenes/store-network-animations.ts"
+      ],
+      "test_reference": "libs/motion-graphics/src/scenes/animations.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 260000,
+        "tokens_out": 22000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 260000,
+            "tokens_out": 22000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

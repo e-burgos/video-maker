@@ -6,6 +6,12 @@ export interface AnimationItem {
   readonly text: string;
   readonly detail?: string | undefined;
   readonly tone?: AnimationItemTone | undefined;
+  readonly rows?: readonly AnimationRow[] | undefined;
+}
+
+export interface AnimationRow {
+  readonly text: string;
+  readonly detail?: string | undefined;
 }
 
 export interface NetworkLabels {
@@ -22,14 +28,14 @@ export interface NetworkOptions {
   readonly items?: readonly AnimationItem[] | undefined;
 }
 
-export type NetworkSfxKind = 'click' | 'shimmer' | 'impact';
+export type NetworkSfxKind = 'click' | 'shimmer' | 'impact' | 'typing' | 'whoosh';
 
 export interface NetworkSfxEvent {
   readonly kind: NetworkSfxKind;
   readonly after: number;
 }
 
-type Timing = (after: number, anim: string) => Anim;
+export type Timing = (after: number, anim: string) => Anim;
 
 const WALL_TONES: readonly AnimationItemTone[] = ['red', 'dark', 'green', 'paper', 'purple', 'blue', 'gold', 'stripes', 'brown'];
 
@@ -78,7 +84,7 @@ const MAP_PULSE = 0.95;
 const PIN_LIGHT_SPEED = 520;
 const MAP_PIN_FALL = 0.035;
 
-interface Orientation {
+export interface Orientation {
   readonly rx0?: number;
   readonly ry0?: number;
   readonly rz0?: number;
@@ -88,7 +94,7 @@ interface Orientation {
   readonly rz1?: number;
 }
 
-function orient(at: Timing, after: number, pose: Orientation): string {
+export function orient(at: Timing, after: number, pose: Orientation): string {
   return animAttrs({ ...at(after, 'orient'), parallel: true, extra: { ...pose } });
 }
 
