@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ANIMATION_NAMES, VisualSchema } from '../storyboard/motion-storyboard.schema';
-import { animationVisual } from './animations';
+import { animationSfxCues, animationVisual } from './animations';
 import { headline, screenInner, visual } from './scene-html';
 import type { SceneContext } from './scene-html';
 import { testBrand } from '../__fixtures__/catalog-storyboard';
@@ -127,11 +127,25 @@ describe('store network animations', () => {
     expect(html).toContain('data-from="2" data-to="29" data-prefix="×"');
   });
 
-  it('clicks publish with the cursor and then lights the store chips', () => {
+  it('clicks publish with the cursor, fills the progress and then turns on every store screen', () => {
     const html = animationVisual('campaign-publish', undefined, { labels: { prompt: 'Publicar en 30 locales' }, items: [{ text: 'Centro' }, { text: 'Palermo' }] });
     expect(html).toContain('data-anim="aim"');
+    expect(html).toContain('data-anim="fill"');
     expect(html).toContain('Publicar en 30 locales');
-    expect(html.match(/data-anim="select"/gu)).toHaveLength(2);
+    expect(html.match(/class="fresh" data-anim="power-on"/gu)).toHaveLength(2);
+  });
+
+  it('stamps the wall, types before every store answer and counts the monitor badge with its suffix', () => {
+    expect(animationVisual('screen-wall', undefined, { labels: { sticker: 'Ninguna igual' } })).toContain('class="wall-stamp" data-anim="stamp"');
+    expect(animationVisual('group-chat', undefined).match(/data-anim="typing-dots"/gu)).toHaveLength(2);
+    expect(animationVisual('screen-monitor', undefined, { labels: { sticker: '30/30 en línea' } })).toContain('data-from="0" data-to="30" data-prefix="" data-suffix="/30 en línea"');
+  });
+
+  it('marks the sound of each event on the scene clock, or on the cue word when there is one', () => {
+    expect(animationSfxCues('campaign-publish', undefined).map((cue) => cue.kind)).toEqual(['click', 'shimmer']);
+    expect(animationSfxCues('campaign-publish', undefined)[0]).toEqual({ kind: 'click', word: null, offset: 1.85 });
+    expect(animationSfxCues('store-map', 'marca')[0]).toMatchObject({ kind: 'shimmer', word: 'marca' });
+    expect(animationSfxCues('delivery', undefined)).toEqual([]);
   });
 
   it('checks every monitored store and turns every map pin green before the badge', () => {

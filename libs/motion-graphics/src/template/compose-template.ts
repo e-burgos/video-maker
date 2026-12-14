@@ -1,6 +1,7 @@
 import { IMPACT_DURATION_SEC } from '../compose/impact-sfx';
 import { MotionStudioError } from '../errors/motion-studio-error';
-import { whooshSceneIds } from '../sfx/motion-sfx-picks';
+import { accentKey, ACCENT_VARIANTS_PER_KIND, whooshSceneIds } from '../sfx/motion-sfx-picks';
+import type { SfxKind } from '../sfx/sfx-bank';
 import type { MotionSfxPicks } from '../sfx/motion-sfx-picks';
 import type { MotionScript, MotionSfx } from '../script/motion-script';
 import { MUSIC_TRACK_VOLUME } from '../timeline/music-levels';
@@ -49,6 +50,24 @@ function whooshTracks(timeline: MotionTimeline, script: MotionScript, sfx: Motio
     .join('\n      ');
 }
 
+const EVENT_SFX = /^event-(click|shimmer|impact)-/u;
+const EVENT_VOLUME: Readonly<Record<string, number>> = { click: 0.32, shimmer: 0.3, impact: 0.34 };
+const EVENT_MAX_DURATION: Readonly<Record<string, number>> = { click: 0.5, shimmer: 1.3, impact: 1 };
+
+function eventTracks(script: MotionScript, timeline: MotionTimeline, words: SceneWords, sfx: MotionSfxPicks): string {
+  return script.sfx
+    .flatMap((cue, index) => {
+      const kind = EVENT_SFX.exec(cue.id)?.[1];
+      if (kind === undefined) return [];
+      const pick = sfx.accents[accentKey(kind as SfxKind, (index % ACCENT_VARIANTS_PER_KIND) + 1)] ?? sfx.accents[kind];
+      if (pick === undefined) return [];
+      const start = round(Math.max(0, sfxTime(cue, timeline, words) - pick.entry.peakMs / 1000));
+      const duration = round(Math.min(pick.durationSec, EVENT_MAX_DURATION[kind] ?? pick.durationSec));
+      return [`<audio id="sfx-${cue.id}" src="${pick.src}" data-start="${start}" data-duration="${duration}" data-track-index="14" data-volume="${EVENT_VOLUME[kind] ?? 0.3}"></audio>`];
+    })
+    .join('\n      ');
+}
+
 function withAccentTiming(script: MotionScript, sfx: MotionSfxPicks): MotionScript {
   const riser = sfx.accents.riser;
   return riser === undefined ? script : { ...script, sfx: script.sfx.map((cue) => (cue.id === 'riser' ? { ...cue, offset: -round(riser.entry.peakMs / 1000) } : cue)) };
@@ -80,6 +99,7 @@ export function templateValues(rawScript: MotionScript, timeline: MotionTimeline
     ['duration', String(timeline.duration)],
     ['voice_tracks', voiceTracks(timeline)],
     ['whoosh_tracks', whooshTracks(timeline, script, sfx)],
+    ['event_tracks', eventTracks(script, timeline, words, sfx)],
     ...accentValues(sfx),
     ['music_automation', JSON.stringify(timeline.musicAutomation)],
     ['music_credit', timeline.musicCredit],

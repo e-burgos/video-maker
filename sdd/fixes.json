@@ -8029,6 +8029,58 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-111",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-111.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 4,
+      "title": "Animaciones, títulos, transiciones y sonidos más ricos para las escenas de red de locales",
+      "description": "Las escenas planas de FIX-e-burgos-110 copiaban la prueba de concepto sin mejorarla. Se suman encendido de pantallas, sello, burbujas de escritura y tildes en el chat, progreso y pantallas que se actualizan al publicar, contador y permisos en el monitoreo, onda desde la central en el mapa; el título en franja entra con golpe y palabras; salidas whip y zoom-through con entrada espejo de la escena siguiente; y sonidos de clic, brillo e impacto sincronizados con cada evento de las animaciones.",
+      "justification": "Pedido del dev (2026-12-14): tomar el concepto del Reel 2 y mejorar animaciones, sonidos, transiciones y títulos.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/scenes/store-network-animations.ts",
+        "libs/motion-graphics/src/compose/compose-storyboard.ts",
+        "libs/motion-graphics/src/storyboard/motion-storyboard.schema.ts",
+        "libs/motion-graphics/assets/runtime/motion-runtime.js",
+        "libs/motion-graphics/assets/runtime/scenes.css",
+        "libs/motion-graphics/src/scenes/animations.ts",
+        "libs/motion-graphics/src/template/compose-template.ts",
+        "libs/motion-graphics/src/template/compose-template.spec.ts"
+      ],
+      "test_reference": "libs/motion-graphics/src/scenes/animations.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 220000,
+        "tokens_out": 26000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 220000,
+            "tokens_out": 26000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

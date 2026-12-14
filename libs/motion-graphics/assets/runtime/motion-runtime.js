@@ -186,16 +186,49 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
       const from = Number(el.dataset.from || 0);
       const to = Number(el.dataset.to || 0);
       const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
       const state = { n: from };
-      el.textContent = prefix + String(from);
-      tl.to(state, { n: to, duration: dur(el, 1.3), ease: 'power2.out', onUpdate: () => { el.textContent = prefix + String(Math.round(state.n)); } }, t);
+      el.textContent = prefix + String(from) + suffix;
+      tl.to(state, { n: to, duration: dur(el, 1.3), ease: 'power2.out', onUpdate: () => { el.textContent = prefix + String(Math.round(state.n)) + suffix; } }, t);
     },
     aim: (el, t) => tl.fromTo(el, { opacity: 0, x: 260, y: 220 }, { opacity: 1, x: 0, y: 0, duration: dur(el, 0.8), ease: 'power2.inOut' }, t),
     banner: (el, t) => {
       const plates = Array.from(el.querySelectorAll('.mg-h-title, .mg-grad'));
       tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t);
-      plates.forEach((plate, i) => tl.fromTo(plate, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: dur(el, 0.45), ease: 'power3.out' }, t + i * 0.22));
+      plates.forEach((plate, i) => {
+        const at = t + i * 0.24;
+        tl.fromTo(plate, { clipPath: 'inset(0 100% 0 0)', scaleX: 0.92, transformOrigin: '0% 50%' }, { clipPath: 'inset(0 0% 0 0)', scaleX: 1, duration: 0.42, ease: 'expo.out' }, at);
+        tl.fromTo(plate, { scale: 1 }, { scale: 1.06, duration: 0.09, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, at + 0.34);
+        if (canSplit) {
+          SplitText.create(plate, { type: 'words', wordsClass: 'mg-split-word', onSplit: (self) => {
+            const tween = gsap.from(self.words, { yPercent: 90, opacity: 0, duration: 0.4, ease: 'power3.out', stagger: 0.045 });
+            tl.add(tween, at + 0.1);
+            return tween;
+          } });
+        }
+      });
     },
+    drift: (el, t, id) => tl.fromTo(el, { scale: 0.97 }, { scale: 1.04, duration: Math.max(1, E(id) - t), ease: 'sine.inOut' }, t),
+    flicker: (el, t) => tl.fromTo(el, { opacity: 0 }, { opacity: 0.55, duration: 0.05, yoyo: true, repeat: 9, ease: 'steps(1)' }, t),
+    jitter: (el, t, id) => tl.fromTo(el, { x: -6 }, { x: 6, duration: 0.06, yoyo: true, repeat: Math.max(1, Math.floor((E(id) - t) / 0.06) - 1), ease: 'steps(2)' }, t),
+    stamp: (el, t) => {
+      tl.fromTo(el, { opacity: 0, scale: 2.4, rotation: -14 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.28, ease: 'power4.in' }, t);
+      tl.fromTo(el.parentElement, { x: 0 }, { x: 9, duration: 0.04, yoyo: true, repeat: 5, ease: 'none', immediateRender: false }, t + 0.28);
+    },
+    'typing-dots': (el, t) => {
+      tl.fromTo(el, { opacity: 0, scale: 0.7, display: 'flex' }, { opacity: 1, scale: 1, duration: 0.15, ease: 'back.out(2)' }, t);
+      Array.from(el.children).forEach((dot, i) => tl.fromTo(dot, { y: 0 }, { y: -8, duration: 0.12, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, t + 0.05 + i * 0.08));
+      tl.to(el, { opacity: 0, scale: 0.7, display: 'none', duration: 0.1 }, t + dur(el, 0.34) - 0.05);
+    },
+    bubble: (el, t) => tl.fromTo(el, { opacity: 0, scale: 0.5, y: 24, display: 'none', transformOrigin: el.classList.contains('out') ? '100% 100%' : '0% 100%' }, { opacity: 1, scale: 1, y: 0, display: 'block', duration: 0.38, ease: 'back.out(2.4)' }, t),
+    read: (el, t) => tl.fromTo(el, { color: '#94a3b8' }, { color: '#38bdf8', duration: 0.2 }, t),
+    pulse: (el, t, id) => {
+      const step = 0.62;
+      for (let at = t; at < Math.min(E(id), t + dur(el, 3)); at += step) tl.fromTo(el, { scale: 1 }, { scale: 1.18, duration: 0.1, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, at);
+    },
+    fill: (el, t) => tl.fromTo(el, { scaleX: 0, opacity: 1, transformOrigin: '0% 50%' }, { scaleX: 1, duration: dur(el, 0.45), ease: 'power1.inOut' }, t),
+    own: (el, t) => tl.to(el, { scale: 1.03, boxShadow: '0 0 0 4px ' + ACCENT + ', 0 18px 40px rgba(0,0,0,0.35)', duration: 0.35, ease: 'back.out(2)' }, t),
+    ripple: (el, t) => tl.fromTo(el, { scale: 0.3, opacity: 0.9, transformOrigin: '50% 50%' }, { scale: 9, opacity: 0, duration: 1.3, ease: 'power2.out' }, t),
     'ui-mark': () => undefined,
     'ui-click': (el, t) => {
       tl.fromTo(el, { opacity: 0, scale: 0.25 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out' }, t);
@@ -369,7 +402,14 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
     iris: (inner, end) => tl.fromTo(inner, { clipPath: 'circle(80% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 0.5, ease: 'power2.in', immediateRender: false }, end - 0.5),
     fold: (inner, end) => tl.fromTo(inner, { opacity: 1, rotationY: 0, x: 0, transformOrigin: '0% 50%', transformPerspective: 1500 }, { opacity: 0, rotationY: -72, x: -120, duration: 0.5, ease: 'power3.in', immediateRender: false }, end - 0.5),
     'push-back': (inner, end) => tl.fromTo(inner, { opacity: 1, z: 0, rotationX: 0, transformPerspective: 1500 }, { opacity: 0, z: -900, rotationX: 8, duration: 0.45, ease: 'power3.in', immediateRender: false }, end - 0.45),
+    whip: (inner, end) => tl.fromTo(inner, { x: 0, opacity: 1, filter: 'blur(0px)' }, { x: -420, opacity: 0, filter: 'blur(18px)', duration: 0.3, ease: 'power4.in', immediateRender: false }, end - 0.3),
+    'zoom-through': (inner, end) => tl.fromTo(inner, { scale: 1, opacity: 1, filter: 'blur(0px)' }, { scale: 1.45, opacity: 0, filter: 'blur(14px)', duration: 0.38, ease: 'power3.in', immediateRender: false }, end - 0.38),
     tumble: (inner, end) => tl.fromTo(inner, { opacity: 1, rotationX: 0, y: 0, transformOrigin: '50% 100%', transformPerspective: 1500 }, { opacity: 0, rotationX: 75, y: 120, duration: 0.5, ease: 'power3.in', immediateRender: false }, end - 0.5),
+  };
+
+  const SCENE_ENTRANCES = {
+    whip: (inner, start) => tl.fromTo(inner, { x: 420, opacity: 0, filter: 'blur(18px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.34, ease: 'power4.out' }, start),
+    'zoom-through': (inner, start) => tl.fromTo(inner, { scale: 0.72, opacity: 0, filter: 'blur(14px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out' }, start),
   };
 
   const CAMERA_MOVES = {
@@ -412,6 +452,9 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
       cameraSide = -cameraSide;
     }
     const inner = section.querySelector('.scene-in');
+    const previous = section.previousElementSibling;
+    const previousExit = previous && previous.dataset && previous.dataset.scene ? previous.dataset.exit : undefined;
+    if (previousExit && SCENE_ENTRANCES[previousExit]) SCENE_ENTRANCES[previousExit](inner, S(id));
     const isLast = T.scenes[T.scenes.length - 1].id === id;
     if (isLast) tl.to(inner, { opacity: 0, duration: 1.1, ease: 'power2.in' }, E(id) - 1.2);
     else (SCENE_EXITS[section.dataset.exit] || SCENE_EXITS['blur-up'])(inner, E(id));

@@ -1,8 +1,8 @@
 import type { AnimationName } from '../storyboard/motion-storyboard.schema';
 import { animAttrs, esc } from './scene-html';
 import type { Anim } from './scene-html';
-import { campaignPublish, groupChat, screenMonitor, screenWall, storeMap } from './store-network-animations';
-import type { AnimationItem } from './store-network-animations';
+import { campaignPublish, groupChat, networkSfx, screenMonitor, screenWall, storeMap } from './store-network-animations';
+import type { AnimationItem, NetworkSfxKind } from './store-network-animations';
 
 const START_WITHOUT_CUE = 0.5;
 
@@ -172,4 +172,16 @@ export function isPanelAnimation(name: AnimationName): boolean {
 export function animationVisual(name: AnimationName, cue: string | undefined, options: AnimationOptions = {}): string {
   const entrance = PANEL_ANIMATIONS.has(name) ? { anim: 'fade', at: 0 } : SCREEN_ANIMATIONS.has(name) || !cue ? { anim: 'pop', at: 0.2 } : { anim: 'pop', cue };
   return `<div class="mg-anim ${name}"${animAttrs(entrance)}>${RENDERERS[name](timingFrom(cue), options)}</div>`;
+}
+
+const CUE_LEAD = 0.12;
+
+export interface AnimationSfxCue {
+  readonly kind: NetworkSfxKind;
+  readonly word: string | null;
+  readonly offset: number;
+}
+
+export function animationSfxCues(name: AnimationName, cue: string | undefined, options: AnimationOptions = {}): readonly AnimationSfxCue[] {
+  return networkSfx(name, options).map((event) => ({ kind: event.kind, word: cue ?? null, offset: cue ? event.after - CUE_LEAD : START_WITHOUT_CUE + event.after }));
 }

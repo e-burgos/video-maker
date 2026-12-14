@@ -8,6 +8,7 @@ import { planSceneExits } from './plan-scene-exits';
 import { planTitleStyles } from './plan-title-styles';
 import { MotionStudioError } from '../errors/motion-studio-error';
 import { renderScene } from '../scenes/render-scene';
+import { animationSfxCues } from '../scenes/animations';
 import { esc } from '../scenes/scene-html';
 import type { SceneContext } from '../scenes/scene-html';
 import { iconSprite } from '../scenes/icons';
@@ -30,7 +31,7 @@ export interface ScriptDocument {
   music: { file: string; credit: string; volume?: number; mode?: MusicMode; floorDb?: number } | null;
   noWhooshOn: string[];
   scenes: Array<{ id: string; vo: string; minBars: number; minSec?: number; anchor?: number; voLeadIn?: number; direction?: VoiceDirection }>;
-  sfx: Array<{ id: string; scene: string; offset: number }>;
+  sfx: Array<{ id: string; scene: string; word?: string; offset: number }>;
 }
 
 export interface ComposedStoryboard {
@@ -123,6 +124,21 @@ function fontFaces(brand: BrandManifest): string {
     .join('\n      ');
 }
 
+export const EVENT_SFX_PREFIX = 'event';
+
+function animationEventSfx(storyboard: MotionStoryboard): Array<{ id: string; scene: string; word?: string; offset: number }> {
+  return storyboard.scenes.flatMap((scene) => {
+    const visual = 'visual' in scene.props ? scene.props.visual : undefined;
+    if (visual === undefined || visual.kind !== 'animation') return [];
+    return animationSfxCues(visual.name, visual.cue, { labels: visual.labels, items: visual.items }).map((cue, index) => ({
+      id: `${EVENT_SFX_PREFIX}-${cue.kind}-${scene.id}-${String(index)}`,
+      scene: scene.id,
+      ...(cue.word === null ? {} : { word: cue.word }),
+      offset: Math.round(cue.offset * 1000) / 1000,
+    }));
+  });
+}
+
 export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandManifest): ComposedStoryboard {
   if (storyboard.brand !== brand.id) throw new MotionStudioError('BRAND_INVALID', `storyboard asks for brand "${storyboard.brand}" but "${brand.id}" was given`);
   assertBrandPhotosExist(storyboard, brand);
@@ -193,6 +209,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
       {{music_track}}
       {{voice_tracks}}
       {{whoosh_tracks}}
+      {{event_tracks}}
       ${sfx}
     </div>
     <script>
@@ -221,7 +238,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
         ...(scene === dropScene && track ? { voLeadIn: IMPACT_VOICE_LEAD_IN_SEC } : {}),
       };
     }),
-    sfx: dropScene && track ? [{ id: 'riser', scene: dropScene.id, offset: -3.4 }] : [],
+    sfx: [...(dropScene && track ? [{ id: 'riser', scene: dropScene.id, offset: -3.4 }] : []), ...animationEventSfx(storyboard)],
   };
 
   return { template, script, images: storyboardImages(storyboard), musicSource: track ? track.file : null };
