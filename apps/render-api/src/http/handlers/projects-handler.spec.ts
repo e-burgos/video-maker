@@ -513,6 +513,19 @@ describe('handleDeleteProject', () => {
     expect(callLog.ports()).not.toContain('removeDirectory');
   });
 
+  it('forgets a registered video whose directory no longer exists, with its placement', async () => {
+    const { deps, callLog } = projectFixture('editar-campana');
+    deps.localStore.projects.insert('motion');
+    deps.localStore.organization.setPlacement('motion', { folderId: null, categoryId: null, archived: true });
+
+    const response = await handleDeleteProject(deps, STORE, { slug: 'motion' });
+
+    expect(response.body).toEqual({ slug: 'motion', deleted: true });
+    expect(deps.localStore.projects.exists('motion')).toBe(false);
+    expect(deps.localStore.organization.getOrganization().videos).not.toHaveProperty('motion');
+    expect(callLog.ports()).not.toContain('removeDirectory');
+  });
+
   it('refuses a slug that is not a single kebab-case segment, so no path escapes the media root', async () => {
     const { deps, callLog } = projectFixture('editar-campana');
 

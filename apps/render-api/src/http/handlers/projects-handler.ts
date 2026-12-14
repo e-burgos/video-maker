@@ -6,7 +6,7 @@ import {
   toAbsolutePath,
 } from '@video-maker/auto-montage';
 import type { MediaProject } from '@video-maker/auto-montage';
-import { PROJECT_MODES } from '@video-maker/local-store';
+import { PROJECT_MODES, UNPLACED_VIDEO } from '@video-maker/local-store';
 import type { ProjectMode, PublicationRecord } from '@video-maker/local-store';
 import type { CaptionTheme } from '@video-maker/timeline-core';
 import { join } from 'node:path/posix';
@@ -471,6 +471,10 @@ function assertPlacementExists(
   }
 }
 
+async function isRecordWithoutDirectory(deps: RenderApiDependencies, project: MediaProject, slug: string): Promise<boolean> {
+  return deps.localStore.projects.exists(slug) && (await deps.storage.stat(project.root)) === null;
+}
+
 async function assertProjectDirectoryExists(
   deps: RenderApiDependencies,
   project: MediaProject,
@@ -534,6 +538,11 @@ export async function handleDeleteProject(
   assertValidProjectSlug(slug);
 
   const project = resolveMediaProject(join(store.mediaRoot, slug));
+  if (await isRecordWithoutDirectory(deps, project, slug)) {
+    deps.localStore.organization.setPlacement(slug, UNPLACED_VIDEO);
+    deps.localStore.projects.delete(slug);
+    return jsonResponse(200, { slug, deleted: true });
+  }
   await assertProjectDirectoryExists(deps, project, slug);
 
   await deps.storage.removeDirectory(project.root);

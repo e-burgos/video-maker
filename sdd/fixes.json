@@ -7842,6 +7842,75 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-107",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-107.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": null,
+      "validated_at": null,
+      "title": "Mis videos como tabla de carpetas, página por carpeta y reproducción directa",
+      "estimation_hours": 3,
+      "description": "«Mis videos» deja los acordeones y muestra un DataTable de tucu-ui con las carpetas (y la fila Sin carpeta); cada fila abre /folders/:id con la tabla de sus videos, filtros por categoría y archivados, y acciones Reproducir (reproductor en modal), Abrir y el menú de siempre.",
+      "justification": "Pedido del dev (2026-12-14): con 120 videos los acordeones no escalan; quiere una tabla, una página por carpeta y reproducir el video sin entrar al proyecto.",
+      "related_modules": [
+        "web"
+      ],
+      "affected_files": [
+        "apps/web/src/pages/projects-page.tsx"
+      ],
+      "test_reference": "apps/web/src/pages/projects-page.spec.tsx",
+      "status": "in-progress",
+      "cycle": null
+    },
+    {
+      "id": "FIX-e-burgos-108",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-108.md",
+      "type": "BUGFIX",
+      "severity": "low",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "title": "Borrar un video registrado cuya carpeta ya no existe",
+      "description": "DELETE /projects/:slug respondía PROJECT_NOT_FOUND cuando el proyecto seguía en la base pero su carpeta en media/ ya no existía, y su ubicación quedaba huérfana en la organización sin forma de borrarla. Ahora ese caso borra el registro y la ubicación.",
+      "justification": "Pedido del dev vía la sesión IA Gestión (2026-12-14): el proyecto `motion` quedaba archivado en GET /folders sin poder borrarse.",
+      "related_modules": [
+        "render-api"
+      ],
+      "affected_files": [
+        "apps/render-api/src/http/handlers/projects-handler.ts",
+        "apps/render-api/src/http/handlers/projects-handler.spec.ts"
+      ],
+      "test_reference": "apps/render-api/src/http/handlers/projects-handler.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 20000,
+        "tokens_out": 3000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 20000,
+            "tokens_out": 3000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }
