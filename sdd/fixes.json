@@ -8528,9 +8528,9 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-14",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14",
       "validated_at": null,
-      "status": "in-progress",
+      "status": "implemented",
       "cycle": null,
       "id": "FIX-e-burgos-121",
       "fix_document": "sdd/fixes/fix-e-burgos-121.md",
@@ -8545,7 +8545,28 @@
       "affected_files": [
         "libs/motion-graphics/src/three/"
       ],
-      "test_reference": "libs/motion-graphics/src/three/"
+      "test_reference": "libs/motion-graphics/src/three/",
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 420000,
+        "tokens_out": 38000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 420000,
+            "tokens_out": 38000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

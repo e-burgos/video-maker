@@ -858,8 +858,8 @@ function animatePeople(rigs, action, t, dur, change) {
     if (action === 'celebrate') {
       const up = easeOutBack(window01(t, change + 0.15 + rig.index * 0.06, 0.5));
       rig.arms.forEach((arm) => {
-        arm.shoulder.rotation.z = arm.side * lerp(0.09, 2.6, up);
-        arm.elbow.rotation.x = lerp(0, 0.4, up);
+        arm.shoulder.rotation.z = arm.side * lerp(0.09, 1.25, up);
+        arm.elbow.rotation.z = arm.side * lerp(0, 0.9, up);
       });
     }
   });
@@ -880,7 +880,7 @@ function cameraFor(shot, main, t, dur, camera, crowdCenter) {
     const base = crowdCenter || focus.clone().add(new THREE.Vector3(0, 0, 3));
     camera.position.set(lerp(base.x - 0.9, base.x - 0.6, p), lerp(2.45, 2.3, p), lerp(base.z + 2.6, base.z + 2.1, p));
   } else if (shot === 'crane-down') {
-    camera.position.set(lerp(focus.x + 0.6, focus.x + 0.15, p), lerp(focus.y + 2.6, focus.y - 0.05, p), lerp(focus.z + DISTANCE * 1.2, focus.z + DISTANCE * 0.85, p));
+    camera.position.set(lerp(focus.x - 0.6, focus.x - 0.15, p), lerp(focus.y + 1.3, focus.y + 0.2, p), lerp(focus.z + DISTANCE * 1.1, focus.z + DISTANCE * 0.85, p));
   } else if (shot === 'hero-object' && !main.device) {
     camera.position.set(lerp(focus.x + 0.5, focus.x + 0.1, p), lerp(focus.y - 0.05, focus.y - 0.12, p), lerp(focus.z + DISTANCE * 0.75, focus.z + DISTANCE * 0.5, p));
   } else if (shot === 'hero-object') {

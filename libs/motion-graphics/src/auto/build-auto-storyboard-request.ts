@@ -41,6 +41,7 @@ const WORLD3D_RULES = [
   '- Each `world3d` scene has one idea: pick the set where it happens, the object the camera looks at (first in `objects`) and its `screen` content taken from the script, and add `people` only when they tell something (waiting, checking the phone, celebrating).',
   '- Vary `shot` between consecutive scenes (dolly-in, orbit, over-shoulder, hero-object, crane-down); use hero-object for a phone or tablet the viewer has to read.',
   '- Screen texts are short and real: product names and prices only when the script gives them, menu hours written like "07 a 12 h".',
+  '- Give every `world3d` scene `minSec` so its screen has time to play: 4.5 for a chalkboard, 5.5 for a menu that changes pages, 5 for a schedule, 4.5 for the rest. Every object carries a `screen`, except a chalkboard without text.',
   '- Titles are flat and short: `title` in white and `accent` with the key words, an accent in at most three scenes.',
 ].join('\n');
 

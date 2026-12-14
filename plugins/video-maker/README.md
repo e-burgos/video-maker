@@ -31,6 +31,7 @@ Restart Claude Code if it asks, then ask for a video in plain words.
 | `video-maker` skill | entry point: finds the studio, reads the project, picks the kind of video, agrees it with you in one round, produces and reviews it |
 | `video-maker-brand` skill | derives the brand (name, spoken name, palette with measured contrast, logo with transparency, fonts, voice, music) from the repo, or reuses an existing one |
 | `video-maker-motion-brief` skill | animated videos: script, described images, storyboard review, render and visual review |
+| `video-maker-3d` skill | Video 3D: real three.js worlds (set, light, camera, objects with live screens and people) with flat titles, voice and music |
 | `video-maker-screen-capture` skill | records any web UI with Playwright (`scripts/record.mjs` + a `flow.mjs` per video) into a silent 1080p30 recording and a timed script |
 | `video-maker-raw-material` skill | your own clips, photos, voice-over, music and logo; free media with licenses and credits |
 | MCP server `video-maker` | `npx -y @e-burgos/video-maker-mcp`: projects, uploads, brands, briefs, storyboards, jobs, timeline, music and render reviews |

@@ -68,6 +68,7 @@ Detailed checklist and search patterns: `guides/reading-the-project.md`.
 | a viewer to **repeat a real flow** in the UI (tutorial, how-to, onboarding, help center) | footage (recorded tutorial) | `video-maker-screen-capture`, then the footage steps in §6 |
 | to **present or sell** the product (promo, sales pitch, explainer, launch, reel) and understanding the idea is enough | motion (animated video from a brief) | `video-maker-motion-brief` |
 | a video of a project **without a UI** (API, library, CLI, service, infrastructure) | motion | `video-maker-motion-brief` |
+| a **high-impact 3D** reel or promo where the product lives on screens in a place (a cafe menu on the TV, a store screen wall, an app on a phone on the counter) | 3d (real 3D world) | `video-maker-3d` |
 | a video from **their own clips, photos or voice-over** | footage | `video-maker-raw-material` |
 | both a promo and a tutorial of the same thing | two projects, one per mode | both, one after the other |
 
@@ -110,6 +111,8 @@ user if it does not. Then summarize the plan in three lines in their words and w
 ## 6. Produce
 
 **Motion** — follow `video-maker-motion-brief` until the storyboard is approved by the user.
+
+**3D** — follow `video-maker-3d` (it builds on the motion brief) until the storyboard is approved by the user.
 
 **Footage** (a recording or the user's material already uploaded with `upload_asset`):
 
