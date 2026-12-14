@@ -112,7 +112,7 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
     'flip-words': (el, t) => splitTitle(el, t, { type: 'words', wordsClass: 'mg-split-word' }, (self) =>
       gsap.from(self.words, { opacity: 0, rotationX: -95, y: 24, transformOrigin: '50% 100%', transformPerspective: 700, duration: dur(el, 0.7), ease: 'back.out(1.6)', stagger: splitStagger(self.words.length, 0.6, 0.1) })),
     'depth-chars': (el, t) => splitTitle(el, t, { type: 'words,chars', charsClass: 'mg-split-char' }, (self) =>
-      gsap.from(self.chars, { opacity: 0, z: 520, rotationY: -40, transformPerspective: 900, duration: dur(el, 0.65), ease: 'expo.out', stagger: splitStagger(self.chars.length, 0.6, 0.03) })),
+      gsap.from(self.chars, { opacity: 0, z: 180, rotationY: -28, transformPerspective: 900, duration: dur(el, 0.5), ease: 'power3.out', stagger: splitStagger(self.chars.length, 0.45, 0.025) })),
     scramble: (el, t) => splitTitle(el, t, { type: 'words,chars', charsClass: 'mg-split-char' }, (self) =>
       scrambleChars(self.chars, dur(el, Math.min(1.2, 0.35 + 0.03 * self.chars.length)))),
     rise: (el, t) => tl.fromTo(el, deep({ opacity: 0, y: 46 }, { rotationX: -32, z: -140, transformOrigin: '50% 100%' }), settled({ opacity: 1, y: 0, duration: dur(el, 0.6), ease: 'power3.out' }, { rotationX: 0, z: 0, duration: dur(el, 0.75) }), t),
