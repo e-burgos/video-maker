@@ -401,6 +401,22 @@
               "type": "string",
               "pattern": "^(UC[A-Za-z0-9_-]{22}|@[A-Za-z0-9._-]{3,30})$",
               "description": "YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…)"
+            },
+            "descriptionFooter": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Text appended once to every YouTube description of the brand (signature, landing links)"
+            },
+            "tags": {
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "description": "Tags added first to every YouTube draft of the brand"
             }
           },
           "required": [

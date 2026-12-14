@@ -34,6 +34,8 @@ const BrandPublishSchema = z.strictObject({
         .trim()
         .regex(YOUTUBE_CHANNEL_REFERENCE)
         .describe('YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…)'),
+      descriptionFooter: Text.max(1000).describe('Text appended once to every YouTube description of the brand (signature, landing links)').optional(),
+      tags: z.array(Text.max(40)).max(10).describe('Tags added first to every YouTube draft of the brand').optional(),
     })
     .optional(),
 });

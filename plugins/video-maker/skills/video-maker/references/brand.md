@@ -69,3 +69,5 @@ Machine-readable schema: `schemas/brand.schema.json`.
 | `publish` | object | no |  |  |  | Where the brand videos are published |
 | `publish.youtube` | object | no |  |  |  |  |
 | `publish.youtube.channel` | string | yes |  |  |  | YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…) |
+| `publish.youtube.descriptionFooter` | string (maxLength 1000) | no |  |  |  | Text appended once to every YouTube description of the brand (signature, landing links) |
+| `publish.youtube.tags` | string (maxLength 40)[] (maxItems 10) | no |  |  |  | Tags added first to every YouTube draft of the brand |

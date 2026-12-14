@@ -142,6 +142,16 @@ describe('draftYoutubeMetadata', () => {
 describe('finalizeDraft', () => {
   const base = { title: 'Titulo', description: 'Un parrafo.', tags: ['a'] };
 
+  it('appends the brand footer once and puts the brand tags first', () => {
+    const brand = { ...BRAND, youtubeFooter: 'by IA Gestión · https://iagestion.example', youtubeTags: ['ia gestion', 'a'] } as unknown as ProjectBrandContext;
+    const draft = finalizeDraft(base, input({ brand, credits: 'Music: Tema (CC BY)' }));
+
+    expect(draft.description.match(/by IA Gestión/gu)).toHaveLength(1);
+    expect(draft.description.indexOf('by IA Gestión')).toBeLessThan(draft.description.indexOf('Music: Tema'));
+    expect(draft.tags[0]).toBe('ia gestion');
+    expect(draft.tags.filter((tag) => tag === 'a')).toHaveLength(1);
+  });
+
   it('caps the title at 100 characters', () => {
     const draft = finalizeDraft({ ...base, title: 'x'.repeat(150) }, input());
 

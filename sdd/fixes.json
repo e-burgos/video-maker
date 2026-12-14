@@ -7736,6 +7736,56 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-105",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-105.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "title": "Firma y tags de YouTube desde la marca",
+      "estimation_hours": 0.5,
+      "description": "publish.youtube de la marca suma descriptionFooter (se agrega una vez a cada descripción, antes de los créditos de música) y tags (van primero en cada borrador, sin duplicados).",
+      "justification": "Pedido de IA Gestión (2026-12-14): cada línea necesita su firma («by IA Gestión»), los links a su landing y tags fijos sin reescribirlos en cada publicación.",
+      "related_modules": [
+        "render-api",
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/brand/brand-manifest.ts",
+        "apps/render-api/src/brands/project-brand-context.ts",
+        "apps/render-api/src/youtube/draft-youtube-metadata.ts",
+        "apps/render-api/src/youtube/draft-youtube-metadata.spec.ts",
+        "plugins/video-maker/skills/video-maker/references"
+      ],
+      "test_reference": "apps/render-api/src/youtube/draft-youtube-metadata.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 30000,
+        "tokens_out": 4000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 30000,
+            "tokens_out": 4000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }
