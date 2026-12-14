@@ -1,6 +1,8 @@
 import type { AnimationName } from '../storyboard/motion-storyboard.schema';
 import { animAttrs, esc } from './scene-html';
 import type { Anim } from './scene-html';
+import { campaignPublish, groupChat, screenMonitor, screenWall, storeMap } from './store-network-animations';
+import type { AnimationItem } from './store-network-animations';
 
 const START_WITHOUT_CUE = 0.5;
 
@@ -70,6 +72,7 @@ export interface AnimationLabels {
 
 export interface AnimationOptions {
   readonly labels?: AnimationLabels | undefined;
+  readonly items?: readonly AnimationItem[] | undefined;
   readonly motifUrl?: string | undefined;
 }
 
@@ -145,17 +148,28 @@ const RENDERERS: Record<AnimationName, (at: Timing, options: AnimationOptions) =
   'old-screen': oldScreen,
   'hdmi-plug': hdmiPlug,
   'ai-design': aiDesign,
+  'screen-wall': screenWall,
+  'group-chat': groupChat,
+  'campaign-publish': campaignPublish,
+  'screen-monitor': screenMonitor,
+  'store-map': storeMap,
 };
 
 const SCREEN_ANIMATIONS: ReadonlySet<AnimationName> = new Set<AnimationName>(['old-screen', 'hdmi-plug', 'ai-design']);
 
 const MOCKUP_ANIMATIONS: ReadonlySet<AnimationName> = new Set<AnimationName>(['domain', 'publish']);
 
+const PANEL_ANIMATIONS: ReadonlySet<AnimationName> = new Set<AnimationName>(['screen-wall', 'group-chat', 'campaign-publish', 'screen-monitor', 'store-map']);
+
 export function isMockupAnimation(name: AnimationName): boolean {
   return MOCKUP_ANIMATIONS.has(name);
 }
 
+export function isPanelAnimation(name: AnimationName): boolean {
+  return PANEL_ANIMATIONS.has(name);
+}
+
 export function animationVisual(name: AnimationName, cue: string | undefined, options: AnimationOptions = {}): string {
-  const entrance = SCREEN_ANIMATIONS.has(name) || !cue ? { anim: 'pop', at: 0.2 } : { anim: 'pop', cue };
+  const entrance = PANEL_ANIMATIONS.has(name) ? { anim: 'fade', at: 0 } : SCREEN_ANIMATIONS.has(name) || !cue ? { anim: 'pop', at: 0.2 } : { anim: 'pop', cue };
   return `<div class="mg-anim ${name}"${animAttrs(entrance)}>${RENDERERS[name](timingFrom(cue), options)}</div>`;
 }

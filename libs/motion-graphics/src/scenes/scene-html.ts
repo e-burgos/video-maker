@@ -1,6 +1,6 @@
 import { brandIsotipo } from '../brand/brand-manifest';
 import type { BrandManifest } from '../brand/brand-manifest';
-import { animationVisual, isMockupAnimation } from './animations';
+import { animationVisual, isMockupAnimation, isPanelAnimation } from './animations';
 import { screenHomography } from './screen-perspective';
 import { MotionStudioError } from '../errors/motion-studio-error';
 import type { AccentColor, IconName, MotionChip, MotionScreen, MotionVisual } from '../storyboard/motion-storyboard.schema';
@@ -57,7 +57,7 @@ export function accentClass(color: AccentColor | undefined): string {
 
 export function headline(title: string, accent: string | undefined, size: '' | 'lg' | 'xl' = '', a: Anim | null = { anim: 'rise' }, color?: AccentColor): string {
   const accentHtml = accent ? ` <span class="${accentClass(color)}">${esc(keepHyphenatedWordsTogether(accent))}</span>` : '';
-  return `<h2 class="mg-h ${size}"${animAttrs(a)}>${esc(keepHyphenatedWordsTogether(title))}${accentHtml}</h2>`;
+  return `<h2 class="mg-h ${size}"${animAttrs(a)}><span class="mg-h-title">${esc(keepHyphenatedWordsTogether(title))}</span>${accentHtml}</h2>`;
 }
 
 export function chip(c: MotionChip, size: '' | 'lg' = '', fallback: Anim = { anim: 'rise' }): string {
@@ -226,7 +226,7 @@ export function visual(v: MotionVisual, ctx: SceneContext): string {
     case 'devices':
       return devicesVisual(v.images, v.scroll === true, ctx);
     case 'animation':
-      return `<div class="mg-anim-fit${isMockupAnimation(v.name) ? ' mockup' : ''}">${animationVisual(v.name, v.cue, { labels: v.labels, motifUrl: v.motif ? ctx.imageUrl(v.motif) : undefined })}</div>`;
+      return `<div class="mg-anim-fit${isMockupAnimation(v.name) ? ' mockup' : ''}${isPanelAnimation(v.name) ? ' panel' : ''}">${animationVisual(v.name, v.cue, { labels: v.labels, items: v.items, motifUrl: v.motif ? ctx.imageUrl(v.motif) : undefined })}</div>`;
     case 'object3d':
       return object3dVisual(v, ctx);
     case 'icon':

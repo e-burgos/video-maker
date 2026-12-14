@@ -40,7 +40,8 @@ export const ICON_NAMES = [
 export const ACCENT_COLORS = ['brand', 'highlight'] as const;
 export type AccentColor = (typeof ACCENT_COLORS)[number];
 
-export const ANIMATION_NAMES = ['delivery', 'payment', 'orders', 'secure-cloud', 'domain', 'publish', 'old-screen', 'hdmi-plug', 'ai-design'] as const;
+export const ANIMATION_NAMES = ['delivery', 'payment', 'orders', 'secure-cloud', 'domain', 'publish', 'old-screen', 'hdmi-plug', 'ai-design', 'screen-wall', 'group-chat', 'campaign-publish', 'screen-monitor', 'store-map'] as const;
+export const ANIMATION_ITEM_TONES = ['red', 'dark', 'green', 'paper', 'purple', 'blue', 'gold', 'stripes', 'brown'] as const;
 
 const Text = z.string().trim().min(1);
 const Cue = Text.describe('Prefix of a word spoken in this scene voice line; the element appears when the voice says it');
@@ -98,12 +99,20 @@ const AnimationLabels = z
     prompt: Text.optional(),
     sticker: Text.optional(),
   })
-  .describe('Texts of old-screen, hdmi-plug and ai-design: kicker, headline and detail of the promo shown on the screen, offText of the switched-off screen (old-screen), prompt typed to the AI and sticker (ai-design). Omitted texts keep the default ice-cream promo, so set them for any other business');
+  .describe('Texts of the screen-wall to store-map animations: group-chat headline is the group name and sticker the counter (×29); campaign-publish kicker is the panel title, headline and detail the promo card, prompt the publish button and sticker the text after the click; screen-monitor headline is the list title, kicker the thumbnail text, sticker the status badge and detail the closing pill; store-map headline is the final badge. Texts of old-screen, hdmi-plug and ai-design: kicker, headline and detail of the promo shown on the screen, offText of the switched-off screen (old-screen), prompt typed to the AI and sticker (ai-design). Omitted texts keep the default ice-cream promo, so set them for any other business');
+const AnimationItem = z
+  .strictObject({
+    text: Text,
+    detail: Text.optional(),
+    tone: z.enum(ANIMATION_ITEM_TONES).describe('screen-wall only: look of the screen tile (dark is a switched-off screen, stripes a screen without signal, paper a hand-made sign)').optional(),
+  })
+  .describe('One element of the animation: a screen tile (screen-wall), a chat message (group-chat: with detail it is a message received from that author, without detail a message sent by the brand), a store chip (campaign-publish) or a monitored store with what it is playing (screen-monitor)');
 const VisualAnimation = z.strictObject({
   kind: z.literal('animation'),
-  name: z.enum(ANIMATION_NAMES).describe('Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published), old-screen (an unused dusty tv or monitor that powers on showing a promo), hdmi-plug (the back of a screen in perspective with the HDMI port marked in red, the player plugs in and the screen turns around switched on), ai-design (a prompt typed to the AI and a screen in perspective where a full promo design paints itself layer by layer)'),
+  name: z.enum(ANIMATION_NAMES).describe('Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published), old-screen (an unused dusty tv or monitor that powers on showing a promo), hdmi-plug (the back of a screen in perspective with the HDMI port marked in red, the player plugs in and the screen turns around switched on), ai-design (a prompt typed to the AI and a screen in perspective where a full promo design paints itself layer by layer), screen-wall (a flat 3x3 wall of store screens, each one showing something different and wrong), group-chat (a flat phone with a group chat where the same question repeats and a red counter climbs), campaign-publish (a flat laptop with the campaign panel: the promo card, the store chips and a cursor that clicks the publish button), screen-monitor (a flat list of stores with what each screen plays and a check per store) or store-map (a flat city map whose store pins turn green one by one and a final badge)'),
   cue: Cue.optional(),
   labels: AnimationLabels.optional(),
+  items: z.array(AnimationItem).min(1).max(9).describe('Elements of screen-wall (up to 9 tiles), group-chat (messages in order), campaign-publish (store chips) and screen-monitor (store rows)').optional(),
   motif: ImageRef.describe('ai-design only: image painted on the design instead of the default ice cream (product photo, logo with transparency)').optional(),
 });
 export const OBJECT3D_SHAPES = ['card', 'box', 'phone', 'screen', 'coin'] as const;
@@ -227,8 +236,9 @@ export const SceneExitSchema = z.enum(SCENE_EXITS);
 export const FLAT_TITLE_STYLES = ['split-chars', 'split-words', 'split-lines', 'mask-up', 'scramble'] as const;
 export const TITLE_STYLES = [...FLAT_TITLE_STYLES, 'flip-words', 'depth-chars'] as const;
 export const SCENE_CAMERAS = ['orbit', 'dolly', 'still'] as const;
+export const SCHEMA_TITLE_STYLES = [...TITLE_STYLES, 'banner'] as const;
 export const SceneCameraSchema = z.enum(SCENE_CAMERAS);
-export const TitleStyleSchema = z.enum(TITLE_STYLES);
+export const TitleStyleSchema = z.enum(SCHEMA_TITLE_STYLES);
 
 const sceneBase = {
   id: z.string().regex(/^[a-z][a-z0-9-]*$/u, 'kebab-case id'),
@@ -239,7 +249,7 @@ const sceneBase = {
   anchor: z.union([z.literal('drop'), z.number().nonnegative()]).optional(),
   direction: VoiceDirectionSchema.describe('How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default').optional(),
   camera: SceneCameraSchema.describe('3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it').optional(),
-  titleStyle: TitleStyleSchema.describe('How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes').optional(),
+  titleStyle: TitleStyleSchema.describe('How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) letters flying in from the depth (depth-chars) or flat plates that wipe in, the title on a highlight plate and the accent on a white plate below (banner, never picked on its own). Omit it and the studio rotates it, never repeating the two previous scenes').optional(),
   exit: SceneExitSchema.describe('How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out').optional(),
 };
 
@@ -309,3 +319,4 @@ export type MotionStoryboard = z.infer<typeof MotionStoryboardSchema>;
 export type SceneOf<K extends MotionSceneKind> = Extract<MotionStoryboardScene, { kind: K }>;
 export type IconName = (typeof ICON_NAMES)[number];
 export type AnimationName = (typeof ANIMATION_NAMES)[number];
+export type AnimationItemTone = (typeof ANIMATION_ITEM_TONES)[number];

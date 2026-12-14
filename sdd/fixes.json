@@ -7979,6 +7979,56 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-110",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-110.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 3,
+      "title": "Escenas planas de red de locales y título en franja para los reels de cadenas",
+      "description": "El motor no sabía animar el Reel 2 de Display Ads (cadenas y franquicias) de la prueba de concepto: muro de pantallas desactualizadas, chat de grupo con contador, panel de campaña en notebook con clic, monitoreo de pantallas con tildes y mapa de locales que se ponen en verde. Se suman como animaciones planas (screen-wall, group-chat, campaign-publish, screen-monitor, store-map) con textos y elementos por storyboard (labels e items), y el estilo de título banner: el título sobre una franja de resaltado y el acento sobre una franja blanca.",
+      "justification": "Pedido del dev (2026-12-14): el Reel 2 tiene que parecerse a la prueba de concepto del artefacto Q1 2027 y no abusar del 3D; la skill reels-display-ads indica sumar al motor lo que no sabe animar.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/storyboard/motion-storyboard.schema.ts",
+        "libs/motion-graphics/src/scenes/scene-html.ts",
+        "libs/motion-graphics/src/scenes/animations.ts",
+        "libs/motion-graphics/src/scenes/store-network-animations.ts",
+        "libs/motion-graphics/assets/runtime/motion-runtime.js",
+        "libs/motion-graphics/assets/runtime/scenes.css"
+      ],
+      "test_reference": "libs/motion-graphics/src/scenes/animations.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 180000,
+        "tokens_out": 20000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 180000,
+            "tokens_out": 20000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

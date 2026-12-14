@@ -111,3 +111,42 @@ describe('accent color per element', () => {
     expect(headline('Tu pantalla', 'trabaja sola')).toContain('<span class="mg-grad">');
   });
 });
+
+describe('store network animations', () => {
+  it('fills the screen wall with the given tiles and their tones', () => {
+    const html = animationVisual('screen-wall', undefined, { items: [{ text: '-20%', detail: 'promo vencida', tone: 'red' }, { text: '', tone: 'dark' }] });
+    expect(html.match(/class="tile /gu)).toHaveLength(2);
+    expect(html).toContain('class="tile tone-red"');
+    expect(html).toContain('<small>promo vencida</small>');
+  });
+
+  it('sends the brand question, receives the stores answers and counts up to the sticker', () => {
+    const html = animationVisual('group-chat', undefined, { labels: { headline: 'Franquiciados (30)', sticker: '×29' }, items: [{ text: '¿Ya cambiaste el cartel?' }, { text: 'Acá sigue Navidad', detail: 'Local 7' }] });
+    expect(html).toContain('class="msg out"');
+    expect(html).toContain('class="msg in"');
+    expect(html).toContain('data-from="2" data-to="29" data-prefix="×"');
+  });
+
+  it('clicks publish with the cursor and then lights the store chips', () => {
+    const html = animationVisual('campaign-publish', undefined, { labels: { prompt: 'Publicar en 30 locales' }, items: [{ text: 'Centro' }, { text: 'Palermo' }] });
+    expect(html).toContain('data-anim="aim"');
+    expect(html).toContain('Publicar en 30 locales');
+    expect(html.match(/data-anim="select"/gu)).toHaveLength(2);
+  });
+
+  it('checks every monitored store and turns every map pin green before the badge', () => {
+    expect(animationVisual('screen-monitor', undefined).match(/class="check"/gu)).toHaveLength(6);
+    const map = animationVisual('store-map', undefined, { labels: { headline: '30/30 locales' } });
+    expect(map.match(/class="pin on"/gu)).toHaveLength(30);
+    expect(map).toContain('30/30 locales');
+  });
+
+  it('lets the panel animations fill the visual instead of scaling', () => {
+    expect(visual({ kind: 'animation', name: 'store-map' }, ctx)).toContain('class="mg-anim-fit panel"');
+  });
+
+  it('accepts items and the banner title style in the storyboard schema', () => {
+    expect(VisualSchema.safeParse({ kind: 'animation', name: 'screen-wall', items: [{ text: 'OFERTA', tone: 'paper' }] }).success).toBe(true);
+    expect(VisualSchema.safeParse({ kind: 'animation', name: 'screen-wall', items: [{ text: 'OFERTA', tone: 'neon' }] }).success).toBe(false);
+  });
+});

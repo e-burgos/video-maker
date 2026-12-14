@@ -48,7 +48,7 @@ describe('promo', () => {
 
 describe('headline', () => {
   it('keeps hyphenated words on one line', () => {
-    expect(headline('Configurá el Wi-Fi', 'desde el celular-app')).toBe('<h2 class="mg-h " data-anim="rise">Configurá el Wi\u2011Fi <span class="mg-grad">desde el celular\u2011app</span></h2>');
+    expect(headline('Configurá el Wi-Fi', 'desde el celular-app')).toBe('<h2 class="mg-h " data-anim="rise"><span class="mg-h-title">Configurá el Wi\u2011Fi</span> <span class="mg-grad">desde el celular\u2011app</span></h2>');
   });
 });
 
@@ -71,8 +71,8 @@ describe('renderScene', () => {
   });
 
   it('brand reveal and cta fall back to the brand tagline and url', () => {
-    expect(html('reveal')).toContain('Todo bajo control. <span class="mg-grad">Con IA.</span>');
-    expect(html('reveal-own')).toContain('Otra frase <span class="mg-grad">propia</span>');
+    expect(html('reveal')).toContain('<span class="mg-h-title">Todo bajo control.</span> <span class="mg-grad">Con IA.</span>');
+    expect(html('reveal-own')).toContain('<span class="mg-h-title">Otra frase</span> <span class="mg-grad">propia</span>');
     expect(html('cta')).toContain('acme.test');
     expect(html('cta')).toContain('data-anim="glow" data-cue="cotización"');
     expect(html('cta-own')).toContain('otro.test');

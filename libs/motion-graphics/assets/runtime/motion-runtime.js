@@ -185,9 +185,16 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
     count: (el, t) => {
       const from = Number(el.dataset.from || 0);
       const to = Number(el.dataset.to || 0);
+      const prefix = el.dataset.prefix || '';
       const state = { n: from };
-      el.textContent = String(from);
-      tl.to(state, { n: to, duration: dur(el, 1.3), ease: 'power2.out', onUpdate: () => { el.textContent = String(Math.round(state.n)); } }, t);
+      el.textContent = prefix + String(from);
+      tl.to(state, { n: to, duration: dur(el, 1.3), ease: 'power2.out', onUpdate: () => { el.textContent = prefix + String(Math.round(state.n)); } }, t);
+    },
+    aim: (el, t) => tl.fromTo(el, { opacity: 0, x: 260, y: 220 }, { opacity: 1, x: 0, y: 0, duration: dur(el, 0.8), ease: 'power2.inOut' }, t),
+    banner: (el, t) => {
+      const plates = Array.from(el.querySelectorAll('.mg-h-title, .mg-grad'));
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t);
+      plates.forEach((plate, i) => tl.fromTo(plate, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: dur(el, 0.45), ease: 'power3.out' }, t + i * 0.22));
     },
     'ui-mark': () => undefined,
     'ui-click': (el, t) => {
