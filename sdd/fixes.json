@@ -7560,6 +7560,54 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-104",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-104.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "title": "Revisión de reels y scripts de capturas en la skill genérica del plugin",
+      "estimation_hours": 0.5,
+      "description": "La skill video-maker-motion-brief suma references/reel-review.md (material desde grabaciones, elección de escenas, reglas de cues y zoom, checklist por escena) y los scripts contact-sheet.sh y redact-zone.sh, sacados de la skill de reels de Display Ads sin las reglas de marca.",
+      "justification": "Pedido de Display Ads (2026-12-14): esas reglas y scripts sirven a cualquier marca (IA Gestión los necesita para sus reels) y vivían en una skill privada de Display Ads.",
+      "related_modules": [
+        "plugin"
+      ],
+      "affected_files": [
+        "plugins/video-maker/skills/video-maker-motion-brief/SKILL.md",
+        "plugins/video-maker/skills/video-maker-motion-brief/references/reel-review.md",
+        "plugins/video-maker/skills/video-maker-motion-brief/scripts/contact-sheet.sh",
+        "plugins/video-maker/skills/video-maker-motion-brief/scripts/redact-zone.sh"
+      ],
+      "test_reference": "manual: scripts/contact-sheet.sh sin argumentos imprime el uso y sale 2",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 25000,
+        "tokens_out": 5000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 25000,
+            "tokens_out": 5000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "custom"
+          }
+        ]
+      }
     }
   ]
 }

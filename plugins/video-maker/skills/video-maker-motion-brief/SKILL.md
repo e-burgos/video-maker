@@ -149,7 +149,10 @@ Code on screen: one short line per scene, taken literally from the README or doc
    `sceneFrames` with `view_images` and send `record_visual_review` (per scene: what it shows, matches
    the voice, legible, could be another product, verdict, note). Any scene marked fix → change the
    storyboard and render again.
-4. Deliver as the entry skill says (§8 there): duration, format, what it says, review result, credits
+4. Reels built from real product screens: follow `references/reel-review.md` (frames from recordings with
+   `scripts/contact-sheet.sh`, redaction with `scripts/redact-zone.sh`, scene choice, cue rules and the
+   per-scene checklist).
+5. Deliver as the entry skill says (§8 there): duration, format, what it says, review result, credits
    (music credits must go in the publication's description), and that the user publishes from the studio.
 
 ## Errors you may see
