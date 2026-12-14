@@ -67,7 +67,7 @@ export const EXTERNAL_ONLY_TOOLS: Readonly<Record<ExternalOnlyToolName, External
   },
   create_project: {
     description:
-      'Create a new video project. `slug` is kebab-case and unique; `mode` is footage (montage of recordings, default) or motion (animated video made from a brief and storyboard); `brand` is a brand id from list_brands. `folder` and `category` say where the video lives in the studio and are required: call list_folders first and reuse an existing folder and category; a new one is created only when none fits (ask the user before inventing one). Fails when the slug exists.',
+      'Create a new video project. `slug` is kebab-case and unique; `mode` is footage (montage of recordings, default) motion (animated video made from a brief and storyboard) or 3d (real 3D video made with three.js: set, light, camera, objects and people; same brief and storyboard flow as motion); `brand` is a brand id from list_brands. `folder` and `category` say where the video lives in the studio and are required: call list_folders first and reuse an existing folder and category; a new one is created only when none fits (ask the user before inventing one). Fails when the slug exists.',
     input: z.strictObject({
       slug: ProjectSlugSchema,
       mode: ProjectModeSchema.optional(),

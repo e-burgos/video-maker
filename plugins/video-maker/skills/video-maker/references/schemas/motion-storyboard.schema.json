@@ -7883,6 +7883,518 @@
               "props"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "chapter": {
+                "type": "string",
+                "minLength": 1
+              },
+              "vo": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exact voice-over line for this scene, spoken in the target language"
+              },
+              "minBars": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 16
+              },
+              "minSec": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 60,
+                "description": "Minimum scene length in seconds, kept with or without beat sync and never cutting the voice; use it for scenes that carry several visual steps"
+              },
+              "anchor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "drop"
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                ]
+              },
+              "direction": {
+                "type": "object",
+                "properties": {
+                  "intent": {
+                    "description": "Free-text delivery intent, e.g. \"reassuring, closing the idea\".",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "pace": {
+                    "description": "slow stretches the line 12%, fast shortens it 8%; normal leaves the voice pace untouched.",
+                    "type": "string",
+                    "enum": [
+                      "slow",
+                      "normal",
+                      "fast"
+                    ]
+                  },
+                  "energy": {
+                    "description": "calm lowers the prosody variation of the voice, lively raises it; neutral leaves the model defaults.",
+                    "type": "string",
+                    "enum": [
+                      "calm",
+                      "neutral",
+                      "lively"
+                    ]
+                  },
+                  "pauseAfterMs": {
+                    "description": "Silence appended after the line.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "emphasis": {
+                    "description": "Words to stress; recorded for engines that support it, ignored by Piper.",
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
+              "titleStyle": {
+                "type": "string",
+                "enum": [
+                  "split-chars",
+                  "split-words",
+                  "split-lines",
+                  "mask-up",
+                  "scramble",
+                  "flip-words",
+                  "depth-chars",
+                  "banner"
+                ],
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) letters flying in from the depth (depth-chars) or flat plates that wipe in, the title on a highlight plate and the accent on a white plate below (banner, never picked on its own). Omit it and the studio rotates it, never repeating the two previous scenes"
+              },
+              "exit": {
+                "type": "string",
+                "enum": [
+                  "blur-up",
+                  "slide-left",
+                  "scale-down",
+                  "wipe",
+                  "iris",
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble",
+                  "whip",
+                  "zoom-through"
+                ],
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards, whip throws it to the left with motion blur and the next scene comes in from the right the same way, zoom-through flies into the camera and the next scene grows out of the blur. Omit it and the studio rotates exits on its own; the last scene always fades out"
+              },
+              "kind": {
+                "type": "string",
+                "const": "world3d"
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "accent": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "enum": [
+                      "brand",
+                      "highlight"
+                    ],
+                    "description": "Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand"
+                  },
+                  "set": {
+                    "type": "string",
+                    "enum": [
+                      "cafe",
+                      "store",
+                      "office",
+                      "studio"
+                    ],
+                    "description": "Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object)"
+                  },
+                  "shot": {
+                    "type": "string",
+                    "enum": [
+                      "dolly-in",
+                      "orbit",
+                      "over-shoulder",
+                      "hero-object",
+                      "crane-down"
+                    ],
+                    "description": "Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object)"
+                  },
+                  "objects": {
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "tv",
+                            "phone",
+                            "laptop",
+                            "tablet",
+                            "chalkboard",
+                            "screen-wall"
+                          ],
+                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together)"
+                        },
+                        "screen": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "menu"
+                                },
+                                "pages": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Header of the page, for example Desayuno"
+                                      },
+                                      "hours": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Hours shown on the header, written like \"07 a 12 h\"; the first two numbers drive the clock"
+                                      },
+                                      "tone": {
+                                        "type": "string",
+                                        "enum": [
+                                          "gold",
+                                          "brown",
+                                          "purple",
+                                          "green",
+                                          "blue",
+                                          "red",
+                                          "brand"
+                                        ]
+                                      },
+                                      "rows": {
+                                        "minItems": 1,
+                                        "maxItems": 4,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "text": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            },
+                                            "detail": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            }
+                                          },
+                                          "required": [
+                                            "text"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        "description": "Product and price lines"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "rows"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Pages shown in order; each next page slides in when the clock reaches its start hour"
+                                },
+                                "clock": {
+                                  "type": "boolean",
+                                  "description": "Show the clock chip that ticks to the start hour of each page. Default true when there are several pages"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "pages"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "schedule"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "subtitle": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "blocks": {
+                                  "minItems": 1,
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "hours": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Written like \"07 a 12 h\""
+                                      },
+                                      "tone": {
+                                        "type": "string",
+                                        "enum": [
+                                          "gold",
+                                          "brown",
+                                          "purple",
+                                          "green",
+                                          "blue",
+                                          "red",
+                                          "brand"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "hours"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "toggle": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Label of the switch that turns on at the end, for example Repetir todos los días"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "blocks"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "promo"
+                                },
+                                "headline": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "detail": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "badge": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Small badge on the corner, for example Promo IA"
+                                },
+                                "tone": {
+                                  "type": "string",
+                                  "enum": [
+                                    "gold",
+                                    "brown",
+                                    "purple",
+                                    "green",
+                                    "blue",
+                                    "red",
+                                    "brand"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "headline"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "list"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "items": {
+                                  "minItems": 1,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "status": {
+                                        "type": "string",
+                                        "enum": [
+                                          "ok",
+                                          "off",
+                                          "pending"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "title",
+                                "items"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "chalk"
+                                },
+                                "rows": {
+                                  "minItems": 1,
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "erase": {
+                                  "type": "boolean",
+                                  "description": "An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "rows"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ],
+                          "description": "What its screen shows; a chalkboard only takes chalk"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "The first object is the main one the camera looks at"
+                  },
+                  "people": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "wait",
+                          "look-phone",
+                          "turn",
+                          "celebrate"
+                        ],
+                        "description": "wait (they stand looking at the main object, breathing and swaying), look-phone (one of them checks the phone until the screen changes), turn (one turns the head as if asking), celebrate (they raise their arms when the screen changes)"
+                      }
+                    },
+                    "required": [
+                      "count",
+                      "action"
+                    ],
+                    "additionalProperties": false,
+                    "description": "People in the set; omit for a scene with no people"
+                  }
+                },
+                "required": [
+                  "title",
+                  "set",
+                  "shot",
+                  "objects"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "vo",
+              "kind",
+              "props"
+            ],
+            "additionalProperties": false
           }
         ]
       }

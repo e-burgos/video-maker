@@ -2,7 +2,7 @@ import { hasMaterialWarnings } from '@video-maker/timeline-core';
 import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
-import { projectModeOf } from '../api/project-mode';
+import { projectModeOf, usesStoryboardPipeline } from '../api/project-mode';
 import { recommendedConceptToApprove } from '../api/proposal-approval';
 import { useRenderApi } from '../api/render-api-context';
 import { primaryAssetRole } from '../api/workspace-panel';
@@ -32,7 +32,7 @@ export function ProjectWorkspacePage() {
   const isWide = useIsWideViewport();
   const [activeTab, setActiveTab] = useAutoSwitchingTab(producer.jobs.data);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const isMotion = project.data !== null && projectModeOf(project.data) === 'motion';
+  const isMotion = project.data !== null && usesStoryboardPipeline(projectModeOf(project.data));
 
   const proposal = producer.proposal.data?.proposal ?? null;
   const conceptToApprove = recommendedConceptToApprove(proposal);

@@ -2,6 +2,7 @@ import { VoiceDirectionSchema } from '@video-maker/timeline-core';
 import { z } from 'zod';
 
 import { ImageBoxListSchema } from './image-box';
+import { world3dFields } from './world3d.schema';
 
 export const ICON_NAMES = [
   'alert',
@@ -137,6 +138,7 @@ const HookProps = z.strictObject({
 });
 const ProblemProps = z.strictObject({ kicker: Text.optional(), items: z.array(z.strictObject({ icon: Icon, label: Text, cue: Cue.optional() })).min(2).max(4), strike: z.boolean() });
 const BrandRevealProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), accentColor: AccentColor.optional(), chips: z.array(Text).max(3).optional() });
+const World3dProps = z.strictObject({ ...Headline, ...world3dFields });
 const FeatureProps = z.strictObject({ ...Headline, kicker: Text.optional(), text: Text.optional(), bullets: z.array(Chip).max(5), visual: VisualSchema.optional() });
 const RemoteUpdateProps = z.strictObject({
   ...Headline,
@@ -275,6 +277,7 @@ export const MotionSceneSchema = z.discriminatedUnion('kind', [
   scene('ui-walkthrough', UiWalkthroughProps),
   scene('do-dont', DoDontProps),
   scene('cta', CtaProps),
+  scene('world3d', World3dProps),
 ]);
 
 export const SCENE_KINDS = MotionSceneSchema.options.map((option) => option.shape.kind.value);

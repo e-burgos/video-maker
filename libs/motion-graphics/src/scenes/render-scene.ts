@@ -3,6 +3,7 @@ import type { MotionStoryboardScene, SceneOf } from '../storyboard/motion-storyb
 import { animAttrs, chip, esc, headline, icon, promo, screenStates, toneClass, visual } from './scene-html';
 import type { SceneContext } from './scene-html';
 import { uiWalkthrough } from './ui-walkthrough-html';
+import { world3dScene } from './world3d-html';
 
 type Renderer<K extends MotionStoryboardScene['kind']> = (scene: SceneOf<K>, ctx: SceneContext) => string;
 
@@ -205,6 +206,7 @@ const RENDERERS: { [K in MotionStoryboardScene['kind']]: Renderer<K> } = {
   'ui-walkthrough': uiWalkthroughScene,
   'do-dont': doDont,
   cta,
+  world3d: world3dScene,
 };
 
 export function renderScene(scene: MotionStoryboardScene, ctx: SceneContext): string {

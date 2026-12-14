@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-import { projectModeOf } from '../../api/project-mode';
+import { projectModeOf, usesStoryboardPipeline } from '../../api/project-mode';
 import { useRenderApi } from '../../api/render-api-context';
 import { ASSET_ROLES } from '../../api/render-api-types';
 import type { AssetRole, ProjectDetail } from '../../api/render-api-types';
@@ -18,7 +18,7 @@ export type VideoStepFacts = {
 const NO_STATUSES: VideoStepStatuses = {};
 
 function primaryRoleOf(project: ProjectDetail): AssetRole {
-  return projectModeOf(project) === 'motion' ? 'image' : 'aroll';
+  return usesStoryboardPipeline(projectModeOf(project)) ? 'image' : 'aroll';
 }
 
 function materialStatus(project: ProjectDetail): StepStatus {

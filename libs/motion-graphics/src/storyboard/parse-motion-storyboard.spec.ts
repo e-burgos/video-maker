@@ -62,7 +62,7 @@ describe('parseMotionStoryboard', () => {
 
   it('exposes a json schema with the whole scene catalog for the AI', () => {
     const schema = JSON.stringify(motionStoryboardJsonSchema());
-    expect(SCENE_KINDS).toHaveLength(17);
+    expect(SCENE_KINDS).toHaveLength(18);
     for (const kind of SCENE_KINDS) expect(schema).toContain(`"${kind}"`);
   });
 

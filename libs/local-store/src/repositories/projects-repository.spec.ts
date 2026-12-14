@@ -45,6 +45,13 @@ describe('createProjectsRepository', () => {
     expect(record.importedAt).toBe('2026-01-01T00:00:00.000Z');
   });
 
+  it('inserts a 3d project and returns its mode', () => {
+    const repository = createProjectsRepository(db);
+    repository.insert('world-one', null, '3d');
+
+    expect(repository.get('world-one')?.mode).toBe('3d');
+  });
+
   it('inserts a motion project and returns its mode from get and list', () => {
     const repository = createProjectsRepository(db);
     repository.insert('footage-one');

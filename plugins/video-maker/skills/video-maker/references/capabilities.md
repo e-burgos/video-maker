@@ -8,7 +8,8 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
 {
   "projectModes": [
     "footage",
-    "motion"
+    "motion",
+    "3d"
   ],
   "assetRoles": [
     "aroll",
@@ -93,7 +94,8 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "connections",
       "ui-walkthrough",
       "do-dont",
-      "cta"
+      "cta",
+      "world3d"
     ],
     "sceneExits": [
       "blur-up",

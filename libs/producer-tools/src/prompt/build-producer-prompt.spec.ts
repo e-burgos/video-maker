@@ -340,6 +340,15 @@ describe('buildProducerPrompt — dirección de voz y música por tramos', () =>
   });
 });
 
+describe('buildProducerPrompt 3d mode', () => {
+  it('uses the same storyboard recipe as motion', () => {
+    const prompt = buildProducerPrompt({ ...CONTEXT, mode: '3d' });
+
+    expect(prompt).toContain('Motion project recipe');
+    expect(prompt).toContain('write_motion_brief');
+  });
+});
+
 describe('buildProducerPrompt motion mode', () => {
   const motionPrompt = buildProducerPrompt({ ...CONTEXT, mode: 'motion' });
 

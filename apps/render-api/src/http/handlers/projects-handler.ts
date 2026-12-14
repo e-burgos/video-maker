@@ -7,6 +7,7 @@ import {
 } from '@video-maker/auto-montage';
 import type { MediaProject } from '@video-maker/auto-montage';
 import { PROJECT_MODES, UNPLACED_VIDEO } from '@video-maker/local-store';
+import { usesStoryboardPipeline } from '@video-maker/local-store';
 import type { ProjectMode, PublicationRecord } from '@video-maker/local-store';
 import type { CaptionTheme } from '@video-maker/timeline-core';
 import { join } from 'node:path/posix';
@@ -268,7 +269,7 @@ export async function handleCreateProject(
     join(project.rawDir, 'logo'),
     project.workDir,
     project.outDir,
-    ...(mode === 'motion' ? [join(project.root, 'motion')] : []),
+    ...(usesStoryboardPipeline(mode) ? [join(project.root, 'motion')] : []),
   ];
   for (const directory of directoriesInOrder) {
     await deps.storage.ensureDirectory(directory);

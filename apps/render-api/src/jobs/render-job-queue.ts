@@ -1,5 +1,6 @@
 import { resolveMediaProject } from '@video-maker/auto-montage';
 import type { LogoMode, MontagePresetName, VoiceSource } from '@video-maker/auto-montage';
+import { usesStoryboardPipeline } from '@video-maker/local-store';
 import type { CaptionStyle, MusicMode, OutputPreset, Timeline } from '@video-maker/timeline-core';
 
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
@@ -501,6 +502,7 @@ export function createRenderJobQueue(
       report = await runMotionPipeline(
         {
           project: resolveMediaProject(record.projectRoot),
+          projectMode: deps.localStore.projects.get(record.slug)?.mode === '3d' ? '3d' : 'motion',
           phase: record.phase,
           output: record.output,
           takes: record.takes,
@@ -587,7 +589,7 @@ export function createRenderJobQueue(
         {
           project: resolveMediaProject(record.projectRoot),
           file: record.file,
-          mode: deps.localStore.projects.get(record.slug)?.mode === 'motion' ? 'motion' : 'footage',
+          mode: usesStoryboardPipeline(deps.localStore.projects.get(record.slug)?.mode) ? 'motion' : 'footage',
         },
         deps,
         observer,

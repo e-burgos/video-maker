@@ -51,13 +51,19 @@ function TitleCell({ row }: { row: VideoRow }) {
   );
 }
 
+const TYPE_LABEL_KEY = {
+  footage: 'projects.mode.footage',
+  motion: 'projects.mode.motion',
+  '3d': 'projects.mode.3d',
+} as const;
+
 function TypeCell({ row }: { row: VideoRow }) {
   const t = useT();
-  const motion = projectModeOf(row.video) === 'motion';
+  const mode = projectModeOf(row.video);
 
   return (
     <StateBadge tone="neutral" size="sm" data-testid="video-row-mode">
-      {t(motion ? 'projects.mode.motion' : 'projects.mode.footage')}
+      {t(TYPE_LABEL_KEY[mode])}
     </StateBadge>
   );
 }

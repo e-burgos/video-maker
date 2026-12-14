@@ -60,7 +60,7 @@ export { ANIMATION_NAMES, ICON_NAMES, MotionSceneSchema, MotionStoryboardSchema,
 export type { IconName, MotionChip, MotionSceneKind, MotionScreen, MotionStoryboard, MotionStoryboardScene, MotionVisual, SceneOf } from './storyboard/motion-storyboard.schema';
 
 export { buildAutoStoryboardRequest } from './auto/build-auto-storyboard-request';
-export type { AutoStoryboardOptions, AutoStoryboardRequest } from './auto/build-auto-storyboard-request';
+export type { AutoStoryboardOptions, AutoStoryboardRequest, StoryboardVideoMode } from './auto/build-auto-storyboard-request';
 export type { MeasuredBoxNotice } from './auto/brief-boxes';
 export { applyBriefBoxes, BOX_MATCH_TOLERANCE, checkStoryboardBoxes, listMeasuredBoxes } from './auto/brief-boxes';
 export { checkStoryboardAgainstBrief, enforceBrief } from './auto/check-storyboard-against-brief';

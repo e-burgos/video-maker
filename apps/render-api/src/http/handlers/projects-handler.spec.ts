@@ -571,6 +571,16 @@ describe('project mode', () => {
     expect((list.body as { mode: string }[]).map((entry) => entry.mode)).toEqual(['motion']);
   });
 
+  it('creates a 3d project with its motion directory and reports the mode', async () => {
+    const { deps, storage, run } = await createWith({ slug: 'mundo', mode: '3d' });
+
+    const created = await run();
+
+    expect((created.body as { mode: string }).mode).toBe('3d');
+    expect(deps.localStore.projects.get('mundo')?.mode).toBe('3d');
+    expect((await storage.stat('/media/mundo/motion'))?.kind).toBe('directory');
+  });
+
   it('rejects an unknown mode with 400 and creates nothing', async () => {
     const { deps, run } = await createWith({ slug: 'promo', mode: 'hologram' });
 

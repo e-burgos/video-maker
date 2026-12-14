@@ -1,5 +1,7 @@
 import { toAbsolutePath } from '@video-maker/auto-montage';
 import type { MediaProject } from '@video-maker/auto-montage';
+import { usesStoryboardPipeline } from '@video-maker/local-store';
+import type { ProjectMode } from '@video-maker/local-store';
 import { parseMotionStoryboard } from '@video-maker/motion-graphics';
 
 import type { BrandWrittenName, ProjectBrandContext } from '../brands/project-brand-context';
@@ -28,7 +30,7 @@ export interface YoutubeDraft {
 
 export interface YoutubeDraftInput {
   readonly project: MediaProject;
-  readonly mode: 'motion' | 'footage';
+  readonly mode: ProjectMode;
   readonly brand: ProjectBrandContext | null;
   readonly durationSec: number;
   readonly width: number;
@@ -223,9 +225,9 @@ async function readFootageScript(deps: RenderApiDependencies, project: MediaProj
 export async function collectProjectScript(
   deps: RenderApiDependencies,
   project: MediaProject,
-  mode: 'motion' | 'footage',
+  mode: ProjectMode,
 ): Promise<string> {
-  const script = mode === 'motion' ? await readMotionScript(deps, project) : await readFootageScript(deps, project);
+  const script = usesStoryboardPipeline(mode) ? await readMotionScript(deps, project) : await readFootageScript(deps, project);
   return script.slice(0, SCRIPT_MAX_CHARS);
 }
 

@@ -36,7 +36,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].camera` | enum | no | `orbit`, `dolly`, `still` |  |  | 3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it |
 | `scenes[].titleStyle` | enum | no | `split-chars`, `split-words`, `split-lines`, `mask-up`, `scramble`, `flip-words`, `depth-chars`, `banner` |  |  | How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) letters flying in from the depth (depth-chars) or flat plates that wipe in, the title on a highlight plate and the accent on a white plate below (banner, never picked on its own). Omit it and the studio rotates it, never repeating the two previous scenes |
 | `scenes[].exit` | enum | no | `blur-up`, `slide-left`, `scale-down`, `wipe`, `iris`, `drop`, `fold`, `push-back`, `tumble`, `whip`, `zoom-through` |  |  | How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards, whip throws it to the left with motion blur and the next scene comes in from the right the same way, zoom-through flies into the camera and the next scene grows out of the blur. Omit it and the studio rotates exits on its own; the last scene always fades out |
-| `scenes[].kind` | const hook / const problem / const brand-reveal / const feature / const remote-update / const schedule / const dashboard / const ai-generate / const context / const suggestion / const product / const gallery / const step / const connections / const ui-walkthrough / const do-dont / const cta | yes | `hook`, `problem`, `brand-reveal`, `feature`, `remote-update`, `schedule`, `dashboard`, `ai-generate`, `context`, `suggestion`, `product`, `gallery`, `step`, `connections`, `ui-walkthrough`, `do-dont`, `cta` |  |  |  |
+| `scenes[].kind` | const hook / const problem / const brand-reveal / const feature / const remote-update / const schedule / const dashboard / const ai-generate / const context / const suggestion / const product / const gallery / const step / const connections / const ui-walkthrough / const do-dont / const cta / const world3d | yes | `hook`, `problem`, `brand-reveal`, `feature`, `remote-update`, `schedule`, `dashboard`, `ai-generate`, `context`, `suggestion`, `product`, `gallery`, `step`, `connections`, `ui-walkthrough`, `do-dont`, `cta`, `world3d` |  |  |  |
 | `scenes[].props` | object | yes |  |  |  |  |
 | `scenes[].props.lines` | object[] (minItems 1, maxItems 2) | yes |  |  | `kind=hook` |  |
 | `scenes[].props.lines[].title` | string | yes |  |  | `kind=hook` |  |
@@ -56,10 +56,10 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.items[].cue` | string | no |  |  | `kind=problem` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.strike` | boolean | yes |  |  | `kind=problem` |  |
 | `scenes[].props.tagline` | string | no |  |  | `kind=brand-reveal`, `kind=cta` |  |
-| `scenes[].props.accent` | string | no |  |  | `kind=brand-reveal`, `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=suggestion`, `kind=product`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont`, `kind=cta` | Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title |
-| `scenes[].props.accentColor` | enum | no | `brand`, `highlight` |  | `kind=brand-reveal`, `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont`, `kind=cta` | Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand |
+| `scenes[].props.accent` | string | no |  |  | `kind=brand-reveal`, `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=suggestion`, `kind=product`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont`, `kind=cta`, `kind=world3d` | Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title |
+| `scenes[].props.accentColor` | enum | no | `brand`, `highlight` |  | `kind=brand-reveal`, `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont`, `kind=cta`, `kind=world3d` | Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand |
 | `scenes[].props.chips` | string[] (maxItems 3) / object[] (minItems 1, maxItems 4) / object[] (maxItems 4) | no |  |  | `kind=brand-reveal`, `kind=context`, `kind=step` |  |
-| `scenes[].props.title` | string | no |  |  | `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont` |  |
+| `scenes[].props.title` | string | no |  |  | `kind=feature`, `kind=remote-update`, `kind=schedule`, `kind=dashboard`, `kind=ai-generate`, `kind=context`, `kind=step`, `kind=connections`, `kind=ui-walkthrough`, `kind=do-dont`, `kind=world3d` |  |
 | `scenes[].props.text` | string | no |  |  | `kind=feature`, `kind=suggestion`, `kind=product`, `kind=step` |  |
 | `scenes[].props.bullets` | object[] (maxItems 5) | yes |  |  | `kind=feature` |  |
 | `scenes[].props.bullets[].text` | string | yes |  |  | `kind=feature` |  |
@@ -243,3 +243,38 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.good.cue` | string | no |  |  | `kind=do-dont` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.button` | string | yes |  |  | `kind=cta` |  |
 | `scenes[].props.buttonCue` | string | no |  |  | `kind=cta` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
+| `scenes[].props.set` | enum | yes | `cafe`, `store`, `office`, `studio` |  | `kind=world3d` | Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object) |
+| `scenes[].props.shot` | enum | yes | `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down` |  | `kind=world3d` | Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object) |
+| `scenes[].props.objects` | object[] (minItems 1, maxItems 3) | yes |  |  | `kind=world3d` | The first object is the main one the camera looks at |
+| `scenes[].props.objects[].kind` | enum | yes | `tv`, `phone`, `laptop`, `tablet`, `chalkboard`, `screen-wall` |  | `kind=world3d` | tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together) |
+| `scenes[].props.objects[].screen` | object | no |  |  | `kind=world3d` | What its screen shows; a chalkboard only takes chalk |
+| `scenes[].props.objects[].screen.kind` | const menu / const schedule / const promo / const list / const chalk | yes | `menu`, `schedule`, `promo`, `list`, `chalk` |  |  |  |
+| `scenes[].props.objects[].screen.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
+| `scenes[].props.objects[].screen.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
+| `scenes[].props.objects[].screen.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
+| `scenes[].props.objects[].screen.pages[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=menu` |  |
+| `scenes[].props.objects[].screen.pages[].rows` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Product and price lines |
+| `scenes[].props.objects[].screen.pages[].rows[].text` | string | yes |  |  | `kind=menu` |  |
+| `scenes[].props.objects[].screen.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
+| `scenes[].props.objects[].screen.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
+| `scenes[].props.objects[].screen.title` | string | no |  |  | `kind=schedule`, `kind=list` |  |
+| `scenes[].props.objects[].screen.subtitle` | string | no |  |  | `kind=schedule` |  |
+| `scenes[].props.objects[].screen.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.objects[].screen.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.objects[].screen.blocks[].hours` | string | yes |  |  | `kind=schedule` | Written like "07 a 12 h" |
+| `scenes[].props.objects[].screen.blocks[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=schedule` |  |
+| `scenes[].props.objects[].screen.toggle` | string | no |  |  | `kind=schedule` | Label of the switch that turns on at the end, for example Repetir todos los días |
+| `scenes[].props.objects[].screen.headline` | string | yes |  |  | `kind=promo` |  |
+| `scenes[].props.objects[].screen.detail` | string | no |  |  | `kind=promo` |  |
+| `scenes[].props.objects[].screen.badge` | string | no |  |  | `kind=promo` | Small badge on the corner, for example Promo IA |
+| `scenes[].props.objects[].screen.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo` |  |
+| `scenes[].props.objects[].screen.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
+| `scenes[].props.objects[].screen.items[].text` | string | yes |  |  | `kind=list` |  |
+| `scenes[].props.objects[].screen.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
+| `scenes[].props.objects[].screen.rows` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=chalk` |  |
+| `scenes[].props.objects[].screen.rows[].text` | string | yes |  |  | `kind=chalk` |  |
+| `scenes[].props.objects[].screen.rows[].detail` | string | no |  |  | `kind=chalk` |  |
+| `scenes[].props.objects[].screen.erase` | boolean | no |  |  | `kind=chalk` | An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry |
+| `scenes[].props.people` | object | no |  |  | `kind=world3d` | People in the set; omit for a scene with no people |
+| `scenes[].props.people.count` | integer (min 1, max 6) | yes |  |  | `kind=world3d` |  |
+| `scenes[].props.people.action` | enum | yes | `wait`, `look-phone`, `turn`, `celebrate` |  | `kind=world3d` | wait (they stand looking at the main object, breathing and swaying), look-phone (one of them checks the phone until the screen changes), turn (one turns the head as if asking), celebrate (they raise their arms when the screen changes) |

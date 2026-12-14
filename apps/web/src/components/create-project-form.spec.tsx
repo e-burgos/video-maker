@@ -137,6 +137,17 @@ describe('CreateProjectForm', () => {
     await waitFor(() => expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: 'motion', ...PLACEMENT }));
   });
 
+  it('sends mode 3d when 3D video is chosen', async () => {
+    const createProject = vi.fn().mockResolvedValue({ slug: 'promo' });
+    renderForm(createProject as unknown as RenderApiClient['createProject']);
+
+    fireEvent.click(screen.getByRole('radio', { name: /3D video/ }));
+    await chooseExistingPlacement();
+    typeName('Promo');
+
+    await waitFor(() => expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: '3d', ...PLACEMENT }));
+  });
+
   it('offers the brands with their logo, none selected for raw footage, and links to manage them', async () => {
     renderForm(vi.fn() as unknown as RenderApiClient['createProject'], vi.fn(), [], undefined, [
       brandSummary({ id: 'acme', name: 'Acme' }),

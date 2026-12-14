@@ -23,24 +23,35 @@ function availableImageCount(brief: MotionBrief, brand: BrandManifest): number {
   return brief.images.length + Object.keys(brand.images).length;
 }
 
-function offeredSceneKinds(brief: MotionBrief, brand: BrandManifest): readonly MotionSceneKind[] {
+const WORLD3D_VIDEO_KINDS: readonly MotionSceneKind[] = ['world3d', 'brand-reveal', 'cta'];
+
+function offeredSceneKinds(brief: MotionBrief, brand: BrandManifest, videoMode: StoryboardVideoMode): readonly MotionSceneKind[] {
+  if (videoMode === '3d') return WORLD3D_VIDEO_KINDS;
   const hasDevices = activeDeviceIds(brand).length > 0;
   const hasGalleryImages = availableImageCount(brief, brand) >= MIN_GALLERY_IMAGES;
-  return SCENE_KINDS.filter((kind) => (kind !== 'connections' || hasDevices) && (kind !== 'gallery' || hasGalleryImages) && (kind !== 'ui-walkthrough' || brief.images.length > 0));
+  return SCENE_KINDS.filter((kind) => kind !== 'world3d' && (kind !== 'connections' || hasDevices) && (kind !== 'gallery' || hasGalleryImages) && (kind !== 'ui-walkthrough' || brief.images.length > 0));
 }
 
 function sceneGuideLines(kinds: readonly MotionSceneKind[]): string {
   return kinds.map((kind) => `- ${kind}: ${SCENE_GUIDE[kind]}`).join('\n');
 }
 
-function systemPrompt(kinds: readonly MotionSceneKind[]): string {
+const WORLD3D_RULES = [
+  'This is a 3D video: every scene except `brand-reveal` and `cta` is a `world3d` scene. Open with a `world3d` scene that shows the pain (for example a chalkboard being erased with people waiting), then `brand-reveal`, then the solution in `world3d` scenes, and close with `cta`.',
+  '- Each `world3d` scene has one idea: pick the set where it happens, the object the camera looks at (first in `objects`) and its `screen` content taken from the script, and add `people` only when they tell something (waiting, checking the phone, celebrating).',
+  '- Vary `shot` between consecutive scenes (dolly-in, orbit, over-shoulder, hero-object, crane-down); use hero-object for a phone or tablet the viewer has to read.',
+  '- Screen texts are short and real: product names and prices only when the script gives them, menu hours written like "07 a 12 h".',
+  '- Titles are flat and short: `title` in white and `accent` with the key words, an accent in at most three scenes.',
+].join('\n');
+
+function systemPrompt(kinds: readonly MotionSceneKind[], videoMode: StoryboardVideoMode): string {
   return [
     'You are the storyboard director of a motion-graphics video maker. You turn a script, described photos and a brand kit into a storyboard made only of scenes from a fixed catalog.',
     'Hard rules:',
     '- Reply with ONLY a JSON object that matches the provided JSON schema. No prose, no markdown, no HTML.',
     '- The `vo` of every scene is the exact voice-over line, written in the language of the script. Split or rephrase the script so it sounds natural when spoken.',
     '- Write every number in `vo` as words (never digits). Say the brand with its spoken name and introduce it and keep talking after it, preferably "Esto es <spoken name>: …": the brand name is never the first words of a line, never its last words and never a line on its own, because the voice engine garbles it without context on both sides.',
-    `- Use between ${MIN_SCENES} and ${MAX_SCENES} scenes. Start with a \`hook\` and finish with a \`cta\`. Use \`brand-reveal\` once, with \`anchor: "drop"\` when the chosen music track has a drop.`,
+    `- Use between ${MIN_SCENES} and ${MAX_SCENES} scenes. Start with a \`${videoMode === '3d' ? 'world3d' : 'hook'}\` and finish with a \`cta\`. Use \`brand-reveal\` once, with \`anchor: "drop"\` when the chosen music track has a drop.`,
     '- Variety: never put two scenes of the same `kind` in a row (they enter with the same animation). Leave `exit` out so the studio rotates how scenes leave; never set the same `exit` on two scenes in a row.',
     '- Every `cue` must be the beginning of a word that appears in the `vo` of the same scene: the element shows up when the voice says it.',
     '- Use only the images listed in the brief (as images/<file>) or the brand images (as brand:<key>), and only the devices and music tracks of the brand. Never invent files.',
@@ -48,6 +59,7 @@ function systemPrompt(kinds: readonly MotionSceneKind[]): string {
     '- Leave `music.mode` out (the music runs under the voice). Set it to `segments` only when the brief asks for the music to breathe: full in the intro, the outro and the silences between lines, and very low while the voice speaks.',
     '- Keep on-screen texts short, in the language of the script, and consistent with the voice.',
     '- Never invent a URL: leave `url` out so the brand url applies. Leave `voice` out: the brand voice applies. In `brand-reveal` and `cta` leave `tagline` and `accent` out to show the brand tagline; set them only for a different phrase.',
+    ...(videoMode === '3d' ? [WORLD3D_RULES] : []),
     'Scene catalog (what each kind is for):',
     sceneGuideLines(kinds),
   ].join('\n');
@@ -128,13 +140,16 @@ function briefSection(brief: MotionBrief, brand: BrandManifest, recentTracks: re
   ].join('\n');
 }
 
+export type StoryboardVideoMode = 'motion' | '3d';
+
 export interface AutoStoryboardOptions {
   readonly recentTracks?: readonly string[];
+  readonly videoMode?: StoryboardVideoMode;
 }
 
 export function buildAutoStoryboardRequest(brief: MotionBrief, brand: BrandManifest, options: AutoStoryboardOptions = {}): AutoStoryboardRequest {
   return {
-    systemPrompt: systemPrompt(offeredSceneKinds(brief, brand)),
+    systemPrompt: systemPrompt(offeredSceneKinds(brief, brand, options.videoMode ?? 'motion'), options.videoMode ?? 'motion'),
     userPrompt: [brandSection(brand), assetLimitsSection(brief, brand).join('\n'), briefSection(brief, brand, options.recentTracks ?? []), `SCRIPT\n${brief.script}`]
       .filter((section) => section !== '')
       .join('\n\n'),

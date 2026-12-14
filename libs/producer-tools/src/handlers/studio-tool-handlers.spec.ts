@@ -82,6 +82,26 @@ describe('createStudioToolHandlers', () => {
     });
   });
 
+  it('get_project_overview reports the 3d mode the server answers', async () => {
+    const { handlers } = handlersWith({
+      getProjectDetail: async () => ({
+        slug: 'mundo',
+        mode: '3d',
+        layout: { raw: true, catalog: false, timeline: false, edl: false, out: false },
+        assetSource: 'raw-scan',
+        assetCounts: {},
+      }),
+      listProjectAssets: async () => [],
+      listPendingAssets: async () => [],
+      listRecentJobs: async () => [],
+      readProducerScriptState: async () => 'none',
+    });
+
+    const result = await handlers.get_project_overview({});
+
+    expect(result.data).toMatchObject({ mode: '3d' });
+  });
+
   it('get_project_overview reports the motion mode the server answers', async () => {
     const { handlers } = handlersWith({
       getProjectDetail: async () => ({

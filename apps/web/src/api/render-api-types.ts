@@ -134,7 +134,7 @@ export type ProjectLayout = {
   out: boolean;
 };
 
-export type ProjectMode = 'footage' | 'motion';
+export type ProjectMode = 'footage' | 'motion' | '3d';
 
 export type PublicationStatus = 'uploading' | 'published' | 'scheduled' | 'failed';
 

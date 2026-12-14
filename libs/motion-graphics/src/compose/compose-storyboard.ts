@@ -12,6 +12,7 @@ import { animationSfxCues } from '../scenes/animations';
 import { esc } from '../scenes/scene-html';
 import type { SceneContext } from '../scenes/scene-html';
 import { iconSprite } from '../scenes/icons';
+import { world3dLayer } from '../scenes/world3d-html';
 import type { MotionStoryboard, MotionStoryboardScene } from '../storyboard/motion-storyboard.schema';
 
 export const MOTION_COMPOSITION_ID = 'motion';
@@ -150,6 +151,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
   const titleStyles = planTitleStyles(storyboard);
   const cameras = planSceneCameras(storyboard);
   const depth = isDepthOn(storyboard);
+  const usesWorld3d = storyboard.scenes.some((scene) => scene.kind === 'world3d');
   const usesObject3d = storyboard.scenes.some((scene) => JSON.stringify(scene.props).includes('"kind":"object3d"'));
 
   const sections = storyboard.scenes
@@ -182,6 +184,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
     <script src="${RUNTIME_ASSET_DIR}/SplitText.min.js"></script>
     <script src="${RUNTIME_ASSET_DIR}/motion-runtime.js"></script>
     ${usesObject3d ? `<script type="module" src="${RUNTIME_ASSET_DIR}/motion-three.js"></script>` : ''}
+    ${usesWorld3d ? `<script type="module" src="${RUNTIME_ASSET_DIR}/world3d.js"></script>` : ''}
     <link rel="stylesheet" href="${BRAND_ASSET_DIR}/${brandCssFile(brand)}" />
     <link rel="stylesheet" href="${RUNTIME_ASSET_DIR}/scenes.css" />
     <style>
@@ -197,6 +200,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
         <div class="mg-glow" id="mg-glow-a"></div>
         <div class="mg-glow b" id="mg-glow-b"></div>
       </div>
+      ${world3dLayer(storyboard, width, height)}
       ${sections}
       <div class="mg-layer" id="mg-hud">
         <div id="mg-bug">${cornerBug(brand)}</div>

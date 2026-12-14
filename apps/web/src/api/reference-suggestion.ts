@@ -1,3 +1,4 @@
+import { usesStoryboardPipeline } from './project-mode';
 import type { ProjectMode } from './render-api-types';
 import type { TranslationKey } from '../i18n/messages-en';
 
@@ -32,7 +33,7 @@ export function suggestReferenceReason(input: {
   if (input.requestText !== undefined && LIKE_THIS_REQUEST.test(input.requestText)) {
     return 'request';
   }
-  if (input.mode === 'motion') {
+  if (usesStoryboardPipeline(input.mode)) {
     return 'mode';
   }
   return null;

@@ -1,5 +1,7 @@
 import type { StudioToolName } from '../contract/tool-names';
 import { STUDIO_TOOL_NAMES } from '../contract/tool-names';
+import { usesStoryboardPipeline } from '../contract/tool-schemas';
+import type { ProjectMode } from '../contract/tool-schemas';
 
 export interface ProducerPromptAsset {
   readonly path: string;
@@ -31,7 +33,7 @@ export interface ProducerPromptContext {
   readonly pendingAssets: readonly ProducerPromptPendingAsset[];
   readonly hasTimeline: boolean;
   readonly producerScript: 'none' | 'plain' | 'timed';
-  readonly mode?: 'footage' | 'motion';
+  readonly mode?: ProjectMode;
   readonly brand?: ProducerPromptBrand | null;
 }
 
@@ -172,7 +174,7 @@ export function buildProducerProjectSection(context: ProducerPromptContext): str
           '  none, propose the timing after watching frames of the video and confirm it in one round.',
         ];
   const pendingSection = pendingAssetSection(context);
-  const brandSection = context.brand === undefined || context.brand === null ? null : brandContextSection(context.brand, context.mode === 'motion');
+  const brandSection = context.brand === undefined || context.brand === null ? null : brandContextSection(context.brand, usesStoryboardPipeline(context.mode));
 
   return [
     '# This project',
@@ -660,7 +662,7 @@ function buildProducerSuggestionsSection(): string {
 }
 
 export function buildProducerPrompt(context: ProducerPromptContext): string {
-  const recipes = context.mode === 'motion' ? buildProducerMotionRecipeSection() : buildProducerRecipesSection();
+  const recipes = usesStoryboardPipeline(context.mode) ? buildProducerMotionRecipeSection() : buildProducerRecipesSection();
   return [
     buildProducerToolsSection(),
     buildProducerProjectSection(context),

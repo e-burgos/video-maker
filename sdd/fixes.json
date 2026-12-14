@@ -8472,6 +8472,80 @@
           }
         ]
       }
+    },
+    {
+      "author": "e-burgos",
+      "spec_id": null,
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "status": "implemented",
+      "cycle": null,
+      "id": "FIX-e-burgos-120",
+      "fix_document": "sdd/fixes/fix-e-burgos-120.md",
+      "estimation_hours": 4,
+      "title": "Modo de video 3d (Video 3D) en el studio, el MCP y la web",
+      "description": "Tercer modo de proyecto junto a footage (Material crudo) y motion (Motion Graphics): '3d'. Se suma a PROJECT_MODES y a sus copias, la validación de creación, las capacidades, el formulario de la web y cada rama que hoy trata todo lo que no es motion como footage. Un proyecto 3d usa el mismo flujo de brief, storyboard, voz y render que motion.",
+      "justification": "Pedido del dev (2026-12-14): Video 3D como tercer tipo de video.",
+      "related_modules": [
+        "local-store",
+        "producer-tools",
+        "studio-capabilities",
+        "render-api",
+        "web"
+      ],
+      "affected_files": [
+        "libs/local-store/src/schema/project-mode.ts"
+      ],
+      "test_reference": "libs/local-store/src/repositories/projects-repository.spec.ts",
+      "usage": {
+        "provider_model": "claude/sonnet",
+        "effort": "medium",
+        "tokens_in": 145825,
+        "tokens_out": 12000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/sonnet",
+            "effort": "medium",
+            "tokens_in": 145825,
+            "tokens_out": 12000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
+    },
+    {
+      "author": "e-burgos",
+      "spec_id": null,
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": null,
+      "validated_at": null,
+      "status": "in-progress",
+      "cycle": null,
+      "id": "FIX-e-burgos-121",
+      "fix_document": "sdd/fixes/fix-e-burgos-121.md",
+      "estimation_hours": 8,
+      "title": "Storyboard y biblioteca de mundos 3D (three.js) para el modo Video 3D",
+      "description": "Storyboard propio del modo 3d (decorado, objetos con pantalla viva, personas con acciones, toma de cámara, título con acento; cierre plano), su composición a una escena three.js determinista conducida por hf-seek, la biblioteca de decorados, objetos, personas y cámaras, el pedido a la IA del storyboard y la conexión con el pipeline de motion.",
+      "justification": "Pedido del dev (2026-12-14) tras la prueba de concepto 3D (FIX-e-burgos-119).",
+      "related_modules": [
+        "motion-graphics",
+        "render-api"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/three/"
+      ],
+      "test_reference": "libs/motion-graphics/src/three/"
     }
   ]
 }

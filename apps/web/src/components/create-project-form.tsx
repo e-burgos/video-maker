@@ -1,5 +1,6 @@
 import { useCallback, useId, useState } from 'react';
 
+import { usesStoryboardPipeline } from '../api/project-mode';
 import { slugifyFileName, uniqueProjectSlug } from '../api/project-slug';
 import { useRenderApi } from '../api/render-api-context';
 import type { ProjectMode } from '../api/render-api-types';
@@ -15,6 +16,11 @@ const MODE_OPTIONS = [
     value: 'motion',
     titleKey: 'createProject.mode.motion',
     hintKey: 'createProject.mode.motionHint',
+  },
+  {
+    value: '3d',
+    titleKey: 'createProject.mode.3d',
+    hintKey: 'createProject.mode.3dHint',
   },
   {
     value: 'footage',
@@ -62,7 +68,7 @@ export function CreateProjectForm({ existingSlugs, initialFolderId, onCreated, o
   const categoryOptions = knownFolder?.categories ?? [];
   const categoryIsNew = folderIsNew || categoryChoice === NEW_OPTION;
   const brandList = brands.data ?? [];
-  const brand = chosenBrand ?? (mode === 'motion' ? (brandList[0]?.id ?? null) : null);
+  const brand = chosenBrand ?? (usesStoryboardPipeline(mode) ? (brandList[0]?.id ?? null) : null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -154,7 +160,7 @@ export function CreateProjectForm({ existingSlugs, initialFolderId, onCreated, o
         <BrandPicker
           brands={brandList}
           value={brand}
-          allowNone={mode !== 'motion'}
+          allowNone={!usesStoryboardPipeline(mode)}
           name="project-brand"
           labelledBy={brandLabelId}
           onChange={setChosenBrand}

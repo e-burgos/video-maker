@@ -43,6 +43,7 @@ export {
   StudioJobKindSchema,
   StudioJobStatusSchema,
   StudioToolErrorSchema,
+  usesStoryboardPipeline,
 } from './contract/tool-schemas';
 export type {
   FreeMediaKind,

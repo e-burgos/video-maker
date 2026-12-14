@@ -27,8 +27,11 @@ import { motionCheckpoint } from './motion-pipeline-observer';
 import type { MotionPipelineObserver } from './motion-pipeline-observer';
 import type { MotionJobReport, MotionJobStoryboardReport, MotionPhase, MotionStage } from './render-job';
 
+export type MotionPipelineProjectMode = 'motion' | '3d';
+
 export interface MotionPipelineRequest {
   readonly project: MediaProject;
+  readonly projectMode: MotionPipelineProjectMode;
   readonly phase: MotionPhase;
   readonly output: string;
   readonly takes: number;
@@ -116,6 +119,7 @@ async function buildStoryboard(
   ports: MotionPipelinePorts,
   project: MediaProject,
   workDirectory: string,
+  videoMode: MotionPipelineProjectMode,
 ): Promise<{ readonly storyboard: MotionStoryboard; readonly report: MotionJobStoryboardReport }> {
   const mediaRoot = dirname(project.root);
   const brief = parseMotionBrief(await readJson(ports, toAbsolutePath(project, BRIEF_PATH)));
@@ -128,7 +132,7 @@ async function buildStoryboard(
 
   const previousMusicVolume = await readStoredMusicVolume(ports, project);
   const recentTracks = await recentlyUsedTracks(deps.storage, mediaRoot, brief.brand);
-  const result = await autoStoryboard(ports, brief, workDirectory, workDirectory, { recentTracks });
+  const result = await autoStoryboard(ports, brief, workDirectory, workDirectory, { recentTracks, videoMode });
   const generated = parseMotionStoryboard(await readJson(ports, joinPath(workDirectory, 'storyboard.json')));
   const storyboard = keepMusicVolume(generated, previousMusicVolume);
   await ports.writeText(toAbsolutePath(project, STORYBOARD_PATH), `${JSON.stringify(storyboard, null, 2)}\n`);
@@ -219,7 +223,7 @@ export async function runMotionPipeline(
   if (request.phase !== 'video') {
     motionCheckpoint(observer, 'storyboard');
     observer.stageStarted('storyboard');
-    const built = await runMotionStage('storyboard', () => buildStoryboard(deps, ports, request.project, workDirectory));
+    const built = await runMotionStage('storyboard', () => buildStoryboard(deps, ports, request.project, workDirectory, request.projectMode));
     storyboardReport = built.report;
     storyboardScenes = built.storyboard.scenes.length;
   }
