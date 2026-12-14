@@ -4,6 +4,22 @@ Historial de versiones de la app de escritorio, en español, pensado para los am
 instalan. `apps/desktop/scripts/release-desktop.mjs` toma la sección de la versión que publica
 y la usa como notas del release.
 
+## 0.5.2 — Varios canales de YouTube, videos siempre ordenados y colores por marca
+
+- **Varios canales de YouTube.** En Configuración › YouTube podés conectar otro canal con otra cuenta de Google. Cada
+  video se publica en el canal de su marca (o en el que elijas en el diálogo de publicar); la cola y las
+  publicaciones muestran a qué canal va cada una.
+- **Cada video nace ordenado.** Al crear un video elegís carpeta y categoría (o creás una nueva desde ahí mismo), y
+  el productor también las elige antes de crearlo. Se acabaron los videos sueltos en «Sin categoría».
+- **Colores por rol en la marca.** Además del color principal, la marca puede definir el color de resaltado, el del
+  botón final, el de la barra de progreso y el de alerta. Cada título elige si su palabra destacada va en el color
+  de marca o en el de resaltado.
+- **Animaciones para cualquier negocio.** La tele vieja, el enchufe HDMI y la IA diseñando toman los colores de la
+  marca y aceptan textos e imagen propios (no solo la promo de helados).
+- **Firma de YouTube por marca.** La marca puede tener una firma y tags fijos que se suman solos a cada borrador de
+  publicación.
+- **El productor usa el modelo de la marca** cuando la marca lo pide (por ejemplo Opus).
+
 ## 0.5.1 — Videos ordenados como en YouTube y una sola biblioteca con el studio web
 
 - **Mis videos** muestra cada categoría en el orden de su lista de YouTube. En Configuración › YouTube, «Ordenar
