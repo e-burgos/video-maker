@@ -7933,6 +7933,52 @@
         ]
       },
       "estimation_hours": 0.5
+    },
+    {
+      "id": "FIX-e-burgos-109",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-109.md",
+      "type": "BUGFIX",
+      "severity": "high",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 0.5,
+      "title": "El reproductor y los modales de la tabla de videos se cerraban solos",
+      "description": "La página de carpeta recarga los videos cada 20 s y al volver al foco; las columnas de la tabla dependían de la lista de carpetas, que llega como objeto nuevo en cada recarga, y la tabla rearmaba las filas: el reproductor y los modales de la fila se desmontaban a mitad de uso. Las columnas ahora dependen solo de idioma y vista, y carpetas y recarga llegan por contexto.",
+      "justification": "Reporte del dev (2026-12-14): los videos se cortaban a la mitad y las acciones se interrumpían.",
+      "related_modules": [
+        "web"
+      ],
+      "affected_files": [
+        "apps/web/src/components/videos/videos-table.tsx",
+        "apps/web/src/pages/folder-page.spec.tsx"
+      ],
+      "test_reference": "apps/web/src/pages/folder-page.spec.tsx",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 60000,
+        "tokens_out": 6000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 60000,
+            "tokens_out": 6000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-front"
+          }
+        ]
+      }
     }
   ]
 }

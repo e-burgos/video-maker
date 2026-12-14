@@ -160,6 +160,28 @@ describe('FolderPage', () => {
     expect(player.getAttribute('src')).toBe('/api/projects/editar-campana/files/out/final.mp4');
   });
 
+  it('keeps the player open while the folder reloads in the background', async () => {
+    const listProjects = vi.fn().mockImplementation(async () => VIDEOS.map((video) => ({ ...video })));
+    const listGenerated = vi.fn().mockImplementation(async (slug: string) => ({
+      slug,
+      roots: ['out'],
+      files: [{ path: 'out/final.mp4', sizeBytes: 1, modifiedAtMs: 5 }],
+    }));
+    const getOrganization = vi.fn().mockImplementation(async () => structuredClone(ORGANIZATION));
+    renderPage('/folders/display-ads', { listProjects, listGenerated, getOrganization });
+    await ready();
+    await waitFor(() => expect(screen.getAllByTestId('video-play').length).toBeGreaterThan(0));
+    fireEvent.click(within(screen.getByRole('row', { name: 'editar-campana' })).getByTestId('video-play'));
+    const player = await screen.findByTestId('video-player');
+    const callsBefore = listProjects.mock.calls.length;
+
+    fireEvent.focus(window);
+
+    await waitFor(() => expect(listProjects.mock.calls.length).toBeGreaterThan(callsBefore));
+    await waitFor(() => expect(screen.getAllByTestId('video-play').length).toBeGreaterThan(0));
+    expect(screen.getByTestId('video-player')).toBe(player);
+  });
+
   it('opens a video on its workspace when its row is clicked', async () => {
     renderPage('/folders/display-ads');
     await ready();
