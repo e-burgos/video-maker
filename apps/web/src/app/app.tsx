@@ -38,6 +38,10 @@ const ProjectPreviewPage = lazy(async () => ({
   default: (await import('../pages/project-preview-page')).ProjectPreviewPage,
 }));
 
+const FolderPage = lazy(async () => ({
+  default: (await import('../pages/folder-page')).FolderPage,
+}));
+
 const MotionPage = lazy(async () => ({
   default: (await import('../pages/motion-page')).MotionPage,
 }));
@@ -77,6 +81,14 @@ export function App() {
           <Routes>
             <Route element={<StudioLayout />}>
               <Route path="/" element={<ProjectsPage />} />
+              <Route
+                path="/folders/:folderId"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="projects.loading" />}>
+                    <FolderPage />
+                  </Suspense>
+                }
+              />
               <Route path="/guide" element={<GuideRouteRedirect />} />
               <Route
                 path="/learn"

@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FolderHeading } from './folder-heading';
-import { RenderApiError } from '../api/render-api-error';
-import { RenderApiProvider } from '../api/render-api-context';
-import type { VideoFolder } from '../api/render-api-types';
-import type { RenderApiClient } from '../api/render-api-client';
+import { FolderActionsMenu } from './folder-actions-menu';
+import { RenderApiError } from '../../api/render-api-error';
+import { RenderApiProvider } from '../../api/render-api-context';
+import type { VideoFolder } from '../../api/render-api-types';
+import type { RenderApiClient } from '../../api/render-api-client';
 
 const FOLDER: VideoFolder = {
   id: 'display-ads',
@@ -13,15 +13,10 @@ const FOLDER: VideoFolder = {
   categories: [{ id: 'campanas', name: 'Campañas' }],
 };
 
-function renderHeading(
-  client: Partial<RenderApiClient>,
-  folder: VideoFolder | null = FOLDER,
-  total = 3,
-  onChanged = vi.fn(),
-) {
+function renderHeading(client: Partial<RenderApiClient>, folder: VideoFolder = FOLDER, onChanged = vi.fn()) {
   render(
     <RenderApiProvider client={client as RenderApiClient}>
-      <FolderHeading folder={folder} total={total} onChanged={onChanged} />
+      <FolderActionsMenu folder={folder} onChanged={onChanged} />
     </RenderApiProvider>,
   );
   return onChanged;
@@ -32,25 +27,14 @@ function chooseFolderAction(testId: string): void {
   fireEvent.click(screen.getByTestId(testId));
 }
 
-describe('FolderHeading', () => {
-  it('names the folder and counts its videos', () => {
+describe('FolderActionsMenu', () => {
+  it('offers rename, new category and delete', () => {
     renderHeading({});
-
-    expect(screen.getByText('Display Ads')).toBeTruthy();
-    expect(screen.getByTestId('folder-count').textContent).toBe('(3)');
+    fireEvent.click(screen.getByTestId('folder-menu-open'));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Rename folder', 'New category', 'Delete folder']);
   });
 
-  it('offers no actions on the No folder bucket, which is not a real folder', () => {
-    renderHeading({}, null);
-
-    expect(screen.getByText('No folder')).toBeTruthy();
-    expect(screen.queryByTestId('folder-menu-open')).toBeNull();
-    expect(screen.queryByTestId('folder-rename-open')).toBeNull();
-    expect(screen.queryByTestId('folder-add-category-open')).toBeNull();
-    expect(screen.queryByTestId('folder-delete')).toBeNull();
-  });
-
-  it('renames the folder inline, starting from its current name', async () => {
+  it('renames the folder, starting from its current name', async () => {
     const renameFolder = vi.fn().mockResolvedValue({ id: 'display-ads', name: 'DA Q1', categories: [] });
     const onChanged = renderHeading({ renameFolder });
 
@@ -125,41 +109,6 @@ describe('FolderHeading', () => {
     fireEvent.click(screen.getByTestId('folder-category-submit'));
 
     expect(createCategory).not.toHaveBeenCalled();
-  });
-
-  it('asks in a modal before deleting a category and says its videos stay in the folder', async () => {
-    const deleteCategory = vi.fn().mockResolvedValue({ folders: [], videos: {} });
-    const onChanged = vi.fn();
-    render(
-      <RenderApiProvider client={{ deleteCategory } as unknown as RenderApiClient}>
-        <FolderHeading folder={FOLDER} total={3} onChanged={onChanged} videoCountByCategory={{ campanas: 2 }} />
-      </RenderApiProvider>,
-    );
-
-    fireEvent.click(screen.getByLabelText('Delete the category Campañas'));
-    expect(deleteCategory).not.toHaveBeenCalled();
-    expect(screen.getByTestId('delete-category-modal').textContent).toContain('It has 2 videos');
-
-    fireEvent.click(screen.getByTestId('delete-category-cancel'));
-    expect(screen.queryByTestId('delete-category-modal')).toBeNull();
-    expect(deleteCategory).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByLabelText('Delete the category Campañas'));
-    fireEvent.click(screen.getByTestId('delete-category-submit'));
-    await waitFor(() => expect(onChanged).toHaveBeenCalled());
-    expect(deleteCategory).toHaveBeenCalledWith('display-ads', 'campanas');
-  });
-
-  it('takes the viewer to a category when its name is tapped', () => {
-    const onShowCategory = vi.fn();
-    render(
-      <RenderApiProvider client={{} as RenderApiClient}>
-        <FolderHeading folder={FOLDER} total={3} onChanged={vi.fn()} onShowCategory={onShowCategory} />
-      </RenderApiProvider>,
-    );
-
-    fireEvent.click(screen.getByLabelText('Go to the category Campañas'));
-    expect(onShowCategory).toHaveBeenCalledWith('campanas');
   });
 
   it('asks before deleting the folder and says the videos survive', () => {

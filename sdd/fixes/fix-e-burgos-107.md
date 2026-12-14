@@ -4,7 +4,7 @@
 | --- | --- |
 | **Tipo** | IMPROVEMENT |
 | **Fecha** | 2026-12-14 |
-| **Estado** | in-progress |
+| **Estado** | implemented |
 
 ## Problema
 «Mis videos» muestra carpetas y categorías como acordeones con tarjetas grandes: con más de cien videos no se encuentra nada y para ver un video hay que entrar al proyecto.

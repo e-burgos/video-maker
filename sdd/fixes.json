@@ -7851,7 +7851,7 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-14",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14",
       "validated_at": null,
       "title": "Mis videos como tabla de carpetas, página por carpeta y reproducción directa",
       "estimation_hours": 3,
@@ -7864,8 +7864,29 @@
         "apps/web/src/pages/projects-page.tsx"
       ],
       "test_reference": "apps/web/src/pages/projects-page.spec.tsx",
-      "status": "in-progress",
-      "cycle": null
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/sonnet",
+        "effort": "high",
+        "tokens_in": 290000,
+        "tokens_out": 12000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/sonnet",
+            "effort": "high",
+            "tokens_in": 290000,
+            "tokens_out": 12000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-front"
+          }
+        ]
+      }
     },
     {
       "id": "FIX-e-burgos-108",

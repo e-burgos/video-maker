@@ -2,12 +2,13 @@ import { useReloadWhenVisible } from '../hooks/use-reload-when-visible';
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { useRenderApi } from '../api/render-api-context';
-import { ALL_FOLDERS, UNASSIGNED_FOLDER, effectiveFolderSelection, filterVideosByQuery, visibleGroups } from '../api/video-filter';
-import { archivedVideos, groupVideos } from '../api/video-grouping';
+import { filterVideosByQuery } from '../api/video-filter';
+import { groupVideos } from '../api/video-grouping';
+import { folderRowsOf, videoRowsOf } from '../api/video-table-rows';
+import type { UpdatedAtBySlug } from '../api/video-latest-source';
 import { useT } from '../i18n/language-context';
-import { useAsyncResource } from '../hooks/use-async-resource';
-import { useCollapsedSections } from '../hooks/use-collapsed-sections';
+import { useVideoLibrary } from '../hooks/use-video-library';
+import { useUpdatedAtBySlug } from '../hooks/use-updated-at-by-slug';
 import { CreateProjectByDrop } from '../components/create-project-by-drop';
 import { ErrorNotice } from '../components/error-notice';
 import { HomeDropHint } from '../components/home-drop-hint';
@@ -15,9 +16,9 @@ import { useToolbarAction } from '../components/shell/use-toolbar-action';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/ui/cl-controls';
 import { CreateFolderModal } from '../components/videos/create-folder-modal';
 import { CreateVideoModal } from '../components/videos/create-video-modal';
-import { FolderSection, VideoGrid } from '../components/videos/video-groups';
-import { VideoFolderChips } from '../components/videos/video-folder-chips';
+import { FoldersTable } from '../components/videos/folders-table';
 import { VideoSearchBar } from '../components/videos/video-search-bar';
+import { VideosTable } from '../components/videos/videos-table';
 import { VideosSkeleton } from '../components/videos/videos-skeleton';
 import type { ProjectSummary, VideoOrganization } from '../api/render-api-types';
 import { EmptyState } from '../components/ui/status-states';
@@ -25,22 +26,30 @@ import { EmptyState } from '../components/ui/status-states';
 type ReadyProjectsProps = {
   videos: readonly ProjectSummary[];
   organization: VideoOrganization;
+  updatedAt: UpdatedAtBySlug;
   query: string;
-  selectedFolder: string;
   onClearQuery: () => void;
   onChanged: () => void;
 };
 
-function ReadyProjects({ videos, organization, query, selectedFolder, onClearQuery, onChanged }: ReadyProjectsProps) {
+function ReadyProjects({ videos, organization, updatedAt, query, onClearQuery, onChanged }: ReadyProjectsProps) {
   const t = useT();
-  const [showArchived, setShowArchived] = useState(false);
-  const { isCollapsed, toggle } = useCollapsedSections();
   const searching = query.trim() !== '';
-  const matching = filterVideosByQuery(videos, query);
-  const archived = archivedVideos(matching, organization);
-  const groups = visibleGroups(groupVideos(matching, organization), selectedFolder, searching);
+  const matching = useMemo(() => filterVideosByQuery(videos, query), [videos, query]);
+  const folderRows = useMemo(
+    () => folderRowsOf(groupVideos(videos, organization), updatedAt),
+    [videos, organization, updatedAt],
+  );
+  const videoRows = useMemo(
+    () => (searching ? videoRowsOf(matching, organization, updatedAt) : []),
+    [searching, matching, organization, updatedAt],
+  );
 
-  if (searching && groups.length === 0 && archived.length === 0) {
+  if (!searching) {
+    return <FoldersTable rows={folderRows} onChanged={onChanged} />;
+  }
+
+  if (matching.length === 0) {
     return (
       <div data-testid="videos-no-results" className="flex flex-col items-start gap-3">
         <p className="text-sm text-[var(--cl-ink-2)]">{t('projects.noResults', { query: query.trim() })}</p>
@@ -52,37 +61,13 @@ function ReadyProjects({ videos, organization, query, selectedFolder, onClearQue
   }
 
   return (
-    <>
-      <div className="space-y-4">
-        {groups.map((group) => (
-          <FolderSection
-            key={group.folder?.id ?? 'unassigned'}
-            group={group}
-            organization={organization}
-            onChanged={onChanged}
-            isCollapsed={isCollapsed}
-            toggle={toggle}
-          />
-        ))}
-      </div>
-
-      {archived.length > 0 && selectedFolder === ALL_FOLDERS && (
-        <section data-testid="archived-section" className="space-y-3">
-          <button
-            type="button"
-            data-testid="archived-toggle"
-            aria-expanded={showArchived}
-            onClick={() => setShowArchived((open) => !open)}
-            className="focus-cl rounded text-sm text-[var(--cl-action-text)] underline hover:text-[var(--cl-action-hover)]"
-          >
-            {showArchived
-              ? t('projects.hideArchived', { count: String(archived.length) })
-              : t('projects.showArchived', { count: String(archived.length) })}
-          </button>
-          {showArchived && <VideoGrid videos={archived} organization={organization} onChanged={onChanged} />}
-        </section>
-      )}
-    </>
+    <VideosTable
+      tableId="video-maker-search-results"
+      rows={videoRows}
+      folders={organization.folders}
+      showFolder
+      onChanged={onChanged}
+    />
   );
 }
 
@@ -106,58 +91,32 @@ function EmptyVideos({ onCreate }: { onCreate: () => void }) {
 }
 
 export function ProjectsPage() {
-  const client = useRenderApi();
   const t = useT();
   const [createVideoOpen, setCreateVideoOpen] = useState(false);
   const [createFolderOpen, setCreateFolderOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [chosenFolder, setChosenFolder] = useState(ALL_FOLDERS);
 
-  const loadVideos = useCallback(() => client.listProjects(), [client]);
-  const loadOrganization = useCallback(() => client.getOrganization(), [client]);
-  const videos = useAsyncResource<ProjectSummary[]>(loadVideos, 'projects');
-  const organization = useAsyncResource<VideoOrganization>(loadOrganization, 'organization');
+  const library = useVideoLibrary();
+  const { loaded, isLoading, existingSlugs, videos, organization } = library;
+  const { updatedAt, reload: reloadUpdatedAt } = useUpdatedAtBySlug(existingSlugs);
 
-  const reloadVideos = videos.reload;
-  const reloadOrganization = organization.reload;
+  const reloadLibrary = library.reload;
   const reloadAll = useCallback(() => {
-    reloadVideos();
-    reloadOrganization();
-  }, [reloadOrganization, reloadVideos]);
+    reloadLibrary();
+    reloadUpdatedAt();
+  }, [reloadLibrary, reloadUpdatedAt]);
   useReloadWhenVisible(reloadAll);
 
   const openCreateVideo = useCallback(() => setCreateVideoOpen(true), []);
   useToolbarAction({ label: t('projects.newVideoCta'), onClick: openCreateVideo });
 
-  const videoList = videos.data;
-  const organizationData = organization.data;
-  const existingSlugs = videoList?.map((video) => video.slug) ?? [];
-  const loaded =
-    videos.status === 'ready' && organization.status === 'ready' && videoList !== null && organizationData !== null
-      ? { videos: videoList, organization: organizationData }
-      : null;
   const isEmpty = loaded !== null && loaded.videos.length === 0 && loaded.organization.folders.length === 0;
-  const isLoading = videos.status === 'loading' || organization.status === 'loading';
-
-  const chipGroups = useMemo(
-    () =>
-      videoList === null || organizationData === null
-        ? []
-        : groupVideos(filterVideosByQuery(videoList, query), organizationData),
-    [videoList, organizationData, query],
-  );
-  const selectedFolder = effectiveFolderSelection(chipGroups, chosenFolder);
-  const totalMatching = chipGroups.reduce((sum, group) => sum + group.total, 0);
 
   return (
     <CreateProjectByDrop existingSlugs={existingSlugs}>
       <VideoSearchBar query={query} onQueryChange={setQuery} onNewFolder={() => setCreateFolderOpen(true)} />
 
-      {loaded !== null && !isEmpty && (
-        <VideoFolderChips groups={chipGroups} totalVideos={totalMatching} selected={selectedFolder} onSelect={setChosenFolder} />
-      )}
-
-      <section data-testid="videos-panel" className="glass flex-1 space-y-4 rounded-[20px] p-4 shadow-[var(--tucu-shadow-panel)]">
+      <section data-testid="videos-panel" className="flex-1 space-y-4">
         {isLoading && <VideosSkeleton />}
         {videos.status === 'error' && videos.error !== null && (
           <ErrorNotice error={videos.error} onRetry={reloadAll} />
@@ -172,8 +131,8 @@ export function ProjectsPage() {
           <ReadyProjects
             videos={loaded.videos}
             organization={loaded.organization}
+            updatedAt={updatedAt}
             query={query}
-            selectedFolder={selectedFolder}
             onClearQuery={() => setQuery('')}
             onChanged={reloadAll}
           />
@@ -186,7 +145,6 @@ export function ProjectsPage() {
         isOpen={createVideoOpen}
         setIsOpen={setCreateVideoOpen}
         existingSlugs={existingSlugs}
-        initialFolderId={selectedFolder === ALL_FOLDERS || selectedFolder === UNASSIGNED_FOLDER ? undefined : selectedFolder}
         onCreated={() => {
           setCreateVideoOpen(false);
           reloadAll();

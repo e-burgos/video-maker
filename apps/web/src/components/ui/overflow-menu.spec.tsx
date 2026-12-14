@@ -51,3 +51,40 @@ describe('OverflowMenu', () => {
     expect(screen.queryByTestId('menu')).toBeNull();
   });
 });
+
+describe('OverflowMenu in a portal', () => {
+  function renderPortalMenu() {
+    render(
+      <div data-testid="clipping-card" style={{ overflow: 'hidden' }}>
+        <button type="button">outside</button>
+        <OverflowMenu
+          portal
+          triggerLabel="Options"
+          triggerTestId="trigger"
+          menuTestId="menu"
+          items={[{ id: 'a', label: 'First', testId: 'item-a', onSelect: vi.fn() }]}
+        />
+      </div>,
+    );
+  }
+
+  it('renders the menu outside of the clipping container, fixed to the viewport', () => {
+    renderPortalMenu();
+    fireEvent.click(screen.getByTestId('trigger'));
+
+    const menu = screen.getByTestId('menu');
+    expect(screen.getByTestId('clipping-card').contains(menu)).toBe(false);
+    expect(menu.style.position).toBe('fixed');
+  });
+
+  it('closes on an outside press but not on a press inside the menu', () => {
+    renderPortalMenu();
+    fireEvent.click(screen.getByTestId('trigger'));
+
+    fireEvent.mouseDown(screen.getByTestId('menu'));
+    expect(screen.queryByTestId('menu')).not.toBeNull();
+
+    fireEvent.mouseDown(screen.getByText('outside'));
+    expect(screen.queryByTestId('menu')).toBeNull();
+  });
+});

@@ -1,0 +1,226 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+
+import { FolderPage } from './folder-page';
+import { ShellToolbar } from '../components/shell/shell-toolbar';
+import { ToolbarActionProvider } from '../components/shell/toolbar-action-provider';
+import { RenderApiProvider } from '../api/render-api-context';
+import type { ProjectSummary, VideoOrganization } from '../api/render-api-types';
+import type { RenderApiClient } from '../api/render-api-client';
+
+function project(slug: string, layout: Partial<ProjectSummary['layout']> = {}, extra: Partial<ProjectSummary> = {}): ProjectSummary {
+  return {
+    slug,
+    layout: { raw: true, catalog: false, timeline: false, edl: false, out: false, ...layout },
+    ...extra,
+  };
+}
+
+const ORGANIZATION: VideoOrganization = {
+  folders: [
+    {
+      id: 'display-ads',
+      name: 'Display Ads',
+      categories: [
+        { id: 'campanas', name: 'Campañas' },
+        { id: 'reportes', name: 'Reportes' },
+      ],
+    },
+    { id: 'otra', name: 'Otra', categories: [] },
+  ],
+  videos: {
+    'editar-campana': { folderId: 'display-ads', categoryId: 'campanas', archived: false },
+    'linea-de-tiempo': { folderId: 'display-ads', categoryId: 'reportes', archived: false },
+    'guardado-viejo': { folderId: 'display-ads', categoryId: 'campanas', archived: true },
+    'en-otra': { folderId: 'otra', categoryId: null, archived: false },
+  },
+};
+
+const VIDEOS = [
+  project('editar-campana', { out: true }, { mode: 'motion' }),
+  project('linea-de-tiempo', { catalog: true, timeline: true }),
+  project('guardado-viejo'),
+  project('en-otra'),
+  project('suelto'),
+];
+
+function renderPage(path: string, client: Partial<RenderApiClient> = {}, organization: VideoOrganization = ORGANIZATION) {
+  const api = {
+    listProjects: vi.fn().mockResolvedValue(VIDEOS),
+    getOrganization: vi.fn().mockResolvedValue(organization),
+    listBrands: vi.fn().mockResolvedValue([]),
+    listGenerated: vi.fn().mockResolvedValue({ slug: 'x', roots: [], files: [] }),
+    listAssets: vi.fn().mockResolvedValue({ slug: 'x', source: 'catalog', assets: [], probeFailures: [] }),
+    ...client,
+  };
+  render(
+    <RenderApiProvider client={api as unknown as RenderApiClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <ToolbarActionProvider>
+          <ShellToolbar title="My videos" subtitle={null} />
+          <Routes>
+            <Route path="/" element={<p data-testid="home">home</p>} />
+            <Route path="/folders/:folderId" element={<FolderPage />} />
+          </Routes>
+          <LocationProbe />
+        </ToolbarActionProvider>
+      </MemoryRouter>
+    </RenderApiProvider>,
+  );
+  return api;
+}
+
+function LocationProbe() {
+  return <p data-testid="location">{useLocation().pathname}</p>;
+}
+
+async function ready(): Promise<void> {
+  await waitFor(() => expect(screen.getByTestId('videos-table')).toBeTruthy());
+}
+
+function visibleSlugs(): string[] {
+  return screen
+    .getAllByTestId('table-row')
+    .map((row) => row.getAttribute('data-row-id') ?? '');
+}
+
+describe('FolderPage', () => {
+  it('names the folder, counts its live videos and links back to My videos', async () => {
+    renderPage('/folders/display-ads');
+    await ready();
+
+    expect(screen.getByTestId('folder-title').textContent).toContain('Display Ads');
+    expect(screen.getByTestId('folder-count').textContent).toBe('(2)');
+    expect(screen.getByRole('link', { name: 'Back to My videos' }).getAttribute('href')).toBe('/');
+  });
+
+  it('lists only the videos of this folder, with title, slug, category, type and status', async () => {
+    renderPage('/folders/display-ads');
+    await ready();
+
+    expect(visibleSlugs()).toEqual(['editar-campana', 'linea-de-tiempo']);
+    const row = screen.getByRole('row', { name: 'editar-campana' });
+    await waitFor(() => expect(within(row).getByText('Campañas')).toBeTruthy());
+    expect(within(row).getByText('Editar campana')).toBeTruthy();
+    expect(within(row).getByText('Motion graphics')).toBeTruthy();
+    expect(within(row).getByText('Video ready')).toBeTruthy();
+    expect(within(screen.getByRole('row', { name: 'linea-de-tiempo' })).getByText('Cut ready')).toBeTruthy();
+  });
+
+  it('filters by category chip and clears with All', async () => {
+    renderPage('/folders/display-ads');
+    await ready();
+
+    const chips = screen.getAllByTestId('category-chip');
+    expect(chips.map((chip) => chip.textContent)).toEqual(['All2', 'Campañas1', 'Reportes1']);
+
+    fireEvent.click(chips[2] as HTMLElement);
+    await waitFor(() => expect(visibleSlugs()).toEqual(['linea-de-tiempo']));
+    expect((screen.getAllByTestId('category-chip')[2] as HTMLElement).getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(screen.getAllByTestId('category-chip')[0] as HTMLElement);
+    await waitFor(() => expect(visibleSlugs()).toEqual(['editar-campana', 'linea-de-tiempo']));
+  });
+
+  it('keeps archived videos behind a toggle', async () => {
+    renderPage('/folders/display-ads');
+    await ready();
+
+    expect(screen.queryByRole('row', { name: 'guardado-viejo' })).toBeNull();
+    fireEvent.click(screen.getByTestId('archived-toggle'));
+    await waitFor(() => expect(screen.getByRole('row', { name: 'guardado-viejo' })).toBeTruthy());
+    expect(within(screen.getByRole('row', { name: 'guardado-viejo' })).getByTestId('video-row-archived-badge')).toBeTruthy();
+  });
+
+  it('disables play for a video without a finished render and enables it for one with a render', async () => {
+    renderPage('/folders/display-ads');
+    await ready();
+
+    await waitFor(() => expect(screen.getAllByTestId('video-play')).toHaveLength(2));
+    const [withRender, withoutRender] = screen.getAllByTestId('video-play') as HTMLButtonElement[];
+    expect(withRender?.disabled).toBe(false);
+    expect(withoutRender?.disabled).toBe(true);
+    expect(withoutRender?.getAttribute('title')).toBe('This video has no finished render yet.');
+  });
+
+  it('plays the finished render from the row', async () => {
+    const listGenerated = vi.fn().mockImplementation(async (slug: string) => ({
+      slug,
+      roots: ['out'],
+      files: [{ path: 'out/final.mp4', sizeBytes: 1, modifiedAtMs: 5 }],
+    }));
+    renderPage('/folders/display-ads', { listGenerated });
+    await ready();
+
+    await waitFor(() => expect(screen.getAllByTestId('video-play').length).toBeGreaterThan(0));
+    fireEvent.click(within(screen.getByRole('row', { name: 'editar-campana' })).getByTestId('video-play'));
+
+    const player = (await screen.findByTestId('video-player')) as HTMLVideoElement;
+    expect(player.getAttribute('src')).toBe('/api/projects/editar-campana/files/out/final.mp4');
+  });
+
+  it('opens a video on its workspace when its row is clicked', async () => {
+    renderPage('/folders/display-ads');
+    await ready();
+
+    fireEvent.click(screen.getByRole('row', { name: 'editar-campana' }));
+
+    expect(screen.getByTestId('location').textContent).toBe('/projects/editar-campana/motion');
+  });
+
+  it('does not open the video when a row button is pressed', async () => {
+    renderPage('/folders/display-ads');
+    await ready();
+
+    await waitFor(() => expect(screen.getAllByTestId('video-card-menu-open').length).toBe(2));
+    fireEvent.click(within(screen.getByRole('row', { name: 'editar-campana' })).getByTestId('video-card-menu-open'));
+
+    expect(screen.getByTestId('location').textContent).toBe('/folders/display-ads');
+    expect(screen.getByTestId('video-card-menu')).toBeTruthy();
+  });
+
+  it('creates a new video with this folder preselected', async () => {
+    renderPage('/folders/display-ads');
+    await ready();
+
+    fireEvent.click(screen.getByTestId('toolbar-action'));
+
+    await waitFor(() => expect((screen.getByLabelText('Folder') as HTMLSelectElement).value).toBe('display-ads'));
+  });
+
+  it('shows the videos without folder under the unassigned id', async () => {
+    renderPage('/folders/unassigned');
+    await ready();
+
+    expect(screen.getByTestId('folder-title').textContent).toContain('No folder');
+    expect(visibleSlugs()).toEqual(['suelto']);
+    expect(screen.queryByTestId('folder-menu-open')).toBeNull();
+  });
+
+  it('explains an empty folder', async () => {
+    renderPage('/folders/otra', {}, { folders: ORGANIZATION.folders, videos: {} });
+
+    await waitFor(() => expect(screen.getByTestId('folder-empty')).toBeTruthy());
+  });
+
+  it('says the folder does not exist and offers the way back', async () => {
+    renderPage('/folders/inexistente');
+
+    await waitFor(() => expect(screen.getByTestId('folder-not-found')).toBeTruthy());
+    expect(within(screen.getByTestId('folder-not-found')).getByRole('link').getAttribute('href')).toBe('/');
+  });
+
+  it('goes back to My videos once the folder is deleted', async () => {
+    const deleteFolder = vi.fn().mockResolvedValue({ folders: [], videos: {} });
+    renderPage('/folders/display-ads', { deleteFolder });
+    await ready();
+
+    fireEvent.click(screen.getByTestId('folder-menu-open'));
+    fireEvent.click(screen.getByTestId('folder-delete'));
+    fireEvent.click(screen.getByTestId('folder-delete-accept'));
+
+    await waitFor(() => expect(screen.getByTestId('home')).toBeTruthy());
+    expect(deleteFolder).toHaveBeenCalledWith('display-ads');
+  });
+});
