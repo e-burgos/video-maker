@@ -37,7 +37,7 @@ export const ICON_NAMES = [
   'zap',
 ] as const;
 
-export const ANIMATION_NAMES = ['delivery', 'payment', 'orders', 'secure-cloud', 'domain', 'publish'] as const;
+export const ANIMATION_NAMES = ['delivery', 'payment', 'orders', 'secure-cloud', 'domain', 'publish', 'old-screen', 'hdmi-plug', 'ai-design'] as const;
 
 const Text = z.string().trim().min(1);
 const Cue = Text.describe('Prefix of a word spoken in this scene voice line; the element appears when the voice says it');
@@ -85,10 +85,22 @@ const VisualDevices = z.strictObject({
   images: z.tuple([ImageRef, ImageRef, ImageRef]).describe('Full-page captures of the same site for [desktop monitor, tablet, phone]'),
   scroll: z.boolean().describe('Scroll each capture inside its frame during the scene').optional(),
 });
+const AnimationLabels = z
+  .strictObject({
+    kicker: Text.optional(),
+    headline: Text.optional(),
+    detail: Text.optional(),
+    offText: Text.optional(),
+    prompt: Text.optional(),
+    sticker: Text.optional(),
+  })
+  .describe('Texts of old-screen, hdmi-plug and ai-design: kicker, headline and detail of the promo shown on the screen, offText of the switched-off screen (old-screen), prompt typed to the AI and sticker (ai-design). Omitted texts keep the default ice-cream promo, so set them for any other business');
 const VisualAnimation = z.strictObject({
   kind: z.literal('animation'),
-  name: z.enum(ANIMATION_NAMES).describe('Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published)'),
+  name: z.enum(ANIMATION_NAMES).describe('Animated illustration: delivery (a van reaching the store pin), payment (a payment landing in the account), orders (cards moving across status columns), secure-cloud (a padlock closing on a cloud), domain (an address typed in a browser bar), publish (a draft switching to published), old-screen (an unused dusty tv or monitor that powers on showing a promo), hdmi-plug (the back of a screen in perspective with the HDMI port marked in red, the player plugs in and the screen turns around switched on), ai-design (a prompt typed to the AI and a screen in perspective where a full promo design paints itself layer by layer)'),
   cue: Cue.optional(),
+  labels: AnimationLabels.optional(),
+  motif: ImageRef.describe('ai-design only: image painted on the design instead of the default ice cream (product photo, logo with transparency)').optional(),
 });
 const VisualTimer = z.strictObject({ kind: z.literal('timer'), labels: z.array(Text).min(2).max(6), caption: Text.optional(), cue: Cue.optional() });
 

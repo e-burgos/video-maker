@@ -134,6 +134,20 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
     kenburns: (el, t, id) => tl.fromTo(el, { scale: 1.14 }, { scale: 1, duration: Math.max(1, E(id) - t), ease: 'none' }, t),
     sweep: (el, t, id) => tl.fromTo(el, { rotate: 0 }, { rotate: 720, duration: Math.max(1, E(id) - t), ease: 'none' }, t),
     scroll: (el, t, id) => tl.fromTo(el, { objectPosition: '50% 0%' }, { objectPosition: '50% 80%', duration: Math.max(1, E(id) - t - 0.6), ease: 'sine.inOut' }, t),
+    plug: (el, t) => {
+      tl.fromTo(el, { x: -340, opacity: 0 }, { x: -18, opacity: 1, duration: dur(el, 0.55), ease: 'power3.out' }, t);
+      tl.to(el, { x: 0, duration: 0.18, ease: 'back.in(3)' }, t + 0.6);
+    },
+    flip: (el, t) => tl.fromTo(el, { rotationY: 158, rotationX: 6 }, { rotationY: 0, rotationX: 0, duration: dur(el, 1.1), ease: 'power3.inOut' }, t),
+    tilt: (el, t, id) => tl.fromTo(el, { rotationY: -16 }, { rotationY: -8, duration: Math.max(1, E(id) - t), ease: 'sine.inOut' }, t),
+    'power-on': (el, t) => {
+      tl.fromTo(el, { opacity: 0, clipPath: 'inset(49.5% 0 49.5% 0)', filter: 'brightness(4)' }, { opacity: 1, duration: 0.12 }, t);
+      tl.to(el, { clipPath: 'inset(0% 0 0% 0)', filter: 'brightness(1)', duration: dur(el, 0.45), ease: 'expo.out' }, t + 0.12);
+    },
+    dust: (el, t, id) => tl.fromTo(el, { y: 0, opacity: 0.8 }, { y: Number(el.dataset.fall || 160), opacity: 0, duration: Math.max(1, E(id) - t), ease: 'none' }, t),
+    scan: (el, t) => tl.fromTo(el, { xPercent: -120, opacity: 1 }, { xPercent: 1100, opacity: 0.2, duration: dur(el, 1.3), ease: 'power1.inOut' }, t),
+    settle: (el, t, id) => tl.fromTo(el, { rotationY: -28, rotationX: 14, scale: 0.9 }, { rotationY: -7, rotationX: 4, scale: 1, duration: Math.max(1, E(id) - t), ease: 'power2.out' }, t),
+    drop: (el, t) => tl.fromTo(el, { opacity: 0, y: -160 }, { opacity: 1, y: 0, duration: dur(el, 0.5), ease: 'bounce.out' }, t),
     drive: (el, t) => tl.fromTo(el, { x: -520, opacity: 0 }, { x: 0, opacity: 1, duration: dur(el, 1.6), ease: 'power2.out' }, t),
     spin: (el, t) => tl.fromTo(el, { rotation: 0 }, { rotation: 900, transformOrigin: '50% 50%', duration: dur(el, 1.6), ease: 'power2.out' }, t),
     shackle: (el, t) => tl.fromTo(el, { y: -22 }, { y: 0, duration: dur(el, 0.35), ease: 'back.in(2)' }, t),

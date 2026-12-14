@@ -35,6 +35,58 @@ describe('animation visuals', () => {
   });
 });
 
+describe('screen animations', () => {
+  it('turns the old screen on after its cue and leaves it dusty before', () => {
+    const html = animationVisual('old-screen', 'vender');
+    expect(html).toContain('data-anim="power-on" data-cue="vender" data-after="1.2"');
+    expect(html.match(/data-anim="dust"/gu)).toHaveLength(6);
+  });
+
+  it('marks the HDMI port in red, plugs the player in and only then turns the screen around', () => {
+    const html = animationVisual('hdmi-plug', 'HDMI');
+    expect(html).toContain('class="hdmi-mark" data-anim="pop" data-cue="HDMI" data-after="0.3"');
+    expect(html).toContain('data-anim="plug" data-cue="HDMI" data-after="0.9"');
+    expect(html).toContain('data-anim="flip" data-cue="HDMI" data-after="2.45"');
+    expect(html.indexOf('data-anim="flip"')).toBeLessThan(html.indexOf('data-anim="plug"'));
+  });
+});
+
+describe('ai design', () => {
+  it('types the request and paints the piece in layers on a screen that settles in perspective', () => {
+    const html = animationVisual('ai-design', undefined);
+    expect(html).toContain('data-text="Promo 2x1 en helados para el finde"');
+    expect(html).toContain('data-anim="settle"');
+    expect(html.match(/data-anim="drop"/gu)).toHaveLength(4);
+    expect(html.indexOf('data-anim="scan"')).toBeGreaterThan(html.indexOf('class="sticker"'));
+  });
+});
+
+describe('animation labels and motif', () => {
+  it('replaces the ice-cream promo with the texts of the storyboard', () => {
+    const html = animationVisual('hdmi-plug', 'HDMI', { labels: { kicker: 'TURNOS ONLINE', headline: '24/7', detail: 'desde el celular' } });
+    expect(html).toContain('TURNOS ONLINE');
+    expect(html).toContain('24/7');
+    expect(html).not.toContain('en helados');
+  });
+
+  it('keeps the default texts that the storyboard leaves out', () => {
+    const html = animationVisual('old-screen', undefined, { labels: { offText: 'APAGADA' } });
+    expect(html).toContain('APAGADA');
+    expect(html).toContain('PROMO DE HOY');
+  });
+
+  it('paints the motif image instead of the ice cream', () => {
+    const html = animationVisual('ai-design', undefined, { labels: { prompt: 'Anteojos de sol 30% off' }, motifUrl: 'media/x/images/lentes.png' });
+    expect(html).toContain('class="motif" src="media/x/images/lentes.png"');
+    expect(html).toContain('data-text="Anteojos de sol 30% off"');
+    expect(html.match(/data-anim="drop"/gu)).toBeNull();
+  });
+
+  it('escapes the texts', () => {
+    expect(animationVisual('old-screen', undefined, { labels: { headline: '<b>x</b>' } })).toContain('&lt;b&gt;x&lt;/b&gt;');
+  });
+});
+
 describe('scrolling captures', () => {
   it('scrolls an image screen only when asked', () => {
     expect(screenInner({ type: 'image', src: 'images/a.png', scroll: true }, ctx, undefined)).toContain('class="mg-screen image scroll"');

@@ -217,7 +217,7 @@ export function visual(v: MotionVisual, ctx: SceneContext): string {
     case 'devices':
       return devicesVisual(v.images, v.scroll === true, ctx);
     case 'animation':
-      return `<div class="mg-anim-fit${isMockupAnimation(v.name) ? ' mockup' : ''}">${animationVisual(v.name, v.cue)}</div>`;
+      return `<div class="mg-anim-fit${isMockupAnimation(v.name) ? ' mockup' : ''}">${animationVisual(v.name, v.cue, { labels: v.labels, motifUrl: v.motif ? ctx.imageUrl(v.motif) : undefined })}</div>`;
     case 'icon':
       return `<div class="mg-big-icon"${animAttrs({ anim: 'pop' })}>${icon(v.icon)}</div>`;
     case 'countdown': {

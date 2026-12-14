@@ -7280,6 +7280,56 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-098",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-098.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-12",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "title": "Animaciones de pantalla en 3D (tele vieja, HDMI, IA diseñando) con textos y motivo por storyboard",
+      "estimation_hours": 2,
+      "description": "Suma dos animaciones al catálogo de motion graphics: old-screen (una tele o monitor apagado con polvo que se prende y muestra una promo) y hdmi-plug (vista trasera de la pantalla en perspectiva, el puerto HDMI marcado en rojo, la ficha del reproductor entra en el puerto y la pantalla gira en 3D y se enciende). Suma ai-design (la IA escribe el pedido y la pieza se pinta por capas). Los textos de la promo (labels: kicker, headline, detail, offText, prompt, sticker) y la imagen del motivo de ai-design (motif) son parámetros del storyboard con los valores del helado como default, y los fondos salen de los tokens de la marca (--mg-accent, --mg-accent-2, --mg-bg).",
+      "justification": "Pedido del dev (2026-12-12): el reel de comercios de Display Ads necesita mostrar la pantalla vieja y el enchufe al HDMI como animación, no con fotos recortadas.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/storyboard/motion-storyboard.schema.ts",
+        "libs/motion-graphics/src/scenes/animations.ts",
+        "libs/motion-graphics/src/scenes/animations.spec.ts",
+        "libs/motion-graphics/assets/runtime/motion-runtime.js",
+        "libs/motion-graphics/assets/runtime/scenes.css",
+        "libs/motion-graphics/src/scenes/scene-html.ts"
+      ],
+      "test_reference": "libs/motion-graphics/src/scenes/animations.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 60000,
+        "tokens_out": 8000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 60000,
+            "tokens_out": 8000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-front"
+          }
+        ]
+      }
     }
   ]
 }
