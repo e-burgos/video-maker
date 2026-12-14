@@ -8416,6 +8416,62 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-119",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-119.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 2,
+      "title": "Prueba de concepto de motion 3D real con three.js",
+      "description": "Escena aparte (media/poc-3d-cafeteria, fuera del motor) para medir qué tan lejos llega el 3D real: café con tele en la pared cuya carta cambia sola, clientes con volumen y un celular con la programación, con luces, sombras suaves y reflejos, renderizada con HyperFrames.",
+      "justification": "Pedido del dev (2026-12-14): ver la potencia del 3D antes de sumarlo a Video Maker.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "media/poc-3d-cafeteria/index.html",
+        "media/poc-3d-cafeteria/poc.js"
+      ],
+      "test_reference": "media/poc-3d-cafeteria/out/poc.mp4",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 120000,
+        "tokens_out": 14000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 120000,
+            "tokens_out": 14000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          },
+          {
+            "provider_model": "claude/sonnet",
+            "effort": "medium",
+            "tokens_in": 118803,
+            "tokens_out": 3000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "custom"
+          }
+        ]
+      }
     }
   ]
 }
