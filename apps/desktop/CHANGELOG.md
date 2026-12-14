@@ -4,8 +4,11 @@ Historial de versiones de la app de escritorio, en español, pensado para los am
 instalan. `apps/desktop/scripts/release-desktop.mjs` toma la sección de la versión que publica
 y la usa como notas del release.
 
-## 0.5.2 — Varios canales de YouTube, videos siempre ordenados y colores por marca
+## 0.5.2 — Videos en 3D, varios canales de YouTube y videos siempre ordenados
 
+- **Todos los videos animados salen en 3D.** Cada escena tiene profundidad y una cámara que se mueve, los
+  textos entran y salen girando, y hay objetos 3D reales (una tarjeta, una caja, un teléfono, un monitor o
+  una moneda) con la imagen que quieras o el logo de tu marca.
 - **Varios canales de YouTube.** En Configuración › YouTube podés conectar otro canal con otra cuenta de Google. Cada
   video se publica en el canal de su marca (o en el que elijas en el diálogo de publicar); la cola y las
   publicaciones muestran a qué canal va cada una.
