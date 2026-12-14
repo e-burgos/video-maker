@@ -3,7 +3,7 @@ import type { BrandManifest } from '../brand/brand-manifest';
 import { animationVisual, isMockupAnimation } from './animations';
 import { screenHomography } from './screen-perspective';
 import { MotionStudioError } from '../errors/motion-studio-error';
-import type { IconName, MotionChip, MotionScreen, MotionVisual } from '../storyboard/motion-storyboard.schema';
+import type { AccentColor, IconName, MotionChip, MotionScreen, MotionVisual } from '../storyboard/motion-storyboard.schema';
 
 export interface SceneContext {
   brand: BrandManifest;
@@ -51,8 +51,12 @@ function keepHyphenatedWordsTogether(text: string): string {
   return text.replace(/(?<=\p{L})-(?=\p{L})/gu, NON_BREAKING_HYPHEN);
 }
 
-export function headline(title: string, accent: string | undefined, size: '' | 'lg' | 'xl' = '', a: Anim | null = { anim: 'rise' }): string {
-  const accentHtml = accent ? ` <span class="mg-grad">${esc(keepHyphenatedWordsTogether(accent))}</span>` : '';
+export function accentClass(color: AccentColor | undefined): string {
+  return color === undefined ? 'mg-grad' : `mg-grad ${color}`;
+}
+
+export function headline(title: string, accent: string | undefined, size: '' | 'lg' | 'xl' = '', a: Anim | null = { anim: 'rise' }, color?: AccentColor): string {
+  const accentHtml = accent ? ` <span class="${accentClass(color)}">${esc(keepHyphenatedWordsTogether(accent))}</span>` : '';
   return `<h2 class="mg-h ${size}"${animAttrs(a)}>${esc(keepHyphenatedWordsTogether(title))}${accentHtml}</h2>`;
 }
 

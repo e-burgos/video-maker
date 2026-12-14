@@ -7330,6 +7330,58 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-099",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-099.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "title": "Colores de marca separados: resaltado, botón del CTA, barra de progreso y alerta",
+      "estimation_hours": 1.5,
+      "description": "La paleta de la marca suma highlight, cta, progress y danger opcionales, que derivan --mg-highlight, --mg-highlight-text, --mg-cta, --mg-progress y --mg-bad. El CSS los lee con caída a los tokens anteriores, y cada título del storyboard elige con accentColor (brand o highlight) el color de sus palabras destacadas.",
+      "justification": "Pedido de Display Ads e IA Gestión (2026-12-14): la barra de progreso y el botón del CTA compartían token con los resaltados y no se podía tener la barra en el color de marca y el amarillo solo en recuadros y palabras clave.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/brand/brand-manifest.ts",
+        "libs/motion-graphics/src/brand/derive-brand-tokens.ts",
+        "libs/motion-graphics/src/brand/derive-brand-tokens.spec.ts",
+        "libs/motion-graphics/src/storyboard/motion-storyboard.schema.ts",
+        "libs/motion-graphics/src/scenes/scene-html.ts",
+        "libs/motion-graphics/src/scenes/render-scene.ts",
+        "libs/motion-graphics/src/scenes/ui-walkthrough-html.ts",
+        "libs/motion-graphics/assets/runtime/scenes.css"
+      ],
+      "test_reference": "libs/motion-graphics/src/brand/derive-brand-tokens.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 50000,
+        "tokens_out": 7000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 50000,
+            "tokens_out": 7000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-front"
+          }
+        ]
+      }
     }
   ]
 }

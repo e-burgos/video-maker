@@ -10,7 +10,16 @@ const Text = z.string().trim().min(1);
 const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/u);
 const Point = z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]);
 
-const BrandPaletteSchema = z.strictObject({ background: HexColor, accent: HexColor, accent2: HexColor, text: HexColor });
+const BrandPaletteSchema = z.strictObject({
+  background: HexColor,
+  accent: HexColor,
+  accent2: HexColor,
+  text: HexColor,
+  highlight: HexColor.describe('Highlight color for walkthrough boxes, clicks and accent words; defaults to accent2').optional(),
+  cta: HexColor.describe('Background of the call-to-action button; defaults to the accent gradient').optional(),
+  progress: HexColor.describe('Color of the progress bar; defaults to the accent gradient').optional(),
+  danger: HexColor.describe('Color for errors and the bad side of comparisons').optional(),
+});
 export const BrandBumpersSchema = z.strictObject({
   backgrounds: z.array(z.enum(LOGO_BUMPER_BACKGROUNDS)).min(1).describe('Animated backgrounds the intro and outro rotate between').optional(),
   reveals: z.array(z.enum(LOGO_BUMPER_REVEALS)).min(1).describe('Logo reveals the intro and outro rotate between').optional(),

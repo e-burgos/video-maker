@@ -37,6 +37,9 @@ export const ICON_NAMES = [
   'zap',
 ] as const;
 
+export const ACCENT_COLORS = ['brand', 'highlight'] as const;
+export type AccentColor = (typeof ACCENT_COLORS)[number];
+
 export const ANIMATION_NAMES = ['delivery', 'payment', 'orders', 'secure-cloud', 'domain', 'publish', 'old-screen', 'hdmi-plug', 'ai-design'] as const;
 
 const Text = z.string().trim().min(1);
@@ -47,7 +50,8 @@ const ImageRef = Text.describe('Project image path like images/photo.jpg, or bra
 
 const Accent = Text.describe('Words shown right AFTER the title (or tagline) in the accent gradient; never repeat words of the title');
 
-const Headline = { title: Text, accent: Accent.optional() };
+const AccentColor = z.enum(ACCENT_COLORS).describe('Color of the accent words: brand (the brand gradient) or highlight (the brand highlight color, used for boxes and key words). Defaults to highlight when the brand defines one, otherwise brand');
+const Headline = { title: Text, accent: Accent.optional(), accentColor: AccentColor.optional() };
 
 const PromoScreen = z.strictObject({ type: z.literal('promo'), kicker: Text.optional(), big: Text, small: Text.optional(), tone: Tone.optional() });
 const ListScreen = z.strictObject({
@@ -113,7 +117,7 @@ const HookProps = z.strictObject({
   screen: z.strictObject({ kicker: Text.optional(), text: Text, stamp: Text.optional(), offCue: Cue.optional(), stampCue: Cue.optional() }).optional(),
 });
 const ProblemProps = z.strictObject({ kicker: Text.optional(), items: z.array(z.strictObject({ icon: Icon, label: Text, cue: Cue.optional() })).min(2).max(4), strike: z.boolean() });
-const BrandRevealProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), chips: z.array(Text).max(3).optional() });
+const BrandRevealProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), accentColor: AccentColor.optional(), chips: z.array(Text).max(3).optional() });
 const FeatureProps = z.strictObject({ ...Headline, kicker: Text.optional(), text: Text.optional(), bullets: z.array(Chip).max(5), visual: VisualSchema.optional() });
 const RemoteUpdateProps = z.strictObject({
   ...Headline,
@@ -162,7 +166,7 @@ const ConnectionsProps = z.strictObject({
   tv: ScreenStates.optional(),
 });
 const DoDontProps = z.strictObject({ ...Headline, bad: z.strictObject({ title: Text, items: z.array(Text).min(1).max(3), cue: Cue.optional() }), good: z.strictObject({ title: Text, items: z.array(Text).min(1).max(3), cue: Cue.optional() }) });
-const CtaProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), button: Text, url: Text.optional(), buttonCue: Cue.optional() });
+const CtaProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), accentColor: AccentColor.optional(), button: Text, url: Text.optional(), buttonCue: Cue.optional() });
 
 const Unit = z.number().min(0).max(1);
 const UnitSize = z.number().gt(0).max(1);
@@ -199,6 +203,7 @@ const WalkthroughStep = z
 const UiWalkthroughProps = z.strictObject({
   title: Text.optional(),
   accent: Accent.optional(),
+  accentColor: AccentColor.optional(),
   image: ImageRef.describe('Capture of the interface: project image path or brand asset. All step coordinates are fractions of this image'),
   frame: z.enum(['browser', 'phone', 'none']).describe('Frame around the capture; default browser').optional(),
   url: Text.describe('Address shown in the browser bar; only with frame browser').optional(),

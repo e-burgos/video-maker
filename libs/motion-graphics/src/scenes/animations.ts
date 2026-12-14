@@ -60,17 +60,17 @@ function publish(at: Timing): string {
 
 
 export interface AnimationLabels {
-  readonly kicker?: string;
-  readonly headline?: string;
-  readonly detail?: string;
-  readonly offText?: string;
-  readonly prompt?: string;
-  readonly sticker?: string;
+  readonly kicker?: string | undefined;
+  readonly headline?: string | undefined;
+  readonly detail?: string | undefined;
+  readonly offText?: string | undefined;
+  readonly prompt?: string | undefined;
+  readonly sticker?: string | undefined;
 }
 
 export interface AnimationOptions {
-  readonly labels?: AnimationLabels;
-  readonly motifUrl?: string;
+  readonly labels?: AnimationLabels | undefined;
+  readonly motifUrl?: string | undefined;
 }
 
 interface ResolvedLabels {
@@ -86,7 +86,8 @@ const SCREEN_LABELS: ResolvedLabels = { kicker: 'PROMO DE HOY', headline: '2x1',
 const AI_DESIGN_LABELS: ResolvedLabels = { ...SCREEN_LABELS, kicker: 'ESTE FINDE' };
 
 function resolveLabels(defaults: ResolvedLabels, labels: AnimationLabels | undefined): ResolvedLabels {
-  return { ...defaults, ...labels };
+  const given = Object.fromEntries(Object.entries(labels ?? {}).filter(([, value]) => value !== undefined));
+  return { ...defaults, ...given };
 }
 
 function promo(labels: ResolvedLabels): string {

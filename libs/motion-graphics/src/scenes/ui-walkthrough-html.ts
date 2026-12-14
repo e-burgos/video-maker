@@ -149,6 +149,6 @@ export function uiWalkthrough(props: WalkthroughProps, ctx: SceneContext): strin
   const layer = `<div class="mg-ui-layer">${camera ? AUTO_CAMERA_MARK : ''}${steps}<div class="mg-ui-track" data-ui-cursor="1"${animAttrs({ anim: 'ui-cursor', parallel: true })}>${CURSOR_SVG}</div></div>`;
   const shot = `<div class="mg-ui-shot"><div class="mg-ui-zoom"><img src="${esc(ctx.imageUrl(props.image))}" alt="" />${layer}</div></div>`;
   const device = `<div class="mg-ui-device ${kind}"${animAttrs({ anim: 'rise', parallel: true })}>${kind === 'browser' ? browserBar(props.url) : ''}${shot}</div>`;
-  const head = props.title ? headline(props.title, props.accent) : '';
+  const head = props.title ? headline(props.title, props.accent, '', undefined, props.accentColor) : '';
   return `${head}<div class="mg-ui-stage ${props.title ? 'with-title' : 'no-title'}">${device}</div>`;
 }

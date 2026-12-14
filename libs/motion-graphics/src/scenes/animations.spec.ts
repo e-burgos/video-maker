@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ANIMATION_NAMES, VisualSchema } from '../storyboard/motion-storyboard.schema';
 import { animationVisual } from './animations';
-import { screenInner, visual } from './scene-html';
+import { headline, screenInner, visual } from './scene-html';
 import type { SceneContext } from './scene-html';
 import { testBrand } from '../__fixtures__/catalog-storyboard';
 
@@ -101,5 +101,13 @@ describe('scrolling captures', () => {
     expect(html.match(/data-anim="scroll"/gu)).toHaveLength(3);
     expect(html).toContain('data-at="1.05"');
     expect(visual({ kind: 'devices', images: ['images/d.png', 'images/t.png', 'images/p.png'] }, ctx)).not.toContain('data-anim="scroll"');
+  });
+});
+
+describe('accent color per element', () => {
+  it('marks the accent words with the color the storyboard picks', () => {
+    expect(headline('Tu pantalla', 'trabaja sola', '', undefined, 'highlight')).toContain('<span class="mg-grad highlight">');
+    expect(headline('Tu pantalla', 'trabaja sola', '', undefined, 'brand')).toContain('<span class="mg-grad brand">');
+    expect(headline('Tu pantalla', 'trabaja sola')).toContain('<span class="mg-grad">');
   });
 });
