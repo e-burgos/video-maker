@@ -9,6 +9,9 @@ export default defineConfig({
       '@video-maker/studio-capabilities/constants': fileURLToPath(
         new URL('../studio-capabilities/src/constants.ts', import.meta.url),
       ),
+      '@video-maker/motion-graphics/catalog': fileURLToPath(
+        new URL('../motion-graphics/src/catalog.ts', import.meta.url),
+      ),
       '@video-maker/timeline-core': fileURLToPath(
         new URL('../timeline-core/src/index.ts', import.meta.url),
       ),

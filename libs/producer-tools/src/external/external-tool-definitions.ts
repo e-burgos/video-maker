@@ -47,7 +47,7 @@ export interface ExternalToolDefinition {
 export const EXTERNAL_ONLY_TOOLS: Readonly<Record<ExternalOnlyToolName, ExternalToolDefinition>> = {
   studio_status: {
     description:
-      'Say which Video Maker studio this session is connected to (apiUrl, where it was found: desktop app, dev studio or environment), its version and whether its engine, binaries and producer are healthy. Call it first; if it fails, ask the user to open the Video Maker app.',
+      'Say which Video Maker studio this session is connected to (apiUrl, where it was found: desktop app, dev studio or environment), its version and whether its engine, binaries and producer are healthy. `outdated` lists the animations and scene kinds this MCP knows but the studio lacks (the app needs an update); when it is not null, do not use them. Call it first; if it fails, ask the user to open the Video Maker app.',
     input: z.strictObject({}),
     output: z.looseObject({ apiUrl: z.string(), source: z.string(), version: z.string(), status: z.string() }),
   },

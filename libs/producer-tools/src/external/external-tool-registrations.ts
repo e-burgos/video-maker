@@ -20,6 +20,7 @@ import {
 } from './external-tool-definitions';
 import type { ExternalOnlyToolName } from './external-tool-definitions';
 import type { StudioConnection } from './studio-connection';
+import { studioCatalogGap } from './studio-catalog-gap';
 import type { StudioEndpoint } from './studio-endpoint';
 
 export interface ExternalRegistrationsOptions {
@@ -54,11 +55,14 @@ function createExternalOnlyHandlers(
       input('studio_status', raw);
       const { client, endpoint } = await studioFor();
       const health = await client.getHealth();
+      const version = typeof health.version === 'string' ? health.version : 'unknown';
+      const capabilities = await client.getCapabilities().catch(() => null);
       return {
         data: {
           apiUrl: endpoint.apiUrl,
           source: endpoint.source,
-          version: typeof health.version === 'string' ? health.version : 'unknown',
+          version,
+          outdated: studioCatalogGap(capabilities, version),
           status: typeof health.status === 'string' ? health.status : 'unknown',
           capabilities: health.capabilities ?? null,
           engine: health.engine ?? null,
