@@ -157,9 +157,26 @@ and what is still worth improving. Then:
 - **Where to see it:** in the studio, the project page (preview and the generated files of the project).
 - **Credits:** free music and media carry a license; the credits are in the project and must go in the
   publication's description.
-- **Publishing:** the user publishes from the studio's Publication page. You never publish.
+- **Publishing:** the user publishes from the studio's Publication page. You never publish (see
+  "Publishing on YouTube").
 - Offer 2–3 concrete next steps ("a vertical cut for reels", "a shorter 30 s version", "the tutorial of
   the same flow").
+
+## Publishing on YouTube
+
+The studio can have several YouTube channels connected, each from its own Google account.
+
+- **The channel comes from the brand.** Set `publish.youtube.channel` in the brand manifest
+  (`update_brand` / `create_brand`) to the channel id (`UC…`) or the handle (`@…`). With more than one
+  channel connected, a video whose brand has no channel is not published: the studio answers
+  `YOUTUBE_CHANNEL_NOT_RESOLVED`. A brand pointing to a channel that is not connected answers
+  `YOUTUBE_CHANNEL_NOT_CONNECTED`: the user connects it in Settings › YouTube with that account.
+- **Check the destination.** `list_publications` shows the channel of every publication and queue item
+  (`channel` filters by one). Inside the studio, the producer's `draft_publication` and the publish
+  dialog show the resolved channel, or the reason it cannot be decided; the user can pick another
+  channel for that video there.
+- **Only with the user's yes.** Nothing is queued without the user's explicit yes to the exact proposal,
+  channel included; the producer quotes it in `queue_publication`. You never publish.
 
 ## Sales or promo video for a business audience
 

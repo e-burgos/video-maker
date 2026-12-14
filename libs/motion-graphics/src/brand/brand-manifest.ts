@@ -25,6 +25,18 @@ export const BrandBumpersSchema = z.strictObject({
   reveals: z.array(z.enum(LOGO_BUMPER_REVEALS)).min(1).describe('Logo reveals the intro and outro rotate between').optional(),
   outroCaption: Text.max(60).describe('Text typed under the outro logo; defaults to the brand url').optional(),
 });
+export const YOUTUBE_CHANNEL_REFERENCE = /^(UC[A-Za-z0-9_-]{22}|@[A-Za-z0-9._-]{3,30})$/u;
+const BrandPublishSchema = z.strictObject({
+  youtube: z
+    .strictObject({
+      channel: z
+        .string()
+        .trim()
+        .regex(YOUTUBE_CHANNEL_REFERENCE)
+        .describe('YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…)'),
+    })
+    .optional(),
+});
 const BrandTypographySchema = z.strictObject({ display: Text, body: Text, mono: Text.optional() });
 export const BRAND_TOKEN_NAME = /^--mg-[a-z0-9-]+$/u;
 
@@ -60,6 +72,7 @@ const BrandManifestShape = z.strictObject({
   bumpers: BrandBumpersSchema.optional(),
   musicFrom: z.string().regex(/^[a-z][a-z0-9-]*$/u).describe('Brand whose music bank this brand also uses; only a sub-brand of the same owner, never the bank of an unrelated company').optional(),
   voice: z.strictObject({ id: Text, lengthScale: z.number().min(0.7).max(1.4) }),
+  publish: BrandPublishSchema.describe('Where the brand videos are published').optional(),
 });
 
 export const BrandManifestSchema = BrandManifestShape.superRefine((brand, ctx) => {

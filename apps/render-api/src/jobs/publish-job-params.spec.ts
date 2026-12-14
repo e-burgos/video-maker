@@ -21,6 +21,7 @@ describe('parsePublishJobInput', () => {
       madeForKids: false,
       defaultLanguage: null,
       ignoreReview: false,
+      channelId: null,
     });
   });
 

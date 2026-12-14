@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { publishQueueItemToJobBody } from './publish-queue-job-launcher';
 import { parsePublishJobInput } from '../jobs/publish-job-params';
 
-function item(metadata: Record<string, unknown>): PublishQueueRecord {
+function item(metadata: Record<string, unknown>, channelId: string | null = null): PublishQueueRecord {
   return {
     id: 'i',
     slug: 'promo',
@@ -17,6 +17,7 @@ function item(metadata: Record<string, unknown>): PublishQueueRecord {
     nextAttemptAt: null,
     jobId: null,
     url: null,
+    channelId,
     createdAt: 'x',
     updatedAt: 'x',
   };
@@ -36,5 +37,10 @@ describe('publishQueueItemToJobBody', () => {
     const input = parsePublishJobInput(publishQueueItemToJobBody(item({ ignoreReview: true }), []), now);
 
     expect(input.ignoreReview).toBe(true);
+  });
+
+  it('carries the channel of the queue item to the publish job input', () => {
+    expect(parsePublishJobInput(publishQueueItemToJobBody(item({}, 'UCgestion'), []), now).channelId).toBe('UCgestion');
+    expect(parsePublishJobInput(publishQueueItemToJobBody(item({}), []), now).channelId).toBeNull();
   });
 });

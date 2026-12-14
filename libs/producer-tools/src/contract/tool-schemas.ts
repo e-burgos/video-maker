@@ -702,8 +702,23 @@ const PublicationFileSchema = z
   .string()
   .regex(/^out\/[^/]+\.mp4$/u, 'file is a finished render such as out/video.mp4');
 
+const PublicationChannelReferenceSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .describe('YouTube channel connected in the studio: its id (UC…) or its handle (@…)');
+
+const PublicationChannelSchema = z.strictObject({
+  id: z.string(),
+  title: z.string(),
+  handle: z.string().nullable(),
+});
+
 const DraftPublicationInputSchema = z.strictObject({
   file: PublicationFileSchema.optional().describe('Finished render to publish; the most recent full render when omitted.'),
+  channel: PublicationChannelReferenceSchema.optional().describe(
+    'Channel to check the draft against; omit it to see the channel the studio resolves (project choice, then the brand publish.youtube.channel).',
+  ),
 });
 
 const DraftPublicationOutputSchema = z.strictObject({
@@ -711,9 +726,14 @@ const DraftPublicationOutputSchema = z.strictObject({
   title: z.string(),
   description: z.string(),
   tags: z.array(z.string()),
+  channel: PublicationChannelSchema.nullable().describe('YouTube channel this video would be published to; null when it cannot be decided.'),
+  channelSource: z.string().nullable().describe('Where the channel came from: request, project, brand or default.'),
+  channelError: z.string().nullable().describe('Why the channel cannot be decided; tell the user and do not queue until it is fixed.'),
 });
 
-const ListPublicationsInputSchema = z.strictObject({});
+const ListPublicationsInputSchema = z.strictObject({
+  channel: PublicationChannelReferenceSchema.optional().describe('Only the publications and queue items of this channel.'),
+});
 
 const ListPublicationsOutputSchema = z.strictObject({
   publications: z.array(z.looseObject({})),
@@ -731,6 +751,7 @@ const ListPublicationsOutputSchema = z.strictObject({
         url: z.string().nullable(),
         nextAttemptAt: z.string().nullable(),
         lastError: z.string().nullable(),
+        channel: PublicationChannelSchema.nullable(),
       }),
     ),
   }),
@@ -744,6 +765,9 @@ const QueuePublicationInputSchema = z.strictObject({
   privacy: z.enum(['public', 'unlisted', 'private']),
   publishAt: z.string().min(1).optional().describe('ISO 8601 moment in the future; omit to publish as soon as the queue allows.'),
   playlistIds: z.array(z.string().min(1)).optional(),
+  channel: PublicationChannelReferenceSchema.optional().describe(
+    'Channel to publish to; omit it to use the one draft_publication showed. It must be the channel the user approved.',
+  ),
   userConfirmation: z
     .string()
     .min(1, 'userConfirmation must quote the user message that authorises publishing this video')
@@ -936,19 +960,19 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
   },
   draft_publication: {
     description:
-      'Ask the studio for a YouTube title, description and tags drafted from the video itself. Without `file` it uses the most recent full render. Nothing is published or queued: show the draft to the user.',
+      'Ask the studio for a YouTube title, description and tags drafted from the video itself, plus the channel it would be published to (`channel`, or `channelError` when the studio cannot decide it). Without `file` it uses the most recent full render. Nothing is published or queued: show the draft and the channel to the user.',
     input: DraftPublicationInputSchema,
     output: DraftPublicationOutputSchema,
   },
   list_publications: {
     description:
-      'List what this project already published on YouTube, its items waiting in the publish queue (status, url, nextAttemptAt, lastError) and the queue state (paused, dailyLimit, publishedLast24h). Call it before proposing a publication.',
+      'List what this project already published on YouTube, its items waiting in the publish queue (status, url, nextAttemptAt, lastError) and the queue state (paused, dailyLimit, publishedLast24h), each publication and item with its channel. `channel` keeps only those of one channel. Call it before proposing a publication.',
     input: ListPublicationsInputSchema,
     output: ListPublicationsOutputSchema,
   },
   queue_publication: {
     description:
-      'Add a video to the YouTube publish queue; it never publishes directly. Call it ONLY after the user explicitly said yes to the exact proposal (title, description, tags, privacy, lists) and quote that message in `userConfirmation`; without it the call is rejected. Without playlistIds the queue uses the list of the project category plus the general one. The queue may be paused: the user resumes it from the Publication view.',
+      'Add a video to the YouTube publish queue; it never publishes directly. Call it ONLY after the user explicitly said yes to the exact proposal (title, description, tags, privacy, lists) and quote that message in `userConfirmation`; without it the call is rejected. Without playlistIds the queue uses the list of the project category plus the general one of the channel. The channel is the one draft_publication showed unless `channel` names another; it fails when the studio cannot decide it. The queue may be paused: the user resumes it from the Publication view.',
     input: QueuePublicationInputSchema,
     output: QueuePublicationOutputSchema,
   },

@@ -4,18 +4,25 @@ import type { OAuthLoopbackHandle, RenderApiDependencies } from '../deps/render-
 import { PipelineStageError } from '../errors/pipeline-stage-error';
 import { FORM_CONTENT_TYPE, GoogleNetworkError, formBody, googleRequest, parseJsonObject } from './google-request';
 import { youtubeApiError, youtubeNetworkError } from './youtube-api-error';
+import { clearLegacyChannelIfMatches, migrateLegacyYoutubeChannel } from './migrate-legacy-youtube-channel';
 import { fetchOwnChannel } from './youtube-channel';
 import type { YoutubeChannel } from './youtube-channel';
+import {
+  readChannelRegistry,
+  refreshTokenSecretFor,
+  removeChannel,
+  setDefaultChannelId,
+  upsertChannel,
+} from './youtube-channel-registry';
+import type { ChannelRegistry, ConnectedChannel } from './youtube-channel-registry';
 import {
   GOOGLE_API_TIMEOUT_MS,
   GOOGLE_AUTH_URL,
   GOOGLE_REVOKE_URL,
   GOOGLE_TOKEN_URL,
   OAUTH_CONNECT_TIMEOUT_MS,
-  YOUTUBE_CHANNEL_SETTING_KEY,
   YOUTUBE_CLIENT_ID_SECRET,
   YOUTUBE_CLIENT_SECRET_SECRET,
-  YOUTUBE_REFRESH_TOKEN_SECRET,
   YOUTUBE_SCOPES,
 } from './youtube-constants';
 
@@ -29,15 +36,25 @@ export interface YoutubeIntegrationStatus {
   readonly clientConfigured: boolean;
   readonly connected: boolean;
   readonly channel: YoutubeChannel | null;
+  readonly channels: readonly ConnectedChannel[];
+  readonly defaultChannelId: string | null;
+}
+
+export interface YoutubeTokenSource {
+  readonly accessToken: () => Promise<string>;
+  readonly invalidateAccessToken: () => void;
 }
 
 export interface YoutubeOAuth {
   readonly status: () => Promise<YoutubeIntegrationStatus>;
+  readonly registry: () => Promise<ChannelRegistry>;
   readonly saveClient: (clientId: string, clientSecret: string) => Promise<YoutubeIntegrationStatus>;
   readonly startConnect: () => Promise<{ readonly authUrl: string }>;
-  readonly disconnect: () => Promise<void>;
-  readonly accessToken: () => Promise<string>;
-  readonly invalidateAccessToken: () => void;
+  readonly disconnect: (channelId?: string) => Promise<void>;
+  readonly setDefaultChannel: (channelId: string) => Promise<YoutubeIntegrationStatus>;
+  readonly accessToken: (channelId?: string | null) => Promise<string>;
+  readonly invalidateAccessToken: (channelId?: string | null) => void;
+  readonly tokenSourceFor: (channelId: string | null) => YoutubeTokenSource;
 }
 
 interface OAuthClient {
@@ -114,19 +131,27 @@ function parseGrant(text: string): TokenGrant | null {
   };
 }
 
-function isChannel(value: unknown): value is YoutubeChannel {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as YoutubeChannel).id === 'string' &&
-    typeof (value as YoutubeChannel).title === 'string'
-  );
+function channelNotConnected(channelId: string): PipelineStageError {
+  return new PipelineStageError({
+    code: 'YOUTUBE_CHANNEL_NOT_CONNECTED',
+    stage: null,
+    resource: channelId,
+    hint: 'pick one of the channels connected in Settings › YouTube',
+  });
+}
+
+function asYoutubeChannel(channel: ConnectedChannel | undefined): YoutubeChannel | null {
+  return channel === undefined
+    ? null
+    : { id: channel.id, title: channel.title, handle: channel.handle, thumbnailUrl: channel.thumbnailUrl };
 }
 
 export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
+  const { settings } = deps.localStore;
   let pending: PendingConnect | null = null;
-  let cached: CachedAccessToken | null = null;
-  let refreshing: Promise<string> | null = null;
+  let migration: Promise<void> | null = null;
+  const cached = new Map<string, CachedAccessToken>();
+  const refreshing = new Map<string, Promise<string>>();
 
   const nowMs = (): number => Date.parse(deps.clock.nowIso());
 
@@ -138,23 +163,16 @@ export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
     return clientId === null || clientSecret === null ? null : { clientId, clientSecret };
   }
 
-  function readChannel(): YoutubeChannel | null {
-    const stored = deps.localStore.settings.get(YOUTUBE_CHANNEL_SETTING_KEY);
-    return isChannel(stored)
-      ? { id: stored.id, title: stored.title, thumbnailUrl: stored.thumbnailUrl ?? null }
-      : null;
-  }
-
   function cancelPendingConnect(): void {
     pending?.handle.close();
     pending = null;
   }
 
-  async function clearConnection(): Promise<void> {
-    cancelPendingConnect();
-    cached = null;
-    deps.localStore.settings.delete(YOUTUBE_CHANNEL_SETTING_KEY);
-    await deps.secretStore.delete(YOUTUBE_REFRESH_TOKEN_SECRET);
+  async function forgetChannel(channelId: string): Promise<void> {
+    cached.delete(channelId);
+    removeChannel(settings, channelId);
+    await deps.secretStore.delete(refreshTokenSecretFor(channelId));
+    await clearLegacyChannelIfMatches(deps, channelId);
   }
 
   async function revokeBestEffort(token: string): Promise<void> {
@@ -171,7 +189,7 @@ export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
     }
   }
 
-  async function requestGrant(fields: Readonly<Record<string, string>>): Promise<TokenGrant> {
+  async function requestGrant(fields: Readonly<Record<string, string>>, channelId: string | null): Promise<TokenGrant> {
     let status: number;
     let text: string;
     try {
@@ -189,7 +207,9 @@ export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
     }
 
     if (status === 400 && parseJsonObject(text)?.error === 'invalid_grant') {
-      await clearConnection();
+      if (channelId !== null) {
+        await forgetChannel(channelId);
+      }
       throw notConnected('Google rejected the stored access, connect YouTube again');
     }
     const grant = status === 200 ? parseGrant(text) : null;
@@ -199,53 +219,135 @@ export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
     return grant;
   }
 
-  function remember(grant: TokenGrant): void {
-    cached = { value: grant.accessToken, expiresAtMs: nowMs() + grant.expiresInSec * 1000 };
+  function remember(channelId: string, grant: TokenGrant): void {
+    cached.set(channelId, { value: grant.accessToken, expiresAtMs: nowMs() + grant.expiresInSec * 1000 });
   }
 
-  async function refreshAccessToken(): Promise<string> {
-    const [refreshToken, client] = await Promise.all([deps.secretStore.get(YOUTUBE_REFRESH_TOKEN_SECRET), readClient()]);
+  async function refreshAccessToken(channelId: string): Promise<string> {
+    const [refreshToken, client] = await Promise.all([
+      deps.secretStore.get(refreshTokenSecretFor(channelId)),
+      readClient(),
+    ]);
     if (refreshToken === null) {
       throw notConnected('connect a YouTube channel from Settings');
     }
     if (client === null) {
       throw clientMissing();
     }
-    const grant = await requestGrant({
-      grant_type: 'refresh_token',
-      refresh_token: refreshToken,
-      client_id: client.clientId,
-      client_secret: client.clientSecret,
-    });
-    remember(grant);
+    const grant = await requestGrant(
+      {
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken,
+        client_id: client.clientId,
+        client_secret: client.clientSecret,
+      },
+      channelId,
+    );
+    remember(channelId, grant);
     return grant.accessToken;
   }
 
-  async function accessToken(): Promise<string> {
-    if (cached !== null && cached.expiresAtMs - ACCESS_TOKEN_SAFETY_MARGIN_MS > nowMs()) {
-      return cached.value;
+  function channelAccessToken(channelId: string): Promise<string> {
+    const current = cached.get(channelId);
+    if (current !== undefined && current.expiresAtMs - ACCESS_TOKEN_SAFETY_MARGIN_MS > nowMs()) {
+      return Promise.resolve(current.value);
     }
-    refreshing ??= refreshAccessToken().finally(() => {
-      refreshing = null;
+    const inFlight =
+      refreshing.get(channelId) ??
+      refreshAccessToken(channelId).finally(() => {
+        refreshing.delete(channelId);
+      });
+    refreshing.set(channelId, inFlight);
+    return inFlight;
+  }
+
+  async function backfillHandle(channel: ConnectedChannel): Promise<void> {
+    try {
+      const fresh = await fetchOwnChannel(deps, await channelAccessToken(channel.id));
+      if (fresh.id === channel.id) {
+        upsertChannel(settings, { ...channel, title: fresh.title, handle: fresh.handle, thumbnailUrl: fresh.thumbnailUrl });
+      }
+    } catch {
+      deps.logger.error({ event: 'youtube-channel-profile-failed' });
+    }
+  }
+
+  async function migrate(): Promise<void> {
+    const migrated = await migrateLegacyYoutubeChannel(deps);
+    if (migrated !== null && (await readClient()) !== null) {
+      await backfillHandle(migrated);
+    }
+  }
+
+  async function registry(): Promise<ChannelRegistry> {
+    migration ??= migrate().catch((cause: unknown) => {
+      migration = null;
+      throw cause;
     });
-    return refreshing;
+    await migration;
+    return readChannelRegistry(settings);
+  }
+
+  async function resolveChannelId(channelId: string | null | undefined): Promise<string> {
+    const { channels, defaultChannelId } = await registry();
+    const target = channelId ?? defaultChannelId;
+    if (target === null) {
+      throw notConnected('connect a YouTube channel from Settings');
+    }
+    if (!channels.some((channel) => channel.id === target)) {
+      throw channelNotConnected(target);
+    }
+    return target;
+  }
+
+  async function accessToken(channelId?: string | null): Promise<string> {
+    return channelAccessToken(await resolveChannelId(channelId));
+  }
+
+  function invalidateAccessToken(channelId?: string | null): void {
+    if (channelId === undefined || channelId === null) {
+      cached.clear();
+      return;
+    }
+    cached.delete(channelId);
   }
 
   async function status(): Promise<YoutubeIntegrationStatus> {
-    const [client, refreshToken] = await Promise.all([readClient(), deps.secretStore.get(YOUTUBE_REFRESH_TOKEN_SECRET)]);
+    const [client, { channels, defaultChannelId }] = await Promise.all([readClient(), registry()]);
     return {
       clientConfigured: client !== null,
-      connected: refreshToken !== null,
-      channel: refreshToken === null ? null : readChannel(),
+      connected: channels.length > 0,
+      channel: asYoutubeChannel(channels.find((channel) => channel.id === defaultChannelId)),
+      channels,
+      defaultChannelId,
     };
   }
 
-  async function disconnect(): Promise<void> {
-    const refreshToken = await deps.secretStore.get(YOUTUBE_REFRESH_TOKEN_SECRET);
+  async function disconnectChannel(channelId: string): Promise<void> {
+    const refreshToken = await deps.secretStore.get(refreshTokenSecretFor(channelId));
     if (refreshToken !== null) {
       await revokeBestEffort(refreshToken);
     }
-    await clearConnection();
+    await forgetChannel(channelId);
+  }
+
+  async function disconnect(channelId?: string): Promise<void> {
+    const { channels } = await registry();
+    if (channelId !== undefined) {
+      await resolveChannelId(channelId);
+      await disconnectChannel(channelId);
+      return;
+    }
+    cancelPendingConnect();
+    for (const channel of channels) {
+      await disconnectChannel(channel.id);
+    }
+    await clearLegacyChannelIfMatches(deps, null);
+  }
+
+  async function setDefaultChannel(channelId: string): Promise<YoutubeIntegrationStatus> {
+    setDefaultChannelId(settings, await resolveChannelId(channelId));
+    return status();
   }
 
   async function saveClient(clientId: string, clientSecret: string): Promise<YoutubeIntegrationStatus> {
@@ -265,14 +367,17 @@ export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
     redirectUri: string,
     code: string,
   ): Promise<void> {
-    const grant = await requestGrant({
-      grant_type: 'authorization_code',
-      code,
-      code_verifier: verifier,
-      redirect_uri: redirectUri,
-      client_id: client.clientId,
-      client_secret: client.clientSecret,
-    });
+    const grant = await requestGrant(
+      {
+        grant_type: 'authorization_code',
+        code,
+        code_verifier: verifier,
+        redirect_uri: redirectUri,
+        client_id: client.clientId,
+        client_secret: client.clientSecret,
+      },
+      null,
+    );
     if (grant.refreshToken === null) {
       throw new PipelineStageError({
         code: 'YOUTUBE_UPLOAD_FAILED',
@@ -282,9 +387,10 @@ export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
       });
     }
     const channel = await fetchOwnChannel(deps, grant.accessToken);
-    await deps.secretStore.set(YOUTUBE_REFRESH_TOKEN_SECRET, grant.refreshToken);
-    deps.localStore.settings.set(YOUTUBE_CHANNEL_SETTING_KEY, channel);
-    remember(grant);
+    await registry();
+    await deps.secretStore.set(refreshTokenSecretFor(channel.id), grant.refreshToken);
+    upsertChannel(settings, { ...channel, connectedAt: deps.clock.nowIso() });
+    remember(channel.id, grant);
   }
 
   async function handleCallback(
@@ -335,7 +441,7 @@ export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
       response_type: 'code',
       scope: YOUTUBE_SCOPES.join(' '),
       access_type: 'offline',
-      prompt: 'consent',
+      prompt: 'select_account consent',
       state,
       code_challenge: challengeOf(verifier),
       code_challenge_method: 'S256',
@@ -343,14 +449,24 @@ export function createYoutubeOAuth(deps: RenderApiDependencies): YoutubeOAuth {
     return { authUrl: authUrl.toString() };
   }
 
+  function tokenSourceFor(channelId: string | null): YoutubeTokenSource {
+    return {
+      accessToken: () => accessToken(channelId),
+      invalidateAccessToken: () => {
+        invalidateAccessToken(channelId);
+      },
+    };
+  }
+
   return {
     status,
+    registry,
     saveClient,
     startConnect,
     disconnect,
+    setDefaultChannel,
     accessToken,
-    invalidateAccessToken: () => {
-      cached = null;
-    },
+    invalidateAccessToken,
+    tokenSourceFor,
   };
 }

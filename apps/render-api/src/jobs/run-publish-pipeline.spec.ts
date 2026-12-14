@@ -9,7 +9,7 @@ import { createFakeObjectStorage } from '../__fixtures__/fake-object-storage';
 import { createFakeRenderApiDependencies } from '../__fixtures__/fake-render-api-dependencies';
 import { toErrorPayload } from '../errors/to-error-payload';
 import { createYoutubeClient } from '../youtube/youtube-client';
-import type { YoutubeOAuth } from '../youtube/youtube-oauth';
+import type { YoutubeTokenSource } from '../youtube/youtube-oauth';
 import { PublishPipelineCanceledError } from './publish-pipeline-observer';
 import type { PublishPipelineObserver } from './publish-pipeline-observer';
 import { runPublishPipeline } from './run-publish-pipeline';
@@ -20,11 +20,7 @@ const VIDEO_BYTES = '0123456789';
 const NOW_ISO = '2026-10-08T10:00:00.000Z';
 const FUTURE_ISO = '2026-10-20T15:00:00.000Z';
 
-const STUB_OAUTH: YoutubeOAuth = {
-  status: async () => ({ clientConfigured: true, connected: true, channel: null }),
-  saveClient: async () => ({ clientConfigured: true, connected: true, channel: null }),
-  startConnect: async () => ({ authUrl: '' }),
-  disconnect: async () => undefined,
+const STUB_OAUTH: YoutubeTokenSource = {
   accessToken: async () => 'access-token',
   invalidateAccessToken: () => undefined,
 };

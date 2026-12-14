@@ -210,4 +210,22 @@ describe('PublishQueuePage', () => {
     await waitFor(() => expect(client.getPublishQueue).toHaveBeenCalledTimes(2));
     vi.useRealTimers();
   });
+
+  it('shows the channel of each item, or that it is decided when publishing', async () => {
+    renderPage(
+      publishQueue([
+        queueItem({
+          id: 'g',
+          metadata: { title: 'Gestion', description: '', tags: [], privacy: 'public' },
+          channelId: 'UCgestion',
+          channel: { id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion' },
+        }),
+        queueItem({ id: 'h', metadata: { title: 'Pending', description: '', tags: [], privacy: 'public' }, channelId: null, channel: null }),
+      ]),
+    );
+
+    await waitFor(() => expect(screen.getAllByTestId('publish-queue-row')).toHaveLength(2));
+    expect(within(rowOf('Gestion')).getByTestId('publish-queue-channel').textContent).toBe('Channel: IA Gestión (@ia.gestion)');
+    expect(within(rowOf('Pending')).getByTestId('publish-queue-channel').textContent).toBe('Channel: decided when publishing');
+  });
 });

@@ -35,6 +35,7 @@ import {
   assertRenderReviewAllowsPublish,
   assertYoutubeReady,
 } from '../../youtube/publish-preconditions';
+import { resolveProjectPublishChannel } from '../../youtube/resolve-project-publish-channel';
 import { resolvePublishLanguage } from '../../youtube/resolve-publish-language';
 import { assertVoiceTracksNotPersisted, selectVoiceScenes } from '../../voice/select-voice-scenes';
 import {
@@ -356,6 +357,7 @@ async function createReferenceJobResponse(
 
 async function createPublishJobResponse(
   deps: RenderApiDependencies,
+  store: StoreConfig,
   project: MediaProject,
   runtime: RenderApiRuntime,
   slug: string,
@@ -368,8 +370,13 @@ async function createPublishJobResponse(
     await assertPublishableThumbnail(deps.storage, project, params.thumbnail);
   }
   await assertYoutubeReady(runtime.youtube.oauth);
+  const { channel } = await resolveProjectPublishChannel(deps, store, runtime.youtube.oauth, slug, params.channelId ?? null);
 
-  const job = registerJob(runtime, { kind: 'publish', slug, projectRoot: project.root, ...params }, retryOf);
+  const job = registerJob(
+    runtime,
+    { kind: 'publish', slug, projectRoot: project.root, ...params, channelId: channel.id },
+    retryOf,
+  );
   return jobAcceptedResponse(job);
 }
 
@@ -476,6 +483,7 @@ export async function handleCreateRenderJob(
     const { defaultLanguage, ...rest } = input;
     return createPublishJobResponse(
       deps,
+      store,
       project,
       runtime,
       slug,
@@ -635,7 +643,7 @@ export async function handleRetryRenderJob(
     case 'motion':
       return createMotionJobResponse(deps, project, runtime, job.slug, retryParams, true, jobId);
     case 'publish':
-      return createPublishJobResponse(deps, project, runtime, job.slug, retryParams, jobId);
+      return createPublishJobResponse(deps, store, project, runtime, job.slug, retryParams, jobId);
     case 'review':
       return createReviewJobResponse(deps, project, runtime, job.slug, retryParams, jobId);
     case 'reference':

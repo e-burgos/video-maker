@@ -161,14 +161,28 @@ export interface RenderApiProposalState {
   readonly approvedConceptId?: string;
 }
 
+export interface RenderApiChannelSummary {
+  readonly id: string;
+  readonly title: string;
+  readonly handle: string | null;
+}
+
+export interface RenderApiPublishTarget {
+  readonly channel: RenderApiChannelSummary | null;
+  readonly source: string | null;
+  readonly error: { readonly code: string; readonly message: string; readonly hint?: string } | null;
+}
+
 export interface RenderApiPublicationDraft {
   readonly title: string;
   readonly description: string;
   readonly tags: readonly string[];
+  readonly target?: RenderApiPublishTarget | null;
 }
 
 export interface RenderApiPublicationRecord extends Readonly<Record<string, unknown>> {
   readonly file: string;
+  readonly channel?: RenderApiChannelSummary | null;
 }
 
 export interface RenderApiPublishQueueItem {
@@ -180,6 +194,7 @@ export interface RenderApiPublishQueueItem {
   readonly url: string | null;
   readonly nextAttemptAt: string | null;
   readonly lastError: { readonly message: string } | null;
+  readonly channel?: RenderApiChannelSummary | null;
 }
 
 export interface RenderApiPublishQueue {
@@ -197,6 +212,7 @@ export interface RenderApiQueuePublicationRequest {
   readonly privacy: 'public' | 'unlisted' | 'private';
   readonly publishAt?: string;
   readonly playlistIds?: readonly string[];
+  readonly channelId?: string;
 }
 
 export interface RenderApiQueuedPublication {
@@ -259,7 +275,7 @@ export interface RenderApiClient {
   putVoiceDirection(input: Readonly<Record<string, unknown>>): Promise<void>;
 
   listPublishableFiles(): Promise<readonly string[]>;
-  draftPublication(file: string): Promise<RenderApiPublicationDraft>;
+  draftPublication(file: string, channel?: string): Promise<RenderApiPublicationDraft>;
   listPublications(): Promise<readonly RenderApiPublicationRecord[]>;
   getPublishQueue(): Promise<RenderApiPublishQueue>;
   queuePublication(request: RenderApiQueuePublicationRequest): Promise<RenderApiQueuedPublication>;

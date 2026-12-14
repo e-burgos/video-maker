@@ -14,11 +14,32 @@ import {
   assertRenderReviewAllowsPublish,
   assertYoutubeReady,
 } from './publish-preconditions';
+import { resolveProjectPublishChannel } from './resolve-project-publish-channel';
 import { resolvePublishLanguage } from './resolve-publish-language';
 import type { YoutubeOAuth } from './youtube-oauth';
 
 export function publishQueueItemToJobBody(item: PublishQueueRecord, playlistIds: readonly string[]): Record<string, unknown> {
-  return { ...item.metadata, platform: 'youtube', file: item.file, playlistIds };
+  return {
+    ...item.metadata,
+    platform: 'youtube',
+    file: item.file,
+    playlistIds,
+    ...(item.channelId === null ? {} : { channelId: item.channelId }),
+  };
+}
+
+export function createPublishQueueChannelResolver(
+  deps: RenderApiDependencies,
+  store: StoreConfig | undefined,
+  oauth: YoutubeOAuth,
+): (item: PublishQueueRecord) => Promise<string> {
+  return async (item) => {
+    if (store === undefined) {
+      throw new PipelineStageError({ code: 'INTERNAL_ERROR', stage: null, resource: 'store' });
+    }
+    const { channel } = await resolveProjectPublishChannel(deps, store, oauth, item.slug, item.channelId);
+    return channel.id;
+  };
 }
 
 export function createPublishQueueJobLauncher(
@@ -42,6 +63,7 @@ export function createPublishQueueJobLauncher(
       await assertPublishableThumbnail(deps.storage, project, input.thumbnail);
     }
     await assertYoutubeReady(oauth);
+    const { channel } = await resolveProjectPublishChannel(deps, store, oauth, item.slug, input.channelId);
 
     const { defaultLanguage, ...rest } = input;
     return jobs.create({
@@ -49,6 +71,7 @@ export function createPublishQueueJobLauncher(
       slug: item.slug,
       projectRoot: project.root,
       ...rest,
+      channelId: channel.id,
       defaultLanguage: await resolvePublishLanguage(deps, store, item.slug, defaultLanguage),
     });
   };

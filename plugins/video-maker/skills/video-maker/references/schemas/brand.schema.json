@@ -390,6 +390,27 @@
         "lengthScale"
       ],
       "additionalProperties": false
+    },
+    "publish": {
+      "type": "object",
+      "properties": {
+        "youtube": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "pattern": "^(UC[A-Za-z0-9_-]{22}|@[A-Za-z0-9._-]{3,30})$",
+              "description": "YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…)"
+            }
+          },
+          "required": [
+            "channel"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where the brand videos are published"
     }
   },
   "required": [

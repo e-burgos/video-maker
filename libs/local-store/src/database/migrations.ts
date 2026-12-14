@@ -154,6 +154,13 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 9,
     statements: [`ALTER TABLE placements ADD COLUMN position INTEGER`],
   },
+  {
+    version: 10,
+    statements: [
+      `ALTER TABLE publications ADD COLUMN channel_id TEXT`,
+      `ALTER TABLE publish_queue ADD COLUMN channel_id TEXT`,
+    ],
+  },
 ];
 
 export function currentUserVersion(sqlite: Database.Database): number {

@@ -76,7 +76,7 @@ import type { PublishPipelineObserver } from './publish-pipeline-observer';
 import { runPublishPipeline } from './run-publish-pipeline';
 import type { PublishPipelineOptions } from './run-publish-pipeline';
 import { createYoutubeServices } from '../youtube/youtube-services';
-import type { YoutubeClient } from '../youtube/youtube-client';
+import type { YoutubeClientFactory } from '../youtube/youtube-services';
 
 const PROGRESS_PERSIST_THROTTLE_MS = 1_000;
 const JOB_INTERRUPTED_MESSAGE = 'The service restarted while this job was still in progress.';
@@ -214,6 +214,7 @@ interface PublishJobRecord extends JobRecordBase {
   readonly madeForKids: boolean;
   readonly defaultLanguage: string;
   readonly ignoreReview: boolean;
+  readonly channelId: string | null;
   progress: PublishJobProgress | null;
   report: PublishJobReport | null;
 }
@@ -246,7 +247,7 @@ type JobRecord =
 export function createRenderJobQueue(
   deps: RenderApiDependencies,
   resolveProjectBrand: ProjectBrandResolver = async () => null,
-  youtube: YoutubeClient = createYoutubeServices(deps).client,
+  youtubeFor: YoutubeClientFactory = createYoutubeServices(deps).clientFor,
   publishOptions: Omit<PublishPipelineOptions, 'youtube'> = {},
   reviewOptions: ReviewPipelineOptions = {},
   referenceOptions: ReferencePipelineOptions = {},
@@ -553,10 +554,11 @@ export function createRenderJobQueue(
           categoryId: record.categoryId,
           madeForKids: record.madeForKids,
           defaultLanguage: record.defaultLanguage,
+          channelId: record.channelId,
         },
         deps,
         observer,
-        { ...publishOptions, youtube },
+        { ...publishOptions, youtube: youtubeFor(record.channelId) },
       );
     } catch (cause) {
       failure = isPublishPipelineCanceled(cause) ? null : toErrorPayload(cause);
@@ -819,6 +821,7 @@ export function createRenderJobQueue(
           madeForKids: input.madeForKids,
           defaultLanguage: input.defaultLanguage,
           ignoreReview: input.ignoreReview,
+          channelId: input.channelId ?? null,
           progress: null,
           report: null,
         };

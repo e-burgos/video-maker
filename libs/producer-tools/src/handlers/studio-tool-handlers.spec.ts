@@ -1302,8 +1302,10 @@ describe('createStudioToolHandlers', () => {
         draftPublication: async () => ({ title: 'T', description: 'D', tags: ['x'] }),
       });
 
-      expect(await handlers.draft_publication({})).toEqual({ data: { file: 'out/nuevo.mp4', title: 'T', description: 'D', tags: ['x'] } });
-      expect(client.calls.find((call) => call.method === 'draftPublication')?.args).toEqual(['out/nuevo.mp4']);
+      expect(await handlers.draft_publication({})).toEqual({
+        data: { file: 'out/nuevo.mp4', title: 'T', description: 'D', tags: ['x'], channel: null, channelSource: null, channelError: null },
+      });
+      expect(client.calls.find((call) => call.method === 'draftPublication')?.args).toEqual(['out/nuevo.mp4', undefined]);
     });
 
     it('draft_publication respeta el archivo pedido y avisa si no hay renders', async () => {
@@ -1328,9 +1330,73 @@ describe('createStudioToolHandlers', () => {
           dailyLimit: 6,
           publishedLast24h: 2,
           nextAttemptAt: null,
-          items: [{ id: 'q1', file: 'out/a.mp4', title: 'Mi video', status: 'queued', url: null, nextAttemptAt: null, lastError: 'cuota' }],
+          items: [{ id: 'q1', file: 'out/a.mp4', title: 'Mi video', status: 'queued', url: null, nextAttemptAt: null, lastError: 'cuota', channel: null }],
         },
         },
+      });
+    });
+
+    const GESTION = { id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion' };
+    const DISPLAY = { id: 'UCdisplay', title: 'Display Ads', handle: '@display-ads' };
+
+    it('draft_publication muestra el canal destino resuelto o el motivo por el que no se puede decidir', async () => {
+      const resolved = handlersWith({
+        listPublishableFiles: async () => ['out/a.mp4'],
+        draftPublication: async () => ({ title: 'T', description: 'D', tags: [], target: { channel: GESTION, source: 'brand', error: null } }),
+      });
+      expect(await resolved.handlers.draft_publication({ channel: '@ia.gestion' })).toMatchObject({
+        data: { channel: GESTION, channelSource: 'brand', channelError: null },
+      });
+      expect(resolved.client.calls.find((call) => call.method === 'draftPublication')?.args).toEqual(['out/a.mp4', '@ia.gestion']);
+
+      const unresolved = handlersWith({
+        listPublishableFiles: async () => ['out/a.mp4'],
+        draftPublication: async () => ({
+          title: 'T',
+          description: 'D',
+          tags: [],
+          target: {
+            channel: null,
+            source: null,
+            error: { code: 'YOUTUBE_CHANNEL_NOT_RESOLVED', message: 'Several channels.', hint: 'set publish.youtube.channel in the brand optica-gestion' },
+          },
+        }),
+      });
+      expect(await unresolved.handlers.draft_publication({})).toMatchObject({
+        data: {
+          channel: null,
+          channelError: 'YOUTUBE_CHANNEL_NOT_RESOLVED: Several channels. (set publish.youtube.channel in the brand optica-gestion)',
+        },
+      });
+    });
+
+    it('list_publications muestra el canal de cada publicación y filtra por canal (id o handle)', async () => {
+      const { handlers } = handlersWith({
+        listPublications: async () => [
+          { file: 'out/a.mp4', channel: GESTION },
+          { file: 'out/b.mp4', channel: DISPLAY },
+        ],
+        getPublishQueue: async () => ({ ...QUEUE, items: [{ ...QUEUED_ITEM, channel: DISPLAY }] }),
+      });
+
+      const filtered = await handlers.list_publications({ channel: 'ia.gestion' });
+      expect(filtered).toMatchObject({ data: { publications: [{ file: 'out/a.mp4', channel: GESTION }], queue: { items: [] } } });
+
+      const byId = await handlers.list_publications({ channel: 'UCdisplay' });
+      expect(byId).toMatchObject({ data: { publications: [{ file: 'out/b.mp4' }], queue: { items: [{ id: 'q1', channel: DISPLAY }] } } });
+    });
+
+    it('queue_publication manda el canal pedido y sigue exigiendo la confirmación', async () => {
+      const { handlers, client } = handlersWith({
+        queuePublication: async () => ({ item: QUEUED_ITEM, alreadyPublished: null }),
+        getPublishQueue: async () => QUEUE,
+      });
+
+      await handlers.queue_publication({ ...PROPOSAL, channel: '@ia.gestion', userConfirmation: 'sí, en IA Gestión' });
+
+      expect(client.calls.find((call) => call.method === 'queuePublication')?.args).toEqual([{ ...PROPOSAL, channelId: '@ia.gestion' }]);
+      await expect(handlers.queue_publication({ ...PROPOSAL, channel: '@ia.gestion', userConfirmation: ' ' })).rejects.toMatchObject({
+        code: 'INVALID_INPUT',
       });
     });
 

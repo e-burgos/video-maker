@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull } from 'drizzle-orm';
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 
 import { publications } from '../schema/studio-schema';
@@ -22,6 +22,7 @@ export interface PublicationRecord {
   readonly publishedAt: string | null;
   readonly jobId: string | null;
   readonly createdAt: string;
+  readonly channelId: string | null;
 }
 
 export interface NewPublicationRecord {
@@ -35,6 +36,7 @@ export interface NewPublicationRecord {
   readonly publishAt: string | null;
   readonly jobId: string | null;
   readonly createdAt: string;
+  readonly channelId?: string | null;
 }
 
 export interface PublicationUpdate {
@@ -52,11 +54,9 @@ function toPublicationRecord(row: typeof publications.$inferSelect): Publication
 
 export function createPublicationsRepository(db: BetterSQLite3Database<typeof schema>) {
   function insert(input: NewPublicationRecord): PublicationRecord {
-    db
-      .insert(publications)
-      .values({ ...input, videoId: null, url: null, publishedAt: null })
-      .run();
-    return { ...input, videoId: null, url: null, publishedAt: null };
+    const record: PublicationRecord = { ...input, channelId: input.channelId ?? null, videoId: null, url: null, publishedAt: null };
+    db.insert(publications).values(record).run();
+    return record;
   }
 
   function update(id: string, patch: PublicationUpdate): void {
@@ -100,15 +100,29 @@ export function createPublicationsRepository(db: BetterSQLite3Database<typeof sc
     return latest;
   }
 
-  function countCreatedSince(sinceIso: string, statuses: readonly PublicationStatus[]): number {
+  function countCreatedSince(sinceIso: string, statuses: readonly PublicationStatus[], channelId?: string): number {
+    const sameChannel = channelId === undefined ? undefined : eq(publications.channelId, channelId);
     return db
       .select()
       .from(publications)
-      .where(and(gte(publications.createdAt, sinceIso), inArray(publications.status, [...statuses])))
+      .where(and(gte(publications.createdAt, sinceIso), inArray(publications.status, [...statuses]), sameChannel))
       .all().length;
   }
 
-  return { insert, update, failUploadingForJobs, get, listByProject, latestByProject, countCreatedSince };
+  function assignChannelToUnassigned(channelId: string): void {
+    db.update(publications).set({ channelId }).where(isNull(publications.channelId)).run();
+  }
+
+  return {
+    insert,
+    update,
+    failUploadingForJobs,
+    get,
+    listByProject,
+    latestByProject,
+    countCreatedSince,
+    assignChannelToUnassigned,
+  };
 }
 
 export type PublicationsRepository = ReturnType<typeof createPublicationsRepository>;

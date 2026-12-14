@@ -5,7 +5,12 @@ import { toErrorPayload } from '../errors/to-error-payload';
 import type { RenderApiErrorPayload } from '../errors/render-api-error';
 import type { Job } from '../jobs/render-job';
 import { isTerminalRenderJobState } from '../jobs/render-job';
-import { readCategoryPlaylistSettings, readPublishQueueSettings, writePublishQueueSettings } from './publish-queue-settings';
+import {
+  readCategoryPlaylistSettings,
+  readGeneralPlaylistFor,
+  readPublishQueueSettings,
+  writePublishQueueSettings,
+} from './publish-queue-settings';
 
 export const PUBLISH_QUEUE_TICK_MS = 60_000;
 export const PUBLISH_QUEUE_JOB_WATCH_MS = 5_000;
@@ -27,6 +32,7 @@ export interface PublishQueueSchedulerDeps {
   readonly timer: PublishQueueTimer;
   readonly jobs: { readonly get: (jobId: string) => Job | null };
   readonly launchPublishJob: (item: PublishQueueRecord, playlistIds: readonly string[]) => Promise<Job>;
+  readonly resolveItemChannelId?: (item: PublishQueueRecord) => Promise<string | null>;
 }
 
 export interface PublishQueueScheduler {
@@ -50,8 +56,15 @@ export function findExistingPublication(
   return existing === undefined ? null : { url: existing.url };
 }
 
-export function countPublishedInLastDay(publications: LocalStorePort['publications'], nowMs: number): number {
-  return publications.countCreatedSince(new Date(nowMs - DAILY_WINDOW_MS).toISOString(), COUNTED_PUBLICATION_STATUSES);
+export function countPublishedInLastDay(
+  publications: LocalStorePort['publications'],
+  nowMs: number,
+  channelId: string | null = null,
+): number {
+  const sinceIso = new Date(nowMs - DAILY_WINDOW_MS).toISOString();
+  return channelId === null
+    ? publications.countCreatedSince(sinceIso, COUNTED_PUBLICATION_STATUSES)
+    : publications.countCreatedSince(sinceIso, COUNTED_PUBLICATION_STATUSES, channelId);
 }
 
 export function createRealPublishQueueTimer(): PublishQueueTimer {
@@ -88,8 +101,8 @@ export function createPublishQueueScheduler(deps: PublishQueueSchedulerDeps): Pu
   const nowIso = (): string => deps.clock.nowIso();
   const isoAfter = (delayMs: number): string => new Date(nowMs() + delayMs).toISOString();
 
-  function pause(): void {
-    writePublishQueueSettings(settings, { ...readPublishQueueSettings(settings), paused: true });
+  function pause(channelId: string | null): void {
+    writePublishQueueSettings(settings, { ...readPublishQueueSettings(settings, channelId), paused: true }, channelId);
   }
 
   function resolvePlaylistIds(item: PublishQueueRecord): readonly string[] {
@@ -97,7 +110,8 @@ export function createPublishQueueScheduler(deps: PublishQueueSchedulerDeps): Pu
     if (own.length > 0) {
       return own;
     }
-    const { categoryPlaylists, generalPlaylistId } = readCategoryPlaylistSettings(settings);
+    const { categoryPlaylists } = readCategoryPlaylistSettings(settings);
+    const generalPlaylistId = readGeneralPlaylistFor(settings, item.channelId);
     const categoryId = organization.getOrganization().videos[item.slug]?.categoryId ?? null;
     const categoryPlaylist = categoryId === null ? undefined : categoryPlaylists[categoryId];
     return [...new Set([categoryPlaylist, generalPlaylistId].filter((id): id is string => id !== undefined && id !== null))];
@@ -131,7 +145,7 @@ export function createPublishQueueScheduler(deps: PublishQueueSchedulerDeps): Pu
     }
     if (NOT_CONNECTED_CODES.includes(error.code)) {
       publishQueue.update(item.id, { status: 'queued', lastError: error, jobId: null, updatedAt: nowIso() });
-      pause();
+      pause(item.channelId);
       return;
     }
     publishQueue.update(item.id, { status: 'failed', lastError: error, jobId: null, updatedAt: nowIso() });
@@ -167,24 +181,51 @@ export function createPublishQueueScheduler(deps: PublishQueueSchedulerDeps): Pu
     return jobsStore.listUnfinished().some((job) => job.kind === 'publish');
   }
 
-  function publishedInLastDay(): number {
-    return countPublishedInLastDay(publications, nowMs());
+  function channelIsOpen(channelId: string | null): boolean {
+    const queueSettings = readPublishQueueSettings(settings, channelId);
+    return !queueSettings.paused && countPublishedInLastDay(publications, nowMs(), channelId) < queueSettings.dailyLimit;
   }
 
-  async function launchNextDueItem(): Promise<void> {
-    for (;;) {
-      const queueSettings = readPublishQueueSettings(settings);
-      if (queueSettings.paused || hasUnfinishedPublishJob() || publishedInLastDay() >= queueSettings.dailyLimit) {
-        return;
+  async function withChannel(item: PublishQueueRecord): Promise<PublishQueueRecord | null> {
+    try {
+      const channelId = (await deps.resolveItemChannelId?.(item)) ?? item.channelId;
+      if (channelId !== item.channelId) {
+        publishQueue.update(item.id, { channelId, updatedAt: nowIso() });
       }
-      const item = publishQueue.nextDue(nowIso());
-      if (item === null) {
-        return;
+      return { ...item, channelId };
+    } catch (cause) {
+      const error = toPayload(cause);
+      if (!NOT_CONNECTED_CODES.includes(error.code) || !readPublishQueueSettings(settings).paused) {
+        settleFailure(item, error);
+      }
+      return null;
+    }
+  }
+
+  async function nextLaunchableItem(): Promise<PublishQueueRecord | null> {
+    for (const due of publishQueue.listDue(nowIso())) {
+      const item = await withChannel(due);
+      if (item === null || !channelIsOpen(item.channelId)) {
+        continue;
       }
       const existing = findExistingPublication(publications, item.slug, item.file);
       if (existing !== null) {
         publishQueue.update(item.id, { status: 'already-published', url: existing.url, lastError: null, updatedAt: nowIso() });
         continue;
+      }
+      return item;
+    }
+    return null;
+  }
+
+  async function launchNextDueItem(): Promise<void> {
+    for (;;) {
+      if (hasUnfinishedPublishJob()) {
+        return;
+      }
+      const item = await nextLaunchableItem();
+      if (item === null) {
+        return;
       }
       try {
         const job = await deps.launchPublishJob(item, resolvePlaylistIds(item));

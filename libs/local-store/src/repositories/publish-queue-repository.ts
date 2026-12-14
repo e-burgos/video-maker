@@ -1,4 +1,4 @@
-import { asc, eq, max } from 'drizzle-orm';
+import { asc, eq, isNull, max } from 'drizzle-orm';
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 
 import { publishQueue } from '../schema/studio-schema';
@@ -34,6 +34,7 @@ export interface PublishQueueRecord {
   readonly nextAttemptAt: string | null;
   readonly jobId: string | null;
   readonly url: string | null;
+  readonly channelId: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -43,6 +44,7 @@ export interface NewPublishQueueRecord {
   readonly slug: string;
   readonly file: string;
   readonly metadata: PublishQueueMetadata;
+  readonly channelId?: string | null;
   readonly createdAt: string;
 }
 
@@ -54,6 +56,7 @@ export interface PublishQueueUpdate {
   readonly nextAttemptAt?: string | null;
   readonly jobId?: string | null;
   readonly url?: string | null;
+  readonly channelId?: string | null;
   readonly updatedAt: string;
 }
 
@@ -70,6 +73,7 @@ function toRecord(row: typeof publishQueue.$inferSelect): PublishQueueRecord {
     nextAttemptAt: row.nextAttemptAt,
     jobId: row.jobId,
     url: row.url,
+    channelId: row.channelId,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -98,12 +102,14 @@ export function createPublishQueueRepository(db: BetterSQLite3Database<typeof sc
         position,
         status: 'queued',
         attempts: 0,
+        channelId: input.channelId ?? null,
         createdAt: input.createdAt,
         updatedAt: input.createdAt,
       })
       .run();
     return {
       ...input,
+      channelId: input.channelId ?? null,
       position,
       status: 'queued',
       attempts: 0,
@@ -146,13 +152,18 @@ export function createPublishQueueRepository(db: BetterSQLite3Database<typeof sc
     db.delete(publishQueue).where(eq(publishQueue.id, id)).run();
   }
 
-  function nextDue(nowIso: string): PublishQueueRecord | null {
-    return (
-      list().find(
-        (record) =>
-          record.status === 'queued' && (record.nextAttemptAt === null || record.nextAttemptAt <= nowIso),
-      ) ?? null
+  function listDue(nowIso: string): readonly PublishQueueRecord[] {
+    return list().filter(
+      (record) => record.status === 'queued' && (record.nextAttemptAt === null || record.nextAttemptAt <= nowIso),
     );
+  }
+
+  function nextDue(nowIso: string): PublishQueueRecord | null {
+    return listDue(nowIso)[0] ?? null;
+  }
+
+  function assignChannelToUnassigned(channelId: string): void {
+    db.update(publishQueue).set({ channelId }).where(isNull(publishQueue.channelId)).run();
   }
 
   function earliestNextAttemptAt(): string | null {
@@ -163,7 +174,7 @@ export function createPublishQueueRepository(db: BetterSQLite3Database<typeof sc
     return waiting[0] ?? null;
   }
 
-  return { list, get, insert, update, move, remove, nextDue, earliestNextAttemptAt };
+  return { list, get, insert, update, move, remove, listDue, nextDue, earliestNextAttemptAt, assignChannelToUnassigned };
 }
 
 export type PublishQueueRepository = ReturnType<typeof createPublishQueueRepository>;

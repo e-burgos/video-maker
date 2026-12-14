@@ -49,6 +49,7 @@ describe('createPublicationsRepository', () => {
     const record = repository.insert(newPublication());
 
     expect(Object.keys(record).sort()).toEqual([
+      'channelId',
       'createdAt',
       'file',
       'id',
@@ -135,5 +136,28 @@ describe('createPublicationsRepository', () => {
     repository.insert(newPublication({ id: 'pub-3', status: 'failed', createdAt: '2026-10-08T12:00:00.000Z' }));
 
     expect(repository.countCreatedSince('2026-10-08T10:00:00.000Z', ['published', 'scheduled'])).toBe(1);
+  });
+
+  it('stores the destination channel and counts the publications of one channel', () => {
+    const repository = createPublicationsRepository(db);
+    repository.insert(newPublication({ id: 'pub-1', status: 'published', channelId: 'UCaaa' }));
+    repository.insert(newPublication({ id: 'pub-2', status: 'published', channelId: 'UCbbb' }));
+    repository.insert(newPublication({ id: 'pub-3', status: 'published' }));
+
+    expect(repository.get('pub-1')?.channelId).toBe('UCaaa');
+    expect(repository.get('pub-3')?.channelId).toBeNull();
+    expect(repository.countCreatedSince('2026-10-08T00:00:00.000Z', ['published'], 'UCaaa')).toBe(1);
+    expect(repository.countCreatedSince('2026-10-08T00:00:00.000Z', ['published'])).toBe(3);
+  });
+
+  it('assigns a channel only to the publications that have none', () => {
+    const repository = createPublicationsRepository(db);
+    repository.insert(newPublication({ id: 'pub-1', channelId: 'UCbbb' }));
+    repository.insert(newPublication({ id: 'pub-2' }));
+
+    repository.assignChannelToUnassigned('UCaaa');
+
+    expect(repository.get('pub-1')?.channelId).toBe('UCbbb');
+    expect(repository.get('pub-2')?.channelId).toBe('UCaaa');
   });
 });
