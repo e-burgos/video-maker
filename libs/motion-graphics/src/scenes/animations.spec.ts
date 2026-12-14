@@ -151,7 +151,8 @@ describe('store network animations', () => {
   it('checks every monitored store and turns every map pin green before the badge', () => {
     expect(animationVisual('screen-monitor', undefined).match(/class="check"/gu)).toHaveLength(6);
     const map = animationVisual('store-map', undefined, { labels: { headline: '30/30 locales' } });
-    expect(map.match(/class="pin on"/gu)).toHaveLength(30);
+    expect(map.match(/class="pin-body on"/gu)).toHaveLength(30);
+    expect(map.match(/data-anim="pin-fall"/gu)).toHaveLength(31);
     expect(map).toContain('30/30 locales');
   });
 

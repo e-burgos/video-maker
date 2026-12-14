@@ -208,6 +208,13 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
         }
       });
     },
+    orient: (el, t, id) => {
+      const d = el.dataset;
+      const n = (key, fallback) => (d[key] === undefined ? fallback : Number(d[key]));
+      tl.fromTo(el, { rotationX: n('rx0', 0), rotationY: n('ry0', 0), rotationZ: n('rz0', 0), scale: n('s0', 1) }, { rotationX: n('rx1', 0), rotationY: n('ry1', 0), rotationZ: n('rz1', 0), scale: 1, duration: Math.max(1, E(id) - t), ease: 'expo.out' }, t);
+    },
+    'open-lid': (el, t) => tl.fromTo(el, { rotationX: -86 }, { rotationX: 0, duration: dur(el, 1), ease: 'power3.out' }, t),
+    'pin-fall': (el, t) => tl.fromTo(el, { z: 360, opacity: 0 }, { z: 0, opacity: 1, duration: dur(el, 0.6), ease: 'bounce.out' }, t),
     drift: (el, t, id) => tl.fromTo(el, { scale: 0.97 }, { scale: 1.04, duration: Math.max(1, E(id) - t), ease: 'sine.inOut' }, t),
     flicker: (el, t) => tl.fromTo(el, { opacity: 0 }, { opacity: 0.55, duration: 0.05, yoyo: true, repeat: 9, ease: 'steps(1)' }, t),
     jitter: (el, t, id) => tl.fromTo(el, { x: -6 }, { x: 6, duration: 0.06, yoyo: true, repeat: Math.max(1, Math.floor((E(id) - t) / 0.06) - 1), ease: 'steps(2)' }, t),

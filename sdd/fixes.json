@@ -8081,6 +8081,53 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-112",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-112.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 3,
+      "title": "Objetos en 3D para las escenas de red de locales: notebook, muro de pantallas, celular y mapa",
+      "description": "Las escenas de red de locales eran planas. La notebook se abre en 3D con su teclado en perspectiva, el muro de pantallas es una pared de monitores con espesor que gira y se asienta, el celular tiene cuerpo y se acomoda de frente, y el mapa es un plano inclinado con pines de pie que caen desde arriba y una central con volumen. Los títulos, listas y transiciones siguen planos para que se lean.",
+      "justification": "Pedido del dev (2026-12-14): aplicar 3D en los gráficos y objetos (laptop, mapa, carteles), no en todos lados.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/scenes/store-network-animations.ts",
+        "libs/motion-graphics/assets/runtime/motion-runtime.js",
+        "libs/motion-graphics/assets/runtime/scenes.css"
+      ],
+      "test_reference": "libs/motion-graphics/src/scenes/animations.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 160000,
+        "tokens_out": 14000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 160000,
+            "tokens_out": 14000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

@@ -74,9 +74,23 @@ const SCREEN_STEP = 0.09;
 const ROW_STEP = 0.12;
 const ROW_UPDATE = 0.75;
 const MONITOR_PERMISSION = 2.05;
-const PIN_DROP_STEP = 0.025;
 const MAP_PULSE = 0.95;
 const PIN_LIGHT_SPEED = 520;
+const MAP_PIN_FALL = 0.035;
+
+interface Orientation {
+  readonly rx0?: number;
+  readonly ry0?: number;
+  readonly rz0?: number;
+  readonly s0?: number;
+  readonly rx1?: number;
+  readonly ry1?: number;
+  readonly rz1?: number;
+}
+
+function orient(at: Timing, after: number, pose: Orientation): string {
+  return animAttrs({ ...at(after, 'orient'), parallel: true, extra: { ...pose } });
+}
 
 function itemsOr(items: readonly AnimationItem[] | undefined, fallback: readonly AnimationItem[]): readonly AnimationItem[] {
   return items && items.length > 0 ? items : fallback;
@@ -110,13 +124,14 @@ function tile(item: AnimationItem, index: number, at: Timing): string {
   const detail = item.detail ? `<small>${esc(item.detail)}</small>` : '';
   const motion = tileMotion(tone);
   const glitch = motion ? `<span class="glitch"${animAttrs({ ...at(index * TILE_STEP + 0.5, motion.trim()), parallel: true })}></span>` : '';
-  return `<div class="tile tone-${tone}"><div class="face"${animAttrs({ ...at(index * TILE_STEP, 'power-on'), parallel: true })}><b>${esc(item.text)}</b>${detail}${glitch}</div></div>`;
+  return `<div class="tile tone-${tone}"><span class="edge"></span><div class="face"${animAttrs({ ...at(index * TILE_STEP, 'power-on'), parallel: true })}><b>${esc(item.text)}</b>${detail}${glitch}</div></div>`;
 }
 
 export function screenWall(at: Timing, options: NetworkOptions): string {
   const tiles = itemsOr(options.items, WALL_DEFAULT).slice(0, 9).map((item, index) => tile(item, index, at)).join('');
   const sticker = options.labels?.sticker ? `<div class="wall-stamp"${animAttrs({ ...at(WALL_STAMP, 'stamp'), parallel: true })}>${esc(options.labels.sticker)}</div>` : '';
-  return `<div class="mg-anim-wall"${animAttrs({ ...at(0, 'drift'), parallel: true })}>${tiles}${sticker}</div>`;
+  const wall = `<div class="wall3d"${orient(at, 0, { ry0: -30, rx0: 12, s0: 0.84, ry1: -9, rx1: 4 })}>${tiles}</div>`;
+  return `<div class="mg-anim-wall"><div class="stage3d">${wall}</div>${sticker}</div>`;
 }
 
 function chatMessage(item: AnimationItem, index: number, at: Timing): string {
@@ -140,7 +155,8 @@ export function groupChat(at: Timing, options: NetworkOptions): string {
   const messages = itemsOr(options.items, CHAT_DEFAULT);
   const header = `<div class="chat-head"><span class="avatar"></span><span class="who"><b>${esc(options.labels?.headline ?? 'Franquiciados (30)')}</b><small>${esc(options.labels?.detail ?? 'en línea')}</small></span></div>`;
   const body = `<div class="chat-body">${messages.map((item, index) => chatMessage(item, index, at)).join('')}</div>`;
-  return `<div class="mg-anim-chat"><div class="phone"${animAttrs({ ...at(0, 'rise'), parallel: true })}>${header}${body}</div>${chatCounter(options.labels?.sticker, at, messages.length)}</div>`;
+  const phone = `<div class="phone3d"${orient(at, 0, { ry0: 32, rx0: 10, s0: 0.86, ry1: 7, rx1: 3 })}><span class="phone-back"></span><div class="phone">${header}${body}</div></div>`;
+  return `<div class="mg-anim-chat"><div class="stage3d">${phone}</div>${chatCounter(options.labels?.sticker, at, messages.length)}</div>`;
 }
 
 function storeScreens(stores: readonly AnimationItem[], headline: string, at: Timing): string {
@@ -164,8 +180,11 @@ export function campaignPublish(at: Timing, options: NetworkOptions): string {
   const cursor = `<span class="cursor"${animAttrs({ ...at(0.45, 'aim'), parallel: true })}></span>`;
   const sidebar = '<div class="side"><i class="on"></i><i></i><i></i><i></i></div>';
   const main = `<div class="main"><span class="title">${esc(labels.kicker ?? 'Campañas')}</span>${card}<div class="action">${button}${ripple}${cursor}</div></div>`;
-  const laptop = `<div class="laptop"${animAttrs({ ...at(0, 'rise'), parallel: true })}><div class="lid"><div class="screen">${sidebar}${main}</div></div><div class="base"></div></div>`;
-  return `<div class="mg-anim-laptop">${laptop}<div class="minis"${animAttrs({ ...at(0.3, 'rise'), parallel: true })}>${storeScreens(stores, headline, at)}</div></div>`;
+  const keys = '<span class="keys"></span><span class="pad"></span>';
+  const lid = `<div class="lid"${animAttrs({ ...at(0, 'open-lid'), parallel: true })}><span class="lid-back"></span><div class="screen">${sidebar}${main}</div></div>`;
+  const laptop = `<div class="laptop3d"${orient(at, 0, { ry0: -28, rx0: 22, s0: 0.82, ry1: -7, rx1: 8 })}>${lid}<div class="deck">${keys}</div></div>`;
+  const minis = `<div class="minis3d"${orient(at, 0.3, { rx0: 48, s0: 0.8, rx1: 16 })}>${storeScreens(stores, headline, at)}</div>`;
+  return `<div class="mg-anim-laptop"><div class="stage3d">${laptop}</div><div class="stage3d minis-stage">${minis}</div></div>`;
 }
 
 function monitorRow(item: AnimationItem, index: number, labels: NetworkLabels, at: Timing): string {
@@ -191,12 +210,17 @@ function pinDistance([x, y]: readonly [number, number]): number {
   return Math.hypot(x - MAP_HQ[0], y + 19 - MAP_HQ[1]);
 }
 
+const PIN_SHAPE = 'M20 0C9 0 0 9 0 20c0 15 20 34 20 34s20-19 20-34C40 9 31 0 20 0z';
+
+function percent(value: number, total: number): string {
+  return `${String(Math.round((value / total) * 10000) / 100)}%`;
+}
+
 function mapPin(pin: readonly [number, number], index: number, at: Timing): string {
   const [x, y] = pin;
-  const shape = `M${x} ${y}c-11 0-19 8-19 19 0 14 19 31 19 31s19-17 19-31c0-11-8-19-19-19z`;
   const lightAt = MAP_PULSE + pinDistance(pin) / PIN_LIGHT_SPEED;
-  const lit = `<path class="pin on" d="${shape}"${animAttrs({ ...at(lightAt, 'swap'), parallel: true })} />`;
-  return `<g class="drop-pin"${animAttrs({ ...at(index * PIN_DROP_STEP, 'drop'), dur: 0.45, parallel: true })}><path class="pin" d="${shape}" /><circle class="pin-hole" cx="${x}" cy="${y + 19}" r="6" />${lit}</g>`;
+  const svg = `<svg viewBox="0 0 40 56"><path class="pin-body" d="${PIN_SHAPE}" /><path class="pin-body on" d="${PIN_SHAPE}"${animAttrs({ ...at(lightAt, 'swap'), parallel: true })} /><circle class="pin-hole" cx="20" cy="20" r="7" /></svg>`;
+  return `<div class="spot" style="left:${percent(x, 600)};top:${percent(y + 50, 480)}"${animAttrs({ ...at(index * MAP_PIN_FALL, 'pin-fall'), parallel: true })}><span class="shadow"></span><div class="pin">${svg}</div></div>`;
 }
 
 function mapBadgeAt(): number {
@@ -205,13 +229,17 @@ function mapBadgeAt(): number {
 
 export function storeMap(at: Timing, options: NetworkOptions): string {
   const grid = Array.from({ length: 9 }, (_, i) => `<path class="street" d="M${i * 75} 0 v480 M0 ${i * 60} h600" />`).join('');
+  const blocks = MAP_PINS.filter((_, i) => i % 3 === 1).map(([x, y]) => `<rect class="block" x="${x + 14}" y="${y + 6}" width="34" height="26" rx="4" />`).join('');
   const avenues = '<path class="avenue" d="M0 330 L600 120" /><path class="avenue" d="M210 0 L280 480" />';
+  const streets = `<svg class="streets" viewBox="0 0 600 480">${grid}${blocks}${avenues}</svg>`;
   const pins = MAP_PINS.map((pin, index) => mapPin(pin, index, at)).join('');
-  const rings = [0, 0.28].map((delay) => `<circle class="ring" cx="${MAP_HQ[0]}" cy="${MAP_HQ[1]}" r="40"${animAttrs({ ...at(MAP_PULSE + delay, 'ripple'), parallel: true })} />`).join('');
-  const hq = `<g class="hq"${animAttrs({ ...at(MAP_PULSE - 0.25, 'pop'), parallel: true })}><rect x="${MAP_HQ[0] - 24}" y="${MAP_HQ[1] - 24}" width="48" height="48" rx="12" /></g>`;
+  const hqPlace = `left:${percent(MAP_HQ[0], 600)};top:${percent(MAP_HQ[1], 480)}`;
+  const rings = [0, 0.28].map((delay) => `<span class="ring" style="${hqPlace}"${animAttrs({ ...at(MAP_PULSE + delay, 'ripple'), parallel: true })}></span>`).join('');
+  const hq = `<div class="hq" style="${hqPlace}"${animAttrs({ ...at(MAP_PULSE - 0.3, 'pin-fall'), parallel: true })}><span class="tower"><i></i></span></div>`;
   const total = `${MAP_PINS.length}/${MAP_PINS.length} locales`;
   const badge = `<div class="map-badge"${animAttrs({ ...at(mapBadgeAt(), 'pop'), parallel: true })}>${countingText(options.labels?.headline ?? total, 0, { ...at(mapBadgeAt(), 'count'), dur: 0.6, parallel: true })}<i class="check"></i></div>`;
-  return `<div class="mg-anim-map"><svg viewBox="0 0 600 480">${grid}${avenues}${rings}${pins}${hq}</svg>${badge}</div>`;
+  const plane = `<div class="plane"${orient(at, 0, { rx0: 18, rz0: -26, s0: 0.82, rx1: 54, rz1: -10 })}>${streets}${rings}${hq}${pins}</div>`;
+  return `<div class="mg-anim-map"><div class="stage3d">${plane}</div>${badge}</div>`;
 }
 
 export function networkSfx(name: string, options: NetworkOptions): readonly NetworkSfxEvent[] {
