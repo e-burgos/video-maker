@@ -263,6 +263,7 @@ export interface RenderApiClient {
 
   getProposalState(): Promise<RenderApiProposalState | null>;
   putProposal(draft: Readonly<Record<string, unknown>>): Promise<{ readonly concepts: number }>;
+  approveProposal(conceptId: string): Promise<RenderApiProposalState>;
 
   getMaterialReview(): Promise<MaterialReview | null>;
   putMaterialReview(draft: Readonly<Record<string, unknown>>): Promise<MaterialReview>;

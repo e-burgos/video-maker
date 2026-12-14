@@ -73,6 +73,8 @@ const TOOL_DESCRIPTIONS: Readonly<Record<StudioToolName, string>> = {
     'record what each image you looked at really shows and whether it fits, plus the gaps of the material; propose_production refuses to run without it.',
   propose_production:
     'save the 2 or 3 approaches (concepts) the user must choose from and approve before the first full render. The studio adds the time and cost estimate; you never write one.',
+  approve_production:
+    'approve the concept the user chose when they approved the proposal or asked for the full render in the chat, quoting their message; never on your own judgment.',
   get_reference_brief:
     'read the analysis of a reference video the user supplied (raw/reference/): pace, scenes with keyframes, voice and audio. Without a name it lists the analysed references.',
   draft_publication: 'draft the YouTube title, description and tags of a finished render and show the channel it goes to; nothing is published.',

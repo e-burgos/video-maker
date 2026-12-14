@@ -54,6 +54,7 @@ export function createFakeRenderApiClient(overrides: Partial<RenderApiClient> = 
     getReference: (...args) => record('getReference', args, overrides.getReference),
     getProposalState: (...args) => record('getProposalState', args, overrides.getProposalState),
     putProposal: (...args) => record('putProposal', args, overrides.putProposal),
+    approveProposal: (...args) => record('approveProposal', args, overrides.approveProposal),
     getMaterialReview: (...args) => record('getMaterialReview', args, overrides.getMaterialReview),
     putMaterialReview: (...args) => record('putMaterialReview', args, overrides.putMaterialReview),
     listMotionBrands: (...args) => record('listMotionBrands', args, overrides.listMotionBrands),

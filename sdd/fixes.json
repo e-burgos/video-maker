@@ -8363,6 +8363,59 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-118",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-118.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 1.5,
+      "title": "Aprobar la propuesta de producción desde el chat",
+      "description": "Nueva herramienta MCP approve_production: aprueba un concepto de la propuesta cuando el usuario lo dijo explícitamente en el chat, citando su mensaje en userConfirmation. Ya no hace falta abrir el studio para aprobar.",
+      "justification": "Pedido del dev (2026-12-14): con la aprobación en el chat ya basta.",
+      "related_modules": [
+        "producer-tools"
+      ],
+      "affected_files": [
+        "libs/producer-tools/src/contract/tool-names.ts",
+        "libs/producer-tools/src/contract/tool-schemas.ts",
+        "libs/producer-tools/src/client/render-api-client.ts",
+        "libs/producer-tools/src/client/http-render-api-client.ts",
+        "libs/producer-tools/src/handlers/studio-tool-handlers.ts",
+        "libs/producer-tools/src/__fixtures__/fake-render-api-client.ts",
+        "libs/producer-tools/src/prompt/build-producer-prompt.ts",
+        "plugins/video-maker/skills/video-maker/SKILL.md",
+        "plugins/video-maker/skills/video-maker-motion-brief/SKILL.md"
+      ],
+      "test_reference": "libs/producer-tools/src/handlers/studio-tool-handlers.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 90000,
+        "tokens_out": 8000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 90000,
+            "tokens_out": 8000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

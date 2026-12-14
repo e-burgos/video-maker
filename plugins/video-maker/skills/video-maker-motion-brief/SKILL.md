@@ -149,8 +149,9 @@ Code on screen: one short line per scene, taken literally from the README or doc
 
 1. `view_images` on every project image and `review_material` (skip both when the only image is the
    logo), then, once the user has approved the storyboard, `propose_production` with 2–3 concepts
-   (delivery kind `motion`). It unlocks the full render: the user approves one in the studio ("Approve
-   this approach"). If the user cannot answer (headless), stop here and report.
+   (delivery kind `motion`). It unlocks the full render: the user approves one in the chat (then call
+   `approve_production` with that concept and their message quoted in `userConfirmation`) or in the studio
+   ("Approve this approach"). If the user cannot answer (headless), stop here and report.
 2. `start_job` `{"kind":"motion","phase":"video","output":"video.mp4"}`; `wait_for_job` in steps of up to
    600 s (about 30 s per voiced line plus ~2.5 min per minute of video). After storyboard edits, add
    `overwrite: true`, and start the job only after `write_motion_storyboard` answered OK: the render reads

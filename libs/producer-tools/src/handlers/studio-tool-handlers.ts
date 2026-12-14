@@ -89,8 +89,8 @@ async function assertProposalApproved(client: RenderApiClient): Promise<void> {
   throw new StudioToolRuntimeError(
     'PROPOSAL_NOT_APPROVED',
     proposal === null
-      ? 'this project has no production proposal yet: present 2 or 3 approaches with propose_production, then ask the user to approve one in the studio (the Proposal card) before any full render. A sample (job.sample = {seconds: 8 to 20}) is not blocked.'
-      : 'the production proposal is still pending: ask the user to approve one of its concepts in the studio (the Proposal card) before any full render. A sample (job.sample = {seconds: 8 to 20}) is not blocked.',
+      ? 'this project has no production proposal yet: present 2 or 3 approaches with propose_production, then ask the user to approve one, in the chat (approve_production) or in the studio (the Proposal card), before any full render. A sample (job.sample = {seconds: 8 to 20}) is not blocked.'
+      : 'the production proposal is still pending: when the user already approved it or asked for the full render in the chat, call approve_production quoting that message; otherwise ask them to approve one of its concepts, in the chat or in the studio (the Proposal card), before any full render. A sample (job.sample = {seconds: 8 to 20}) is not blocked.',
   );
 }
 
@@ -586,6 +586,15 @@ export function createStudioToolHandlers(
       await assertMaterialReviewed(client);
       const saved = await client.putProposal(draft);
       return withOutput('propose_production', { saved: true, status: 'pending', concepts: saved.concepts });
+    },
+
+    approve_production: async (rawInput) => {
+      const { conceptId, userConfirmation } = parseInput<{ conceptId: string; userConfirmation: string }>(STUDIO_TOOLS.approve_production.input, rawInput);
+      if (userConfirmation.trim().length === 0) {
+        throw new StudioToolRuntimeError('INVALID_INPUT', 'falta la confirmación del usuario: citá textual el mensaje del chat donde aprueba la propuesta o pide el render completo');
+      }
+      const approved = await client.approveProposal(conceptId);
+      return withOutput('approve_production', { status: 'approved', approvedConceptId: approved.approvedConceptId ?? conceptId });
     },
 
     draft_publication: async (rawInput) => {

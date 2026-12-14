@@ -133,7 +133,9 @@ user if it does not. Then summarize the plan in three lines in their words and w
    wordmark or an uploaded one): there is nothing to review.
 2. `propose_production`, in **both** modes: 2 or 3 concepts (title, angle, format, duration, scenes,
    delivery kind), the recommended one first. It is what unlocks the full render: the studio refuses it
-   until the user opens the project and clicks **Approve this approach** on the concept they want. In
+   until the user approves a concept: saying so in the chat is enough (call `approve_production` with
+   that concept and their message quoted in `userConfirmation`), or clicking **Approve this approach** in
+   the studio. A request like "render it complete" counts as approving the recommended concept. In
    motion mode the order is storyboard OK first, then `propose_production`. If the user cannot answer
    (headless session), stop there and report what is ready and what is waiting for the approval.
 3. Optional and never blocked: a preview of the first 8–20 seconds with `sample: {"seconds": 15}` on the

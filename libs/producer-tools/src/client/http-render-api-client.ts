@@ -381,6 +381,11 @@ export function createHttpRenderApiClient(options: HttpRenderApiClientOptions): 
       return { concepts: json.proposal.concepts.length };
     },
 
+    approveProposal: async (conceptId) => {
+      const json = (await request('POST', `/projects/${slug}/proposal/approve`, { conceptId })) as { proposal: RenderApiProposalState };
+      return { status: json.proposal.status, ...(json.proposal.approvedConceptId === undefined ? {} : { approvedConceptId: json.proposal.approvedConceptId }) };
+    },
+
     getMaterialReview: async () => {
       const json = (await request('GET', `/projects/${slug}/material-review`)) as { review: MaterialReview | null };
       return json.review;

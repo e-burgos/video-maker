@@ -104,7 +104,9 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "drop",
       "fold",
       "push-back",
-      "tumble"
+      "tumble",
+      "whip",
+      "zoom-through"
     ],
     "titleStyles": [
       "split-chars",
@@ -124,7 +126,16 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "publish",
       "old-screen",
       "hdmi-plug",
-      "ai-design"
+      "ai-design",
+      "screen-wall",
+      "group-chat",
+      "campaign-publish",
+      "screen-monitor",
+      "store-map",
+      "chalk-menu",
+      "menu-board",
+      "day-schedule",
+      "ai-menu-promo"
     ],
     "icons": [
       "alert",

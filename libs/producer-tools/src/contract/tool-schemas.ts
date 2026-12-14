@@ -598,6 +598,19 @@ const ProposeProductionOutputSchema = z.strictObject({
   concepts: z.number().int().min(2).max(3),
 });
 
+const ApproveProductionInputSchema = z.strictObject({
+  conceptId: z.string().min(1).describe('Id of the concept the user approved; use the recommendedId when the user approved without naming one.'),
+  userConfirmation: z
+    .string()
+    .min(1, 'userConfirmation must quote the user message that approves the proposal or asks for the full render')
+    .describe('Verbatim quote of the user chat message that approves this proposal or asks to render the full video.'),
+});
+
+const ApproveProductionOutputSchema = z.strictObject({
+  status: z.literal('approved'),
+  approvedConceptId: z.string(),
+});
+
 const GetMotionBrandsInputSchema = z.strictObject({});
 
 const GetMotionBrandsOutputSchema = z.strictObject({
@@ -942,9 +955,15 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
       '({kind: tutorial, motion or short, ...}), and optionally voiceId, musicMode and notes, plus the ' +
       'recommendedId. It first requires review_material to cover every project image (MATERIAL_NOT_REVIEWED) and the studio copies the unfit and doubtful images and the gaps into the proposal as warnings. ' +
       'It replaces any earlier proposal and leaves it pending: only the user approves it, ' +
-      'in the studio. Time and cost estimates are computed by the studio, never by you.',
+      'in the studio or by saying so in the chat (then call approve_production). Time and cost estimates are computed by the studio, never by you.',
     input: ProposeProductionInputSchema,
     output: ProposeProductionOutputSchema,
+  },
+  approve_production: {
+    description:
+      'Approve one concept of the pending production proposal on behalf of the user, so the full render is unlocked. Call it ONLY when the user said in the chat that they approve the proposal or asked to render the full video, and quote that message verbatim in `userConfirmation`; never on your own judgment. `conceptId` is the concept they chose, or the recommendedId when they did not name one.',
+    input: ApproveProductionInputSchema,
+    output: ApproveProductionOutputSchema,
   },
   get_reference_brief: {
     description:

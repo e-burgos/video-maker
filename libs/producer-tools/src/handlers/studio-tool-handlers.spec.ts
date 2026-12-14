@@ -1143,6 +1143,24 @@ describe('createStudioToolHandlers', () => {
       expect(client.calls.find((call) => call.method === 'putProposal')?.args).toEqual([DRAFT]);
     });
 
+    it('approve_production approves the concept the user chose in the chat', async () => {
+      const { handlers, client } = handlersWith({
+        approveProposal: async () => ({ status: 'approved', approvedConceptId: 'carta-sola' }),
+      });
+
+      const result = await handlers.approve_production({ conceptId: 'carta-sola', userConfirmation: 'Sí, renderizalo completo' });
+
+      expect(result.data).toEqual({ status: 'approved', approvedConceptId: 'carta-sola' });
+      expect(client.calls.find((call) => call.method === 'approveProposal')?.args).toEqual(['carta-sola']);
+    });
+
+    it('approve_production refuses without the quoted user message', async () => {
+      const { handlers, client } = handlersWith();
+
+      await expect(handlers.approve_production({ conceptId: 'carta-sola', userConfirmation: '   ' })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+      expect(client.calls.map((call) => call.method)).not.toContain('approveProposal');
+    });
+
     it('propose_production fails with MATERIAL_NOT_REVIEWED when the project has no review, without saving', async () => {
       const { handlers, client } = handlersWith({ getMaterialReview: async () => null, listProjectAssets: async () => IMAGE_ASSETS });
 
