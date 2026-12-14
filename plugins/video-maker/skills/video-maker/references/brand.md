@@ -29,6 +29,7 @@ Machine-readable schema: `schemas/brand.schema.json`.
 | `typography.display` | string | yes |  |  |  |  |
 | `typography.body` | string | yes |  |  |  |  |
 | `typography.mono` | string | no |  |  |  |  |
+| `producerModel` | string | no |  |  |  | Model alias the studio producer uses for videos of this brand (for example opus); a model picked in the turn wins |
 | `fonts` | object[] (minItems 1) | yes |  |  |  |  |
 | `fonts[].family` | string | yes |  |  |  |  |
 | `fonts[].file` | string | yes |  |  |  |  |

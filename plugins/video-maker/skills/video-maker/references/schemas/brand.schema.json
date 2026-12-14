@@ -120,6 +120,11 @@
       ],
       "additionalProperties": false
     },
+    "producerModel": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Model alias the studio producer uses for videos of this brand (for example opus); a model picked in the turn wins"
+    },
     "fonts": {
       "minItems": 1,
       "type": "array",

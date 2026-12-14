@@ -41,6 +41,7 @@ const BrandManifestShape = z.strictObject({
   palette: BrandPaletteSchema.optional(),
   tokens: z.record(z.string().regex(BRAND_TOKEN_NAME), Text).optional(),
   typography: BrandTypographySchema.optional(),
+  producerModel: Text.describe('Model alias the studio producer uses for videos of this brand (for example opus); a model picked in the turn wins').optional(),
   fonts: z.array(z.strictObject({ family: Text, file: Text, weight: Text.optional(), unicodeRange: Text.optional() })).min(1),
   devices: z.record(
     z.string(),

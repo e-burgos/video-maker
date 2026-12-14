@@ -370,6 +370,22 @@ describe('startProducerTurn', () => {
     expect(mcpConfig.mcpServers.studio.args).toContain('sonnet');
   });
 
+  it('usa el modelo de la marca cuando el turno no pide uno, y el del turno cuando lo pide', async () => {
+    const byBrand = scenario({ lines: streamOf(ANSWER) });
+    await (await startProducerTurn(byBrand.deps, byBrand.registry, { project: PROJECT, text: 'hola', model: undefined, brandModel: 'opus', config: CONFIG })).completed;
+    expect(byBrand.starts[0]?.model).toBe('opus');
+
+    const byTurn = scenario({ lines: streamOf(ANSWER) });
+    await (await startProducerTurn(byTurn.deps, byTurn.registry, { project: PROJECT, text: 'hola', model: 'haiku', brandModel: 'opus', config: CONFIG })).completed;
+    expect(byTurn.starts[0]?.model).toBe('haiku');
+  });
+
+  it('ignora un modelo de marca que el studio no ofrece', async () => {
+    const { deps, registry, starts } = scenario({ lines: streamOf(ANSWER) });
+    await (await startProducerTurn(deps, registry, { project: PROJECT, text: 'hola', model: undefined, brandModel: 'gpt-9', config: CONFIG })).completed;
+    expect(starts[0]?.model).toBe(CONFIG.model);
+  });
+
   it('arranca el turno en un cwd neutro por proyecto, afuera del repo y de la carpeta de medios', async () => {
     const { deps, registry, starts, callLog } = scenario({ lines: streamOf(ANSWER) });
     const started = await startProducerTurn(deps, registry, { project: PROJECT, text: 'hola', config: CONFIG });

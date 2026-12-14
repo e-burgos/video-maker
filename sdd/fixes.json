@@ -7509,6 +7509,57 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-103",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-103.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "title": "Modelo del productor por marca",
+      "estimation_hours": 1,
+      "description": "El manifiesto de marca suma producerModel (alias del modelo del productor). Un turno sin modelo explícito usa el de la marca del proyecto si el studio lo ofrece (PRODUCER_MODELS); el orden queda turno > marca > sesión > PRODUCER_MODEL. El modelo de cada turno ya queda en su registro.",
+      "justification": "Pedido de IA Gestión y Display Ads (2026-12-14): Opus respeta mejor las reglas de sus marcas, pero el modelo era global por .env.",
+      "related_modules": [
+        "render-api",
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/brand/brand-manifest.ts",
+        "apps/render-api/src/brands/project-brand-context.ts",
+        "apps/render-api/src/producer/run-producer-turn.ts",
+        "apps/render-api/src/producer/run-producer-turn.spec.ts",
+        "apps/render-api/src/http/handlers/producer-handler.ts",
+        "plugins/video-maker/skills/video-maker/references"
+      ],
+      "test_reference": "apps/render-api/src/producer/run-producer-turn.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 40000,
+        "tokens_out": 5000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 40000,
+            "tokens_out": 5000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

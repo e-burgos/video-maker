@@ -71,6 +71,7 @@ export interface StartProducerTurnInput {
   readonly project: MediaProject;
   readonly text: string;
   readonly model: unknown;
+  readonly brandModel?: string | null;
   readonly config: ProducerConfig;
 }
 
@@ -105,6 +106,10 @@ export function assertProducerModel(model: unknown, config: ProducerConfig): str
     });
   }
   return model;
+}
+
+function brandModelIn(config: ProducerConfig, brandModel: string | null | undefined): string | null {
+  return brandModel !== undefined && brandModel !== null && config.models.includes(brandModel) ? brandModel : null;
 }
 
 function resumableModel(session: ProducerSession | null, config: ProducerConfig): string {
@@ -165,7 +170,7 @@ export async function startProducerTurn(
   const resolvedOpenRouterModel = engine === 'openrouter' ? await resolveOpenRouterModel(input.model, deps, openRouterCatalog) : null;
   const model =
     engine === 'claude-cli'
-      ? (assertProducerModel(input.model, input.config) ?? resumableModel(session, input.config))
+      ? (assertProducerModel(input.model, input.config) ?? brandModelIn(input.config, input.brandModel) ?? resumableModel(session, input.config))
       : (resolvedOpenRouterModel as ResolvedOpenRouterModel).id;
 
   const turnId = deps.randomId();
