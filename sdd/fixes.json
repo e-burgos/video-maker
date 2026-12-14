@@ -8128,6 +8128,51 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-113",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-113.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 1,
+      "title": "Notebook 3D más creíble en la escena de publicar campaña",
+      "description": "La notebook de campaign-publish se veía rara: el teclado parecía una losa suelta bajo la pantalla. Se rehace con bisagra, base más corta en perspectiva, teclas en grilla y touchpad, unida a la tapa.",
+      "justification": "Pedido del dev (2026-12-14) al revisar el Reel 2 de franquicias.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/scenes.css"
+      ],
+      "test_reference": "libs/motion-graphics/src/scenes/animations.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 60000,
+        "tokens_out": 6000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 60000,
+            "tokens_out": 6000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }
