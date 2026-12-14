@@ -7910,7 +7910,8 @@
             "agent": "implementor-back"
           }
         ]
-      }
+      },
+      "estimation_hours": 0.5
     }
   ]
 }
