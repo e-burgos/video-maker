@@ -245,10 +245,8 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
       tl.to(el, { rotation: -16, x: -14, duration: 0.35, ease: 'power2.out' }, t);
       tl.to(el, { rotation: 0, x: 0, duration: 0.4, ease: 'power2.inOut' }, t + 1.3);
     },
-    'raise-arm': (el, t) => {
-      tl.fromTo(el, { rotation: 0, transformOrigin: '50% 0%' }, { rotation: 150, duration: 0.4, ease: 'power2.out' }, t);
-      tl.to(el, { rotation: 0, duration: 0.4, ease: 'power2.in' }, t + 1.4);
-    },
+    'look-down': (el, t) => tl.to(el, { y: 16, scaleY: 0.94, duration: 0.45, ease: 'power2.out' }, t),
+    'glow-on': (el, t) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.out' }, t),
     'grow-down': (el, t) => tl.fromTo(el, { opacity: 0, scaleY: 0, transformOrigin: '50% 0%' }, { opacity: 1, scaleY: 1, duration: dur(el, 0.4), ease: 'power3.out' }, t),
     'toggle-on': (el, t) => {
       tl.to(el, { backgroundColor: '#22c55e', duration: 0.25 }, t);

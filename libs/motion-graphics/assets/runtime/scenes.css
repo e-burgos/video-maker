@@ -684,7 +684,6 @@ body { margin: 0; background: var(--mg-bg); color: var(--mg-text); font-family: 
 .mg-anim-chalk .customer .head { position: absolute; left: 50%; bottom: calc(var(--h) - 22px); width: 92px; height: 108px; margin-left: -46px; border-radius: 46px 46px 40px 40px; background: #c08a63; transform-origin: 50% 100%; }
 .mg-anim-chalk .customer .head i { position: absolute; left: -3px; right: -3px; top: -4px; height: 88%; border-radius: 48px 48px 34px 34px; background: var(--hair); }
 .mg-anim-chalk .customer.long .head i { height: 150%; border-radius: 48px 48px 22px 22px; }
-.mg-anim-chalk .customer.watch .head i { height: 70%; }
-.mg-anim-chalk .customer .arm { position: absolute; left: 12px; top: 96px; width: 44px; height: 150px; border-radius: 22px; background: color-mix(in srgb, var(--shirt) 85%, #000 15%); }
-.mg-anim-chalk .customer .arm i { position: absolute; left: 4px; bottom: -6px; width: 36px; height: 36px; border-radius: 50%; background: #c08a63; box-shadow: inset 0 -12px 0 #0f172a; }
 .mg-anim-chalk .say { position: absolute; right: 10px; top: -120px; padding: 18px 28px; border-radius: 26px 26px 26px 6px; background: #fff; color: #0f172a; font-family: var(--mg-font-display); font-weight: 800; font-size: 40px; white-space: nowrap; box-shadow: 0 14px 30px rgba(0,0,0,0.5); opacity: 0; }
+.mg-anim-chalk .customer .glow { position: absolute; left: 50%; bottom: calc(var(--h) - 40px); width: 170px; height: 150px; margin-left: -85px; border-radius: 50%; background: radial-gradient(closest-side, rgba(125,211,252,0.85), rgba(56,189,248,0.35) 55%, transparent); opacity: 0; }
+.mg-anim-chalk .customer.phone .head i { height: 74%; }

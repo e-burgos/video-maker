@@ -79,21 +79,27 @@ interface Customer {
   readonly height: number;
   readonly shirt: string;
   readonly hair: string;
-  readonly look: 'still' | 'turn' | 'watch' | 'long';
+  readonly look: 'still' | 'turn' | 'phone' | 'long';
 }
 
 const CUSTOMERS: readonly Customer[] = [
-  { width: 230, height: 190, shirt: '#1e3a5f', hair: '#2b1d14', look: 'watch' },
+  { width: 230, height: 190, shirt: '#1e3a5f', hair: '#2b1d14', look: 'phone' },
   { width: 196, height: 236, shirt: '#3f6212', hair: '#8b5a2b', look: 'long' },
   { width: 250, height: 176, shirt: '#334155', hair: '#111827', look: 'turn' },
   { width: 210, height: 214, shirt: '#7c2d12', hair: '#9ca3af', look: 'still' },
 ];
 
+function headMotion(look: Customer['look'], at: Timing): string {
+  if (look === 'turn') return animAttrs({ ...at(1.1, 'turn-head'), parallel: true });
+  if (look === 'phone') return animAttrs({ ...at(0.8, 'look-down'), parallel: true });
+  return '';
+}
+
 function customer(person: Customer, index: number, at: Timing): string {
   const style = `--w:${String(person.width)}px;--h:${String(person.height)}px;--shirt:${person.shirt};--hair:${person.hair}`;
-  const head = person.look === 'turn' ? animAttrs({ ...at(1.1, 'turn-head'), parallel: true }) : '';
-  const arm = person.look === 'watch' ? `<span class="arm"${animAttrs({ ...at(0.9, 'raise-arm'), parallel: true })}><i></i></span>` : '';
-  return `<div class="customer ${person.look}" style="${style}"${animAttrs({ ...at(index * 0.17, 'sway'), parallel: true })}><span class="body"></span><span class="head"${head}><i></i></span>${arm}</div>`;
+  const head = headMotion(person.look, at);
+  const glow = person.look === 'phone' ? `<span class="glow"${animAttrs({ ...at(0.8, 'glow-on'), parallel: true })}></span>` : '';
+  return `<div class="customer ${person.look}" style="${style}"${animAttrs({ ...at(index * 0.17, 'sway'), parallel: true })}><span class="body"></span>${glow}<span class="head"${head}><i></i></span></div>`;
 }
 
 function crowd(at: Timing, line: string): string {
