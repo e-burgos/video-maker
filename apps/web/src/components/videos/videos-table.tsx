@@ -27,7 +27,7 @@ export type VideosTableProps = {
 
 function TitleCell({ row }: { row: VideoRow }) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" data-testid="video-row" data-video={row.video.slug}>
       <p data-testid="video-row-title" className="m-0 truncate text-[13px] font-semibold text-[var(--cl-ink)]">
         {projectDisplayName(row.video)}
       </p>

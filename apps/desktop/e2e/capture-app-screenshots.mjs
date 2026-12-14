@@ -232,8 +232,34 @@ function makeAttachFixture(dir) {
   return filePath;
 }
 
+function searchVideoScript(slug) {
+  return `(() => {
+    const input = document.querySelector('[data-testid="video-search"]');
+    if (input === null) return false;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setValue.call(input, ${JSON.stringify(slug)});
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()`;
+}
+
+function videoRowSelector(slug) {
+  return `[data-testid="video-row"][data-video="${slug}"]`;
+}
+
+async function findVideoRow(cdp, slug, timeoutMs) {
+  return waitFor(
+    async () => {
+      await cdp.evaluate(searchVideoScript(slug));
+      return JSON.parse(await cdp.evaluate(`document.querySelector('${videoRowSelector(slug)}') !== null`));
+    },
+    { timeoutMs, intervalMs: 1000, label: `video row ${slug} in the search results` },
+  );
+}
+
 async function openProducerPage(cdp, slug) {
-  await cdp.evaluate(`document.querySelector('[data-testid="video-card"][data-video="${slug}"] a').click(); true`);
+  await findVideoRow(cdp, slug, 15_000);
+  await cdp.evaluate(`document.querySelector('${videoRowSelector(slug)}').click(); true`);
   await waitFor(
     async () => JSON.parse(await cdp.evaluate('document.querySelector(\'[data-testid="producer-composer"]\') !== null')),
     { timeoutMs: 15_000, intervalMs: 500, label: `producer page loaded for ${slug}` },
@@ -243,7 +269,7 @@ async function openProducerPage(cdp, slug) {
 async function goToProjectList(cdp) {
   await cdp.evaluate('document.querySelector(\'a[href="/"]\').click(); true');
   await waitFor(
-    async () => JSON.parse(await cdp.evaluate('document.querySelector(\'[data-testid="video-card"]\') !== null')),
+    async () => JSON.parse(await cdp.evaluate('document.querySelector(\'[data-testid="folders-table"]\') !== null')),
     { timeoutMs: 15_000, intervalMs: 500, label: 'project list after navigating home' },
   );
 }
@@ -307,12 +333,10 @@ async function captureMainWindowScreenshots(userDataDir, attachFixturePath) {
     async () =>
       JSON.parse(
         await cdp.evaluate(
-          `document.querySelectorAll('[data-testid="video-card"]').length === ${PROJECT_SLUGS.home.length} && ` +
-            `(document.querySelectorAll('[data-testid="video-card-thumbnail"]').length + ` +
-            `document.querySelectorAll('[data-testid="video-card-thumbnail-placeholder"]').length) === ${PROJECT_SLUGS.home.length}`,
+          `document.querySelectorAll('[data-testid="folder-row-link"]').length > 0`,
         ),
       ),
-    { timeoutMs: 60_000, intervalMs: 1000, label: 'all project thumbnails resolved on home' },
+    { timeoutMs: 60_000, intervalMs: 1000, label: 'folders table on home' },
   );
   await new Promise((resolve) => setTimeout(resolve, 1500));
   await cdp.screenshot(join(SCREENSHOTS_DIR, 'home-projects.png'));

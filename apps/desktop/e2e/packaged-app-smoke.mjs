@@ -299,22 +299,39 @@ async function driveSetupWindow(cdp, expectedInstalledIds) {
 async function driveStudioProjectList(debugPort, renderApiPort, slug) {
   const target = await waitForCdpTarget(debugPort, `127.0.0.1:${renderApiPort}`, 60_000);
   const cdp = new CdpSession(target.webSocketDebuggerUrl);
-  const hasCard = await waitFor(
-    async () =>
-      JSON.parse(
-        await cdp.evaluate(
-          `document.querySelector('[data-testid="video-card"][data-video="${slug}"]') !== null`,
-        ),
-      ),
-    { timeoutMs: 30_000, intervalMs: 1000, label: 'imported project card in the list' },
-  );
+  const hasCard = await findVideoRow(cdp, slug, 30_000);
   return { cdp, hasCard };
 }
 
-async function openProducerPage(cdp, slug) {
-  await cdp.evaluate(
-    `document.querySelector('[data-testid="video-card"][data-video="${slug}"] a').click(); true`,
+function searchVideoScript(slug) {
+  return `(() => {
+    const input = document.querySelector('[data-testid="video-search"]');
+    if (input === null) return false;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setValue.call(input, ${JSON.stringify(slug)});
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()`;
+}
+
+function videoRowSelector(slug) {
+  return `[data-testid="video-row"][data-video="${slug}"]`;
+}
+
+async function findVideoRow(cdp, slug, timeoutMs) {
+  return waitFor(
+    async () => {
+      await cdp.evaluate(searchVideoScript(slug));
+      return JSON.parse(await cdp.evaluate(`document.querySelector('${videoRowSelector(slug)}') !== null`));
+    },
+    { timeoutMs, intervalMs: 1000, label: `video row ${slug} in the search results` },
   );
+}
+
+
+async function openProducerPage(cdp, slug) {
+  await findVideoRow(cdp, slug, 15_000);
+  await cdp.evaluate(`document.querySelector('${videoRowSelector(slug)}').click(); true`);
   await waitFor(
     async () => JSON.parse(await cdp.evaluate("document.querySelector('[data-testid=\"producer-composer\"]') !== null")),
     { timeoutMs: 15_000, intervalMs: 500, label: 'producer page loaded' },
@@ -512,7 +529,7 @@ async function goToSettings(cdp) {
 async function goToProjectList(cdp) {
   await cdp.evaluate('document.querySelector(\'a[href="/"]\').click(); true');
   await waitFor(
-    async () => JSON.parse(await cdp.evaluate('document.querySelector(\'[data-testid="video-card"]\') !== null')),
+    async () => JSON.parse(await cdp.evaluate('document.querySelector(\'[data-testid="folders-table"]\') !== null')),
     { timeoutMs: 15_000, intervalMs: 500, label: 'project list after navigating home' },
   );
 }
@@ -1007,15 +1024,7 @@ async function main() {
   const reopenedSetup = reopenTargetsRaw.some((target) => target.url.includes('setup.html'));
   const reopenTarget2 = await waitForCdpTarget(DEBUG_PORT + 1, 'http://127.0.0.1:', 30_000);
   const reopenCdp = new CdpSession(reopenTarget2.webSocketDebuggerUrl);
-  const reopenHasProjectAndConversation = await waitFor(
-    async () => {
-      const raw = await reopenCdp.evaluate(
-        `document.querySelector('[data-testid="video-card"][data-video="${TUTORIAL.sourceSlug}"]') !== null`,
-      );
-      return JSON.parse(raw) ? true : null;
-    },
-    { timeoutMs: 20_000, intervalMs: 1000, label: 'project card present after reopen' },
-  );
+  const reopenHasProjectAndConversation = await findVideoRow(reopenCdp, TUTORIAL.sourceSlug, 20_000);
   await openProducerPage(reopenCdp, TUTORIAL.sourceSlug);
   const conversationMessageCount = JSON.parse(
     await reopenCdp.evaluate("document.querySelectorAll('[data-testid=\"producer-message-list\"] > li').length"),
