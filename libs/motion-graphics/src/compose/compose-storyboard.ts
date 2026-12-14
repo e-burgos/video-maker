@@ -3,6 +3,7 @@ import type { MusicMode, VoiceDirection } from '@video-maker/timeline-core';
 import { brandCssFile, brandImageFile, brandIsotipo } from '../brand/brand-manifest';
 import type { BrandManifest } from '../brand/brand-manifest';
 import { impactTrack, IMPACT_VOICE_LEAD_IN_SEC } from './impact-sfx';
+import { isDepthOn, planSceneCameras } from './plan-scene-cameras';
 import { planSceneExits } from './plan-scene-exits';
 import { planTitleStyles } from './plan-title-styles';
 import { MotionStudioError } from '../errors/motion-studio-error';
@@ -131,6 +132,9 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
   const dropScene = storyboard.scenes.find((s) => s.anchor === 'drop');
   const exits = planSceneExits(storyboard);
   const titleStyles = planTitleStyles(storyboard);
+  const cameras = planSceneCameras(storyboard);
+  const depth = isDepthOn(storyboard);
+  const usesObject3d = storyboard.scenes.some((scene) => JSON.stringify(scene.props).includes('"kind":"object3d"'));
 
   const sections = storyboard.scenes
     .map((scene) => {
@@ -138,9 +142,9 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
       const chapter = scene.chapter ? ` data-chapter="${esc(scene.chapter)}"` : scene.kind === 'cta' ? ' data-chapter-end="1"' : '';
       const exit = exits.get(scene.id);
       const exitAttr = exit === undefined ? '' : ` data-exit="${exit}"`;
-      const titleAttr = ` data-title-style="${titleStyles.get(scene.id) ?? 'split-words'}"`;
+      const titleAttr = ` data-title-style="${titleStyles.get(scene.id) ?? 'split-words'}" data-camera="${cameras.get(scene.id) ?? 'still'}"`;
       return `<section id="s-${scene.id}" class="clip scene" data-scene="${scene.id}"${chapter}${flash}${exitAttr}${titleAttr} data-start="{{start:${scene.id}}}" data-duration="{{dur:${scene.id}}}" data-track-index="1">
-        <div class="scene-in">${renderScene(scene, ctx)}</div>
+        <div class="scene-in"><div class="mg-stage">${renderScene(scene, ctx)}</div></div>
       </section>`;
     })
     .join('\n      ');
@@ -161,6 +165,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
     <script src="${RUNTIME_ASSET_DIR}/gsap.min.js"></script>
     <script src="${RUNTIME_ASSET_DIR}/SplitText.min.js"></script>
     <script src="${RUNTIME_ASSET_DIR}/motion-runtime.js"></script>
+    ${usesObject3d ? `<script type="module" src="${RUNTIME_ASSET_DIR}/motion-three.js"></script>` : ''}
     <link rel="stylesheet" href="${BRAND_ASSET_DIR}/${brandCssFile(brand)}" />
     <link rel="stylesheet" href="${RUNTIME_ASSET_DIR}/scenes.css" />
     <style>
@@ -169,7 +174,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
   </head>
   <body>
     ${iconSprite()}
-    <div id="root" class="fmt-${vertical ? '9x16' : '16x9'}" data-composition-id="${MOTION_COMPOSITION_ID}" data-start="0" data-width="${width}" data-height="${height}" data-duration="{{duration}}">
+    <div id="root" class="fmt-${vertical ? '9x16' : '16x9'}${depth ? ' mg-depth' : ''}" data-composition-id="${MOTION_COMPOSITION_ID}" data-start="0" data-width="${width}" data-height="${height}" data-duration="{{duration}}">
       <div class="mg-layer" data-layout-allow-overflow>
         <div class="mg-bg"></div>
         <div class="mg-dots" id="mg-dots"></div>

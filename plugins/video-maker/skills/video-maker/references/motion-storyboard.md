@@ -19,6 +19,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `voice` | object | no |  |  |  |  |
 | `voice.id` | string | yes |  |  |  |  |
 | `voice.lengthScale` | number (min 0.7, max 1.4) | yes |  |  |  |  |
+| `depth` | boolean | no |  |  |  | 3D staging (depth planes, camera moves, 3D entrances and exits). On by default; false gives a flat video |
 | `scenes` | object[] (minItems 2, maxItems 16) | yes |  |  |  |  |
 | `scenes[].id` | string (pattern ^[a-z][a-z0-9-]*$) | yes |  |  |  |  |
 | `scenes[].chapter` | string | no |  |  |  |  |
@@ -32,8 +33,9 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].direction.energy` | enum | no | `calm`, `neutral`, `lively` |  |  | calm lowers the prosody variation of the voice, lively raises it; neutral leaves the model defaults. |
 | `scenes[].direction.pauseAfterMs` | integer (min 0, max 2000) | no |  |  |  | Silence appended after the line. |
 | `scenes[].direction.emphasis` | string[] (maxItems 8) | no |  |  |  | Words to stress; recorded for engines that support it, ignored by Piper. |
-| `scenes[].titleStyle` | enum | no | `split-chars`, `split-words`, `split-lines`, `mask-up`, `scramble` |  |  | How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes |
-| `scenes[].exit` | enum | no | `blur-up`, `slide-left`, `scale-down`, `wipe`, `iris`, `drop` |  |  | How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out |
+| `scenes[].camera` | enum | no | `orbit`, `dolly`, `still` |  |  | 3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it |
+| `scenes[].titleStyle` | enum | no | `split-chars`, `split-words`, `split-lines`, `mask-up`, `scramble`, `flip-words`, `depth-chars` |  |  | How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes |
+| `scenes[].exit` | enum | no | `blur-up`, `slide-left`, `scale-down`, `wipe`, `iris`, `drop`, `fold`, `push-back`, `tumble` |  |  | How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out |
 | `scenes[].kind` | const hook / const problem / const brand-reveal / const feature / const remote-update / const schedule / const dashboard / const ai-generate / const context / const suggestion / const product / const gallery / const step / const connections / const ui-walkthrough / const do-dont / const cta | yes | `hook`, `problem`, `brand-reveal`, `feature`, `remote-update`, `schedule`, `dashboard`, `ai-generate`, `context`, `suggestion`, `product`, `gallery`, `step`, `connections`, `ui-walkthrough`, `do-dont`, `cta` |  |  |  |
 | `scenes[].props` | object | yes |  |  |  |  |
 | `scenes[].props.lines` | object[] (minItems 1, maxItems 2) | yes |  |  | `kind=hook` |  |
@@ -65,7 +67,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.bullets[].tone` | enum | no | `ok`, `no`, `warn` |  | `kind=feature` |  |
 | `scenes[].props.bullets[].cue` | string | no |  |  | `kind=feature` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.visual` | object | no |  |  | `kind=feature`, `kind=product`, `kind=step` |  |
-| `scenes[].props.visual.kind` | const image / const device / const phone / const tablet / const tv / const icon / const countdown / const timer / const devices / const animation | yes | `image`, `device`, `phone`, `tablet`, `tv`, `icon`, `countdown`, `timer`, `devices`, `animation` |  |  |  |
+| `scenes[].props.visual.kind` | const image / const device / const phone / const tablet / const tv / const icon / const countdown / const timer / const devices / const animation / const object3d | yes | `image`, `device`, `phone`, `tablet`, `tv`, `icon`, `countdown`, `timer`, `devices`, `animation`, `object3d` |  |  |  |
 | `scenes[].props.visual.src` | string | yes |  |  | `kind=image` | Project image path like images/photo.jpg, or brand asset like brand:counter-15 |
 | `scenes[].props.visual.device` | string | yes |  |  | `kind=device` |  |
 | `scenes[].props.visual.states` | object[] (minItems 1, maxItems 4) | no |  |  | `kind=device`, `kind=phone`, `kind=tablet`, `kind=tv` |  |
@@ -91,7 +93,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.visual.states[].cue` | string | no |  |  | `kind=device`, `kind=phone`, `kind=tablet`, `kind=tv` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.visual.icon` | enum | no | `alert`, `bell`, `box`, `cable`, `calendar`, `chart`, `check`, `clock`, `cloud`, `dollar`, `image`, `lock`, `message`, `monitor-off`, `phone`, `pin`, `play`, `plug`, `router`, `shield`, `signal`, `sparkles`, `sun`, `trending-up`, `tv`, `usb`, `users`, `wifi`, `wifi-off`, `x`, `zap` |  | `kind=icon`, `kind=countdown` |  |
 | `scenes[].props.visual.seconds` | integer (min 2, max 30) | yes |  |  | `kind=countdown` |  |
-| `scenes[].props.visual.cue` | string | no |  |  | `kind=countdown`, `kind=timer`, `kind=animation` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
+| `scenes[].props.visual.cue` | string | no |  |  | `kind=countdown`, `kind=timer`, `kind=animation`, `kind=object3d` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.visual.labels` | string[] (minItems 2, maxItems 6) / object | no |  |  | `kind=timer`, `kind=animation` | Texts of old-screen, hdmi-plug and ai-design: kicker, headline and detail of the promo shown on the screen, offText of the switched-off screen (old-screen), prompt typed to the AI and sticker (ai-design). Omitted texts keep the default ice-cream promo, so set them for any other business |
 | `scenes[].props.visual.caption` | string | no |  |  | `kind=timer` |  |
 | `scenes[].props.visual.images` | any[] (minItems 3, maxItems 3) | yes |  |  | `kind=devices` | Full-page captures of the same site for [desktop monitor, tablet, phone] |
@@ -104,6 +106,9 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.visual.labels.prompt` | string | no |  |  | `kind=animation` |  |
 | `scenes[].props.visual.labels.sticker` | string | no |  |  | `kind=animation` |  |
 | `scenes[].props.visual.motif` | string | no |  |  | `kind=animation` | ai-design only: image painted on the design instead of the default ice cream (product photo, logo with transparency) |
+| `scenes[].props.visual.shape` | enum | yes | `card`, `box`, `phone`, `screen`, `coin` |  | `kind=object3d` | Real 3D object drawn with lights and shadows: card (thick rounded card, the image on its face: a product, a photo, a promo), box (a package with the image on its faces), phone (a smartphone with the image on its screen), screen (a monitor or tv with the image on its screen), coin (a thick disc with the image, usually the logo, on both faces) |
+| `scenes[].props.visual.image` | string | no |  |  | `kind=object3d` | Image on the object face or screen; omit it to use the brand logo |
+| `scenes[].props.visual.motion` | enum | no | `turntable`, `float`, `reveal` |  | `kind=object3d` | turntable (keeps turning), float (hovers with a soft sway, the default), reveal (turns from its back to its face on the cue) |
 | `scenes[].props.campaign` | object | yes |  |  | `kind=remote-update` |  |
 | `scenes[].props.campaign.name` | string | yes |  |  | `kind=remote-update` |  |
 | `scenes[].props.campaign.meta` | string | no |  |  | `kind=remote-update` |  |

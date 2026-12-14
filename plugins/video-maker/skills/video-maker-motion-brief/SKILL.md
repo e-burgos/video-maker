@@ -25,7 +25,17 @@ From `get_capabilities` → `motion`:
   a visual, dashboards, schedules, steps, connections, UI walkthroughs over a screenshot, do/don't,
   galleries and the call to action. Visuals inside a scene can be an image, a brand device with the
   product's screen inside, a phone, tablet or TV frame, an icon, a countdown, a timer, three device
-  captures of the same site, or one of the built-in animations (`animations`).
+  captures of the same site, or one of the built-in animations (`animations`), or a real 3D object (`object3d`).
+- **3D in every video** (on by default; `depth: false` in the storyboard gives a flat one): each scene is a
+  stage where the text and the visual sit on different depth planes and the camera moves (`camera`: orbit,
+  dolly or still; the studio picks it, dolly over captures and still over connections). Entrances turn in
+  from the depth, two title styles are 3D (`flip-words`, `depth-chars`) and three exits are 3D (`fold`,
+  `push-back`, `tumble`).
+- **Real 3D objects** (`object3d` visual): a card, box, phone, screen or coin drawn with lights, reflections
+  and shadow, with any image on its face or screen (a product photo, a capture, a promo; omit the image to
+  use the brand logo) and a motion (`float`, `turntable`, or `reveal`, which turns from its back on the
+  cue). Prefer it over a flat image when a scene presents one product, a capture on a phone or monitor, or
+  the brand: it works for any business.
 - **Title entrances** (`titleStyles`) and **scene exits** (`sceneExits`): the studio rotates them so no two
   neighbor scenes repeat; set one only when the user asks for a look.
 - **Sound effects**: whooshes on scene changes and an impact on the music drop are automatic and measured

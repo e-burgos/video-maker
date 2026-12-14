@@ -7786,6 +7786,62 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-106",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-106.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "title": "Motion graphics en 3D: escenario con cámara, entradas y transiciones 3D, objetos 3D con Three.js",
+      "estimation_hours": 4,
+      "description": "Todo video de motion graphics incorpora 3D por defecto: cada escena es un escenario con profundidad y cámara (orbit, dolly o still), las entradas, títulos y salidas tienen variantes 3D, y el visual object3d dibuja con Three.js una tarjeta, caja, teléfono, pantalla o moneda con la imagen que se le pase.",
+      "justification": "Pedido del dev (2026-12-14): el 3D tiene que ser general en todos los videos de motion graphics, no animaciones puntuales de un monitor o un helado.",
+      "related_modules": [
+        "motion-graphics",
+        "plugin"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/motion-runtime.js",
+        "libs/motion-graphics/assets/runtime/scenes.css",
+        "libs/motion-graphics/assets/runtime/motion-three.js",
+        "libs/motion-graphics/src/storyboard/motion-storyboard.schema.ts",
+        "libs/motion-graphics/src/compose/compose-storyboard.ts",
+        "libs/motion-graphics/src/scenes/scene-html.ts",
+        "libs/motion-graphics/src/compose/plan-scene-cameras.ts",
+        "libs/motion-graphics/src/compose/plan-scene-exits.ts",
+        "libs/motion-graphics/src/compose/plan-title-styles.ts",
+        "libs/studio-capabilities/src/describe-video-maker-capabilities.ts",
+        "plugins/video-maker/skills/video-maker-motion-brief/SKILL.md"
+      ],
+      "test_reference": "libs/motion-graphics/src/compose/compose-storyboard.spec.ts, plan-scene-cameras.spec.ts; render real 9:16 y 16:9 de zz-prueba-animaciones-marca revisado cuadro a cuadro",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "high",
+        "tokens_in": 160000,
+        "tokens_out": 22000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "high",
+            "tokens_in": 160000,
+            "tokens_out": 22000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-front"
+          }
+        ]
+      }
     }
   ]
 }

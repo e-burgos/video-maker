@@ -4,7 +4,7 @@ export const SCENE_GUIDE: Record<MotionSceneKind, string> = {
   hook: 'Opening scene that states the pain or the question in one or two big headline lines, optionally with a screen that goes dark.',
   problem: 'Two to four icon+label pains, struck out one by one when strike is true; use it right after the hook.',
   'brand-reveal': 'Reveals the brand name and tagline; use anchor "drop" when the music has a drop. Once per video.',
-  feature: 'A benefit with a headline, optional text, up to five bullets or chips and an optional visual (image, device, icon, countdown, timer).',
+  feature: 'A benefit with a headline, optional text, up to five bullets or chips and an optional visual (image, device, icon, countdown, timer, or a real 3D object: object3d card, box, phone, screen or coin with any image).',
   'remote-update': 'Shows a campaign being published from the phone and updating several screens; pairs a campaign badge with before/after screens.',
   schedule: 'A day/hour timeline with colored blocks for rules by time and day.',
   dashboard: 'A live status board with rows of screens, a counter and an optional alert on one row.',

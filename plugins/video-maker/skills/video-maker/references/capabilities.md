@@ -101,14 +101,19 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "scale-down",
       "wipe",
       "iris",
-      "drop"
+      "drop",
+      "fold",
+      "push-back",
+      "tumble"
     ],
     "titleStyles": [
       "split-chars",
       "split-words",
       "split-lines",
       "mask-up",
-      "scramble"
+      "scramble",
+      "flip-words",
+      "depth-chars"
     ],
     "animations": [
       "delivery",
@@ -153,7 +158,26 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "wifi-off",
       "x",
       "zap"
-    ]
+    ],
+    "cameras": [
+      "orbit",
+      "dolly",
+      "still"
+    ],
+    "objects3d": {
+      "shapes": [
+        "card",
+        "box",
+        "phone",
+        "screen",
+        "coin"
+      ],
+      "motions": [
+        "turntable",
+        "float",
+        "reveal"
+      ]
+    }
   },
   "bumpers": {
     "backgrounds": [

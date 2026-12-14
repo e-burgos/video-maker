@@ -27,6 +27,14 @@ body { margin: 0; background: var(--mg-bg); color: var(--mg-text); font-family: 
 
 .scene { position: absolute; inset: 0; }
 .scene-in { position: absolute; inset: 0; }
+.mg-stage { position: absolute; inset: 0; }
+.mg-depth .scene-in { perspective: 1600px; perspective-origin: 50% 46%; }
+.mg-depth .mg-stage, .mg-depth .mg-frame, .mg-depth .mg-split, .mg-depth .mg-center { transform-style: preserve-3d; }
+.mg-depth .mg-copy { translate: 0 0 40px; }
+.mg-depth .mg-visual { translate: 0 0 -40px; }
+.mg-object3d { position: relative; width: 100%; height: 100%; min-height: 420px; }
+.fmt-9x16 .mg-object3d { min-height: 760px; }
+.mg-object3d canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .mg-frame { position: absolute; inset: 0; padding: 160px 140px 130px; box-sizing: border-box; display: flex; flex-direction: column; gap: 46px; }
 .fmt-9x16 .mg-frame { padding: 200px 70px 190px; gap: 56px; justify-content: center; }
 .mg-split { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; align-items: center; min-height: 0; }

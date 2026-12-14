@@ -9,6 +9,12 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
   const ACCENT = token('--mg-accent') || '#0ea5e9';
   const ACCENT_SOFT = token('--mg-accent-soft') || 'rgba(14,165,233,0.18)';
   const GLOW = token('--mg-glow') || '0 10px 80px rgba(14,165,233,0.9)';
+  const DEPTH = root.classList.contains('mg-depth');
+  const DEPTH_PERSPECTIVE = 1100;
+  const deep = (flat, extra) => (DEPTH ? { ...flat, ...extra, transformPerspective: DEPTH_PERSPECTIVE } : flat);
+  const settled = (flat, extra) => (DEPTH ? { ...flat, ...extra } : flat);
+  window.__mgObjects = [];
+  window.__mgFrameHooks = window.__mgFrameHooks || [];
   const plain = (text) => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 
   const wordAt = (id, prefix) => {
@@ -103,12 +109,20 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
       gsap.from(self.lines, { opacity: 0, x: -70, duration: dur(el, 0.6), ease: 'power3.out', stagger: 0.14 })),
     'mask-up': (el, t) => splitTitle(el, t, { type: 'lines', mask: 'lines', linesClass: 'mg-split-line' }, (self) =>
       gsap.from(self.lines, { yPercent: 110, duration: dur(el, 0.75), ease: 'expo.out', stagger: 0.12 })),
+    'flip-words': (el, t) => splitTitle(el, t, { type: 'words', wordsClass: 'mg-split-word' }, (self) =>
+      gsap.from(self.words, { opacity: 0, rotationX: -95, y: 24, transformOrigin: '50% 100%', transformPerspective: 700, duration: dur(el, 0.7), ease: 'back.out(1.6)', stagger: splitStagger(self.words.length, 0.6, 0.1) })),
+    'depth-chars': (el, t) => splitTitle(el, t, { type: 'words,chars', charsClass: 'mg-split-char' }, (self) =>
+      gsap.from(self.chars, { opacity: 0, z: 520, rotationY: -40, transformPerspective: 900, duration: dur(el, 0.65), ease: 'expo.out', stagger: splitStagger(self.chars.length, 0.6, 0.03) })),
     scramble: (el, t) => splitTitle(el, t, { type: 'words,chars', charsClass: 'mg-split-char' }, (self) =>
       scrambleChars(self.chars, dur(el, Math.min(1.2, 0.35 + 0.03 * self.chars.length)))),
-    rise: (el, t) => tl.fromTo(el, { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: dur(el, 0.6), ease: 'power3.out' }, t),
-    left: (el, t) => tl.fromTo(el, { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: dur(el, 0.65), ease: 'power3.out' }, t),
-    right: (el, t) => tl.fromTo(el, { opacity: 0, x: 90 }, { opacity: 1, x: 0, duration: dur(el, 0.7), ease: 'power3.out' }, t),
-    pop: (el, t) => tl.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: dur(el, 0.45), ease: 'back.out(2.2)' }, t),
+    rise: (el, t) => tl.fromTo(el, deep({ opacity: 0, y: 46 }, { rotationX: -32, z: -140, transformOrigin: '50% 100%' }), settled({ opacity: 1, y: 0, duration: dur(el, 0.6), ease: 'power3.out' }, { rotationX: 0, z: 0, duration: dur(el, 0.75) }), t),
+    left: (el, t) => tl.fromTo(el, deep({ opacity: 0, x: -70 }, { rotationY: 38, z: -160, transformOrigin: '0% 50%' }), settled({ opacity: 1, x: 0, duration: dur(el, 0.65), ease: 'power3.out' }, { rotationY: 0, z: 0, duration: dur(el, 0.8) }), t),
+    right: (el, t) => tl.fromTo(el, deep({ opacity: 0, x: 90 }, { rotationY: -38, z: -180, transformOrigin: '100% 50%' }), settled({ opacity: 1, x: 0, duration: dur(el, 0.7), ease: 'power3.out' }, { rotationY: 0, z: 0, duration: dur(el, 0.85) }), t),
+    pop: (el, t) => tl.fromTo(el, deep({ opacity: 0, scale: 0.6 }, { z: -260, rotationX: 18 }), settled({ opacity: 1, scale: 1, duration: dur(el, 0.45), ease: 'back.out(2.2)' }, { z: 0, rotationX: 0, duration: dur(el, 0.6) }), t),
+    object3d: (el, t, id) => {
+      window.__mgObjects.push({ el, cue: t, start: S(id), end: E(id) });
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, t);
+    },
     fade: (el, t) => tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: dur(el, 0.4) }, t),
     blur: (el, t) => tl.fromTo(el, { opacity: 0, scale: 1.22, filter: 'blur(16px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: dur(el, 0.9), ease: 'expo.out' }, t),
     wipe: (el, t) => tl.fromTo(el, { opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)', duration: dur(el, 0.55), ease: 'power3.inOut' }, t),
@@ -346,7 +360,21 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
     drop: (inner, end) => tl.to(inner, { opacity: 0, y: 70, duration: 0.36, ease: 'power2.in' }, end - 0.36),
     wipe: (inner, end) => tl.fromTo(inner, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 100% 0% 0%)', duration: 0.5, ease: 'power3.inOut', immediateRender: false }, end - 0.5),
     iris: (inner, end) => tl.fromTo(inner, { clipPath: 'circle(80% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 0.5, ease: 'power2.in', immediateRender: false }, end - 0.5),
+    fold: (inner, end) => tl.fromTo(inner, { opacity: 1, rotationY: 0, x: 0, transformOrigin: '0% 50%', transformPerspective: 1500 }, { opacity: 0, rotationY: -72, x: -120, duration: 0.5, ease: 'power3.in', immediateRender: false }, end - 0.5),
+    'push-back': (inner, end) => tl.fromTo(inner, { opacity: 1, z: 0, rotationX: 0, transformPerspective: 1500 }, { opacity: 0, z: -900, rotationX: 8, duration: 0.45, ease: 'power3.in', immediateRender: false }, end - 0.45),
+    tumble: (inner, end) => tl.fromTo(inner, { opacity: 1, rotationX: 0, y: 0, transformOrigin: '50% 100%', transformPerspective: 1500 }, { opacity: 0, rotationX: 75, y: 120, duration: 0.5, ease: 'power3.in', immediateRender: false }, end - 0.5),
   };
+
+  const CAMERA_MOVES = {
+    orbit: (stage, id, side) => {
+      tl.fromTo(stage, { rotationY: 9 * side, rotationX: 5, z: -110 }, { rotationY: -4 * side, rotationX: -2, z: 30, duration: sceneLength(id), ease: 'sine.inOut', immediateRender: false }, S(id));
+    },
+    dolly: (stage, id) => {
+      tl.fromTo(stage, { z: -70, rotationX: 2 }, { z: 25, rotationX: 0, duration: sceneLength(id), ease: 'sine.inOut', immediateRender: false }, S(id));
+    },
+    still: () => undefined,
+  };
+  let cameraSide = 1;
 
   const animNamesFor = (el, titleStyle) => {
     const names = el.dataset.anim.split(' ');
@@ -371,6 +399,11 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
       tl.fromTo('#mg-flash', { opacity: 0 }, { opacity: 0.85, duration: 0.06 }, S(id));
       tl.to('#mg-flash', { opacity: 0, duration: 0.9, ease: 'power2.out' }, S(id) + 0.06);
     }
+    const stage = section.querySelector('.mg-stage');
+    if (DEPTH && stage) {
+      (CAMERA_MOVES[section.dataset.camera] || CAMERA_MOVES.still)(stage, id, cameraSide);
+      cameraSide = -cameraSide;
+    }
     const inner = section.querySelector('.scene-in');
     const isLast = T.scenes[T.scenes.length - 1].id === id;
     if (isLast) tl.to(inner, { opacity: 0, duration: 1.1, ease: 'power2.in' }, E(id) - 1.2);
@@ -378,7 +411,11 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
   });
   tl.to('#mg-hud', { opacity: 0, duration: 1 }, T.duration - 1.2);
 
-  tl.eventCallback('onUpdate', drawLinks);
+  const onFrame = () => {
+    drawLinks();
+    window.__mgFrameHooks.forEach((hook) => hook(tl.time()));
+  };
+  tl.eventCallback('onUpdate', onFrame);
   window.__timelines[compositionId] = tl;
   return tl;
 };

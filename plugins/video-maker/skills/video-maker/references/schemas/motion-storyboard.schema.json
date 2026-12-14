@@ -83,6 +83,10 @@
       ],
       "additionalProperties": false
     },
+    "depth": {
+      "type": "boolean",
+      "description": "3D staging (depth planes, camera moves, 3D entrances and exits). On by default; false gives a flat video"
+    },
     "scenes": {
       "minItems": 2,
       "maxItems": 16,
@@ -174,6 +178,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -181,9 +194,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -193,9 +208,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -371,6 +389,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -378,9 +405,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -390,9 +419,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -569,6 +601,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -576,9 +617,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -588,9 +631,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -721,6 +767,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -728,9 +783,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -740,9 +797,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -1992,6 +2052,50 @@
                           "name"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "object3d"
+                          },
+                          "shape": {
+                            "type": "string",
+                            "enum": [
+                              "card",
+                              "box",
+                              "phone",
+                              "screen",
+                              "coin"
+                            ],
+                            "description": "Real 3D object drawn with lights and shadows: card (thick rounded card, the image on its face: a product, a photo, a promo), box (a package with the image on its faces), phone (a smartphone with the image on its screen), screen (a monitor or tv with the image on its screen), coin (a thick disc with the image, usually the logo, on both faces)"
+                          },
+                          "image": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Image on the object face or screen; omit it to use the brand logo"
+                          },
+                          "motion": {
+                            "type": "string",
+                            "enum": [
+                              "turntable",
+                              "float",
+                              "reveal"
+                            ],
+                            "description": "turntable (keeps turning), float (hovers with a soft sway, the default), reveal (turns from its back to its face on the cue)"
+                          },
+                          "cue": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Prefix of a word spoken in this scene voice line; the element appears when the voice says it"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "shape"
+                        ],
+                        "additionalProperties": false
                       }
                     ]
                   }
@@ -2096,6 +2200,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -2103,9 +2216,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -2115,9 +2230,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -2304,6 +2422,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -2311,9 +2438,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -2323,9 +2452,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -2581,6 +2713,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -2588,9 +2729,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -2600,9 +2743,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -2816,6 +2962,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -2823,9 +2978,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -2835,9 +2992,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -3030,6 +3190,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -3037,9 +3206,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -3049,9 +3220,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -3269,6 +3443,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -3276,9 +3459,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -3288,9 +3473,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -3428,6 +3616,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -3435,9 +3632,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -3447,9 +3646,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -4633,6 +4835,50 @@
                           "name"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "object3d"
+                          },
+                          "shape": {
+                            "type": "string",
+                            "enum": [
+                              "card",
+                              "box",
+                              "phone",
+                              "screen",
+                              "coin"
+                            ],
+                            "description": "Real 3D object drawn with lights and shadows: card (thick rounded card, the image on its face: a product, a photo, a promo), box (a package with the image on its faces), phone (a smartphone with the image on its screen), screen (a monitor or tv with the image on its screen), coin (a thick disc with the image, usually the logo, on both faces)"
+                          },
+                          "image": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Image on the object face or screen; omit it to use the brand logo"
+                          },
+                          "motion": {
+                            "type": "string",
+                            "enum": [
+                              "turntable",
+                              "float",
+                              "reveal"
+                            ],
+                            "description": "turntable (keeps turning), float (hovers with a soft sway, the default), reveal (turns from its back to its face on the cue)"
+                          },
+                          "cue": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Prefix of a word spoken in this scene voice line; the element appears when the voice says it"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "shape"
+                        ],
+                        "additionalProperties": false
                       }
                     ]
                   },
@@ -4743,6 +4989,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -4750,9 +5005,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -4762,9 +5019,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -4887,6 +5147,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -4894,9 +5163,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -4906,9 +5177,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -6163,6 +6437,50 @@
                           "name"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "object3d"
+                          },
+                          "shape": {
+                            "type": "string",
+                            "enum": [
+                              "card",
+                              "box",
+                              "phone",
+                              "screen",
+                              "coin"
+                            ],
+                            "description": "Real 3D object drawn with lights and shadows: card (thick rounded card, the image on its face: a product, a photo, a promo), box (a package with the image on its faces), phone (a smartphone with the image on its screen), screen (a monitor or tv with the image on its screen), coin (a thick disc with the image, usually the logo, on both faces)"
+                          },
+                          "image": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Image on the object face or screen; omit it to use the brand logo"
+                          },
+                          "motion": {
+                            "type": "string",
+                            "enum": [
+                              "turntable",
+                              "float",
+                              "reveal"
+                            ],
+                            "description": "turntable (keeps turning), float (hovers with a soft sway, the default), reveal (turns from its back to its face on the cue)"
+                          },
+                          "cue": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Prefix of a word spoken in this scene voice line; the element appears when the voice says it"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "shape"
+                        ],
+                        "additionalProperties": false
                       }
                     ]
                   }
@@ -6267,6 +6585,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -6274,9 +6601,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -6286,9 +6615,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -6658,6 +6990,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -6665,9 +7006,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -6677,9 +7020,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -6966,6 +7312,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -6973,9 +7328,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -6985,9 +7342,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",
@@ -7171,6 +7531,15 @@
                 "additionalProperties": false,
                 "description": "How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default"
               },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "orbit",
+                  "dolly",
+                  "still"
+                ],
+                "description": "3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it"
+              },
               "titleStyle": {
                 "type": "string",
                 "enum": [
@@ -7178,9 +7547,11 @@
                   "split-words",
                   "split-lines",
                   "mask-up",
-                  "scramble"
+                  "scramble",
+                  "flip-words",
+                  "depth-chars"
                 ],
-                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes"
+                "description": "How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes"
               },
               "exit": {
                 "type": "string",
@@ -7190,9 +7561,12 @@
                   "scale-down",
                   "wipe",
                   "iris",
-                  "drop"
+                  "drop",
+                  "fold",
+                  "push-back",
+                  "tumble"
                 ],
-                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out"
+                "description": "How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out"
               },
               "kind": {
                 "type": "string",

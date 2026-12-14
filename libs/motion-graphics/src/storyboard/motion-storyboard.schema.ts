@@ -106,9 +106,18 @@ const VisualAnimation = z.strictObject({
   labels: AnimationLabels.optional(),
   motif: ImageRef.describe('ai-design only: image painted on the design instead of the default ice cream (product photo, logo with transparency)').optional(),
 });
+export const OBJECT3D_SHAPES = ['card', 'box', 'phone', 'screen', 'coin'] as const;
+export const OBJECT3D_MOTIONS = ['turntable', 'float', 'reveal'] as const;
+const VisualObject3d = z.strictObject({
+  kind: z.literal('object3d'),
+  shape: z.enum(OBJECT3D_SHAPES).describe('Real 3D object drawn with lights and shadows: card (thick rounded card, the image on its face: a product, a photo, a promo), box (a package with the image on its faces), phone (a smartphone with the image on its screen), screen (a monitor or tv with the image on its screen), coin (a thick disc with the image, usually the logo, on both faces)'),
+  image: ImageRef.describe('Image on the object face or screen; omit it to use the brand logo').optional(),
+  motion: z.enum(OBJECT3D_MOTIONS).describe('turntable (keeps turning), float (hovers with a soft sway, the default), reveal (turns from its back to its face on the cue)').optional(),
+  cue: Cue.optional(),
+});
 const VisualTimer = z.strictObject({ kind: z.literal('timer'), labels: z.array(Text).min(2).max(6), caption: Text.optional(), cue: Cue.optional() });
 
-export const VisualSchema = z.discriminatedUnion('kind', [VisualImage, VisualDevice, VisualPhone, VisualTablet, VisualTv, VisualIcon, VisualCountdown, VisualTimer, VisualDevices, VisualAnimation]);
+export const VisualSchema = z.discriminatedUnion('kind', [VisualImage, VisualDevice, VisualPhone, VisualTablet, VisualTv, VisualIcon, VisualCountdown, VisualTimer, VisualDevices, VisualAnimation, VisualObject3d]);
 
 const Chip = z.strictObject({ text: Text, icon: Icon.optional(), tone: z.enum(['ok', 'no', 'warn']).optional(), cue: Cue.optional() });
 
@@ -212,10 +221,13 @@ const UiWalkthroughProps = z.strictObject({
   steps: z.array(WalkthroughStep).min(1).max(8),
 });
 
-export const SCENE_EXITS = ['blur-up', 'slide-left', 'scale-down', 'wipe', 'iris', 'drop'] as const;
+export const SCENE_EXITS = ['blur-up', 'slide-left', 'scale-down', 'wipe', 'iris', 'drop', 'fold', 'push-back', 'tumble'] as const;
 export const SceneExitSchema = z.enum(SCENE_EXITS);
 
-export const TITLE_STYLES = ['split-chars', 'split-words', 'split-lines', 'mask-up', 'scramble'] as const;
+export const FLAT_TITLE_STYLES = ['split-chars', 'split-words', 'split-lines', 'mask-up', 'scramble'] as const;
+export const TITLE_STYLES = [...FLAT_TITLE_STYLES, 'flip-words', 'depth-chars'] as const;
+export const SCENE_CAMERAS = ['orbit', 'dolly', 'still'] as const;
+export const SceneCameraSchema = z.enum(SCENE_CAMERAS);
 export const TitleStyleSchema = z.enum(TITLE_STYLES);
 
 const sceneBase = {
@@ -226,8 +238,9 @@ const sceneBase = {
   minSec: z.number().positive().max(60).describe('Minimum scene length in seconds, kept with or without beat sync and never cutting the voice; use it for scenes that carry several visual steps').optional(),
   anchor: z.union([z.literal('drop'), z.number().nonnegative()]).optional(),
   direction: VoiceDirectionSchema.describe('How this voice-over line is delivered: pace, energy, pause after the line and words to stress. Omit it for the voice default').optional(),
-  titleStyle: TitleStyleSchema.describe('How the scene headline enters: by letter, word or line, rising out of a mask, or scrambled. Omit it and the studio rotates it, never repeating the two previous scenes').optional(),
-  exit: SceneExitSchema.describe('How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. Omit it and the studio rotates exits on its own; the last scene always fades out').optional(),
+  camera: SceneCameraSchema.describe('3D camera of the scene: orbit (slow turn around the content, text and visual on different depth planes), dolly (slow push in, no turn; the default for ui-walkthrough) or still (no camera move; the default for connections). Omit it and the studio picks it').optional(),
+  titleStyle: TitleStyleSchema.describe('How the scene headline enters: by letter, word or line, rising out of a mask, scrambled, words flipping up in 3D (flip-words) or letters flying in from the depth (depth-chars). Omit it and the studio rotates it, never repeating the two previous scenes').optional(),
+  exit: SceneExitSchema.describe('How the scene leaves the frame. Never repeat the exit of the previous scene; use wipe, iris or slide-left before a new chapter. fold turns the scene away like a page, push-back sends it into the depth, tumble tips it over backwards. Omit it and the studio rotates exits on its own; the last scene always fades out').optional(),
 };
 
 const scene = <K extends string, P extends z.ZodTypeAny>(kind: K, props: P) =>
@@ -271,6 +284,7 @@ export const MotionStoryboardSchema = z
       })
       .nullable(),
     voice: z.strictObject({ id: Text, lengthScale: z.number().min(0.7).max(1.4) }).optional(),
+    depth: z.boolean().describe('3D staging (depth planes, camera moves, 3D entrances and exits). On by default; false gives a flat video').optional(),
     scenes: z.array(MotionSceneSchema).min(2).max(16),
   })
   .superRefine((storyboard, ctx) => {

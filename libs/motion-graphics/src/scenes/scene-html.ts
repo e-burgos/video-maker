@@ -206,6 +206,11 @@ function deviceVisual(deviceId: string, states: Array<{ screen: MotionScreen; cu
   return `<div class="mg-device${device.plate === true ? ' plate' : ''}" style="height:${height}px"${animAttrs({ anim: 'right' })}><div class="mg-device-glow"></div>${img}<div class="face" style="clip-path:${clip}">${layers}</div></div>`;
 }
 
+function object3dVisual(v: Extract<MotionVisual, { kind: 'object3d' }>, ctx: SceneContext): string {
+  const spec = { shape: v.shape, motion: v.motion ?? 'float', image: ctx.imageUrl(v.image ?? `brand:${brandIsotipo(ctx.brand)}`), logo: v.image === undefined };
+  return `<div class="mg-object3d ${v.shape}" data-object3d='${esc(JSON.stringify(spec))}'${animAttrs({ anim: 'object3d', cue: v.cue })}></div>`;
+}
+
 export function visual(v: MotionVisual, ctx: SceneContext): string {
   switch (v.kind) {
     case 'image':
@@ -222,6 +227,8 @@ export function visual(v: MotionVisual, ctx: SceneContext): string {
       return devicesVisual(v.images, v.scroll === true, ctx);
     case 'animation':
       return `<div class="mg-anim-fit${isMockupAnimation(v.name) ? ' mockup' : ''}">${animationVisual(v.name, v.cue, { labels: v.labels, motifUrl: v.motif ? ctx.imageUrl(v.motif) : undefined })}</div>`;
+    case 'object3d':
+      return object3dVisual(v, ctx);
     case 'icon':
       return `<div class="mg-big-icon"${animAttrs({ anim: 'pop' })}>${icon(v.icon)}</div>`;
     case 'countdown': {

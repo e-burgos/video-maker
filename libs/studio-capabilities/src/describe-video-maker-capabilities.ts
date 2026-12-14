@@ -1,5 +1,5 @@
 import { MONTAGE_PRESETS } from '@video-maker/auto-montage';
-import { ANIMATION_NAMES, ICON_NAMES, SCENE_EXITS, SCENE_KINDS, SFX_KINDS, TITLE_STYLES } from '@video-maker/motion-graphics';
+import { ANIMATION_NAMES, ICON_NAMES, OBJECT3D_MOTIONS, OBJECT3D_SHAPES, SCENE_CAMERAS, SCENE_EXITS, SCENE_KINDS, SFX_KINDS, TITLE_STYLES } from '@video-maker/motion-graphics';
 import type { SfxBank } from '@video-maker/motion-graphics';
 import { PROJECT_MODES } from '@video-maker/local-store';
 import {
@@ -55,6 +55,8 @@ export interface VideoMakerCapabilities {
     readonly titleStyles: readonly string[];
     readonly animations: readonly string[];
     readonly icons: readonly string[];
+    readonly cameras: readonly string[];
+    readonly objects3d: { readonly shapes: readonly string[]; readonly motions: readonly string[] };
   };
   readonly bumpers: {
     readonly backgrounds: readonly string[];
@@ -105,6 +107,8 @@ export function describeVideoMakerCapabilities(input: DescribeVideoMakerCapabili
       titleStyles: [...TITLE_STYLES],
       animations: [...ANIMATION_NAMES],
       icons: [...ICON_NAMES],
+      cameras: [...SCENE_CAMERAS],
+      objects3d: { shapes: [...OBJECT3D_SHAPES], motions: [...OBJECT3D_MOTIONS] },
     },
     bumpers: {
       backgrounds: [...LOGO_BUMPER_BACKGROUNDS],
