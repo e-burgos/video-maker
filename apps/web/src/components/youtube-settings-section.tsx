@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 
 import { useRenderApi } from '../api/render-api-context';
 import { useApiAction } from '../hooks/use-api-action';
-import { useYouTubeConnectFlow } from '../hooks/use-youtube-connect-flow';
+import { useYouTubeConnectFlow, youTubeConnectionSignature } from '../hooks/use-youtube-connect-flow';
+import type { YouTubeConnectFlow } from '../hooks/use-youtube-connect-flow';
 import { useYouTubeIntegration } from '../hooks/use-youtube-integration';
 import { useT } from '../i18n/language-context';
 import { ErrorNotice } from './error-notice';
@@ -20,28 +21,51 @@ import {
   WARNING_TEXT_CLASS,
 } from './ui/cl-controls';
 import { YouTubeCategoryPlaylistsSection } from './youtube-category-playlists-section';
-import type { YouTubeIntegration } from '../api/youtube-types';
+import type { YouTubeConnectedChannel } from '../api/youtube-types';
+import { YouTubeChannelList, hasChannelRegistry } from './youtube-channel-list';
 
 const GOOGLE_CLOUD_CREDENTIALS_URL = 'https://console.cloud.google.com/apis/credentials';
 
-function ChannelSummary({ integration }: { integration: YouTubeIntegration }) {
-  const channel = integration.channel;
-  if (channel === null) {
-    return null;
-  }
+type ConnectWaitingProps = {
+  flow: YouTubeConnectFlow;
+};
+
+function ConnectWaiting({ flow }: ConnectWaitingProps) {
+  const t = useT();
 
   return (
-    <div data-testid="youtube-channel" className="flex items-center gap-3">
-      {channel.thumbnailUrl !== null && (
-        <img
-          src={channel.thumbnailUrl}
-          alt={channel.title}
-          referrerPolicy="no-referrer"
-          className="size-10 rounded-full border border-[var(--tucu-glass-sub-line)] object-cover"
-        />
+    <div data-testid="youtube-connect-waiting" role="status" className="flex flex-col gap-2">
+      <p className="m-0 text-sm text-[var(--cl-ink)]">{t('youtube.settings.waiting')}</p>
+      {flow.authUrl !== null && (
+        <a href={flow.authUrl} target="_blank" rel="noreferrer noopener" className={`${LINK_CLASS} block break-all text-xs`}>
+          {t('youtube.settings.openAgain')}
+        </a>
       )}
-      <span className="text-sm font-semibold text-[var(--cl-ink)]">{channel.title}</span>
+      <div>
+        <button type="button" onClick={flow.cancel} className={SECONDARY_BUTTON_CLASS}>
+          {t('youtube.settings.cancel')}
+        </button>
+      </div>
     </div>
+  );
+}
+
+function isWaiting(flow: YouTubeConnectFlow): boolean {
+  return flow.phase === 'waiting';
+}
+
+function ConnectFeedback({ flow }: ConnectWaitingProps) {
+  const t = useT();
+
+  return (
+    <>
+      {flow.phase === 'timedOut' && (
+        <p role="alert" className={WARNING_TEXT_CLASS}>
+          {t('youtube.settings.timedOut')}
+        </p>
+      )}
+      {flow.error !== null && <ErrorNotice error={flow.error} />}
+    </>
   );
 }
 
@@ -54,13 +78,16 @@ export function YouTubeSettingsSection() {
   const [editingClient, setEditingClient] = useState(false);
   const [clientId, setClientId] = useState('');
   const [clientSecret, setClientSecret] = useState('');
-  const [confirmingDisconnect, setConfirmingDisconnect] = useState(false);
+  const [confirmingDisconnect, setConfirmingDisconnect] = useState<YouTubeConnectedChannel | null>(null);
 
   const saveClient = useApiAction((credentials: { clientId: string; clientSecret: string }) =>
     client.putYouTubeClient(credentials),
   );
-  const disconnect = useApiAction(() => client.disconnectYouTube());
-  const connectFlow = useYouTubeConnectFlow(integration.reload);
+  const disconnect = useApiAction((channelId: string | null) =>
+    channelId === null ? client.disconnectYouTube() : client.disconnectYouTubeChannel(channelId),
+  );
+  const makeDefault = useApiAction((channelId: string) => client.setDefaultYouTubeChannel(channelId));
+  const connectFlow = useYouTubeConnectFlow(integration.reload, youTubeConnectionSignature(data));
 
   const showClientForm = data !== null && (!data.clientConfigured || editingClient);
   const credentialsComplete = clientId.trim() !== '' && clientSecret.trim() !== '';
@@ -76,9 +103,17 @@ export function YouTubeSettingsSection() {
     }
   }
 
-  async function confirmDisconnect() {
-    const result = await disconnect.run();
-    setConfirmingDisconnect(false);
+  async function confirmDisconnect(channel: YouTubeConnectedChannel) {
+    const registered = data !== null && hasChannelRegistry(data);
+    const result = await disconnect.run(registered ? channel.id : null);
+    setConfirmingDisconnect(null);
+    if (result !== null) {
+      integration.reload();
+    }
+  }
+
+  async function makeChannelDefault(channel: YouTubeConnectedChannel) {
+    const result = await makeDefault.run(channel.id);
     if (result !== null) {
       integration.reload();
     }
@@ -169,61 +204,57 @@ export function YouTubeSettingsSection() {
                 </button>
               </div>
             ) : (
-              <div data-testid="youtube-connect-waiting" role="status" className="flex flex-col gap-2">
-                <p className="m-0 text-sm text-[var(--cl-ink)]">{t('youtube.settings.waiting')}</p>
-                {connectFlow.authUrl !== null && (
-                  <a
-                    href={connectFlow.authUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className={`${LINK_CLASS} block break-all text-xs`}
-                  >
-                    {t('youtube.settings.openAgain')}
-                  </a>
-                )}
-                <div>
-                  <button type="button" onClick={connectFlow.cancel} className={SECONDARY_BUTTON_CLASS}>
-                    {t('youtube.settings.cancel')}
-                  </button>
-                </div>
-              </div>
-            )}
-            {connectFlow.phase === 'timedOut' && (
-              <p role="alert" className={WARNING_TEXT_CLASS}>
-                {t('youtube.settings.timedOut')}
-              </p>
+              <ConnectWaiting flow={connectFlow} />
             )}
             {connectFlow.error !== null && <ErrorNotice error={connectFlow.error} />}
           </div>
         )}
 
         {data !== null && data.connected && !editingClient && (
-          <div data-testid="youtube-connected" className="glass-sub flex flex-wrap items-center justify-between gap-3 rounded-[12px] p-3">
-            <ChannelSummary integration={data} />
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setEditingClient(true)} className={SECONDARY_BUTTON_CLASS}>
-                {t('youtube.settings.changeClient')}
-              </button>
-              <button type="button" onClick={() => setConfirmingDisconnect(true)} className={SECONDARY_BUTTON_CLASS}>
-                {t('youtube.settings.disconnect')}
-              </button>
-            </div>
+          <div data-testid="youtube-connected" className="flex flex-col gap-3">
+            <YouTubeChannelList
+              integration={data}
+              disabled={disconnect.status === 'pending' || makeDefault.status === 'pending'}
+              onMakeDefault={(channel) => void makeChannelDefault(channel)}
+              onDisconnect={setConfirmingDisconnect}
+            />
+            {isWaiting(connectFlow) ? (
+              <ConnectWaiting flow={connectFlow} />
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="youtube-connect-another"
+                  disabled={connectFlow.phase === 'starting'}
+                  onClick={() => void connectFlow.start()}
+                  className={SECONDARY_BUTTON_CLASS}
+                >
+                  {connectFlow.phase === 'starting' ? t('youtube.settings.connecting') : t('youtube.settings.connectAnother')}
+                </button>
+                <button type="button" onClick={() => setEditingClient(true)} className={SECONDARY_BUTTON_CLASS}>
+                  {t('youtube.settings.changeClient')}
+                </button>
+              </div>
+            )}
+            <p className={HINT_TEXT_CLASS}>{t('youtube.settings.connectAnotherHint')}</p>
+            <ConnectFeedback flow={connectFlow} />
           </div>
         )}
 
         {saveClient.error !== null && <ErrorNotice error={saveClient.error} />}
         {disconnect.error !== null && <ErrorNotice error={disconnect.error} />}
+        {makeDefault.error !== null && <ErrorNotice error={makeDefault.error} />}
 
-        {confirmingDisconnect && (
+        {confirmingDisconnect !== null && (
           <Modal
-            title={t('youtube.settings.disconnectTitle')}
+            title={t('youtube.settings.disconnectTitle', { channel: confirmingDisconnect.title })}
             testId="youtube-disconnect-modal"
-            onClose={() => setConfirmingDisconnect(false)}
+            onClose={() => setConfirmingDisconnect(null)}
             footer={
               <>
                 <button
                   type="button"
-                  onClick={() => setConfirmingDisconnect(false)}
+                  onClick={() => setConfirmingDisconnect(null)}
                   disabled={disconnect.status === 'pending'}
                   className={SECONDARY_BUTTON_CLASS}
                 >
@@ -232,7 +263,7 @@ export function YouTubeSettingsSection() {
                 <button
                   type="button"
                   data-testid="youtube-disconnect-accept"
-                  onClick={() => void confirmDisconnect()}
+                  onClick={() => void confirmDisconnect(confirmingDisconnect)}
                   disabled={disconnect.status === 'pending'}
                   className={DANGER_BUTTON_SMALL_CLASS}
                 >

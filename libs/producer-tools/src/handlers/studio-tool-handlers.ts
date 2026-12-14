@@ -8,6 +8,7 @@ import { PATCH_TIMELINE_SECTIONS, STUDIO_TOOLS } from '../contract/tool-schemas'
 import type { PatchTimelineInput, PatchTimelineSection } from '../contract/tool-schemas';
 import type { StudioToolName } from '../contract/tool-names';
 import { StudioToolRuntimeError } from '../errors/studio-tool-runtime-error';
+import { channelFilter, publicationTarget } from './publication-channel';
 import type { RenderApiClient } from '../client/render-api-client';
 
 export const DEFAULT_WAIT_FOR_JOB_POLL_INTERVAL_MS = 2000;
@@ -588,26 +589,33 @@ export function createStudioToolHandlers(
     },
 
     draft_publication: async (rawInput) => {
-      const input = parseInput<{ file?: string }>(STUDIO_TOOLS.draft_publication.input, rawInput);
+      const input = parseInput<{ file?: string; channel?: string }>(STUDIO_TOOLS.draft_publication.input, rawInput);
       const file = input.file ?? (await client.listPublishableFiles())[0];
       if (file === undefined) {
         throw new StudioToolRuntimeError('FILE_NOT_FOUND', 'este proyecto no tiene ningún render completo en out/ para publicar: renderizá el video primero');
       }
-      const draft = await client.draftPublication(file);
-      return withOutput('draft_publication', { file, title: draft.title, description: draft.description, tags: [...draft.tags] });
+      const draft = await client.draftPublication(file, input.channel);
+      return withOutput('draft_publication', {
+        file,
+        title: draft.title,
+        description: draft.description,
+        tags: [...draft.tags],
+        ...publicationTarget(draft.target ?? null),
+      });
     },
 
     list_publications: async (rawInput) => {
-      parseInput(STUDIO_TOOLS.list_publications.input, rawInput);
+      const input = parseInput<{ channel?: string }>(STUDIO_TOOLS.list_publications.input, rawInput);
       const [publications, queue] = await Promise.all([client.listPublications(), client.getPublishQueue()]);
+      const inChannel = channelFilter(input.channel);
       return withOutput('list_publications', {
-        publications,
+        publications: publications.filter((publication) => inChannel(publication.channel ?? null)),
         queue: {
           paused: queue.settings.paused,
           dailyLimit: queue.settings.dailyLimit,
           publishedLast24h: queue.publishedLast24h,
           nextAttemptAt: queue.nextAttemptAt,
-          items: queue.items.map((item) => ({
+          items: queue.items.filter((item) => inChannel(item.channel ?? null)).map((item) => ({
             id: item.id,
             file: item.file,
             title: typeof item.metadata?.title === 'string' ? item.metadata.title : null,
@@ -615,23 +623,23 @@ export function createStudioToolHandlers(
             url: item.url,
             nextAttemptAt: item.nextAttemptAt,
             lastError: item.lastError?.message ?? null,
+            channel: item.channel ?? null,
           })),
         },
       });
     },
 
     queue_publication: async (rawInput) => {
-      const { userConfirmation, ...publication } = parseInput<{ userConfirmation: string } & RenderApiQueuePublicationRequest>(
-        STUDIO_TOOLS.queue_publication.input,
-        rawInput,
-      );
+      const { userConfirmation, channel, ...publication } = parseInput<
+        { userConfirmation: string; channel?: string } & RenderApiQueuePublicationRequest
+      >(STUDIO_TOOLS.queue_publication.input, rawInput);
       if (userConfirmation.trim().length === 0) {
         throw new StudioToolRuntimeError(
           'INVALID_INPUT',
           'falta la confirmación del usuario: pedile un «sí» explícito a esta propuesta de publicación y citá su mensaje textual en userConfirmation',
         );
       }
-      const queued = await client.queuePublication(publication);
+      const queued = await client.queuePublication(channel === undefined ? publication : { ...publication, channelId: channel });
       const queue = await client.getPublishQueue();
       return withOutput('queue_publication', {
         item: queued.item,

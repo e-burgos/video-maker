@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -138,5 +138,88 @@ describe('YouTubeSettingsSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Change credential' }));
 
     expect(screen.getByTestId('youtube-client-form')).toBeTruthy();
+  });
+
+  describe('several channels', () => {
+    const TWO_CHANNELS: YouTubeIntegration = {
+      clientConfigured: true,
+      connected: true,
+      channel: { id: 'UCdisplay', title: 'Display Ads', thumbnailUrl: null, handle: '@display-ads' },
+      channels: [
+        { id: 'UCdisplay', title: 'Display Ads', handle: '@display-ads', thumbnailUrl: null, connectedAt: '2026-12-01T10:00:00.000Z' },
+        { id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion', thumbnailUrl: null, connectedAt: '2026-12-14T10:00:00.000Z' },
+      ],
+      defaultChannelId: 'UCdisplay',
+    };
+    const ONE_CHANNEL: YouTubeIntegration = {
+      ...TWO_CHANNELS,
+      channels: [TWO_CHANNELS.channels?.[0] ?? { id: '', title: '', handle: null, thumbnailUrl: null, connectedAt: '' }],
+    };
+
+    function channelRow(title: string): HTMLElement {
+      const row = screen.getAllByTestId('youtube-channel').find((candidate) => candidate.textContent?.includes(title));
+      if (row === undefined) {
+        throw new Error(`no channel row for ${title}`);
+      }
+      return row;
+    }
+
+    it('lists every channel, marks the default one and makes another the default', async () => {
+      const setDefaultYouTubeChannel = vi.fn().mockResolvedValue({ ...TWO_CHANNELS, defaultChannelId: 'UCgestion' });
+      const getYouTubeIntegration = vi.fn().mockResolvedValue(TWO_CHANNELS);
+      renderSection({ getYouTubeIntegration, setDefaultYouTubeChannel });
+
+      await waitFor(() => expect(screen.getAllByTestId('youtube-channel')).toHaveLength(2));
+      expect(channelRow('Display Ads').textContent).toContain('Default');
+      expect(within(channelRow('Display Ads')).queryByRole('button', { name: 'Use as default' })).toBeNull();
+
+      fireEvent.click(within(channelRow('IA Gestión')).getByRole('button', { name: 'Use as default' }));
+
+      await waitFor(() => expect(setDefaultYouTubeChannel).toHaveBeenCalledWith('UCgestion'));
+      await waitFor(() => expect(getYouTubeIntegration).toHaveBeenCalledTimes(2));
+    });
+
+    it('disconnects only the chosen channel after the confirmation', async () => {
+      const disconnectYouTubeChannel = vi.fn().mockResolvedValue(undefined);
+      const disconnectYouTube = vi.fn();
+      const getYouTubeIntegration = vi.fn().mockResolvedValueOnce(TWO_CHANNELS).mockResolvedValue(ONE_CHANNEL);
+      renderSection({ getYouTubeIntegration, disconnectYouTubeChannel, disconnectYouTube });
+
+      await waitFor(() => expect(screen.getAllByTestId('youtube-channel')).toHaveLength(2));
+      fireEvent.click(within(channelRow('IA Gestión')).getByRole('button', { name: 'Disconnect' }));
+      expect(screen.getByText('Disconnect IA Gestión?')).toBeTruthy();
+      fireEvent.click(screen.getByTestId('youtube-disconnect-accept'));
+
+      await waitFor(() => expect(disconnectYouTubeChannel).toHaveBeenCalledWith('UCgestion'));
+      expect(disconnectYouTube).not.toHaveBeenCalled();
+      await waitFor(() => expect(screen.getAllByTestId('youtube-channel')).toHaveLength(1));
+    });
+
+    it('connects another channel and waits until it shows up in the list', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.spyOn(window, 'open').mockReturnValue(null);
+      const connectYouTube = vi.fn().mockResolvedValue({ authUrl: 'https://accounts.google.com/x' });
+      const getYouTubeIntegration = vi
+        .fn()
+        .mockResolvedValueOnce(ONE_CHANNEL)
+        .mockResolvedValueOnce(ONE_CHANNEL)
+        .mockResolvedValue(TWO_CHANNELS);
+      renderSection({ getYouTubeIntegration, connectYouTube });
+
+      await waitFor(() => expect(screen.getByTestId('youtube-connect-another')).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: 'Connect another channel' }));
+      await waitFor(() => expect(screen.getByTestId('youtube-connect-waiting')).toBeTruthy());
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+      expect(screen.getByTestId('youtube-connect-waiting')).toBeTruthy();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+      await waitFor(() => expect(screen.getAllByTestId('youtube-channel')).toHaveLength(2));
+      expect(screen.queryByTestId('youtube-connect-waiting')).toBeNull();
+    });
   });
 });

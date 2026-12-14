@@ -131,6 +131,7 @@ export const publications = sqliteTable(
     publishedAt: text('published_at'),
     jobId: text('job_id'),
     createdAt: text('created_at').notNull(),
+    channelId: text('channel_id'),
   },
   (table) => [index('publications_slug_created_at_idx').on(table.slug, table.createdAt)],
 );
@@ -153,6 +154,7 @@ export const publishQueue = sqliteTable(
     url: text('url'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+    channelId: text('channel_id'),
   },
   (table) => [index('publish_queue_status_position_idx').on(table.status, table.position)],
 );

@@ -8,6 +8,7 @@ import { SECONDARY_BUTTON_SMALL_CLASS } from '../ui/cl-controls';
 import { OverflowMenu } from '../ui/overflow-menu';
 import { PublishQueueItemStatus } from './publish-queue-item-status';
 import { PublishQueueThumbnail } from './publish-queue-thumbnail';
+import { channelLabel } from '../youtube-channel-picker';
 
 export type PublishQueueRowActions = {
   busy: boolean;
@@ -49,6 +50,13 @@ export function PublishQueueRow({ item, index, length, language, actions }: Publ
             </Link>{' '}
             · {item.file}
           </p>
+          {item.channel !== undefined && (
+            <p data-testid="publish-queue-channel" className="m-0 truncate text-[11px] text-[var(--cl-ink-2)]">
+              {item.channel === null
+                ? t('publishQueue.channelPending')
+                : t('publishQueue.channel', { channel: channelLabel(item.channel) })}
+            </p>
+          )}
           <PublishQueueItemStatus item={item} language={language} />
         </div>
       </div>

@@ -44,6 +44,7 @@ describe('createPublishQueueRepository', () => {
 
     expect(Object.keys(first).sort()).toEqual([
       'attempts',
+      'channelId',
       'createdAt',
       'file',
       'id',
@@ -125,5 +126,28 @@ describe('createPublishQueueRepository', () => {
     createProjectsRepository(db).delete('demo');
 
     expect(repository.list()).toEqual([]);
+  });
+
+  it('stores the destination channel and assigns one to the items that have none', () => {
+    const repository = createPublishQueueRepository(db);
+    repository.insert(newItem('a', { channelId: 'UCbbb' }));
+    repository.insert(newItem('b'));
+
+    repository.assignChannelToUnassigned('UCaaa');
+
+    expect(repository.get('a')?.channelId).toBe('UCbbb');
+    expect(repository.get('b')?.channelId).toBe('UCaaa');
+  });
+
+  it('lists every due queued item in queue order', () => {
+    const repository = createPublishQueueRepository(db);
+    repository.insert(newItem('a'));
+    repository.insert(newItem('b'));
+    repository.insert(newItem('c'));
+    repository.update('b', { nextAttemptAt: '2026-10-13T12:00:00.000Z', updatedAt: '2026-10-13T10:00:00.000Z' });
+    repository.update('c', { status: 'failed', updatedAt: '2026-10-13T10:00:00.000Z' });
+
+    expect(repository.listDue('2026-10-13T11:00:00.000Z').map((item) => item.id)).toEqual(['a']);
+    expect(repository.listDue('2026-10-13T13:00:00.000Z').map((item) => item.id)).toEqual(['a', 'b']);
   });
 });

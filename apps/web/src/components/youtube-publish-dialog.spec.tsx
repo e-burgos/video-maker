@@ -463,4 +463,64 @@ describe('YouTubePublishDialog', () => {
     expect(screen.getByTestId('youtube-queued-already-published').textContent).toContain('This file is already published:');
     expect(screen.getByRole('link', { name: 'https://youtu.be/abc' }).getAttribute('href')).toBe('https://youtu.be/abc');
   });
+
+  describe('channel', () => {
+    const DISPLAY = { id: 'UCdisplay', title: 'Display Ads', handle: '@display-ads' };
+    const GESTION = { id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion' };
+    const CHANNELS = [DISPLAY, GESTION];
+
+    it('preselects the channel resolved from the brand and sends it with the queue item', async () => {
+      const addToPublishQueue = vi.fn().mockResolvedValue({ item: { id: 'q1' }, alreadyPublished: null });
+      renderDialog(
+        baseClient({
+          addToPublishQueue,
+          getYouTubePublishOptions: vi.fn().mockResolvedValue({
+            ...OPTIONS,
+            channels: CHANNELS,
+            target: { channel: GESTION, source: 'brand', error: null },
+          }),
+        }),
+      );
+
+      await waitForForm();
+      expect((screen.getByLabelText('YouTube channel') as HTMLSelectElement).value).toBe('UCgestion');
+      expect(screen.getByTestId('youtube-channel-source').textContent).toBe('Comes from the video brand.');
+      fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Gestion video' } });
+      fireEvent.click(screen.getByTestId('youtube-publish-queue'));
+
+      await waitFor(() => expect(addToPublishQueue).toHaveBeenCalledWith(expect.objectContaining({ channelId: 'UCgestion' })));
+    });
+
+    it('shows why the channel cannot be decided, blocks publishing and reloads the options for the chosen channel', async () => {
+      const getYouTubePublishOptions = vi.fn((_slug: string, channelId?: string) =>
+        Promise.resolve(
+          channelId === undefined
+            ? {
+                ...OPTIONS,
+                channels: CHANNELS,
+                target: {
+                  channel: null,
+                  source: null,
+                  error: { code: 'YOUTUBE_CHANNEL_NOT_RESOLVED', stage: null, message: 'Several channels are connected.' },
+                },
+              }
+            : { ...OPTIONS, playlists: [{ id: 'PLg', title: 'Gestión' }], channels: CHANNELS, target: { channel: GESTION, source: 'request', error: null } },
+        ),
+      );
+      renderDialog(baseClient({ getYouTubePublishOptions }));
+
+      await waitForForm();
+      fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Which channel' } });
+      expect(within(screen.getByTestId('youtube-channel-picker')).getByRole('alert').textContent).toContain('YOUTUBE_CHANNEL_NOT_RESOLVED');
+      expect((screen.getByTestId('youtube-publish-queue') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('youtube-publish-submit') as HTMLButtonElement).disabled).toBe(true);
+
+      fireEvent.change(screen.getByLabelText('YouTube channel'), { target: { value: 'UCgestion' } });
+
+      await waitFor(() => expect(getYouTubePublishOptions).toHaveBeenLastCalledWith('demo', 'UCgestion'));
+      await waitFor(() => expect((screen.getByLabelText('YouTube channel') as HTMLSelectElement).value).toBe('UCgestion'));
+      expect(screen.getByRole('option', { name: 'Gestión' })).toBeTruthy();
+      expect((screen.getByTestId('youtube-publish-queue') as HTMLButtonElement).disabled).toBe(false);
+    });
+  });
 });

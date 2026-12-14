@@ -22,7 +22,7 @@ const STORE: StoreConfig = {
 };
 const CONFIG: ServerConfig = { host: '127.0.0.1', port: 4310, webRoot: null, accessToken: null };
 
-const ITEM_KEYS = ['attempts', 'file', 'id', 'jobId', 'lastError', 'metadata', 'nextAttemptAt', 'position', 'slug', 'status', 'url'];
+const ITEM_KEYS = ['attempts', 'channel', 'channelId', 'file', 'id', 'jobId', 'lastError', 'metadata', 'nextAttemptAt', 'position', 'slug', 'status', 'url'];
 
 async function* jsonBody(value: unknown): AsyncGenerator<Uint8Array> {
   yield new TextEncoder().encode(JSON.stringify(value));
@@ -87,7 +87,7 @@ describe('publish queue endpoints', () => {
     const response = await call(h, 'GET', '/publish-queue');
 
     const body = response.body as PublishQueueBody;
-    expect(Object.keys(body).sort()).toEqual(['items', 'nextAttemptAt', 'publishedLast24h', 'settings']);
+    expect(Object.keys(body).sort()).toEqual(['channels', 'items', 'nextAttemptAt', 'publishedLast24h', 'settings']);
     expect(body.settings).toEqual({ paused: true, dailyLimit: 10 });
     expect(body.publishedLast24h).toBe(0);
     expect(body.nextAttemptAt).toBeNull();
@@ -251,14 +251,14 @@ describe('publish queue endpoints', () => {
     const h = harness();
 
     const empty = await call(h, 'GET', '/integrations/youtube/category-playlists');
-    expect(empty.body).toEqual({ categoryPlaylists: {}, generalPlaylistId: null });
+    expect(empty.body).toEqual({ categoryPlaylists: {}, generalPlaylistId: null, generalPlaylists: {} });
 
     const saved = await call(h, 'PUT', '/integrations/youtube/category-playlists', {
       categoryPlaylists: { basicos: 'PL1', avanzado: null },
       generalPlaylistId: 'PLG',
     });
-    expect(Object.keys(saved.body as object).sort()).toEqual(['categoryPlaylists', 'generalPlaylistId']);
-    expect(saved.body).toEqual({ categoryPlaylists: { basicos: 'PL1' }, generalPlaylistId: 'PLG' });
+    expect(Object.keys(saved.body as object).sort()).toEqual(['categoryPlaylists', 'generalPlaylistId', 'generalPlaylists']);
+    expect(saved.body).toEqual({ categoryPlaylists: { basicos: 'PL1' }, generalPlaylistId: 'PLG', generalPlaylists: {} });
     expect((await call(h, 'GET', '/integrations/youtube/category-playlists')).body).toEqual(saved.body);
     expect((await errorOf(call(h, 'PUT', '/integrations/youtube/category-playlists', { categoryPlaylists: { a: 3 } }))).code).toBe(
       'INVALID_INPUT',

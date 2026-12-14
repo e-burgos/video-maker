@@ -13,20 +13,29 @@ import {
   MAX_DAILY_PUBLISH_LIMIT,
   MIN_DAILY_PUBLISH_LIMIT,
   readCategoryPlaylistSettings,
+  readGeneralPlaylists,
   readPublishQueueSettings,
   writeCategoryPlaylistSettings,
+  writeGeneralPlaylists,
   writePublishQueueSettings,
 } from '../../youtube/publish-queue-settings';
+import { resolveProjectPublishChannel } from '../../youtube/resolve-project-publish-channel';
+import { findConnectedChannel } from '../../youtube/resolve-publish-channel';
+import { channelSummary, describeChannel } from '../../youtube/youtube-channel-registry';
+import type { ChannelSummary, ConnectedChannel } from '../../youtube/youtube-channel-registry';
 import type { CategoryPlaylistSettings, PublishQueueSettings } from '../../youtube/publish-queue-settings';
 import { JSON_CONTENT_TYPE } from '../http-message';
 import type { HttpRequestLine, HttpResponse } from '../http-message';
 import { readJsonObjectBody } from '../read-json-object-body';
 import type { RenderApiRuntime } from '../render-api-runtime';
 import type { RouteParams } from '../router';
+import { parseChannelIdField } from './youtube-channels-handler';
 import { listPublishFiles } from './youtube-publish-handler';
 
 export interface PublishQueueItemBody {
   readonly id: string;
+  readonly channelId: string | null;
+  readonly channel: ChannelSummary | null;
   readonly slug: string;
   readonly file: string;
   readonly metadata: PublishQueueMetadata;
@@ -39,11 +48,18 @@ export interface PublishQueueItemBody {
   readonly url: string | null;
 }
 
+export interface PublishQueueChannelBody {
+  readonly channel: ChannelSummary;
+  readonly settings: PublishQueueSettings;
+  readonly publishedLast24h: number;
+}
+
 export interface PublishQueueBody {
   readonly settings: PublishQueueSettings;
   readonly publishedLast24h: number;
   readonly nextAttemptAt: string | null;
   readonly items: readonly PublishQueueItemBody[];
+  readonly channels: readonly PublishQueueChannelBody[];
 }
 
 export interface CreatePublishQueueItemBody {
@@ -73,9 +89,11 @@ function invalid(resource: string, expected: string): PipelineStageError {
   return new PipelineStageError({ code: 'INVALID_INPUT', stage: null, resource, expected });
 }
 
-function toItemBody(record: PublishQueueRecord): PublishQueueItemBody {
+function toItemBody(record: PublishQueueRecord, channels: readonly ConnectedChannel[]): PublishQueueItemBody {
   return {
     id: record.id,
+    channelId: record.channelId,
+    channel: describeChannel(channels, record.channelId),
     slug: record.slug,
     file: record.file,
     metadata: record.metadata,
@@ -128,15 +146,53 @@ function validateMetadata(
   return buildMetadata(raw, input);
 }
 
-export function handleGetPublishQueue(deps: RenderApiDependencies): HttpResponse {
+function channelQueueBody(deps: RenderApiDependencies, channel: ConnectedChannel): PublishQueueChannelBody {
+  return {
+    channel: channelSummary(channel),
+    settings: readPublishQueueSettings(deps.localStore.settings, channel.id),
+    publishedLast24h: countPublishedInLastDay(deps.localStore.publications, Date.parse(deps.clock.nowIso()), channel.id),
+  };
+}
+
+export async function handleGetPublishQueue(deps: RenderApiDependencies, runtime: RenderApiRuntime): Promise<HttpResponse> {
   const queue = deps.localStore.publishQueue;
+  const { channels } = await runtime.youtube.oauth.registry();
   const body: PublishQueueBody = {
     settings: readPublishQueueSettings(deps.localStore.settings),
     publishedLast24h: countPublishedInLastDay(deps.localStore.publications, Date.parse(deps.clock.nowIso())),
     nextAttemptAt: queue.earliestNextAttemptAt(),
-    items: queue.list().map(toItemBody),
+    items: queue.list().map((record) => toItemBody(record, channels)),
+    channels: channels.map((channel) => channelQueueBody(deps, channel)),
   };
   return jsonResponse(200, body);
+}
+
+async function resolveQueueChannelId(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  runtime: RenderApiRuntime,
+  slug: string,
+  requested: string | null,
+): Promise<string | null> {
+  const { channels } = await runtime.youtube.oauth.registry();
+  if (channels.length === 0 && requested === null) {
+    return null;
+  }
+  return (await resolveProjectPublishChannel(deps, store, runtime.youtube.oauth, slug, requested)).channel.id;
+}
+
+async function requireConnectedChannelId(runtime: RenderApiRuntime, requested: string): Promise<string> {
+  const { channels } = await runtime.youtube.oauth.registry();
+  const channel = findConnectedChannel(channels, requested);
+  if (channel === null) {
+    throw new PipelineStageError({
+      code: 'YOUTUBE_CHANNEL_NOT_CONNECTED',
+      stage: null,
+      resource: requested,
+      hint: 'pick one of the channels connected in Settings › YouTube',
+    });
+  }
+  return channel.id;
 }
 
 async function resolveDefaultFile(
@@ -171,19 +227,22 @@ export async function handleCreatePublishQueueItem(
   const requestedFile = body.file === undefined ? await resolveDefaultFile(deps, store, runtime, slug) : body.file;
   const input = parsePublishJobInput({ ...body, platform: 'youtube', file: requestedFile }, Date.parse(deps.clock.nowIso()));
   await assertPublishableVideo(deps.storage, project, input.file, sampleFileClassifierFor(runtime.jobs, slug));
+  const channelId = await resolveQueueChannelId(deps, store, runtime, slug, input.channelId);
 
   const record = deps.localStore.publishQueue.insert({
     id: deps.randomId(),
     slug,
     file: input.file,
     metadata: buildMetadata(body, input),
+    channelId,
     createdAt: deps.clock.nowIso(),
   });
   void runtime.publishQueue.poke();
 
   const existing = findExistingPublication(deps.localStore.publications, slug, input.file);
+  const { channels } = await runtime.youtube.oauth.registry();
   const response: CreatePublishQueueItemBody = {
-    item: toItemBody(record),
+    item: toItemBody(record, channels),
     alreadyPublished: existing === null ? null : { url: existing.url },
   };
   return jsonResponse(201, response);
@@ -236,10 +295,18 @@ export async function handleUpdatePublishQueueItem(
     assertRetryable(item);
   }
   const position = body.position === undefined ? undefined : parsePosition(body.position);
+  const requestedChannel = body.channelId === undefined ? undefined : parseChannelIdField(body.channelId);
+  const channelId =
+    requestedChannel === undefined || requestedChannel === null
+      ? requestedChannel
+      : await requireConnectedChannelId(runtime, requestedChannel);
 
   const updatedAt = deps.clock.nowIso();
   if (metadata !== undefined) {
     queue.update(item.id, { metadata, updatedAt });
+  }
+  if (channelId !== undefined) {
+    queue.update(item.id, { channelId, updatedAt });
   }
   if (body.status === 'queued') {
     queue.update(item.id, { status: 'queued', attempts: 0, lastError: null, nextAttemptAt: null, jobId: null, updatedAt });
@@ -249,7 +316,8 @@ export async function handleUpdatePublishQueueItem(
   }
   void runtime.publishQueue.poke();
 
-  return jsonResponse(200, toItemBody(requireItem(deps, item.id)));
+  const { channels } = await runtime.youtube.oauth.registry();
+  return jsonResponse(200, toItemBody(requireItem(deps, item.id), channels));
 }
 
 export async function handleDeletePublishQueueItem(
@@ -270,7 +338,9 @@ export async function handlePutPublishQueueSettings(
   runtime: RenderApiRuntime,
 ): Promise<HttpResponse> {
   const body = await readJsonObjectBody(request);
-  const current = readPublishQueueSettings(deps.localStore.settings);
+  const requestedChannel = parseChannelIdField(body.channelId);
+  const channelId = requestedChannel === null ? null : await requireConnectedChannelId(runtime, requestedChannel);
+  const current = readPublishQueueSettings(deps.localStore.settings, channelId);
 
   if (body.paused !== undefined && typeof body.paused !== 'boolean') {
     throw invalid('paused', 'a boolean');
@@ -287,13 +357,26 @@ export async function handlePutPublishQueueSettings(
     paused: body.paused ?? current.paused,
     dailyLimit: (limit as number | undefined) ?? current.dailyLimit,
   };
-  writePublishQueueSettings(deps.localStore.settings, next);
+  writePublishQueueSettings(deps.localStore.settings, next, channelId);
   void runtime.publishQueue.poke();
   return jsonResponse(200, next);
 }
 
-export function handleGetCategoryPlaylists(deps: RenderApiDependencies): HttpResponse {
-  return jsonResponse(200, readCategoryPlaylistSettings(deps.localStore.settings));
+export interface CategoryPlaylistsBody extends CategoryPlaylistSettings {
+  readonly generalPlaylists: Readonly<Record<string, string>>;
+}
+
+function categoryPlaylistsBody(deps: RenderApiDependencies, defaultChannelId: string | null): CategoryPlaylistsBody {
+  const settings = deps.localStore.settings;
+  return {
+    ...readCategoryPlaylistSettings(settings, defaultChannelId),
+    generalPlaylists: readGeneralPlaylists(settings),
+  };
+}
+
+export async function handleGetCategoryPlaylists(deps: RenderApiDependencies, runtime: RenderApiRuntime): Promise<HttpResponse> {
+  const { defaultChannelId } = await runtime.youtube.oauth.registry();
+  return jsonResponse(200, categoryPlaylistsBody(deps, defaultChannelId));
 }
 
 function parseCategoryPlaylists(value: unknown): Record<string, string> {
@@ -323,15 +406,34 @@ function parseGeneralPlaylistId(value: unknown): string | null {
   return value.trim();
 }
 
+function parseGeneralPlaylists(value: unknown): Record<string, string> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw invalid('generalPlaylists', 'an object mapping channel ids to playlist ids');
+  }
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([channelId, playlistId]) => {
+      const parsed = parseGeneralPlaylistId(playlistId);
+      return parsed === null ? [] : [[channelId, parsed]];
+    }),
+  );
+}
+
 export async function handlePutCategoryPlaylists(
   deps: RenderApiDependencies,
   request: HttpRequestLine,
+  runtime: RenderApiRuntime,
 ): Promise<HttpResponse> {
   const body = await readJsonObjectBody(request);
+  const requestedChannel = parseChannelIdField(body.channelId);
+  const { defaultChannelId } = await runtime.youtube.oauth.registry();
+  const channelId = requestedChannel === null ? defaultChannelId : await requireConnectedChannelId(runtime, requestedChannel);
   const next: CategoryPlaylistSettings = {
     categoryPlaylists: parseCategoryPlaylists(body.categoryPlaylists ?? {}),
     generalPlaylistId: parseGeneralPlaylistId(body.generalPlaylistId),
   };
-  writeCategoryPlaylistSettings(deps.localStore.settings, next);
-  return jsonResponse(200, next);
+  writeCategoryPlaylistSettings(deps.localStore.settings, next, channelId);
+  if (body.generalPlaylists !== undefined) {
+    writeGeneralPlaylists(deps.localStore.settings, parseGeneralPlaylists(body.generalPlaylists));
+  }
+  return jsonResponse(200, categoryPlaylistsBody(deps, defaultChannelId));
 }

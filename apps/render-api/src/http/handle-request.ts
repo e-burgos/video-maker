@@ -123,6 +123,13 @@ import {
   handleGetYoutubePublishOptions,
   handleListPublications,
 } from './handlers/youtube-publish-handler';
+import {
+  handleDisconnectYoutubeChannel,
+  handleGetProjectYoutubeChannel,
+  handleListYoutubeChannels,
+  handlePutProjectYoutubeChannel,
+  handleSetDefaultYoutubeChannel,
+} from './handlers/youtube-channels-handler';
 import { handleGetReference, handleListReferences } from './handlers/references-handler';
 import { handleGetRenderReviews } from './handlers/reviews-handler';
 import { handlePutVisualReview } from './handlers/visual-review-handler';
@@ -421,20 +428,26 @@ async function dispatchRoute(
         return await handleConnectYoutube(runtime);
       case 'integrations.youtube.disconnect':
         return await handleDisconnectYoutube(runtime);
+      case 'integrations.youtube.channels.list':
+        return await handleListYoutubeChannels(runtime);
+      case 'integrations.youtube.channels.disconnect':
+        return await handleDisconnectYoutubeChannel(runtime, params);
+      case 'integrations.youtube.channels.default':
+        return await handleSetDefaultYoutubeChannel(runtime, params);
       case 'integrations.youtube.playlists.list':
-        return await handleListYoutubePlaylists(runtime);
+        return await handleListYoutubePlaylists(runtime, request);
       case 'integrations.youtube.playlists.create':
         return await handleCreateYoutubePlaylist(runtime, request);
       case 'integrations.youtube.playlists.items.add':
         return await handleAddVideoToYoutubePlaylist(runtime, params, request);
       case 'integrations.youtube.categoryPlaylists.get':
-        return handleGetCategoryPlaylists(deps);
+        return await handleGetCategoryPlaylists(deps, runtime);
       case 'integrations.youtube.categoryPlaylists.put':
-        return await handlePutCategoryPlaylists(deps, request);
+        return await handlePutCategoryPlaylists(deps, request, runtime);
       case 'integrations.youtube.categoryPlaylists.order':
         return await handleOrderCategoriesByPlaylists(deps, runtime);
       case 'publishQueue.get':
-        return handleGetPublishQueue(deps);
+        return await handleGetPublishQueue(deps, runtime);
       case 'publishQueue.items.create':
         return await handleCreatePublishQueueItem(deps, store, request, runtime);
       case 'publishQueue.items.update':
@@ -444,9 +457,13 @@ async function dispatchRoute(
       case 'publishQueue.settings.put':
         return await handlePutPublishQueueSettings(deps, request, runtime);
       case 'projects.publish.youtube.options':
-        return await handleGetYoutubePublishOptions(deps, store, params, runtime);
+        return await handleGetYoutubePublishOptions(deps, store, params, request, runtime);
       case 'projects.publish.youtube.draft':
-        return await handleDraftYoutubeMetadata(deps, store, params, request, runtime.jobs);
+        return await handleDraftYoutubeMetadata(deps, store, params, request, runtime);
+      case 'projects.publish.youtube.channel.get':
+        return await handleGetProjectYoutubeChannel(deps, store, params, runtime);
+      case 'projects.publish.youtube.channel.put':
+        return await handlePutProjectYoutubeChannel(deps, store, params, request, runtime);
       case 'projects.publications.list':
         return await handleListPublications(deps, store, params);
       case 'projects.reviews.get':

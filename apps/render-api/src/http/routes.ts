@@ -91,6 +91,17 @@ export const ROUTES = [
   { id: 'integrations.youtube.client.put', method: 'PUT', pattern: '/integrations/youtube/client' },
   { id: 'integrations.youtube.connect', method: 'POST', pattern: '/integrations/youtube/connect' },
   { id: 'integrations.youtube.disconnect', method: 'DELETE', pattern: '/integrations/youtube' },
+  { id: 'integrations.youtube.channels.list', method: 'GET', pattern: '/integrations/youtube/channels' },
+  {
+    id: 'integrations.youtube.channels.disconnect',
+    method: 'DELETE',
+    pattern: '/integrations/youtube/channels/:channelId',
+  },
+  {
+    id: 'integrations.youtube.channels.default',
+    method: 'PUT',
+    pattern: '/integrations/youtube/channels/:channelId/default',
+  },
   { id: 'integrations.youtube.playlists.list', method: 'GET', pattern: '/integrations/youtube/playlists' },
   { id: 'integrations.youtube.playlists.create', method: 'POST', pattern: '/integrations/youtube/playlists' },
   {
@@ -112,6 +123,8 @@ export const ROUTES = [
   { id: 'publishQueue.settings.put', method: 'PUT', pattern: '/publish-queue/settings' },
   { id: 'projects.publish.youtube.options', method: 'GET', pattern: '/projects/:slug/publish/youtube/options' },
   { id: 'projects.publish.youtube.draft', method: 'POST', pattern: '/projects/:slug/publish/youtube/draft' },
+  { id: 'projects.publish.youtube.channel.get', method: 'GET', pattern: '/projects/:slug/publish/youtube/channel' },
+  { id: 'projects.publish.youtube.channel.put', method: 'PUT', pattern: '/projects/:slug/publish/youtube/channel' },
   { id: 'projects.publications.list', method: 'GET', pattern: '/projects/:slug/publications' },
   { id: 'projects.reviews.get', method: 'GET', pattern: '/projects/:slug/reviews' },
   { id: 'projects.reviews.visual.put', method: 'PUT', pattern: '/projects/:slug/reviews/visual' },

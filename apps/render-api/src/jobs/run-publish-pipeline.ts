@@ -37,6 +37,7 @@ export interface PublishPipelineRequest {
   readonly categoryId: string;
   readonly madeForKids: boolean;
   readonly defaultLanguage: string;
+  readonly channelId?: string | null;
 }
 
 export interface PublishPipelineOptions {
@@ -187,6 +188,7 @@ export async function runPublishPipeline(
       publishAt: prepared.effectivePublishAt,
       jobId: request.jobId,
       createdAt: deps.clock.nowIso(),
+      channelId: request.channelId ?? null,
     });
   }
 

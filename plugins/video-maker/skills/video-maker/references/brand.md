@@ -65,3 +65,6 @@ Machine-readable schema: `schemas/brand.schema.json`.
 | `voice` | object | yes |  |  |  |  |
 | `voice.id` | string | yes |  |  |  |  |
 | `voice.lengthScale` | number (min 0.7, max 1.4) | yes |  |  |  |  |
+| `publish` | object | no |  |  |  | Where the brand videos are published |
+| `publish.youtube` | object | no |  |  |  |  |
+| `publish.youtube.channel` | string | yes |  |  |  | YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…) |

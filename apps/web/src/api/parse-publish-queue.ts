@@ -1,5 +1,5 @@
 import { responseShapeUnexpected } from './render-api-error';
-import { isYouTubePrivacy } from './parse-youtube';
+import { isYouTubePrivacy, parseChannelSummary } from './parse-youtube';
 import { PUBLISH_QUEUE_STATUSES } from './publish-queue-types';
 import type { RenderApiErrorPayload } from './render-api-types';
 import type {
@@ -100,6 +100,17 @@ export function parsePublishQueueItem(value: unknown): PublishQueueItem {
     nextAttemptAt: (value['nextAttemptAt'] as string | null | undefined) ?? null,
     jobId: (value['jobId'] as string | null | undefined) ?? null,
     url: (value['url'] as string | null | undefined) ?? null,
+    ...channelFields(value),
+  };
+}
+
+function channelFields(value: Record<string, unknown>): Pick<PublishQueueItem, 'channelId' | 'channel'> {
+  if (value['channelId'] === undefined && value['channel'] === undefined) {
+    return {};
+  }
+  return {
+    channelId: typeof value['channelId'] === 'string' ? value['channelId'] : null,
+    channel: parseChannelSummary(value['channel']),
   };
 }
 

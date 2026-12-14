@@ -1,10 +1,12 @@
 import { PipelineStageError } from '../../errors/pipeline-stage-error';
+import { findConnectedChannel } from '../../youtube/resolve-publish-channel';
 import { JSON_CONTENT_TYPE } from '../http-message';
 import type { HttpRequestLine, HttpResponse } from '../http-message';
 import { readJsonObjectBody } from '../read-json-object-body';
 import type { RenderApiRuntime } from '../render-api-runtime';
 import type { RouteParams } from '../router';
-import type { YoutubePrivacyStatus } from '../../youtube/youtube-client';
+import type { YoutubeClient, YoutubePrivacyStatus } from '../../youtube/youtube-client';
+import { channelIdFromQuery, parseChannelIdField } from './youtube-channels-handler';
 
 const CLIENT_FIELD_MAX_LENGTH = 512;
 const PLAYLIST_TITLE_MAX_LENGTH = 150;
@@ -105,8 +107,26 @@ function youtubeVideoId(value: unknown): string {
   return text;
 }
 
-export async function handleListYoutubePlaylists(runtime: RenderApiRuntime): Promise<HttpResponse> {
-  return jsonResponse(200, { playlists: await runtime.youtube.client.listPlaylists() });
+async function channelClient(runtime: RenderApiRuntime, requested: string | null): Promise<YoutubeClient> {
+  if (requested === null) {
+    return runtime.youtube.client;
+  }
+  const { channels } = await runtime.youtube.oauth.registry();
+  const channel = findConnectedChannel(channels, requested);
+  if (channel === null) {
+    throw new PipelineStageError({
+      code: 'YOUTUBE_CHANNEL_NOT_CONNECTED',
+      stage: null,
+      resource: requested,
+      hint: 'pick one of the channels connected in Settings › YouTube',
+    });
+  }
+  return runtime.youtube.clientFor(channel.id);
+}
+
+export async function handleListYoutubePlaylists(runtime: RenderApiRuntime, request: HttpRequestLine): Promise<HttpResponse> {
+  const client = await channelClient(runtime, channelIdFromQuery(request));
+  return jsonResponse(200, { playlists: await client.listPlaylists() });
 }
 
 export async function handleCreateYoutubePlaylist(
@@ -114,7 +134,8 @@ export async function handleCreateYoutubePlaylist(
   request: HttpRequestLine,
 ): Promise<HttpResponse> {
   const body = await readJsonObjectBody(request);
-  const playlist = await runtime.youtube.client.createPlaylist({
+  const client = await channelClient(runtime, parseChannelIdField(body.channelId));
+  const playlist = await client.createPlaylist({
     title: playlistTitle(body.title),
     description: playlistDescription(body.description),
     privacyStatus: playlistPrivacy(body.privacy),
@@ -130,6 +151,7 @@ export async function handleAddVideoToYoutubePlaylist(
   const body = await readJsonObjectBody(request);
   const playlistId = params.playlistId ?? '';
   const videoId = youtubeVideoId(body.videoId);
-  await runtime.youtube.client.addToPlaylist(playlistId, videoId);
+  const client = await channelClient(runtime, parseChannelIdField(body.channelId));
+  await client.addToPlaylist(playlistId, videoId);
   return jsonResponse(201, { playlistId, videoId });
 }

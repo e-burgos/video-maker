@@ -266,6 +266,7 @@ describe('applyMigrations', () => {
     expect(currentUserVersion(sqlite)).toBe(MIGRATIONS[MIGRATIONS.length - 1]?.version);
     const columns = sqlite.prepare('PRAGMA table_info(publications)').all() as { name: string }[];
     expect(columns.map((column) => column.name).sort()).toEqual([
+      'channel_id',
       'created_at',
       'file',
       'id',
@@ -294,6 +295,7 @@ describe('applyMigrations', () => {
     const columns = sqlite.prepare('PRAGMA table_info(publish_queue)').all() as { name: string }[];
     expect(columns.map((column) => column.name).sort()).toEqual([
       'attempts',
+      'channel_id',
       'created_at',
       'file',
       'id',
@@ -307,6 +309,25 @@ describe('applyMigrations', () => {
       'updated_at',
       'url',
     ]);
+    sqlite.close();
+  });
+
+  it('migrates from v9 to v10 adding a nullable channel_id to publications and the publish queue', () => {
+    const sqlite = new Database(':memory:');
+    sqlite.pragma('foreign_keys = ON');
+    applyMigrations(sqlite, MIGRATIONS.filter((migration) => migration.version <= 9));
+    sqlite.exec(`INSERT INTO projects (slug, created_at, updated_at) VALUES ('legacy', 't', 't')`);
+    sqlite.exec(
+      `INSERT INTO publications (id, slug, platform, file, title, privacy, status, created_at) VALUES ('p', 'legacy', 'youtube', 'out/a.mp4', 'A', 'public', 'published', 't')`,
+    );
+
+    applyMigrations(sqlite, MIGRATIONS);
+
+    expect(currentUserVersion(sqlite)).toBe(MIGRATIONS[MIGRATIONS.length - 1]?.version);
+    const row = sqlite.prepare('SELECT channel_id FROM publications WHERE id = ?').get('p') as { channel_id: string | null };
+    expect(row.channel_id).toBeNull();
+    const queueColumns = sqlite.prepare('PRAGMA table_info(publish_queue)').all() as { name: string }[];
+    expect(queueColumns.map((column) => column.name)).toContain('channel_id');
     sqlite.close();
   });
 });

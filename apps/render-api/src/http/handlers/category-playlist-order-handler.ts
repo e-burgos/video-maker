@@ -6,6 +6,11 @@ import { JSON_CONTENT_TYPE } from '../http-message';
 import type { HttpResponse } from '../http-message';
 import type { RenderApiRuntime } from '../render-api-runtime';
 
+function categoryChannelId(deps: RenderApiDependencies, slugs: readonly string[]): string | null {
+  const published = slugs.flatMap((slug) => deps.localStore.publications.listByProject(slug));
+  return published.find((publication) => publication.channelId !== null)?.channelId ?? null;
+}
+
 function publishedVideoIds(deps: RenderApiDependencies, slug: string): readonly string[] {
   return deps.localStore.publications
     .listByProject(slug)
@@ -25,7 +30,7 @@ export async function handleOrderCategoriesByPlaylists(
     if (slugs.length === 0) {
       continue;
     }
-    const playlistVideoIds = await runtime.youtube.client.listPlaylistVideoIds(playlistId);
+    const playlistVideoIds = await runtime.youtube.clientFor(categoryChannelId(deps, slugs)).listPlaylistVideoIds(playlistId);
     const videoIdsBySlug = Object.fromEntries(slugs.map((slug) => [slug, publishedVideoIds(deps, slug)]));
     const { ordered, notInPlaylist } = orderSlugsByPlaylist({ slugs, videoIdsBySlug, playlistVideoIds });
     deps.localStore.organization.setCategoryOrder(categoryId, ordered);

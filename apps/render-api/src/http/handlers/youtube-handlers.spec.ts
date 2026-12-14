@@ -114,6 +114,8 @@ function call(h: ReturnType<typeof harness>, method: string, path: string, body?
   );
 }
 
+const OPTIONS_REQUEST = requestLine({ method: 'GET', path: '/projects/promo/publish/youtube/options' });
+
 const PUBLISH_BODY = {
   kind: 'publish',
   platform: 'youtube',
@@ -144,14 +146,20 @@ function errorOf(promise: Promise<unknown>) {
 }
 
 describe('youtube integration endpoints', () => {
-  it('GET answers the status with exactly clientConfigured, connected and channel', async () => {
+  it('GET answers the status with exactly clientConfigured, connected, channel, channels and defaultChannelId', async () => {
     const h = harness();
 
     const response = await call(h, 'GET', '/integrations/youtube');
 
     expect(response.status).toBe(200);
-    expect(Object.keys(response.body as object).sort()).toEqual(['channel', 'clientConfigured', 'connected']);
-    expect(response.body).toEqual({ clientConfigured: false, connected: false, channel: null });
+    expect(Object.keys(response.body as object).sort()).toEqual([
+      'channel',
+      'channels',
+      'clientConfigured',
+      'connected',
+      'defaultChannelId',
+    ]);
+    expect(response.body).toEqual({ clientConfigured: false, connected: false, channel: null, channels: [], defaultChannelId: null });
   });
 
   it('PUT client stores the client and answers the same shape; invalid bodies are rejected', async () => {
@@ -159,7 +167,7 @@ describe('youtube integration endpoints', () => {
 
     const response = await call(h, 'PUT', '/integrations/youtube/client', { clientId: 'id', clientSecret: 'secret' });
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ clientConfigured: true, connected: false, channel: null });
+    expect(response.body).toEqual({ clientConfigured: true, connected: false, channel: null, channels: [], defaultChannelId: null });
 
     const invalid = await call(h, 'PUT', '/integrations/youtube/client', { clientId: '', clientSecret: 'secret' });
     expect(invalid.status).toBe(422);
@@ -191,6 +199,8 @@ describe('youtube integration endpoints', () => {
       clientConfigured: true,
       connected: false,
       channel: null,
+      channels: [],
+      defaultChannelId: null,
     });
   });
 
@@ -200,7 +210,7 @@ describe('youtube integration endpoints', () => {
 
     const status = (await call(h, 'GET', '/integrations/youtube')).body as { channel: object };
 
-    expect(Object.keys(status.channel).sort()).toEqual(['id', 'thumbnailUrl', 'title']);
+    expect(Object.keys(status.channel).sort()).toEqual(['handle', 'id', 'thumbnailUrl', 'title']);
   });
 
   it('never reaches a host outside the three Google hosts', async () => {
@@ -322,10 +332,11 @@ describe('GET /projects/:slug/publish/youtube/options', () => {
     });
     await h.connect();
 
-    const response = await handleGetYoutubePublishOptions(h.deps, STORE, { slug: 'promo' }, h.runtime);
-    const body = response.body as { files: Record<string, unknown>[]; playlists: object[]; defaults: object };
+    const response = await handleGetYoutubePublishOptions(h.deps, STORE, { slug: 'promo' }, OPTIONS_REQUEST, h.runtime);
+    const body = response.body as { files: Record<string, unknown>[]; playlists: object[]; defaults: object; target: object };
 
-    expect(Object.keys(body).sort()).toEqual(['defaults', 'files', 'playlists']);
+    expect(Object.keys(body).sort()).toEqual(['channels', 'defaults', 'files', 'playlists', 'target']);
+    expect(body.target).toMatchObject({ channel: { id: 'UC1', title: 'Canal', handle: null }, source: 'default', error: null });
     expect(body.files.map((file) => file.path)).toEqual(['out/short.mp4', 'out/video.mp4']);
     expect(Object.keys(body.files[0] ?? {}).sort()).toEqual(['durationSec', 'height', 'isShort', 'path', 'reviewStatus', 'sizeBytes', 'width']);
     expect(body.files[0]).toEqual({ path: 'out/short.mp4', durationSec: 30, width: 1080, height: 1920, isShort: true, sizeBytes: 3, reviewStatus: null });
@@ -337,7 +348,7 @@ describe('GET /projects/:slug/publish/youtube/options', () => {
   it('answers no playlists when YouTube is not connected', async () => {
     const h = harness();
 
-    const response = await handleGetYoutubePublishOptions(h.deps, STORE, { slug: 'promo' }, h.runtime);
+    const response = await handleGetYoutubePublishOptions(h.deps, STORE, { slug: 'promo' }, OPTIONS_REQUEST, h.runtime);
 
     expect((response.body as { playlists: object[] }).playlists).toEqual([]);
     expect(h.google.calls).toHaveLength(0);
@@ -363,7 +374,7 @@ describe('GET /projects/:slug/publish/youtube/options', () => {
     });
     deps.localStore.projects.insert('promo');
 
-    const response = await handleGetYoutubePublishOptions(deps, STORE, { slug: 'promo' }, createRenderApiRuntime(deps));
+    const response = await handleGetYoutubePublishOptions(deps, STORE, { slug: 'promo' }, OPTIONS_REQUEST, createRenderApiRuntime(deps));
 
     expect((response.body as { files: { path: string }[] }).files.map((file) => file.path)).toEqual(['out/good.mp4']);
   });
@@ -372,7 +383,7 @@ describe('GET /projects/:slug/publish/youtube/options', () => {
     const h = harness({ answer: (call) => (call.url.includes('/playlists') ? jsonRoute(403, { error: { errors: [{ reason: 'quotaExceeded' }] } }) : DEFAULT_ANSWER(call, 0)) });
     await h.connect();
 
-    const response = await handleGetYoutubePublishOptions(h.deps, STORE, { slug: 'promo' }, h.runtime);
+    const response = await handleGetYoutubePublishOptions(h.deps, STORE, { slug: 'promo' }, OPTIONS_REQUEST, h.runtime);
 
     expect((response.body as { playlists: object[] }).playlists).toEqual([]);
   });
@@ -390,8 +401,8 @@ describe('POST /projects/:slug/publish/youtube/draft', () => {
     );
 
     expect(response.status).toBe(200);
-    expect(Object.keys(response.body as object).sort()).toEqual(['description', 'tags', 'title']);
-    expect(response.body).toEqual({ title: 'Titulo', description: 'Descripcion', tags: ['uno'] });
+    expect(Object.keys(response.body as object).sort()).toEqual(['description', 'tags', 'target', 'title']);
+    expect(response.body).toEqual({ title: 'Titulo', description: 'Descripcion', tags: ['uno'], target: null });
   });
 
   it('adds #Shorts for a vertical short and the music credits to the description', async () => {
@@ -586,6 +597,7 @@ describe('GET /projects/:slug/publications and the project list', () => {
     expect(response.status).toBe(200);
     expect(rows).toHaveLength(1);
     expect(Object.keys(rows[0] ?? {}).sort()).toEqual([
+      'channel',
       'createdAt',
       'file',
       'id',
@@ -598,7 +610,13 @@ describe('GET /projects/:slug/publications and the project list', () => {
       'url',
       'videoId',
     ]);
-    expect(rows[0]).toMatchObject({ platform: 'youtube', status: 'published', url: 'https://youtu.be/vid123', videoId: 'vid123' });
+    expect(rows[0]).toMatchObject({
+      platform: 'youtube',
+      status: 'published',
+      url: 'https://youtu.be/vid123',
+      videoId: 'vid123',
+      channel: { id: 'UC1', title: 'Canal', handle: null },
+    });
   });
 
   it('answers 404 for an unknown project', async () => {

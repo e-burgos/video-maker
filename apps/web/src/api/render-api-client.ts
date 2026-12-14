@@ -264,7 +264,9 @@ export type RenderApiClient = {
   putYouTubeClient: (credentials: YouTubeClientCredentials) => Promise<YouTubeIntegration>;
   connectYouTube: () => Promise<YouTubeConnectStart>;
   disconnectYouTube: () => Promise<void>;
-  getYouTubePublishOptions: (slug: string) => Promise<YouTubePublishOptions>;
+  disconnectYouTubeChannel: (channelId: string) => Promise<void>;
+  setDefaultYouTubeChannel: (channelId: string) => Promise<YouTubeIntegration>;
+  getYouTubePublishOptions: (slug: string, channelId?: string) => Promise<YouTubePublishOptions>;
   draftYouTubeMetadata: (slug: string, file: string) => Promise<YouTubeDraft>;
   createPublishJob: (slug: string, input: YouTubePublishInput) => Promise<PublishJob>;
   listYouTubePlaylists: () => Promise<YouTubePlaylist[]>;
@@ -1367,9 +1369,27 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       }
     },
 
-    async getYouTubePublishOptions(slug: string): Promise<YouTubePublishOptions> {
+    async disconnectYouTubeChannel(channelId: string): Promise<void> {
+      const response = await send(`/integrations/youtube/channels/${encodeURIComponent(channelId)}`, { method: 'DELETE' });
+      if (!response.ok) {
+        throw fromErrorResponse(response.status, await readJson(response));
+      }
+    },
+
+    async setDefaultYouTubeChannel(channelId: string): Promise<YouTubeIntegration> {
       const body = await requestJson(
-        `/projects/${encodeURIComponent(slug)}/publish/youtube/options`,
+        `/integrations/youtube/channels/${encodeURIComponent(channelId)}/default`,
+        { method: 'PUT' },
+        'a youtube integration document',
+        (value) => isRecord(value),
+      );
+      return parseYouTubeIntegration(body);
+    },
+
+    async getYouTubePublishOptions(slug: string, channelId?: string): Promise<YouTubePublishOptions> {
+      const query = channelId === undefined ? '' : `?channelId=${encodeURIComponent(channelId)}`;
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/publish/youtube/options${query}`,
         undefined,
         'a youtube publish options document',
         (value) => isRecord(value),

@@ -447,6 +447,7 @@ export interface CreatePublishJobInput {
   readonly madeForKids: boolean;
   readonly defaultLanguage: string;
   readonly ignoreReview: boolean;
+  readonly channelId?: string | null;
 }
 
 export function toJob(record: RenderJob): RenderJob;

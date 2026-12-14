@@ -5,6 +5,9 @@ import type {
   Publication,
   PublishJob,
   YouTubeChannel,
+  YouTubeChannelSource,
+  YouTubeChannelSummary,
+  YouTubeConnectedChannel,
   YouTubeConnectStart,
   YouTubeDraft,
   YouTubeIntegration,
@@ -12,11 +15,13 @@ import type {
   YouTubePrivacy,
   YouTubePublishFile,
   YouTubePublishOptions,
+  YouTubePublishTarget,
 } from './youtube-types';
-import type { PublicationStatus } from './render-api-types';
+import type { PublicationStatus, RenderApiErrorPayload } from './render-api-types';
 import { parseJob } from './parse-render-job';
 
 const PUBLICATION_STATUSES: readonly PublicationStatus[] = ['uploading', 'published', 'scheduled', 'failed'];
+const CHANNEL_SOURCES: readonly YouTubeChannelSource[] = ['request', 'project', 'brand', 'default'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -40,7 +45,69 @@ function isChannel(value: unknown): value is YouTubeChannel {
 }
 
 function normalizeChannel(value: YouTubeChannel): YouTubeChannel {
-  return { id: value.id, title: value.title, thumbnailUrl: value.thumbnailUrl ?? null };
+  const handle = typeof value.handle === 'string' ? { handle: value.handle } : {};
+  return { id: value.id, title: value.title, thumbnailUrl: value.thumbnailUrl ?? null, ...handle };
+}
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+
+export function parseChannelSummary(value: unknown): YouTubeChannelSummary | null {
+  if (!isRecord(value) || typeof value['id'] !== 'string' || typeof value['title'] !== 'string') {
+    return null;
+  }
+  return { id: value['id'], title: value['title'], handle: stringOrNull(value['handle']) };
+}
+
+function parseConnectedChannel(value: unknown): YouTubeConnectedChannel | null {
+  const summary = parseChannelSummary(value);
+  if (summary === null || !isRecord(value)) {
+    return null;
+  }
+  return {
+    ...summary,
+    thumbnailUrl: stringOrNull(value['thumbnailUrl']),
+    connectedAt: stringOrNull(value['connectedAt']) ?? '',
+  };
+}
+
+function parseConnectedChannels(value: unknown): YouTubeConnectedChannel[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.map(parseConnectedChannel).filter((channel): channel is YouTubeConnectedChannel => channel !== null);
+}
+
+function parseErrorPayload(value: unknown): RenderApiErrorPayload | null {
+  if (!isRecord(value) || typeof value['code'] !== 'string' || typeof value['message'] !== 'string') {
+    return null;
+  }
+  return value as RenderApiErrorPayload;
+}
+
+function parseChannelSource(value: unknown): YouTubeChannelSource | null {
+  return typeof value === 'string' && (CHANNEL_SOURCES as readonly string[]).includes(value)
+    ? (value as YouTubeChannelSource)
+    : null;
+}
+
+export function parsePublishTarget(value: unknown): YouTubePublishTarget | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  return {
+    channel: parseChannelSummary(value['channel']),
+    source: parseChannelSource(value['source']),
+    error: parseErrorPayload(value['error']),
+  };
+}
+
+function parseChannelSummaries(value: unknown): YouTubeChannelSummary[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.map(parseChannelSummary).filter((channel): channel is YouTubeChannelSummary => channel !== null);
 }
 
 export function parseYouTubeIntegration(value: unknown): YouTubeIntegration {
@@ -53,10 +120,13 @@ export function parseYouTubeIntegration(value: unknown): YouTubeIntegration {
     throw responseShapeUnexpected(200, 'a youtube integration document');
   }
 
+  const channel = isChannel(value['channel']) ? normalizeChannel(value['channel']) : null;
   return {
     clientConfigured: value['clientConfigured'],
     connected: value['connected'],
-    channel: isChannel(value['channel']) ? normalizeChannel(value['channel']) : null,
+    channel,
+    channels: parseConnectedChannels(value['channels']),
+    defaultChannelId: stringOrNull(value['defaultChannelId']) ?? channel?.id ?? null,
   };
 }
 
@@ -108,6 +178,8 @@ export function parseYouTubePublishOptions(value: unknown): YouTubePublishOption
     files: value['files'].map((file) => ({ ...file, reviewStatus: file.reviewStatus ?? null })),
     playlists: value['playlists'],
     defaults: { privacy },
+    channels: parseChannelSummaries(value['channels']),
+    target: parsePublishTarget(value['target']),
   };
 }
 
@@ -154,6 +226,7 @@ export function parsePublications(value: unknown): Publication[] {
     url: publication.url ?? null,
     publishAt: publication.publishAt ?? null,
     publishedAt: publication.publishedAt ?? null,
+    channel: parseChannelSummary(publication.channel),
   }));
 }
 

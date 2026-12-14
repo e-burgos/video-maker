@@ -154,6 +154,7 @@ export function toStoredParams(input: CreateJobInput): StoredJobParams {
         madeForKids: input.madeForKids,
         defaultLanguage: input.defaultLanguage,
         ignoreReview: input.ignoreReview,
+        ...(typeof input.channelId === 'string' ? { channelId: input.channelId } : {}),
       };
     case 'review':
       return { kind: 'review', file: input.file };
@@ -280,6 +281,7 @@ export function parseStoredParams(kind: JobKind, value: unknown): StoredJobParam
         madeForKids,
         defaultLanguage,
         ignoreReview: value.ignoreReview === true,
+        ...(typeof value.channelId === 'string' ? { channelId: value.channelId } : {}),
       };
     }
     case 'review': {

@@ -22,6 +22,7 @@ import {
   YOUTUBE_CLIENT_SECRET_SECRET,
   YOUTUBE_REFRESH_TOKEN_SECRET,
 } from './youtube-constants';
+import { refreshTokenSecretFor } from './youtube-channel-registry';
 import { createYoutubeOAuth } from './youtube-oauth';
 
 const START = Date.parse('2026-10-08T10:00:00.000Z');
@@ -65,8 +66,8 @@ describe('youtube oauth status and client', () => {
   it('starts disconnected and unconfigured with the contract keys', async () => {
     const status = await harness().oauth.status();
 
-    expect(Object.keys(status).sort()).toEqual(['channel', 'clientConfigured', 'connected']);
-    expect(status).toEqual({ clientConfigured: false, connected: false, channel: null });
+    expect(Object.keys(status).sort()).toEqual(['channel', 'channels', 'clientConfigured', 'connected', 'defaultChannelId']);
+    expect(status).toEqual({ clientConfigured: false, connected: false, channel: null, channels: [], defaultChannelId: null });
   });
 
   it('stores the client id and secret in the secret store', async () => {
@@ -87,7 +88,7 @@ describe('youtube oauth status and client', () => {
 });
 
 describe('youtube oauth connect', () => {
-  it('builds a PKCE consent url with a loopback redirect, offline access and forced consent', async () => {
+  it('builds a PKCE consent url with a loopback redirect, offline access, account choice and forced consent', async () => {
     const h = harness();
 
     const { authUrl } = await connect(h);
@@ -111,7 +112,7 @@ describe('youtube oauth connect', () => {
       response_type: 'code',
       scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl',
       access_type: 'offline',
-      prompt: 'consent',
+      prompt: 'select_account consent',
       code_challenge_method: 'S256',
     });
     expect(query.state?.length).toBeGreaterThan(20);
@@ -138,16 +139,14 @@ describe('youtube oauth connect', () => {
     expect(challenge).toBe(authUrl.searchParams.get('code_challenge'));
     const channelCall = h.google.calls.find((call) => call.url.includes('/youtube/v3/channels'));
     expect(channelCall?.init.headers).toEqual({ authorization: 'Bearer access-1' });
-    expect(await h.deps.secretStore.get(YOUTUBE_REFRESH_TOKEN_SECRET)).toBe('refresh-1');
-    expect(h.deps.localStore.settings.get(YOUTUBE_CHANNEL_SETTING_KEY)).toEqual({
-      id: 'UC-channel-1',
-      title: 'Mi canal',
-      thumbnailUrl: 'https://yt3.example/a.jpg',
-    });
+    expect(await h.deps.secretStore.get(refreshTokenSecretFor('UC-channel-1'))).toBe('refresh-1');
+    const channel = { id: 'UC-channel-1', title: 'Mi canal', handle: null, thumbnailUrl: 'https://yt3.example/a.jpg' };
     expect(await h.oauth.status()).toEqual({
       clientConfigured: true,
       connected: true,
-      channel: { id: 'UC-channel-1', title: 'Mi canal', thumbnailUrl: 'https://yt3.example/a.jpg' },
+      channel,
+      channels: [{ ...channel, connectedAt: '2026-10-08T10:00:00.000Z' }],
+      defaultChannelId: 'UC-channel-1',
     });
   });
 
@@ -298,7 +297,14 @@ describe('youtube oauth disconnect and client change', () => {
     const revoke = h.google.calls.find((call) => call.url === 'https://oauth2.googleapis.com/revoke');
     expect(revoke?.init.method).toBe('POST');
     expect(formFields(revoke ?? { url: '', init: { timeoutMs: 0 } })).toEqual({ token: 'refresh-1' });
-    expect(await h.oauth.status()).toEqual({ clientConfigured: true, connected: false, channel: null });
+    expect(await h.oauth.status()).toEqual({
+      clientConfigured: true,
+      connected: false,
+      channel: null,
+      channels: [],
+      defaultChannelId: null,
+    });
+    expect(await h.deps.secretStore.get(refreshTokenSecretFor('UC-channel-1'))).toBeNull();
   });
 
   it('still clears the local connection when the revoke request fails', async () => {
@@ -323,6 +329,6 @@ describe('youtube oauth disconnect and client change', () => {
     expect(await h.oauth.status()).toMatchObject({ connected: true });
 
     const status = await h.oauth.saveClient('other-client', 'other-secret');
-    expect(status).toEqual({ clientConfigured: true, connected: false, channel: null });
+    expect(status).toMatchObject({ clientConfigured: true, connected: false, channel: null, channels: [] });
   });
 });

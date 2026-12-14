@@ -140,6 +140,9 @@ const MESSAGE_BY_CODE: Readonly<Record<RenderApiErrorCode, string>> = {
   MOTION_PIPELINE_FAILED: 'A motion pipeline step failed.',
   YOUTUBE_NOT_CONNECTED: 'No YouTube channel is connected, or Google revoked the stored access.',
   YOUTUBE_CLIENT_MISSING: 'The Google OAuth client id and secret are not stored yet.',
+  YOUTUBE_CHANNEL_NOT_RESOLVED:
+    'Several YouTube channels are connected and neither the video nor its brand says which one to publish to.',
+  YOUTUBE_CHANNEL_NOT_CONNECTED: 'The YouTube channel this video should publish to is not connected in Settings.',
   YOUTUBE_UPLOAD_FAILED: 'YouTube refused or could not complete the request.',
   YOUTUBE_QUOTA_EXCEEDED: 'YouTube is not accepting more uploads today: either the API quota of the Google project or the daily upload limit of the channel is used up (the hint says which); it resets within 24 hours.',
   PUBLISH_FILE_INVALID: 'The file or thumbnail to publish is missing, not under the allowed folder or not a supported type.',

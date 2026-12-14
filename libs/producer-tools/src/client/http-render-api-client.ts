@@ -420,8 +420,11 @@ export function createHttpRenderApiClient(options: HttpRenderApiClientOptions): 
       return json.files.map((file) => file.path);
     },
 
-    draftPublication: async (file) =>
-      (await request('POST', `/projects/${slug}/publish/youtube/draft`, { file })) as RenderApiPublicationDraft,
+    draftPublication: async (file, channel) =>
+      (await request('POST', `/projects/${slug}/publish/youtube/draft`, {
+        file,
+        ...(channel === undefined ? {} : { channelId: channel }),
+      })) as RenderApiPublicationDraft,
 
     listPublications: async () =>
       (await request('GET', `/projects/${slug}/publications`)) as readonly RenderApiPublicationRecord[],
