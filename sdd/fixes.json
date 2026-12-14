@@ -8269,6 +8269,53 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-116",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-116.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 1,
+      "title": "Clientes de espaldas mirando la pizarra en chalk-menu",
+      "description": "La fila de muñequitos bajo la pizarra no se entendía. Se reemplaza por clientes de espaldas en primer plano, delante de la pizarra, con distintas alturas, peinados y ropa; uno mira el reloj, otro gira la cabeza y aparece un globo de diálogo (labels.detail).",
+      "justification": "Pedido del dev (2026-12-14) al ver el Reel 3.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/scenes/food-service-animations.ts",
+        "libs/motion-graphics/assets/runtime/motion-runtime.js",
+        "libs/motion-graphics/assets/runtime/scenes.css"
+      ],
+      "test_reference": "libs/motion-graphics/src/scenes/animations.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 60000,
+        "tokens_out": 6000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 60000,
+            "tokens_out": 6000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

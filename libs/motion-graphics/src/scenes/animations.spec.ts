@@ -151,7 +151,8 @@ describe('store network animations', () => {
   it('erases the chalk menu while the queue waits and schedules the day with the repeat switch', () => {
     const chalk = animationVisual('chalk-menu', undefined, { labels: { kicker: '12:07' } });
     expect(chalk.match(/data-anim="rub"/gu)).toHaveLength(4);
-    expect(chalk.match(/class="person"/gu)).toHaveLength(5);
+    expect(chalk.match(/class="customer /gu)).toHaveLength(4);
+    expect(chalk).toContain('¿Y el almuerzo?');
     const schedule = animationVisual('day-schedule', undefined);
     expect(schedule).toContain('top:35.71%;height:28.57%');
     expect(schedule).toContain('data-anim="toggle-on"');
