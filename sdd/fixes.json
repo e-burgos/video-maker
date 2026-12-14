@@ -8173,6 +8173,51 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-114",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-114.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "estimation_hours": 0.25,
+      "title": "Teclado de la notebook 3D tan ancho como la pantalla",
+      "description": "Con la perspectiva, la base de la notebook se veía más ancha que la pantalla. Se angosta para que coincida con la tapa.",
+      "justification": "Pedido del dev (2026-12-14) al ver el Reel 2 completo.",
+      "related_modules": [
+        "motion-graphics"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/scenes.css"
+      ],
+      "test_reference": "libs/motion-graphics/src/scenes/animations.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "low",
+        "tokens_in": 20000,
+        "tokens_out": 2000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "low",
+            "tokens_in": 20000,
+            "tokens_out": 2000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }
