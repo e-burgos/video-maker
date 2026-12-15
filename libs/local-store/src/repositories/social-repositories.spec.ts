@@ -89,7 +89,7 @@ describe('social repositories', () => {
     const pieces = createSocialPiecesRepository(db);
     const schedule = createSocialScheduleRepository(db);
     pieces.insert({ id: 'p1', brand: 'iagestion', format: 'instagram-feed', title: 'x', content: {}, createdAt: CREATED_AT });
-    const base = { network: 'instagram' as const, connectionId: 'ig-iagestion', videoSlug: null, videoFile: null, notes: null, createdAt: CREATED_AT };
+    const base = { network: 'instagram' as const, connectionId: 'ig-iagestion', videoSlug: null, videoFile: null, videoPlacement: null, notes: null, createdAt: CREATED_AT };
     schedule.insert({ ...base, id: 's1', brand: 'iagestion', pieceId: 'p1', scheduledAt: '2027-01-05T22:00:00.000Z' });
     schedule.insert({ ...base, id: 's2', brand: 'iagestion', pieceId: null, videoSlug: 'reel-1', videoFile: 'out/reel.mp4', scheduledAt: '2027-02-01T22:00:00.000Z' });
     schedule.insert({ ...base, id: 's3', brand: 'opticagestion', pieceId: null, scheduledAt: '2027-01-06T22:00:00.000Z' });

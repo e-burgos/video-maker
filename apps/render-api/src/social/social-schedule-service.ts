@@ -1,29 +1,54 @@
 import { SOCIAL_NETWORKS } from '@video-maker/local-store';
-import type { SocialNetwork, SocialScheduleRecord } from '@video-maker/local-store';
+import type {
+  SocialNetwork,
+  SocialScheduleRecord,
+} from '@video-maker/local-store';
 import { join } from 'node:path/posix';
 import { z } from 'zod';
 
 import type { StoreConfig } from '../config/store-config';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { PipelineStageError } from '../errors/pipeline-stage-error';
-import { brandConnection, connectionOpenUrl, parseWith, requireConnection } from './social-connections-service';
-import { isApprovedAndCurrent, requirePiece, toPieceView } from './social-pieces-service';
+import { PLACEMENT_RULES, VIDEO_PLACEMENTS } from './video-placements';
+import {
+  brandConnection,
+  connectionOpenUrl,
+  parseWith,
+  requireConnection,
+} from './social-connections-service';
+import {
+  isApprovedAndCurrent,
+  requirePiece,
+  toPieceView,
+} from './social-pieces-service';
 import type { SocialPieceView } from './social-pieces-service';
 
 export const SOCIAL_TIME_ZONE = 'America/Argentina/Buenos_Aires';
 
-const IsoDate = z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'an ISO date-time');
+const IsoDate = z
+  .string()
+  .refine((value) => !Number.isNaN(Date.parse(value)), 'an ISO date-time');
 
 export const NewScheduleItemSchema = z
   .strictObject({
     brand: z.string().trim().min(1).optional(),
     pieceId: z.string().trim().min(1).optional(),
-    video: z.strictObject({ slug: z.string().trim().min(1), file: z.string().trim().min(1), network: z.enum(SOCIAL_NETWORKS) }).optional(),
+    video: z
+      .strictObject({
+        slug: z.string().trim().min(1),
+        file: z.string().trim().min(1),
+        network: z.enum(SOCIAL_NETWORKS),
+        placement: z.enum(VIDEO_PLACEMENTS).optional(),
+      })
+      .optional(),
     scheduledAt: IsoDate,
     connectionId: z.string().trim().min(1).optional(),
     notes: z.string().max(500).nullable().default(null),
   })
-  .refine((value) => (value.pieceId === undefined) !== (value.video === undefined), 'give either pieceId or video');
+  .refine(
+    (value) => (value.pieceId === undefined) !== (value.video === undefined),
+    'give either pieceId or video',
+  );
 
 export const ScheduleItemPatchSchema = z.strictObject({
   scheduledAt: IsoDate.optional(),
@@ -32,7 +57,9 @@ export const ScheduleItemPatchSchema = z.strictObject({
   externalUrl: z.string().url().nullable().optional(),
 });
 
-export const ConfirmScheduledSchema = z.strictObject({ externalUrl: z.string().url().nullable().default(null) });
+export const ConfirmScheduledSchema = z.strictObject({
+  externalUrl: z.string().url().nullable().default(null),
+});
 
 export const CalendarQuerySchema = z.strictObject({
   brand: z.string().trim().min(1).optional(),
@@ -42,8 +69,19 @@ export const CalendarQuerySchema = z.strictObject({
 
 export interface ScheduleItemView extends SocialScheduleRecord {
   readonly kind: 'social';
-  readonly piece: { readonly id: string; readonly title: string; readonly format: string; readonly status: string; readonly thumbnail: string | null; readonly files: readonly string[] } | null;
-  readonly connection: { readonly id: string; readonly label: string; readonly handle: string | null };
+  readonly piece: {
+    readonly id: string;
+    readonly title: string;
+    readonly format: string;
+    readonly status: string;
+    readonly thumbnail: string | null;
+    readonly files: readonly string[];
+  } | null;
+  readonly connection: {
+    readonly id: string;
+    readonly label: string;
+    readonly handle: string | null;
+  };
   readonly ready: boolean;
   readonly outOfSync: boolean;
 }
@@ -78,27 +116,59 @@ export interface SocialHandoff {
   readonly files: readonly string[];
 }
 
-function scheduleInvalid(hint: string, resource: string | null = null): PipelineStageError {
-  return new PipelineStageError({ code: 'SOCIAL_SCHEDULE_INVALID', stage: null, resource, hint });
+function scheduleInvalid(
+  hint: string,
+  resource: string | null = null,
+): PipelineStageError {
+  return new PipelineStageError({
+    code: 'SOCIAL_SCHEDULE_INVALID',
+    stage: null,
+    resource,
+    hint,
+  });
 }
 
-export function requireScheduleItem(deps: RenderApiDependencies, id: string): SocialScheduleRecord {
+export function requireScheduleItem(
+  deps: RenderApiDependencies,
+  id: string,
+): SocialScheduleRecord {
   const item = deps.localStore.socialSchedule.get(id);
   if (item === null) {
-    throw new PipelineStageError({ code: 'SOCIAL_SCHEDULE_ITEM_NOT_FOUND', stage: null, resource: id });
+    throw new PipelineStageError({
+      code: 'SOCIAL_SCHEDULE_ITEM_NOT_FOUND',
+      stage: null,
+      resource: id,
+    });
   }
   return item;
 }
 
-function syncHash(deps: RenderApiDependencies, item: SocialScheduleRecord, piece: SocialPieceView | null): string {
-  return deps.hashText(JSON.stringify({ at: item.scheduledAt, content: piece?.contentHash ?? item.videoFile }));
+function syncHash(
+  deps: RenderApiDependencies,
+  item: SocialScheduleRecord,
+  piece: SocialPieceView | null,
+): string {
+  return deps.hashText(
+    JSON.stringify({
+      at: item.scheduledAt,
+      content: piece?.contentHash ?? item.videoFile,
+    }),
+  );
 }
 
-function pieceOf(deps: RenderApiDependencies, item: SocialScheduleRecord): SocialPieceView | null {
-  return item.pieceId === null ? null : toPieceView(deps, requirePiece(deps, item.pieceId));
+function pieceOf(
+  deps: RenderApiDependencies,
+  item: SocialScheduleRecord,
+): SocialPieceView | null {
+  return item.pieceId === null
+    ? null
+    : toPieceView(deps, requirePiece(deps, item.pieceId));
 }
 
-export function toScheduleItemView(deps: RenderApiDependencies, item: SocialScheduleRecord): ScheduleItemView {
+export function toScheduleItemView(
+  deps: RenderApiDependencies,
+  item: SocialScheduleRecord,
+): ScheduleItemView {
   const piece = pieceOf(deps, item);
   const connection = requireConnection(deps, item.connectionId);
   return {
@@ -107,45 +177,104 @@ export function toScheduleItemView(deps: RenderApiDependencies, item: SocialSche
     piece:
       piece === null
         ? null
-        : { id: piece.id, title: piece.title, format: piece.format.id, status: piece.status, thumbnail: piece.files.find((file) => !file.endsWith('.pdf')) ?? null, files: piece.files },
-    connection: { id: connection.id, label: connection.label, handle: connection.handle },
-    ready: piece === null ? item.videoFile !== null : isApprovedAndCurrent(piece),
-    outOfSync: item.status === 'scheduled' && item.handedOffHash !== syncHash(deps, item, piece),
+        : {
+            id: piece.id,
+            title: piece.title,
+            format: piece.format.id,
+            status: piece.status,
+            thumbnail:
+              piece.files.find((file) => !file.endsWith('.pdf')) ?? null,
+            files: piece.files,
+          },
+    connection: {
+      id: connection.id,
+      label: connection.label,
+      handle: connection.handle,
+    },
+    ready:
+      piece === null ? item.videoFile !== null : isApprovedAndCurrent(piece),
+    outOfSync:
+      item.status === 'scheduled' &&
+      item.handedOffHash !== syncHash(deps, item, piece),
   };
 }
 
-function resolveConnectionId(deps: RenderApiDependencies, brand: string, network: SocialNetwork, explicit: string | undefined): string {
+function resolveConnectionId(
+  deps: RenderApiDependencies,
+  brand: string,
+  network: SocialNetwork,
+  explicit: string | undefined,
+): string {
   if (explicit !== undefined) {
     const connection = requireConnection(deps, explicit);
     if (connection.network !== network) {
-      throw scheduleInvalid(`connection ${connection.id} is ${connection.network}, the item goes to ${network}`, explicit);
+      throw scheduleInvalid(
+        `connection ${connection.id} is ${connection.network}, the item goes to ${network}`,
+        explicit,
+      );
     }
     return connection.id;
   }
   const linked = brandConnection(deps, brand, network);
   if (linked === null) {
-    throw new PipelineStageError({ code: 'SOCIAL_CONNECTION_NOT_FOUND', stage: null, resource: `${brand}/${network}`, hint: `Link a ${network} connection to ${brand} first.` });
+    throw new PipelineStageError({
+      code: 'SOCIAL_CONNECTION_NOT_FOUND',
+      stage: null,
+      resource: `${brand}/${network}`,
+      hint: `Link a ${network} connection to ${brand} first.`,
+    });
   }
   return linked.id;
 }
 
-export function createScheduleItem(deps: RenderApiDependencies, raw: unknown): ScheduleItemView {
+export function createScheduleItem(
+  deps: RenderApiDependencies,
+  raw: unknown,
+): ScheduleItemView {
   const input = parseWith(NewScheduleItemSchema, raw);
-  const piece = input.pieceId === undefined ? null : toPieceView(deps, requirePiece(deps, input.pieceId));
+  const piece =
+    input.pieceId === undefined
+      ? null
+      : toPieceView(deps, requirePiece(deps, input.pieceId));
   const brand = piece?.brand ?? input.brand;
   if (brand === undefined) {
     throw scheduleInvalid('a video schedule item needs its brand');
   }
-  if (piece !== null && input.brand !== undefined && input.brand !== piece.brand) {
-    throw scheduleInvalid(`piece ${piece.id} belongs to ${piece.brand}`, input.brand);
+  if (
+    piece !== null &&
+    input.brand !== undefined &&
+    input.brand !== piece.brand
+  ) {
+    throw scheduleInvalid(
+      `piece ${piece.id} belongs to ${piece.brand}`,
+      input.brand,
+    );
   }
-  if (input.video !== undefined && !deps.localStore.projects.exists(input.video.slug)) {
-    throw new PipelineStageError({ code: 'PROJECT_NOT_FOUND', stage: null, resource: input.video.slug });
+  if (
+    input.video !== undefined &&
+    !deps.localStore.projects.exists(input.video.slug)
+  ) {
+    throw new PipelineStageError({
+      code: 'PROJECT_NOT_FOUND',
+      stage: null,
+      resource: input.video.slug,
+    });
   }
   const network = piece?.format.network ?? (input.video?.network as SocialNetwork);
-  const duplicated = piece !== null && deps.localStore.socialSchedule.listForPiece(piece.id).some((item) => item.status !== 'cancelled');
+  const placement = input.video?.placement;
+  if (placement !== undefined && !PLACEMENT_RULES.some((rule) => rule.network === network && rule.placement === placement)) {
+    throw scheduleInvalid(`${network} does not take a video as ${placement}`, placement);
+  }
+  const duplicated =
+    piece !== null &&
+    deps.localStore.socialSchedule
+      .listForPiece(piece.id)
+      .some((item) => item.status !== 'cancelled');
   if (duplicated) {
-    throw scheduleInvalid(`piece ${piece.id} is already in the schedule; move that item instead`, piece.id);
+    throw scheduleInvalid(
+      `piece ${piece.id} is already in the schedule; move that item instead`,
+      piece.id,
+    );
   }
   const record = deps.localStore.socialSchedule.insert({
     id: deps.randomId(),
@@ -155,6 +284,7 @@ export function createScheduleItem(deps: RenderApiDependencies, raw: unknown): S
     pieceId: piece?.id ?? null,
     videoSlug: input.video?.slug ?? null,
     videoFile: input.video?.file ?? null,
+    videoPlacement: input.video?.placement ?? null,
     scheduledAt: new Date(input.scheduledAt).toISOString(),
     notes: input.notes,
     createdAt: deps.clock.nowIso(),
@@ -162,26 +292,42 @@ export function createScheduleItem(deps: RenderApiDependencies, raw: unknown): S
   return toScheduleItemView(deps, record);
 }
 
-export function updateScheduleItem(deps: RenderApiDependencies, id: string, raw: unknown): ScheduleItemView {
+export function updateScheduleItem(
+  deps: RenderApiDependencies,
+  id: string,
+  raw: unknown,
+): ScheduleItemView {
   requireScheduleItem(deps, id);
   const patch = parseWith(ScheduleItemPatchSchema, raw);
   const now = deps.clock.nowIso();
   deps.localStore.socialSchedule.update(id, {
-    ...(patch.scheduledAt === undefined ? {} : { scheduledAt: new Date(patch.scheduledAt).toISOString() }),
+    ...(patch.scheduledAt === undefined
+      ? {}
+      : { scheduledAt: new Date(patch.scheduledAt).toISOString() }),
     ...(patch.notes === undefined ? {} : { notes: patch.notes }),
-    ...(patch.externalUrl === undefined ? {} : { externalUrl: patch.externalUrl }),
+    ...(patch.externalUrl === undefined
+      ? {}
+      : { externalUrl: patch.externalUrl }),
     ...(patch.status === undefined ? {} : { status: patch.status }),
     ...(patch.status === 'published' ? { publishedAt: now } : {}),
-    ...(patch.status === 'planned' ? { handedOffHash: null, handedOffAt: null } : {}),
+    ...(patch.status === 'planned'
+      ? { handedOffHash: null, handedOffAt: null }
+      : {}),
     updatedAt: now,
   });
   return toScheduleItemView(deps, requireScheduleItem(deps, id));
 }
 
-export function deleteScheduleItem(deps: RenderApiDependencies, id: string): void {
+export function deleteScheduleItem(
+  deps: RenderApiDependencies,
+  id: string,
+): void {
   const item = requireScheduleItem(deps, id);
   if (item.status === 'scheduled') {
-    throw scheduleInvalid('The item is already scheduled in the network; cancel it there and mark it cancelled first.', id);
+    throw scheduleInvalid(
+      'The item is already scheduled in the network; cancel it there and mark it cancelled first.',
+      id,
+    );
   }
   deps.localStore.socialSchedule.remove(id);
 }
@@ -207,11 +353,16 @@ function localDateTime(iso: string): string {
     minute: '2-digit',
     hourCycle: 'h23',
   }).formatToParts(new Date(iso));
-  const value = (type: string): string => parts.find((part) => part.type === type)?.value ?? '';
+  const value = (type: string): string =>
+    parts.find((part) => part.type === type)?.value ?? '';
   return `${value('year')}-${value('month')}-${value('day')} ${value('hour')}:${value('minute')}`;
 }
 
-export function scheduleHandoff(deps: RenderApiDependencies, store: StoreConfig, id: string): SocialHandoff {
+export function scheduleHandoff(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  id: string,
+): SocialHandoff {
   const item = requireScheduleItem(deps, id);
   const view = toScheduleItemView(deps, item);
   requireReady(view);
@@ -220,7 +371,11 @@ export function scheduleHandoff(deps: RenderApiDependencies, store: StoreConfig,
   const files =
     piece === null
       ? [join(store.mediaRoot, item.videoSlug ?? '', item.videoFile ?? '')]
-      : piece.files.filter((file) => piece.format.output !== 'pdf' || file.endsWith('.pdf')).map((file) => join(store.mediaRoot, file));
+      : piece.files
+          .filter(
+            (file) => piece.format.output !== 'pdf' || file.endsWith('.pdf'),
+          )
+          .map((file) => join(store.mediaRoot, file));
   return {
     item: view,
     method: connection.method,
@@ -229,7 +384,7 @@ export function scheduleHandoff(deps: RenderApiDependencies, store: StoreConfig,
     handle: connection.handle,
     scheduledLocal: localDateTime(item.scheduledAt),
     timeZone: SOCIAL_TIME_ZONE,
-    postType: piece?.format.id ?? 'video',
+    postType: piece?.format.id ?? item.videoPlacement ?? 'video',
     caption: piece?.composedCaption ?? item.notes ?? '',
     firstComment: piece?.content.firstComment ?? null,
     altText: piece?.content.altText ?? null,
@@ -238,7 +393,11 @@ export function scheduleHandoff(deps: RenderApiDependencies, store: StoreConfig,
   };
 }
 
-export function confirmScheduled(deps: RenderApiDependencies, id: string, raw: unknown): ScheduleItemView {
+export function confirmScheduled(
+  deps: RenderApiDependencies,
+  id: string,
+  raw: unknown,
+): ScheduleItemView {
   const item = requireScheduleItem(deps, id);
   const { externalUrl } = parseWith(ConfirmScheduledSchema, raw);
   requireReady(toScheduleItemView(deps, item));
@@ -253,13 +412,34 @@ export function confirmScheduled(deps: RenderApiDependencies, id: string, raw: u
   return toScheduleItemView(deps, requireScheduleItem(deps, id));
 }
 
-function inRange(iso: string | null, from: string | undefined, to: string | undefined): iso is string {
-  return iso !== null && (from === undefined || iso >= from) && (to === undefined || iso < to);
+function inRange(
+  iso: string | null,
+  from: string | undefined,
+  to: string | undefined,
+): iso is string {
+  return (
+    iso !== null &&
+    (from === undefined || iso >= from) &&
+    (to === undefined || iso < to)
+  );
 }
 
-function youtubeEntries(deps: RenderApiDependencies, brand: string | undefined, from: string | undefined, to: string | undefined): YoutubeCalendarEntry[] {
-  const projects = deps.localStore.projects.list().filter((project) => project.brand !== null && (brand === undefined || project.brand === brand));
-  const brandOf = new Map(projects.map((project) => [project.slug, project.brand as string]));
+function youtubeEntries(
+  deps: RenderApiDependencies,
+  brand: string | undefined,
+  from: string | undefined,
+  to: string | undefined,
+): YoutubeCalendarEntry[] {
+  const projects = deps.localStore.projects
+    .list()
+    .filter(
+      (project) =>
+        project.brand !== null &&
+        (brand === undefined || project.brand === brand),
+    );
+  const brandOf = new Map(
+    projects.map((project) => [project.slug, project.brand as string]),
+  );
   const published = projects.flatMap((project) =>
     deps.localStore.publications
       .listByProject(project.slug)
@@ -267,30 +447,68 @@ function youtubeEntries(deps: RenderApiDependencies, brand: string | undefined, 
       .flatMap((publication): YoutubeCalendarEntry[] => {
         const at = publication.publishAt ?? publication.publishedAt;
         return inRange(at, from, to)
-          ? [{ kind: 'youtube', id: publication.id, brand: brandOf.get(project.slug) ?? '', slug: project.slug, title: publication.title, scheduledAt: at, status: publication.status, url: publication.url, file: publication.file }]
+          ? [
+              {
+                kind: 'youtube',
+                id: publication.id,
+                brand: brandOf.get(project.slug) ?? '',
+                slug: project.slug,
+                title: publication.title,
+                scheduledAt: at,
+                status: publication.status,
+                url: publication.url,
+                file: publication.file,
+              },
+            ]
           : [];
       }),
   );
   const queued = deps.localStore.publishQueue
     .list()
-    .filter((entry) => brandOf.has(entry.slug) && (entry.status === 'queued' || entry.status === 'publishing'))
+    .filter(
+      (entry) =>
+        brandOf.has(entry.slug) &&
+        (entry.status === 'queued' || entry.status === 'publishing'),
+    )
     .flatMap((entry): YoutubeCalendarEntry[] =>
       inRange(entry.metadata.publishAt ?? null, from, to)
-        ? [{ kind: 'youtube', id: entry.id, brand: brandOf.get(entry.slug) ?? '', slug: entry.slug, title: entry.metadata.title, scheduledAt: entry.metadata.publishAt as string, status: `queue-${entry.status}`, url: null, file: entry.file }]
+        ? [
+            {
+              kind: 'youtube',
+              id: entry.id,
+              brand: brandOf.get(entry.slug) ?? '',
+              slug: entry.slug,
+              title: entry.metadata.title,
+              scheduledAt: entry.metadata.publishAt as string,
+              status: `queue-${entry.status}`,
+              url: null,
+              file: entry.file,
+            },
+          ]
         : [],
     );
   return [...published, ...queued];
 }
 
-export function socialCalendar(deps: RenderApiDependencies, raw: unknown): { readonly entries: readonly CalendarEntry[] } {
+export function socialCalendar(
+  deps: RenderApiDependencies,
+  raw: unknown,
+): { readonly entries: readonly CalendarEntry[] } {
   const query = parseWith(CalendarQuerySchema, raw);
-  const from = query.from === undefined ? undefined : new Date(query.from).toISOString();
-  const to = query.to === undefined ? undefined : new Date(query.to).toISOString();
+  const from =
+    query.from === undefined ? undefined : new Date(query.from).toISOString();
+  const to =
+    query.to === undefined ? undefined : new Date(query.to).toISOString();
   const social = deps.localStore.socialSchedule
-    .list({ ...(query.brand === undefined ? {} : { brand: query.brand }), ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) })
+    .list({
+      ...(query.brand === undefined ? {} : { brand: query.brand }),
+      ...(from === undefined ? {} : { from }),
+      ...(to === undefined ? {} : { to }),
+    })
     .map((item) => toScheduleItemView(deps, item));
-  const entries: CalendarEntry[] = [...social, ...youtubeEntries(deps, query.brand, from, to)].sort((left, right) =>
-    left.scheduledAt.localeCompare(right.scheduledAt),
-  );
+  const entries: CalendarEntry[] = [
+    ...social,
+    ...youtubeEntries(deps, query.brand, from, to),
+  ].sort((left, right) => left.scheduledAt.localeCompare(right.scheduledAt));
   return { entries };
 }

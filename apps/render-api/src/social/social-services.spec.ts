@@ -227,6 +227,25 @@ describe('social schedule', () => {
     expect(updateScheduleItem(deps, item.id, { scheduledAt: '2027-01-06T22:00:00.000Z' }).outOfSync).toBe(true);
   });
 
+  it('plans a video as an Instagram story and hands it off with that post type', () => {
+    const { deps } = setup();
+    sharedInstagram(deps);
+    deps.localStore.projects.insert('reel-fichas', null, 'motion', 'iagestion-webs', 'Reel');
+    const video = { slug: 'reel-fichas', file: 'out/video.mp4', network: 'instagram' as const, placement: 'story' as const };
+    const item = createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z', notes: 'Las fichas en un minuto' });
+
+    expect(scheduleHandoff(deps, STORE, item.id)).toMatchObject({ postType: 'story', caption: 'Las fichas en un minuto' });
+  });
+
+  it('refuses a placement the network does not have', () => {
+    const { deps } = setup();
+    sharedInstagram(deps);
+    deps.localStore.projects.insert('reel-fichas', null, 'motion', 'iagestion-webs', 'Reel');
+    const video = { slug: 'reel-fichas', file: 'out/video.mp4', network: 'instagram' as const, placement: 'short' as const };
+
+    expect(() => createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z' })).toThrow();
+  });
+
   it('refuses to hand off a piece that changed after approval', async () => {
     const { deps } = setup();
     sharedInstagram(deps);

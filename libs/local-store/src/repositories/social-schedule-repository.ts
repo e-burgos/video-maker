@@ -17,6 +17,7 @@ export interface SocialScheduleRecord {
   readonly pieceId: string | null;
   readonly videoSlug: string | null;
   readonly videoFile: string | null;
+  readonly videoPlacement: string | null;
   readonly scheduledAt: string;
   readonly status: SocialScheduleStatus;
   readonly handedOffHash: string | null;
@@ -36,6 +37,7 @@ export interface NewSocialScheduleRecord {
   readonly pieceId: string | null;
   readonly videoSlug: string | null;
   readonly videoFile: string | null;
+  readonly videoPlacement: string | null;
   readonly scheduledAt: string;
   readonly notes: string | null;
   readonly createdAt: string;

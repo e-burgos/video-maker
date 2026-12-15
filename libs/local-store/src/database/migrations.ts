@@ -225,6 +225,10 @@ export const MIGRATIONS: readonly Migration[] = [
       `CREATE UNIQUE INDEX folder_brands_folder_brand_idx ON folder_brands (folder_id, brand)`,
     ],
   },
+  {
+    version: 13,
+    statements: [`ALTER TABLE social_schedule ADD COLUMN video_placement TEXT`],
+  },
 ];
 
 export function currentUserVersion(sqlite: Database.Database): number {

@@ -10,6 +10,7 @@ import type {
   SocialConnection,
   SocialNetwork,
   SocialPiece,
+  VideoPlacementOption,
 } from '../../api/social-types';
 import { formatDayHeader, fromLocalInputValue } from '../../api/social-view';
 import { useApiAction } from '../../hooks/use-api-action';
@@ -66,6 +67,10 @@ function connectionsFor(
     ...linked,
     ...ofNetwork.filter((connection) => !linked.includes(connection)),
   ];
+}
+
+function placeKey(option: VideoPlacementOption): string {
+  return `${option.network}:${option.placement}`;
 }
 
 function connectionName(connection: SocialConnection): string {
@@ -131,9 +136,7 @@ export function PlannerDayModal({
   const [time, setTime] = useState(DEFAULT_TIME);
   const [pieceId, setPieceId] = useState<string | null>(null);
   const [chosenVideo, setChosenVideo] = useState<string | null>(null);
-  const [chosenNetwork, setChosenNetwork] = useState<SocialNetwork | null>(
-    null,
-  );
+  const [chosenPlace, setChosenPlace] = useState<string | null>(null);
   const [chosenConnection, setChosenConnection] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const plan = useApiAction((input: NewSocialScheduleItem) =>
@@ -146,14 +149,16 @@ export function PlannerDayModal({
     (videos.data ?? []).find(
       (candidate) => videoKey(candidate) === chosenVideo,
     ) ?? null;
+  const place =
+    video === null
+      ? null
+      : (video.placements.find((option) => placeKey(option) === chosenPlace) ??
+        video.placements[0] ??
+        null);
   const network: SocialNetwork | null =
     tab === 'piece'
       ? (piece?.format.network ?? null)
-      : video === null
-        ? null
-        : chosenNetwork !== null && video.networks.includes(chosenNetwork)
-          ? chosenNetwork
-          : (video.networks[0] ?? null);
+      : (place?.network ?? null);
   const brand =
     tab === 'piece'
       ? (piece?.brand ?? null)
@@ -188,7 +193,12 @@ export function PlannerDayModal({
       return null;
     }
     return {
-      video: { slug: video.slug, file: video.file, network },
+      video: {
+        slug: video.slug,
+        file: video.file,
+        network,
+        ...(place === null ? {} : { placement: place.placement }),
+      },
       brand,
       scheduledAt,
       connectionId,
@@ -331,14 +341,12 @@ export function PlannerDayModal({
                 label={t('planner.day.network')}
                 data-testid="planner-day-network"
                 size="sm"
-                options={video.networks.map((candidate) => ({
-                  value: candidate,
-                  name: t(`planner.network.${candidate}` as TranslationKey),
+                options={video.placements.map((option) => ({
+                  value: placeKey(option),
+                  name: `${t(`planner.network.${option.network}` as TranslationKey)} · ${t(`planner.placement.${option.placement}` as TranslationKey)}`,
                 }))}
-                value={network ?? undefined}
-                onSelect={(value: string) =>
-                  setChosenNetwork(value as SocialNetwork)
-                }
+                value={place === null ? undefined : placeKey(place)}
+                onSelect={(value: string) => setChosenPlace(value)}
               />
             )}
             {video !== null && !goesToYoutube && (

@@ -3,11 +3,13 @@ import {
   SOCIAL_CONNECTION_METHODS,
   SOCIAL_FORMAT_PURPOSES,
   SOCIAL_NETWORKS,
+  VIDEO_PLACEMENTS,
   SOCIAL_PIECE_STATUSES,
   SOCIAL_SCHEDULE_STATUSES,
 } from './social-types';
 import type {
   PublishableVideo,
+  VideoPlacementOption,
   SocialPieceSchedule,
   CalendarEntry,
   SocialConnection,
@@ -305,6 +307,14 @@ export function parseSocialHandoff(value: unknown): SocialHandoff {
   };
 }
 
+function parsePlacementOption(value: unknown): VideoPlacementOption[] {
+  if (typeof value !== 'object' || value === null) {
+    return [];
+  }
+  const { network, placement } = value as Record<string, unknown>;
+  return oneOf(SOCIAL_NETWORKS, network) && oneOf(VIDEO_PLACEMENTS, placement) ? [{ network, placement }] : [];
+}
+
 function parsePublishableVideo(value: unknown): PublishableVideo {
   const context = 'a publishable video';
   const source = requireRecord(value, context);
@@ -324,6 +334,7 @@ function parsePublishableVideo(value: unknown): PublishableVideo {
     height,
     durationSec,
     networks: networks.filter((network): network is SocialNetwork => (SOCIAL_NETWORKS as readonly string[]).includes(network)),
+    placements: Array.isArray(source['placements']) ? source['placements'].flatMap(parsePlacementOption) : [],
   };
 }
 

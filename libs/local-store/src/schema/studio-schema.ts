@@ -223,6 +223,7 @@ export const socialSchedule = sqliteTable(
     pieceId: text('piece_id').references(() => socialPieces.id, { onDelete: 'cascade' }),
     videoSlug: text('video_slug'),
     videoFile: text('video_file'),
+    videoPlacement: text('video_placement'),
     scheduledAt: text('scheduled_at').notNull(),
     status: text('status').notNull(),
     handedOffHash: text('handed_off_hash'),

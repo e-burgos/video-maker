@@ -18,6 +18,12 @@ const VERTICAL: PublishableVideo = {
   height: 1920,
   durationSec: 40,
   networks: ['instagram', 'facebook', 'linkedin', 'youtube'],
+  placements: [
+    { network: 'instagram', placement: 'reel' },
+    { network: 'instagram', placement: 'story' },
+    { network: 'linkedin', placement: 'feed' },
+    { network: 'youtube', placement: 'short' },
+  ],
 };
 
 function renderModal() {
@@ -47,7 +53,7 @@ describe('PlannerDayModal', () => {
     fireEvent.click(screen.getByTestId('planner-day-tab-video'));
     await waitFor(() => expect(client.listPublishableVideos).toHaveBeenCalledWith('f1'));
     await chooseOption(screen.getByTestId('planner-day-video'), /Fichas de óptica/u);
-    await chooseOption(screen.getByTestId('planner-day-network'), 'LinkedIn');
+    await chooseOption(screen.getByTestId('planner-day-network'), 'LinkedIn · Post');
     fireEvent.change(screen.getByTestId('planner-day-time'), { target: { value: '10:30' } });
     fireEvent.change(screen.getByTestId('planner-day-notes'), { target: { value: 'Las fichas en un minuto' } });
     await waitFor(() => expect((screen.getByTestId('planner-day-submit') as HTMLButtonElement).disabled).toBe(false));
@@ -55,7 +61,7 @@ describe('PlannerDayModal', () => {
 
     await waitFor(() =>
       expect(client.createSocialScheduleItem).toHaveBeenCalledWith({
-        video: { slug: 'fichas', file: 'out/video.mp4', network: 'linkedin' },
+        video: { slug: 'fichas', file: 'out/video.mp4', network: 'linkedin', placement: 'feed' },
         brand: 'acme',
         scheduledAt: '2026-12-18T13:30:00.000Z',
         connectionId: 'li',
@@ -70,7 +76,7 @@ describe('PlannerDayModal', () => {
 
     fireEvent.click(screen.getByTestId('planner-day-tab-video'));
     await chooseOption(await screen.findByTestId('planner-day-video'), /Fichas de óptica/u);
-    await chooseOption(screen.getByTestId('planner-day-network'), 'YouTube');
+    await chooseOption(screen.getByTestId('planner-day-network'), 'YouTube · Short');
 
     expect(screen.getByTestId('planner-day-youtube')).toBeTruthy();
     expect((screen.getByTestId('planner-day-submit') as HTMLButtonElement).disabled).toBe(true);

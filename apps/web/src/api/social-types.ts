@@ -174,12 +174,18 @@ export type SocialPieceSchedule = {
 
 export type NewSocialScheduleItem = {
   pieceId?: string;
-  video?: { slug: string; file: string; network: SocialNetwork };
+  video?: { slug: string; file: string; network: SocialNetwork; placement?: VideoPlacement };
   brand?: string;
   scheduledAt: string;
   connectionId: string;
   notes?: string | null;
 };
+
+export const VIDEO_PLACEMENTS = ['reel', 'story', 'feed', 'short', 'video', 'status'] as const;
+
+export type VideoPlacement = (typeof VIDEO_PLACEMENTS)[number];
+
+export type VideoPlacementOption = { network: SocialNetwork; placement: VideoPlacement };
 
 export type PublishableVideo = {
   slug: string;
@@ -190,4 +196,5 @@ export type PublishableVideo = {
   height: number;
   durationSec: number;
   networks: SocialNetwork[];
+  placements: VideoPlacementOption[];
 };
