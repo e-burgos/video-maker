@@ -142,7 +142,8 @@ export function formatRangeTitle(view: CalendarView, anchor: string, language: L
       ? { month: 'long', year: 'numeric', timeZone: 'UTC' }
       : { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
   const key = view === 'week' ? mondayOf(anchor) : anchor;
-  return new Intl.DateTimeFormat(localeOf(language), options).format(keyToDate(key));
+  const title = new Intl.DateTimeFormat(localeOf(language), options).format(keyToDate(key));
+  return title.charAt(0).toUpperCase() + title.slice(1);
 }
 
 export function formatDateTimeInBuenosAires(iso: string, language: Language): string {

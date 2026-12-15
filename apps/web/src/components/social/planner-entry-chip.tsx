@@ -62,23 +62,23 @@ function SocialChip({ item }: { item: SocialScheduleItem }) {
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-col gap-1">
         {thumbnail !== null && item.piece !== null && (
           <img
             src={socialFileUrl(item.piece.id, thumbnail)}
             alt=""
-            className="size-9 shrink-0 rounded-[6px] object-cover"
+            className="h-16 w-full rounded-[6px] object-cover object-top"
             loading="lazy"
           />
         )}
         <div className="min-w-0">
-          <p className="font-data m-0 text-[11px] text-[var(--cl-ink-2)]">
+          <p className="font-data m-0 truncate text-[11px] text-[var(--cl-ink-2)]">
             {buenosAiresTime(item.scheduledAt)} · {t(NETWORK_LABEL[item.network])}
           </p>
           <p className="m-0 truncate text-xs font-semibold text-[var(--cl-ink)]">{entryTitle(item, t('planner.noPiece'))}</p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-1 [&>*]:max-w-full">
         <ScheduleStatusBadge status={item.status} />
         <ScheduleFlags item={item} />
       </div>
@@ -107,7 +107,7 @@ export function PlannerEntryChip({ entry, onOpen }: PlannerEntryChipProps) {
         <SocialChip item={entry} />
       ) : (
         <>
-          <p className="font-data m-0 text-[11px] text-[var(--cl-ink-2)]">
+          <p className="font-data m-0 truncate text-[11px] text-[var(--cl-ink-2)]">
             {buenosAiresTime(entry.scheduledAt)} · {t('planner.youtube')}
           </p>
           <p className="m-0 truncate text-xs font-semibold text-[var(--cl-ink)]">{entry.title}</p>

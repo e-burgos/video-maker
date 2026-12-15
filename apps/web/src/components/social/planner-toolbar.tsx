@@ -26,7 +26,7 @@ export function PlannerToolbar({ view, title, onViewChange, onShift, onToday }: 
       <button type="button" data-testid="planner-next" onClick={() => onShift(1)} className={SECONDARY_BUTTON_SMALL_CLASS}>
         {t('planner.next')}
       </button>
-      <h2 data-testid="planner-title" className="m-0 text-sm font-bold capitalize text-[var(--cl-ink)]">
+      <h2 data-testid="planner-title" className="m-0 text-sm font-bold text-[var(--cl-ink)]">
         {title}
       </h2>
       <div className="glass-thin ml-auto rounded-[12px] p-[3px]">
