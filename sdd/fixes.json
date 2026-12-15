@@ -8667,24 +8667,61 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-14",
-      "resolved_at": null,
+      "resolved_at": "2026-12-15",
       "validated_at": null,
-      "status": "in-progress",
+      "status": "implemented",
       "cycle": null,
       "id": "FIX-e-burgos-124",
       "fix_document": "sdd/fixes/fix-e-burgos-124.md",
       "estimation_hours": 3,
-      "title": "Prueba de concepto: personajes 3D gratuitos (Quaternius CC0) animados en Video 3D",
-      "description": "Prueba en media/poc-3d-personajes con la Universal Animation Library (CC0) y los Universal Base Characters: cargar GLB con GLTFLoader de three r185, aplicar animaciones por esqueleto compartido (idle, caminar, conversar, sentarse, festejar) con AnimationMixer.setTime determinista y renderizar con HyperFrames.",
+      "title": "Personas 3D realistas (Rocketbox, MIT) en el modo Video 3D y títulos calmos",
+      "description": "Prueba de personajes gratuitos (Quaternius descartado por verse robótico) y elección de Microsoft Rocketbox (MIT, port glTF). El runtime world3d carga personas GLB con meshopt, las anima con los clips Rocketbox de forma determinista, apunta la cabeza a la pantalla sin acumular giros entre pasadas y suaviza la mirada. En videos con mundos 3D los títulos entran planos, la capa HTML queda sin cámara y las salidas son blur-up. Reel 3 de cafeterías re-renderizado y aprobado por el dev el 2026-12-15.",
       "justification": "Pedido del dev (2026-12-14): prueba de personajes 3D gratuitos tras incorporar Video 3D.",
       "related_modules": [
         "motion-graphics",
         "render-api"
       ],
       "affected_files": [
-        "media/poc-3d-personajes/"
+        "libs/motion-graphics/assets/runtime/world3d.js",
+        "libs/motion-graphics/assets/runtime/world3d-people.js",
+        "libs/motion-graphics/assets/runtime/people/",
+        "libs/motion-graphics/assets/runtime/addons/",
+        "libs/motion-graphics/src/compose/plan-title-styles.ts",
+        "libs/motion-graphics/src/compose/plan-scene-cameras.ts",
+        "libs/motion-graphics/src/compose/plan-scene-exits.ts"
       ],
-      "test_reference": "media/poc-3d-personajes/"
+      "test_reference": "media/poc-3d-personajes/",
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 563598,
+        "tokens_out": 45000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-15",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 450000,
+            "tokens_out": 40000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-15",
+            "agent": "implementor-front"
+          },
+          {
+            "provider_model": "claude/sonnet",
+            "effort": "medium",
+            "tokens_in": 113598,
+            "tokens_out": 5000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-15",
+            "agent": "custom"
+          }
+        ]
+      }
     }
   ]
 }

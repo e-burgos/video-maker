@@ -54,7 +54,17 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta). Set `icon` on a row or a promo, or
   `feature` on a menu page, only when the words do not say the dish.
 - `people` (optional): `count` 1 to 6 and `action`: `wait`, `look-phone` (one checks the phone
-  until the screen changes), `turn` or `celebrate`.
+  until the screen changes), `turn` or `celebrate`. They are real-looking adults in street clothes,
+  seen from behind while they look at the screen. Use them in one scene only, usually the first one
+  (the pain: people waiting in front of the board, one distracted by the phone), with
+  `shot: "over-shoulder"`. After that the screens carry the story and nobody appears again.
+
+Titles in a 3D video always enter flat and stay still: the studio picks calm entrances (mask, line
+or word) and soft exits by itself, and the world camera is the only thing that moves. Do not set
+`titleStyle`, `exit` or `camera` on these scenes.
+
+Keep the brief's own rules: prices, contact data, forbidden words and colors stay exactly as the
+brief says, also in screen texts.
 
 Give each scene `minSec` so its screen has time to play: 4.5 s for a chalkboard, 5.5 s for a menu
 that changes, 5 s for a schedule.
@@ -64,3 +74,6 @@ that changes, 5 s for a schedule.
 Look at the sample (`sample.seconds` 20) before the full render: titles must not cover the main
 object, the camera never sits inside a person and the screen text is readable at phone size. Fix by
 changing the `shot`, the `people.count` or the object order, then render again.
+
+Also check, in frames taken one after another (not only a contact sheet), that heads, phones and
+screens do not jump between frames: movement must be slow and continuous.
