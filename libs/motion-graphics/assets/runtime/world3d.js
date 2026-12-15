@@ -576,19 +576,25 @@ function stationScreen(o, dur, switchAt) {
   return { mesh, paint, switches: [0, switchAt] };
 }
 
+const LABEL_FONT = '800 64px sans-serif';
+const LABEL_PX_PER_METER = 512 / 0.9;
+
 function hangingLabel(text) {
-  const surface = canvasTexture(512, 128);
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = LABEL_FONT;
+  const width = Math.ceil(probe.measureText(text).width + 96);
+  const surface = canvasTexture(width, 128);
   surface.ctx.fillStyle = '#0f172a';
   surface.ctx.beginPath();
-  surface.ctx.roundRect(4, 4, 504, 120, 28);
+  surface.ctx.roundRect(4, 4, width - 8, 120, 28);
   surface.ctx.fill();
   surface.ctx.fillStyle = '#ffffff';
-  surface.ctx.font = '800 64px sans-serif';
+  surface.ctx.font = LABEL_FONT;
   surface.ctx.textAlign = 'center';
   surface.ctx.textBaseline = 'middle';
-  surface.ctx.fillText(text, 256, 68);
+  surface.ctx.fillText(text, width / 2, 68);
   surface.texture.needsUpdate = true;
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.225), new THREE.MeshBasicMaterial({ map: surface.texture, transparent: true, toneMapped: false }));
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(width / LABEL_PX_PER_METER, 0.225), new THREE.MeshBasicMaterial({ map: surface.texture, transparent: true, toneMapped: false }));
   plate.position.set(0, -0.78, 0.03);
   return plate;
 }
