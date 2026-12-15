@@ -83,6 +83,9 @@ const TOOL_DESCRIPTIONS: Readonly<Record<StudioToolName, string>> = {
   list_publications: 'what the project already published on YouTube (with the channel of each), its items in the publish queue and the queue state (paused, daily limit).',
   queue_publication:
     'add a video to the YouTube publish queue (never publishes directly); requires the verbatim quote of the user explicit yes in userConfirmation.',
+  quote_generative_shots: 'price the Gemini video shots you plan before generating any; show the total to the user and wait for their yes. Spends nothing.',
+  generate_generative_shot:
+    'generate one Gemini video shot into raw b-roll; real cost, only after quote_generative_shots and the user yes quoted verbatim in userConfirmation.',
   get_motion_brands: 'the brands a motion video can use (built-in and user-made, each with its `source`), with their formats and music tracks; a brand may have no music at all. Motion projects only.',
   read_motion_brief: 'read the motion brief saved for this project.',
   write_motion_brief:
@@ -185,8 +188,20 @@ export function buildProducerProjectSection(context: ProducerPromptContext): str
     assetSection(context),
     ...(pendingSection === null ? [] : ['', pendingSection]),
     ...scriptLines,
+    ...(context.mode === 'generative' ? ['', GENERATIVE_SECTION] : []),
   ].join('\n');
 }
+
+const GENERATIVE_SECTION = [
+  '# Generative project: shots made with Gemini, all from this chat',
+  '',
+  '1. Write the script and split it into shots of 3 to 15 seconds; describe each shot in one paragraph (subject, camera, light), never text or logos inside it.',
+  '2. Call quote_generative_shots with every planned shot. Show the user the list of shots with their seconds, resolution and price, the total and what is left of today budget. Suggest 720p unless they ask otherwise.',
+  '3. Wait for an explicit yes to that cost. A yes to the script is not a yes to the cost.',
+  '4. Generate the shots ONE BY ONE with generate_generative_shot, quoting that yes verbatim and the quoted price; after each one say what was spent. If the key is missing (configured: false) ask the user to load it in Settings › Gemini, never ask for the key in the chat.',
+  '5. Look at each shot with extract_frames; if one fails what was asked, say it and ask before paying to redo it.',
+  '6. Then build the video as usual: voice, timeline with the shots and the brand, render and review.',
+].join('\n');
 
 function buildProducerCraftSection(): string {
   return [

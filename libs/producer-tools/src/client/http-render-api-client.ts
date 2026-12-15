@@ -28,6 +28,7 @@ import type {
 } from './render-api-client';
 
 export const DEFAULT_HTTP_RENDER_API_CLIENT_TIMEOUT_MS = 30_000;
+const GENERATIVE_SHOT_TIMEOUT_MS = 16 * 60_000;
 export const STUDIO_TOKEN_HEADER = 'x-studio-token';
 const PRODUCER_SCRIPT_PATH = 'work/producer/script.txt';
 const TIME_MARK_PATTERN = /^\s*\[\d{1,2}:\d{2}/mu;
@@ -164,6 +165,7 @@ export function createHttpRenderApiClient(options: HttpRenderApiClientOptions): 
     path: string,
     body: unknown,
     context: ErrorContext,
+    requestTimeoutMs: number = timeoutMs,
   ): Promise<{ readonly response: Response; readonly json: unknown }> {
     let response: Response;
     try {
@@ -172,7 +174,7 @@ export function createHttpRenderApiClient(options: HttpRenderApiClientOptions): 
         method,
         ...(headers === undefined ? {} : { headers }),
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(requestTimeoutMs),
       });
     } catch {
       throw new StudioToolRuntimeError('STUDIO_UNAVAILABLE', 'could not reach the render API');
@@ -438,6 +440,11 @@ export function createHttpRenderApiClient(options: HttpRenderApiClientOptions): 
       const queue = (await request('GET', '/publish-queue')) as RenderApiPublishQueue;
       return { ...queue, items: queue.items.filter((item) => item.slug === slug) };
     },
+
+    quoteGenerativeShots: async (shots) => (await request('POST', `/projects/${slug}/generative-shots/quote`, { shots })) as Readonly<Record<string, unknown>>,
+
+    createGenerativeShot: async (shotRequest) =>
+      (await raw('POST', `/projects/${slug}/generative-shots`, shotRequest, 'default', GENERATIVE_SHOT_TIMEOUT_MS)).json as Readonly<Record<string, unknown>>,
 
     queuePublication: async (publication) =>
       (await request('POST', '/publish-queue/items', { slug, ...publication })) as RenderApiQueuedPublication,

@@ -1175,7 +1175,7 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
     async createGenerativeShot(slug: string, request: GenerativeShotRequest): Promise<GenerativeShotResult> {
       const body = await requestJson(
         `/projects/${encodeURIComponent(slug)}/generative-shots`,
-        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) },
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...request, approvedIn: 'studio' }) },
         'generative shot',
         (value) => isRecord(value) && typeof value['file'] === 'string' && typeof value['costUsd'] === 'number',
       );

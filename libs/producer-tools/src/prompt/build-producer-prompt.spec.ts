@@ -83,8 +83,8 @@ describe('buildProducerPrompt — idioma del texto del usuario', () => {
 describe('buildProducerPrompt — herramientas del estudio', () => {
   const prompt = buildProducerPrompt(CONTEXT);
 
-  it('nombra las 33 herramientas del contrato', () => {
-    expect(STUDIO_TOOL_NAMES).toHaveLength(33);
+  it('nombra las 35 herramientas del contrato', () => {
+    expect(STUDIO_TOOL_NAMES).toHaveLength(35);
     for (const tool of STUDIO_TOOL_NAMES) {
       expect(prompt).toContain(tool);
     }

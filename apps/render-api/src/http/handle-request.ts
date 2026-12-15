@@ -1,4 +1,4 @@
-import { handleCreateGenerativeShot } from './handlers/generative-shot-handler';
+import { handleCreateGenerativeShot, handleQuoteGenerativeShots } from './handlers/generative-shot-handler';
 import {
   handleCancelPieceProducerTurn,
   handleCreatePieceProducerMessage,
@@ -367,6 +367,8 @@ async function dispatchRoute(
         return await handleDeleteAsset(deps, store, params, request, runtime);
       case 'projects.generativeShots.create':
         return await handleCreateGenerativeShot(deps, store, params, request);
+      case 'projects.generativeShots.quote':
+        return await handleQuoteGenerativeShots(deps, store, params, request);
       case 'projects.assets.copy':
         return await handleCopyAsset(deps, store, params, request, runtime);
       case 'projects.inbox.list':

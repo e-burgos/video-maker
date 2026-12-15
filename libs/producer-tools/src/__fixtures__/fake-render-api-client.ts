@@ -68,5 +68,7 @@ export function createFakeRenderApiClient(overrides: Partial<RenderApiClient> = 
     listPublications: (...args) => record('listPublications', args, overrides.listPublications),
     getPublishQueue: (...args) => record('getPublishQueue', args, overrides.getPublishQueue),
     queuePublication: (...args) => record('queuePublication', args, overrides.queuePublication),
+    quoteGenerativeShots: (...args) => record('quoteGenerativeShots', args, overrides.quoteGenerativeShots),
+    createGenerativeShot: (...args) => record('createGenerativeShot', args, overrides.createGenerativeShot),
   };
 }

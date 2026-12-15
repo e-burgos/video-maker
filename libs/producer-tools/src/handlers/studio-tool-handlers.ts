@@ -657,6 +657,19 @@ export function createStudioToolHandlers(
       });
     },
 
+    quote_generative_shots: async (rawInput) => {
+      const { shots } = parseInput<{ shots: { seconds: number; resolution: string }[] }>(STUDIO_TOOLS.quote_generative_shots.input, rawInput);
+      return withOutput('quote_generative_shots', await client.quoteGenerativeShots(shots));
+    },
+
+    generate_generative_shot: async (rawInput) => {
+      const shot = parseInput<Record<string, unknown> & { userConfirmation: string }>(STUDIO_TOOLS.generate_generative_shot.input, rawInput);
+      if (shot.userConfirmation.trim().length === 0) {
+        throw new StudioToolRuntimeError('INVALID_INPUT', 'falta la confirmación del usuario: mostrale el costo con quote_generative_shots y citá textual su «sí»');
+      }
+      return withOutput('generate_generative_shot', await client.createGenerativeShot(shot));
+    },
+
     get_motion_brands: async (rawInput) => {
       parseInput(STUDIO_TOOLS.get_motion_brands.input, rawInput);
       const brands = await client.listMotionBrands();

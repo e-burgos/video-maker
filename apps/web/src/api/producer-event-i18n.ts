@@ -32,6 +32,8 @@ export const TRANSLATED_STUDIO_TOOLS = [
   'draft_publication',
   'list_publications',
   'queue_publication',
+  'quote_generative_shots',
+  'generate_generative_shot',
   'get_motion_brands',
   'read_motion_brief',
   'write_motion_brief',

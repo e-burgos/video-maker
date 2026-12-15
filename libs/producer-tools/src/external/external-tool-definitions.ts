@@ -22,7 +22,7 @@ export const EXTERNAL_ONLY_TOOL_NAMES = [
 
 export type ExternalOnlyToolName = (typeof EXTERNAL_ONLY_TOOL_NAMES)[number];
 
-export const EXTERNAL_EXCLUDED_TOOL_NAMES: readonly StudioToolName[] = ['queue_publication', 'draft_publication'];
+export const EXTERNAL_EXCLUDED_TOOL_NAMES: readonly StudioToolName[] = ['queue_publication', 'draft_publication', 'generate_generative_shot'];
 
 export const NON_PROJECT_SCOPED_TOOL_NAMES: readonly StudioToolName[] = ['list_voices', 'get_motion_brands'];
 

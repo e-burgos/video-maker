@@ -796,6 +796,45 @@ const QueuePublicationOutputSchema = z.strictObject({
   queuePaused: z.boolean(),
 });
 
+const ShotResolutionSchema = z.enum(['360p', '720p', '1080p']);
+const ShotSecondsSchema = z.number().int().min(3).max(15);
+
+const QuoteGenerativeShotsInputSchema = z.strictObject({
+  shots: z
+    .array(z.strictObject({ seconds: ShotSecondsSchema, resolution: ShotResolutionSchema }))
+    .min(1)
+    .max(20)
+    .describe('Every shot you plan to generate, with its length in seconds (3 to 15) and resolution'),
+});
+
+const QuoteGenerativeShotsOutputSchema = z.strictObject({
+  model: z.string(),
+  configured: z.boolean(),
+  shots: z.array(z.strictObject({ seconds: z.number(), resolution: z.string(), usd: z.number() })),
+  totalUsd: z.number(),
+  spentTodayUsd: z.number(),
+  dailyBudgetUsd: z.number(),
+  remainingTodayUsd: z.number(),
+});
+
+const GenerateGenerativeShotInputSchema = z.strictObject({
+  prompt: z.string().min(10).max(4000).describe('What the shot shows, the camera and the light, in one paragraph; no text, logos or captions inside the shot'),
+  aspectRatio: z.enum(['9:16', '16:9']),
+  resolution: ShotResolutionSchema,
+  seconds: ShotSecondsSchema,
+  approvedUsd: z.number().positive().describe('The price of this shot as quote_generative_shots gave it and the user approved it'),
+  userConfirmation: z
+    .string()
+    .min(1, 'userConfirmation must quote the user message that approves this cost')
+    .describe('Verbatim quote of the user chat message that approves generating at this cost'),
+});
+
+const GenerateGenerativeShotOutputSchema = z.strictObject({
+  file: z.string(),
+  costUsd: z.number(),
+  spentTodayUsd: z.number(),
+});
+
 export interface StudioToolDefinition<Input extends z.ZodTypeAny = z.ZodTypeAny, Output extends z.ZodTypeAny = z.ZodTypeAny> {
   readonly description: string;
   readonly input: Input;
@@ -997,6 +1036,18 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
       'Add a video to the YouTube publish queue; it never publishes directly. Call it ONLY after the user explicitly said yes to the exact proposal (title, description, tags, privacy, lists) and quote that message in `userConfirmation`; without it the call is rejected. Without playlistIds the queue uses the list of the project category plus the general one of the channel. The channel is the one draft_publication showed unless `channel` names another; it fails when the studio cannot decide it. The queue may be paused: the user resumes it from the Publication view.',
     input: QueuePublicationInputSchema,
     output: QueuePublicationOutputSchema,
+  },
+  quote_generative_shots: {
+    description:
+      'Price the video shots you plan to generate with Gemini (each one 3 to 15 seconds at 360p, 720p or 1080p) before generating anything: it returns the price of each shot, the total, what was spent today and what is left of the daily budget, and whether the Gemini API key is configured. Show the shots and the total to the user and wait for their yes. Spends nothing.',
+    input: QuoteGenerativeShotsInputSchema,
+    output: QuoteGenerativeShotsOutputSchema,
+  },
+  generate_generative_shot: {
+    description:
+      'Generate ONE video shot with Gemini and save it in the project raw b-roll, where the montage takes it. It spends real money: call it ONLY after quote_generative_shots and after the user said yes to that cost in the chat, quoting that message verbatim in `userConfirmation` and the quoted price in `approvedUsd`; the studio checks the quote against the recent chat and the daily budget. It takes from one to several minutes. Generate the shots one by one and tell the user each time how much was spent.',
+    input: GenerateGenerativeShotInputSchema,
+    output: GenerateGenerativeShotOutputSchema,
   },
   get_motion_brands: {
     description:

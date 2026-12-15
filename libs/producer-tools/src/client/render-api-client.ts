@@ -280,4 +280,7 @@ export interface RenderApiClient {
   listPublications(): Promise<readonly RenderApiPublicationRecord[]>;
   getPublishQueue(): Promise<RenderApiPublishQueue>;
   queuePublication(request: RenderApiQueuePublicationRequest): Promise<RenderApiQueuedPublication>;
+
+  quoteGenerativeShots(shots: readonly { readonly seconds: number; readonly resolution: string }[]): Promise<Readonly<Record<string, unknown>>>;
+  createGenerativeShot(request: Readonly<Record<string, unknown>>): Promise<Readonly<Record<string, unknown>>>;
 }

@@ -666,6 +666,8 @@ export const MESSAGES_ES: Messages = {
   'producer.tool.draft_publication': 'Escribiendo título, descripción y etiquetas para YouTube',
   'producer.tool.list_publications': 'Revisando las publicaciones',
   'producer.tool.queue_publication': 'Sumando el video a la cola de publicación',
+  'producer.tool.quote_generative_shots': 'Cotizando las tomas de video con Gemini',
+  'producer.tool.generate_generative_shot': 'Generando una toma de video con Gemini',
   'producer.tool.get_motion_brands': 'Listando las marcas',
   'producer.tool.read_motion_brief': 'Leyendo el brief',
   'producer.tool.write_motion_brief': 'Guardando el brief',

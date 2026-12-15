@@ -4,7 +4,7 @@ import { STUDIO_MCP_SERVER_NAME, STUDIO_TOOL_NAMES, claudeCodeToolName, isStudio
 
 describe('STUDIO_TOOL_NAMES', () => {
   it('has 33 unique tool names', () => {
-    expect(STUDIO_TOOL_NAMES.length).toBe(33);
+    expect(STUDIO_TOOL_NAMES.length).toBe(35);
     expect(new Set(STUDIO_TOOL_NAMES).size).toBe(STUDIO_TOOL_NAMES.length);
   });
 });

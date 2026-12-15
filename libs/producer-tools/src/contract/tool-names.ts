@@ -34,6 +34,8 @@ export const STUDIO_TOOL_NAMES = [
   'draft_publication',
   'list_publications',
   'queue_publication',
+  'quote_generative_shots',
+  'generate_generative_shot',
 ] as const;
 
 export type StudioToolName = (typeof STUDIO_TOOL_NAMES)[number];

@@ -75,7 +75,7 @@ describe('external tool registrations', () => {
     expect(names).not.toContain('draft_publication');
     expect(names.filter((name) => /delete|remove/u.test(name))).toEqual([]);
     expect(names).toContain('start_job');
-    expect(names.length).toBe(STUDIO_TOOL_NAMES.length - 2 + EXTERNAL_ONLY_TOOL_NAMES.length + SOCIAL_TOOL_NAMES.length);
+    expect(names.length).toBe(STUDIO_TOOL_NAMES.length - 3 + EXTERNAL_ONLY_TOOL_NAMES.length + SOCIAL_TOOL_NAMES.length);
   });
 
   it('requires a slug on project tools and leaves the global ones without it', async () => {
