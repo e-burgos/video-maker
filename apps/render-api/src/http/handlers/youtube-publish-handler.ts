@@ -24,6 +24,7 @@ import type { RenderApiRuntime } from '../render-api-runtime';
 import type { RouteParams } from '../router';
 import { channelIdFromQuery, describeProjectChannel, parseChannelIdField } from './youtube-channels-handler';
 import type { PublishChannelBody } from './youtube-channels-handler';
+import { versionPresetOfFile } from '../../jobs/reframe-job-params';
 
 export interface PublishFileOption {
   readonly path: string;
@@ -94,6 +95,10 @@ async function probeVideo(deps: RenderApiDependencies, file: string, absolutePat
   }
 }
 
+function versionRank(path: string): number {
+  return versionPresetOfFile(path) === null ? 0 : 1;
+}
+
 export async function listPublishFiles(
   deps: RenderApiDependencies,
   project: MediaProject,
@@ -124,7 +129,7 @@ export async function listPublishFiles(
   }
 
   return files
-    .sort((left, right) => right.modifiedAtMs - left.modifiedAtMs || left.path.localeCompare(right.path))
+    .sort((left, right) => versionRank(left.path) - versionRank(right.path) || right.modifiedAtMs - left.modifiedAtMs || left.path.localeCompare(right.path))
     .map((file) => ({
       path: file.path,
       durationSec: file.durationSec,

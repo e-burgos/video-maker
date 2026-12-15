@@ -7,7 +7,8 @@ import { useT } from '../i18n/language-context';
 import { MotionViewEmpty, MotionViewShell } from './motion-view-shell';
 import { RenderReviewPanel } from './render-review-panel';
 import { SampleTrigger } from './sample-trigger';
-import { OPAQUE_MEDIA_FRAME_CLASS, PANEL_CLASS, PANEL_HEADING_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
+import { LINK_CLASS, OPAQUE_MEDIA_FRAME_CLASS, PANEL_CLASS, PANEL_HEADING_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
+import { outputPresetDetail } from '../api/output-presets';
 import { YouTubePublishSection } from './youtube-publish-section';
 import { DeliveryFormatVersions } from './workspace/delivery-format-versions';
 import type { SourceSize } from './workspace/delivery-format-versions';
@@ -125,7 +126,28 @@ export function MotionPreviewView({ slug }: MotionPreviewViewProps) {
           </section>
 
           <section className={PANEL_CLASS}>
-            <DeliveryFormatVersions slug={slug} file={video.path} source={source} onCreated={() => setVersionsMade((count) => count + 1)} />
+            <DeliveryFormatVersions
+              slug={slug}
+              file={video.path}
+              source={source}
+              onCreated={() => {
+                setVersionsMade((count) => count + 1);
+                overview.reload();
+              }}
+            />
+            {(video.versions ?? []).length > 0 && (
+              <ul data-testid="motion-preview-versions" className="m-0 flex list-none flex-col gap-1 p-0">
+                {(video.versions ?? []).map((version) => (
+                  <li key={version.path} className="flex flex-wrap items-center gap-2 text-xs text-[var(--cl-ink-2)]">
+                    <span>{t('workspace.versions.badge', { format: t(outputPresetDetail(version.preset).labelKey) })}</span>
+                    <span className="font-data">{version.path}</span>
+                    <a href={artifactUrl(slug, version.path)} className={LINK_CLASS}>
+                      {t('workspace.versions.download')}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           <section className={PANEL_CLASS}>

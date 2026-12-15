@@ -1,3 +1,4 @@
+import type { OutputPreset } from '@video-maker/timeline-core';
 import { listMeasuredBoxes, parseMotionBrief, parseMotionStoryboard } from '@video-maker/motion-graphics';
 import type { MeasuredBoxNotice, MotionStoryboard } from '@video-maker/motion-graphics';
 import { join } from 'node:path/posix';
@@ -5,6 +6,7 @@ import { join } from 'node:path/posix';
 import type { ObjectStorage } from '../deps/object-storage';
 import { createSampleFileClassifier } from '../jobs/sample-files';
 import type { SampleFileClassifier } from '../jobs/sample-files';
+import { versionPresetOfFile } from '../jobs/reframe-job-params';
 
 const BRIEF_PATH = 'motion/brief.json';
 const STORYBOARD_PATH = 'motion/storyboard.json';
@@ -46,6 +48,12 @@ export interface MotionOverviewVideo {
   readonly credits: string | null;
   readonly modifiedAt: string;
   readonly outdated: boolean;
+  readonly versions: readonly MotionOverviewVersion[];
+}
+
+export interface MotionOverviewVersion {
+  readonly path: string;
+  readonly preset: OutputPreset;
 }
 
 export interface MotionOverview {
@@ -205,6 +213,21 @@ async function readCredits(
   return { creditsPath: relativePath, credits: (await storage.readTextFile(join(root, relativePath))).trim() };
 }
 
+async function outVideoNames(storage: ObjectStorage, root: string, isSample: SampleFileClassifier): Promise<readonly string[]> {
+  const entries = await storage.listDirectory(join(root, OUT_DIRECTORY));
+  return (entries ?? [])
+    .filter((entry) => entry.isFile && !entry.name.startsWith('.') && entry.name.endsWith('.mp4') && !isSample(`${OUT_DIRECTORY}/${entry.name}`))
+    .map((entry) => entry.name);
+}
+
+function versionsOf(names: readonly string[], main: string): readonly MotionOverviewVersion[] {
+  const base = main.slice(0, -'.mp4'.length);
+  return names.flatMap((name) => {
+    const preset = versionPresetOfFile(name);
+    return preset !== null && name.startsWith(`${base}-`) ? [{ path: `${OUT_DIRECTORY}/${name}`, preset }] : [];
+  });
+}
+
 async function newestVideo(
   storage: ObjectStorage,
   root: string,
@@ -214,7 +237,9 @@ async function newestVideo(
   if (entries === null) {
     return null;
   }
-  const candidates = entries.filter((entry) => entry.isFile && !entry.name.startsWith('.') && entry.name.endsWith('.mp4') && !isSample(`${OUT_DIRECTORY}/${entry.name}`));
+  const candidates = entries.filter(
+    (entry) => entry.isFile && !entry.name.startsWith('.') && entry.name.endsWith('.mp4') && !isSample(`${OUT_DIRECTORY}/${entry.name}`) && versionPresetOfFile(entry.name) === null,
+  );
   const withTimes = await Promise.all(
     candidates.map(async (entry) => ({
       name: entry.name,
@@ -239,6 +264,7 @@ async function readVideo(storage: ObjectStorage, root: string, isSample: SampleF
     ...credits,
     modifiedAt: new Date(newest.modifiedAtMs).toISOString(),
     outdated: storyboardStat !== null && storyboardStat.modifiedAtMs > newest.modifiedAtMs,
+    versions: versionsOf(await outVideoNames(storage, root, isSample), newest.name),
   };
 }
 

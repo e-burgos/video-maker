@@ -47,6 +47,13 @@ function parseMode(value: unknown): ReframeMode {
   return value as ReframeMode;
 }
 
+const VERSION_FILE = new RegExp(`-(${OUTPUT_PRESETS.join('|')})\\.mp4$`, 'u');
+
+export function versionPresetOfFile(name: string): OutputPreset | null {
+  const match = VERSION_FILE.exec(name);
+  return match === null ? null : (match[1] as OutputPreset);
+}
+
 export function reframeOutputName(file: string, preset: OutputPreset): string {
   const base = file.slice(OUT_PREFIX.length, -VIDEO_EXTENSION.length);
   return `${base}-${preset}${VIDEO_EXTENSION}`;
