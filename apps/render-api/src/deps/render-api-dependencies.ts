@@ -7,6 +7,9 @@ import type {
   ProjectsRepository,
   PublicationsRepository,
   PublishQueueRepository,
+  SocialConnectionsRepository,
+  SocialPiecesRepository,
+  SocialScheduleRepository,
   SettingsRepository,
 } from '@video-maker/local-store';
 import type {
@@ -293,6 +296,9 @@ export interface LocalStorePort {
   readonly assets: AssetsRepository;
   readonly publications: PublicationsRepository;
   readonly publishQueue: PublishQueueRepository;
+  readonly socialConnections: SocialConnectionsRepository;
+  readonly socialPieces: SocialPiecesRepository;
+  readonly socialSchedule: SocialScheduleRepository;
   readonly schemaVersion: number;
   readonly close: () => void;
 }
@@ -330,6 +336,26 @@ export interface RasterizeSvgInput {
 }
 
 export type RasterizeSvgPort = (input: RasterizeSvgInput) => Promise<void>;
+
+export type HtmlCaptureMode = 'screenshot' | 'pdf' | 'dom';
+
+export interface CaptureHtmlInput {
+  readonly htmlPath: string;
+  readonly outPath: string | null;
+  readonly widthPx: number;
+  readonly heightPx: number;
+  readonly mode: HtmlCaptureMode;
+}
+
+export type CaptureHtmlPort = (input: CaptureHtmlInput) => Promise<string>;
+
+export interface EncodeJpegInput {
+  readonly pngPath: string;
+  readonly outPath: string;
+  readonly quality: number;
+}
+
+export type EncodeJpegPort = (input: EncodeJpegInput) => Promise<void>;
 
 export type OAuthLoopbackHandler = (query: Readonly<Record<string, string>>) => Promise<string>;
 
@@ -387,5 +413,7 @@ export interface RenderApiDependencies {
   readonly motionPorts: CreateMotionPortsPort;
   readonly runHyperframes: RunHyperframesPort;
   readonly rasterizeSvg: RasterizeSvgPort;
+  readonly captureHtml: CaptureHtmlPort;
+  readonly encodeJpeg: EncodeJpegPort;
   readonly startOAuthLoopback: StartOAuthLoopbackPort;
 }

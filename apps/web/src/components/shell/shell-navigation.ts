@@ -1,6 +1,6 @@
 import type { TranslationKey } from '../../i18n/messages-en';
 
-export type SidebarIcon = 'Film' | 'Palette' | 'Send' | 'Settings' | 'BookOpen' | 'Info';
+export type SidebarIcon = 'Film' | 'Palette' | 'Send' | 'Share2' | 'CalendarDays' | 'Settings' | 'BookOpen' | 'Info';
 
 export type SidebarItem = {
   to: string;
@@ -28,7 +28,11 @@ export const SIDEBAR_SECTIONS: readonly SidebarSection[] = [
   {
     id: 'output',
     labelKey: 'nav.section.output',
-    items: [{ to: '/publish-queue', testId: 'publish-queue-nav', labelKey: 'nav.publishQueue', icon: 'Send' }],
+    items: [
+      { to: '/publish-queue', testId: 'publish-queue-nav', labelKey: 'nav.publishQueue', icon: 'Send' },
+      { to: '/social', testId: 'social-nav', labelKey: 'nav.social', icon: 'Share2', end: true },
+      { to: '/social/planner', testId: 'social-planner-nav', labelKey: 'nav.socialPlanner', icon: 'CalendarDays' },
+    ],
   },
   {
     id: 'system',
@@ -78,6 +82,8 @@ export type ToolbarHeading = { titleKey: TranslationKey; subtitleKey: Translatio
 const TOP_LEVEL_HEADINGS: readonly { prefix: string; heading: ToolbarHeading }[] = [
   { prefix: '/brands', heading: { titleKey: 'toolbar.title.brands', subtitleKey: 'toolbar.subtitle.brands' } },
   { prefix: '/publish-queue', heading: { titleKey: 'toolbar.title.publishQueue', subtitleKey: 'toolbar.subtitle.publishQueue' } },
+  { prefix: '/social/planner', heading: { titleKey: 'toolbar.title.socialPlanner', subtitleKey: 'toolbar.subtitle.socialPlanner' } },
+  { prefix: '/social', heading: { titleKey: 'toolbar.title.social', subtitleKey: 'toolbar.subtitle.social' } },
   { prefix: '/settings', heading: { titleKey: 'toolbar.title.settings', subtitleKey: 'toolbar.subtitle.settings' } },
   { prefix: '/learn', heading: { titleKey: 'toolbar.title.learn', subtitleKey: 'toolbar.subtitle.learn' } },
   { prefix: '/about', heading: { titleKey: 'toolbar.title.about', subtitleKey: 'toolbar.subtitle.about' } },

@@ -1,0 +1,119 @@
+import { StateBadge } from '@e-burgos/tucu-ui';
+
+import type { CalendarEntry, SocialScheduleItem, SocialScheduleStatus } from '../../api/social-types';
+import { buenosAiresTime, socialFileUrl } from '../../api/social-view';
+import { useT } from '../../i18n/language-context';
+import type { TranslationKey } from '../../i18n/messages-en';
+
+const STATUS_LABEL: Readonly<Record<SocialScheduleStatus, TranslationKey>> = {
+  planned: 'planner.status.planned',
+  scheduled: 'planner.status.scheduled',
+  published: 'planner.status.published',
+  cancelled: 'planner.status.cancelled',
+};
+
+const STATUS_TONE: Readonly<Record<SocialScheduleStatus, 'neutral' | 'teal' | 'green' | 'orange'>> = {
+  planned: 'neutral',
+  scheduled: 'teal',
+  published: 'green',
+  cancelled: 'orange',
+};
+
+const NETWORK_LABEL = {
+  instagram: 'planner.network.instagram',
+  facebook: 'planner.network.facebook',
+  linkedin: 'planner.network.linkedin',
+} as const satisfies Record<SocialScheduleItem['network'], TranslationKey>;
+
+export function entryTitle(entry: CalendarEntry, fallback: string): string {
+  return entry.kind === 'youtube' ? entry.title : (entry.piece?.title ?? fallback);
+}
+
+export function ScheduleStatusBadge({ status }: { status: SocialScheduleStatus }) {
+  const t = useT();
+  return (
+    <StateBadge tone={STATUS_TONE[status]} dot size="sm" data-testid="planner-entry-status">
+      {t(STATUS_LABEL[status])}
+    </StateBadge>
+  );
+}
+
+export function ScheduleFlags({ item }: { item: SocialScheduleItem }) {
+  const t = useT();
+  return (
+    <>
+      {item.ready && (
+        <StateBadge tone="green" size="sm" data-testid="planner-entry-ready">
+          {t('planner.ready')}
+        </StateBadge>
+      )}
+      {item.outOfSync && (
+        <StateBadge tone="red" size="sm" data-testid="planner-entry-out-of-sync">
+          {t('planner.outOfSync')}
+        </StateBadge>
+      )}
+    </>
+  );
+}
+
+function SocialChip({ item }: { item: SocialScheduleItem }) {
+  const t = useT();
+  const thumbnail = item.piece?.thumbnail ?? null;
+
+  return (
+    <>
+      <div className="flex min-w-0 flex-col gap-1">
+        {thumbnail !== null && item.piece !== null && (
+          <img
+            src={socialFileUrl(item.piece.id, thumbnail)}
+            alt=""
+            className="h-16 w-full rounded-[6px] object-cover object-top"
+            loading="lazy"
+          />
+        )}
+        <div className="min-w-0">
+          <p className="font-data m-0 truncate text-[11px] text-[var(--cl-ink-2)]">
+            {buenosAiresTime(item.scheduledAt)} · {t(NETWORK_LABEL[item.network])}
+          </p>
+          <p className="m-0 truncate text-xs font-semibold text-[var(--cl-ink)]">{entryTitle(item, t('planner.noPiece'))}</p>
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-1 [&>*]:max-w-full">
+        <ScheduleStatusBadge status={item.status} />
+        <ScheduleFlags item={item} />
+      </div>
+    </>
+  );
+}
+
+export type PlannerEntryChipProps = {
+  entry: CalendarEntry;
+  onOpen: (entry: CalendarEntry) => void;
+};
+
+export function PlannerEntryChip({ entry, onOpen }: PlannerEntryChipProps) {
+  const t = useT();
+  const youtube = entry.kind === 'youtube';
+  const accent = youtube ? 'border-l-[var(--tucu-state-red-ink)]' : 'border-l-[var(--cl-action-fill)]';
+
+  return (
+    <button
+      type="button"
+      data-testid={youtube ? 'planner-entry-youtube' : 'planner-entry'}
+      onClick={() => onOpen(entry)}
+      className={`focus-cl glass-sub flex w-full min-w-0 flex-col gap-1 rounded-[10px] border-l-4 p-2 text-left ${accent}`}
+    >
+      {entry.kind === 'social' ? (
+        <SocialChip item={entry} />
+      ) : (
+        <>
+          <p className="font-data m-0 truncate text-[11px] text-[var(--cl-ink-2)]">
+            {buenosAiresTime(entry.scheduledAt)} · {t('planner.youtube')}
+          </p>
+          <p className="m-0 truncate text-xs font-semibold text-[var(--cl-ink)]">{entry.title}</p>
+          <p className="m-0 text-[11px] text-[var(--cl-ink-3)]">{entry.status}</p>
+        </>
+      )}
+    </button>
+  );
+}

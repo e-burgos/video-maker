@@ -10,6 +10,7 @@ import { STUDIO_TOOL_NAMES } from '../contract/tool-names';
 import { createMcpServerFromRegistrations } from '../mcp/studio-mcp-server';
 import { EXTERNAL_ONLY_TOOL_NAMES } from './external-tool-definitions';
 import { createExternalToolRegistrations } from './external-tool-registrations';
+import { SOCIAL_TOOL_NAMES } from './social-tool-definitions';
 import type { StudioConnection } from './studio-connection';
 
 interface RecordedRequest {
@@ -74,7 +75,7 @@ describe('external tool registrations', () => {
     expect(names).not.toContain('draft_publication');
     expect(names.filter((name) => /delete|remove/u.test(name))).toEqual([]);
     expect(names).toContain('start_job');
-    expect(names.length).toBe(STUDIO_TOOL_NAMES.length - 2 + EXTERNAL_ONLY_TOOL_NAMES.length);
+    expect(names.length).toBe(STUDIO_TOOL_NAMES.length - 2 + EXTERNAL_ONLY_TOOL_NAMES.length + SOCIAL_TOOL_NAMES.length);
   });
 
   it('requires a slug on project tools and leaves the global ones without it', async () => {

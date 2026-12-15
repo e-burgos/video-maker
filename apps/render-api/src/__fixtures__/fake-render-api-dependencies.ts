@@ -7,6 +7,9 @@ import {
   createPublicationsRepository,
   createPublishQueueRepository,
   createSettingsRepository,
+  createSocialConnectionsRepository,
+  createSocialPiecesRepository,
+  createSocialScheduleRepository,
   currentUserVersion,
   openStudioDatabase,
 } from '@video-maker/local-store';
@@ -113,6 +116,9 @@ function createFakeLocalStore(clock: Clock): LocalStorePort {
     assets: createAssetsRepository(database.db, nowIso),
     publications: createPublicationsRepository(database.db),
     publishQueue: createPublishQueueRepository(database.db),
+    socialConnections: createSocialConnectionsRepository(database.db),
+    socialPieces: createSocialPiecesRepository(database.db),
+    socialSchedule: createSocialScheduleRepository(database.db),
     schemaVersion: currentUserVersion(database.sqlite),
     close: () => database.close(),
   };
@@ -432,6 +438,26 @@ export function createFakeRenderApiDependencies(
         return;
       }
       await storage.writeTextFile(input.outPath, 'fake-png');
+    },
+
+    captureHtml: async (input) => {
+      callLog.record('captureHtml', input);
+      if (overrides?.captureHtml) {
+        return overrides.captureHtml(input);
+      }
+      if (input.outPath !== null) {
+        await storage.writeTextFile(input.outPath, `fake-${input.mode}`);
+      }
+      return input.mode === 'dom' ? '<body data-overflow="">' : '';
+    },
+
+    encodeJpeg: async (input) => {
+      callLog.record('encodeJpeg', input);
+      if (overrides?.encodeJpeg) {
+        await overrides.encodeJpeg(input);
+        return;
+      }
+      await storage.writeTextFile(input.outPath, 'fake-jpg');
     },
 
     startOAuthLoopback: async (input) => {

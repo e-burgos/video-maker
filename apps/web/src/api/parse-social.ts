@@ -1,0 +1,288 @@
+import { responseShapeUnexpected } from './render-api-error';
+import {
+  SOCIAL_CONNECTION_METHODS,
+  SOCIAL_NETWORKS,
+  SOCIAL_PIECE_STATUSES,
+  SOCIAL_SCHEDULE_STATUSES,
+} from './social-types';
+import type {
+  CalendarEntry,
+  SocialConnection,
+  SocialConnectionAccount,
+  SocialConnectionMethod,
+  SocialConnections,
+  SocialFormat,
+  SocialHandoff,
+  SocialNetwork,
+  SocialPiece,
+  SocialPieceStatus,
+  SocialScheduleItem,
+  SocialScheduleStatus,
+  YoutubeScheduleEntry,
+} from './social-types';
+
+type JsonObject = Record<string, unknown>;
+
+function isRecord(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+}
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+
+function oneOf<T extends string>(options: readonly T[], value: unknown): value is T {
+  return typeof value === 'string' && (options as readonly string[]).includes(value);
+}
+
+function requireRecord(value: unknown, context: string): JsonObject {
+  if (!isRecord(value)) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return value;
+}
+
+function requireString(source: JsonObject, key: string, context: string): string {
+  const value = source[key];
+  if (typeof value !== 'string') {
+    throw responseShapeUnexpected(200, context);
+  }
+  return value;
+}
+
+function requireNetwork(source: JsonObject, context: string): SocialNetwork {
+  const value = source['network'];
+  if (!oneOf(SOCIAL_NETWORKS, value)) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return value;
+}
+
+function requireMethod(source: JsonObject, context: string): SocialConnectionMethod {
+  const value = source['method'];
+  if (!oneOf(SOCIAL_CONNECTION_METHODS, value)) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return value;
+}
+
+function parseAccount(value: unknown, context: string): SocialConnectionAccount {
+  if (!isRecord(value) || !Object.values(value).every((entry) => typeof entry === 'string')) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return { ...(value as SocialConnectionAccount) };
+}
+
+export function parseSocialFormat(value: unknown): SocialFormat {
+  const context = 'a social format';
+  const source = requireRecord(value, context);
+  const numbers = ['widthPx', 'heightPx', 'minSlides', 'maxSlides', 'captionMaxChars', 'maxHashtags'] as const;
+  if (numbers.some((key) => typeof source[key] !== 'number') || !(source['output'] === 'jpg' || source['output'] === 'pdf')) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return {
+    id: requireString(source, 'id', context),
+    network: requireNetwork(source, context),
+    label: requireString(source, 'label', context),
+    widthPx: source['widthPx'] as number,
+    heightPx: source['heightPx'] as number,
+    minSlides: source['minSlides'] as number,
+    maxSlides: source['maxSlides'] as number,
+    output: source['output'],
+    captionMaxChars: source['captionMaxChars'] as number,
+    maxHashtags: source['maxHashtags'] as number,
+    guidance: typeof source['guidance'] === 'string' ? source['guidance'] : '',
+  };
+}
+
+export function parseSocialFormats(value: unknown): SocialFormat[] {
+  const source = requireRecord(value, 'a social format listing');
+  if (!Array.isArray(source['formats'])) {
+    throw responseShapeUnexpected(200, 'a social format listing');
+  }
+  return source['formats'].map(parseSocialFormat);
+}
+
+function parsePieceContent(value: unknown, context: string) {
+  const source = requireRecord(value, context);
+  if (typeof source['caption'] !== 'string' || !isStringArray(source['hashtags']) || !Array.isArray(source['slides'])) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return {
+    caption: source['caption'],
+    hashtags: source['hashtags'],
+    firstComment: stringOrNull(source['firstComment']),
+    altText: stringOrNull(source['altText']),
+    documentTitle: stringOrNull(source['documentTitle']),
+    slideCount: source['slides'].length,
+  };
+}
+
+function approvedAtOf(value: unknown): string | null {
+  return isRecord(value) ? stringOrNull(value['approvedAt']) : null;
+}
+
+export function parseSocialPiece(value: unknown): SocialPiece {
+  const context = 'a social piece';
+  const source = requireRecord(value, context);
+  const status = source['status'];
+  if (
+    !oneOf<SocialPieceStatus>(SOCIAL_PIECE_STATUSES, status) ||
+    typeof source['renderUpToDate'] !== 'boolean' ||
+    !isStringArray(source['files']) ||
+    !isStringArray(source['warnings'])
+  ) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return {
+    id: requireString(source, 'id', context),
+    brand: requireString(source, 'brand', context),
+    format: parseSocialFormat(source['format']),
+    title: requireString(source, 'title', context),
+    status,
+    content: parsePieceContent(source['content'], context),
+    composedCaption: requireString(source, 'composedCaption', context),
+    renderUpToDate: source['renderUpToDate'],
+    files: source['files'],
+    warnings: source['warnings'],
+    approvedAt: approvedAtOf(source['approval']),
+    createdAt: requireString(source, 'createdAt', context),
+    updatedAt: requireString(source, 'updatedAt', context),
+  };
+}
+
+export function parseSocialPieces(value: unknown): SocialPiece[] {
+  const source = requireRecord(value, 'a social piece listing');
+  if (!Array.isArray(source['pieces'])) {
+    throw responseShapeUnexpected(200, 'a social piece listing');
+  }
+  return source['pieces'].map(parseSocialPiece);
+}
+
+export function parseSocialConnection(value: unknown): SocialConnection {
+  const context = 'a social connection';
+  const source = requireRecord(value, context);
+  if (!isStringArray(source['brands'])) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return {
+    id: requireString(source, 'id', context),
+    network: requireNetwork(source, context),
+    label: requireString(source, 'label', context),
+    handle: stringOrNull(source['handle']),
+    method: requireMethod(source, context),
+    account: parseAccount(source['account'], context),
+    brands: source['brands'],
+    openUrl: stringOrNull(source['openUrl']),
+  };
+}
+
+export function parseSocialConnections(value: unknown): SocialConnections {
+  const source = requireRecord(value, 'a social connection listing');
+  if (!Array.isArray(source['connections'])) {
+    throw responseShapeUnexpected(200, 'a social connection listing');
+  }
+  return { connections: source['connections'].map(parseSocialConnection) };
+}
+
+export function parseSocialScheduleItem(value: unknown): SocialScheduleItem {
+  const context = 'a social schedule item';
+  const source = requireRecord(value, context);
+  const status = source['status'];
+  const connection = requireRecord(source['connection'], context);
+  if (
+    !oneOf<SocialScheduleStatus>(SOCIAL_SCHEDULE_STATUSES, status) ||
+    typeof source['ready'] !== 'boolean' ||
+    typeof source['outOfSync'] !== 'boolean'
+  ) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return {
+    kind: 'social',
+    id: requireString(source, 'id', context),
+    brand: requireString(source, 'brand', context),
+    network: requireNetwork(source, context),
+    connectionId: requireString(source, 'connectionId', context),
+    pieceId: stringOrNull(source['pieceId']),
+    videoSlug: stringOrNull(source['videoSlug']),
+    scheduledAt: requireString(source, 'scheduledAt', context),
+    status,
+    externalUrl: stringOrNull(source['externalUrl']),
+    notes: stringOrNull(source['notes']),
+    piece: parseSchedulePiece(source['piece'], context),
+    connection: {
+      id: requireString(connection, 'id', context),
+      label: requireString(connection, 'label', context),
+      handle: stringOrNull(connection['handle']),
+    },
+    ready: source['ready'],
+    outOfSync: source['outOfSync'],
+  };
+}
+
+function parseSchedulePiece(value: unknown, context: string): SocialScheduleItem['piece'] {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  const source = requireRecord(value, context);
+  return {
+    id: requireString(source, 'id', context),
+    title: requireString(source, 'title', context),
+    format: requireString(source, 'format', context),
+    status: requireString(source, 'status', context),
+    thumbnail: stringOrNull(source['thumbnail']),
+  };
+}
+
+function parseYoutubeEntry(source: JsonObject): YoutubeScheduleEntry {
+  const context = 'a youtube calendar entry';
+  return {
+    kind: 'youtube',
+    id: requireString(source, 'id', context),
+    brand: requireString(source, 'brand', context),
+    slug: requireString(source, 'slug', context),
+    title: requireString(source, 'title', context),
+    scheduledAt: requireString(source, 'scheduledAt', context),
+    status: requireString(source, 'status', context),
+    url: stringOrNull(source['url']),
+  };
+}
+
+export function parseCalendarEntry(value: unknown): CalendarEntry {
+  const source = requireRecord(value, 'a calendar entry');
+  return source['kind'] === 'youtube' ? parseYoutubeEntry(source) : parseSocialScheduleItem(source);
+}
+
+export function parseCalendarEntries(value: unknown): CalendarEntry[] {
+  const source = requireRecord(value, 'a social calendar');
+  if (!Array.isArray(source['entries'])) {
+    throw responseShapeUnexpected(200, 'a social calendar');
+  }
+  return source['entries'].map(parseCalendarEntry);
+}
+
+export function parseSocialHandoff(value: unknown): SocialHandoff {
+  const context = 'a social handoff';
+  const source = requireRecord(value, context);
+  if (!isStringArray(source['files'])) {
+    throw responseShapeUnexpected(200, context);
+  }
+  return {
+    item: parseSocialScheduleItem(source['item']),
+    method: requireMethod(source, context),
+    openUrl: stringOrNull(source['openUrl']),
+    handle: stringOrNull(source['handle']),
+    scheduledLocal: requireString(source, 'scheduledLocal', context),
+    timeZone: requireString(source, 'timeZone', context),
+    postType: requireString(source, 'postType', context),
+    caption: requireString(source, 'caption', context),
+    firstComment: stringOrNull(source['firstComment']),
+    altText: stringOrNull(source['altText']),
+    documentTitle: stringOrNull(source['documentTitle']),
+    files: source['files'],
+  };
+}

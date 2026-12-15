@@ -73,3 +73,40 @@ export type {
   PublishQueueStatus,
   PublishQueueUpdate,
 } from './repositories/publish-queue-repository';
+
+export {
+  SOCIAL_CONNECTION_METHODS,
+  SOCIAL_NETWORKS,
+  createSocialConnectionsRepository,
+} from './repositories/social-connections-repository';
+export type {
+  BrandSocialLink,
+  NewSocialConnectionRecord,
+  SocialConnectionAccount,
+  SocialConnectionMethod,
+  SocialConnectionRecord,
+  SocialConnectionUpdate,
+  SocialConnectionsRepository,
+  SocialNetwork,
+} from './repositories/social-connections-repository';
+
+export { SOCIAL_PIECE_STATUSES, createSocialPiecesRepository } from './repositories/social-pieces-repository';
+export type {
+  NewSocialPieceRecord,
+  SocialPieceApproval,
+  SocialPieceRecord,
+  SocialPieceRender,
+  SocialPieceStatus,
+  SocialPieceUpdate,
+  SocialPiecesRepository,
+} from './repositories/social-pieces-repository';
+
+export { SOCIAL_SCHEDULE_STATUSES, createSocialScheduleRepository } from './repositories/social-schedule-repository';
+export type {
+  NewSocialScheduleRecord,
+  SocialScheduleRange,
+  SocialScheduleRecord,
+  SocialScheduleStatus,
+  SocialScheduleRepository,
+  SocialScheduleUpdate,
+} from './repositories/social-schedule-repository';

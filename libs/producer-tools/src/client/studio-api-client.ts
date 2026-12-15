@@ -56,6 +56,14 @@ export interface StudioApiClient {
   updateBrand(id: string, manifest: Readonly<Record<string, unknown>>): Promise<unknown>;
   uploadBrandFile(id: string, kind: string, upload: StudioFileUpload): Promise<unknown>;
   importBrandMusic(id: string, body: Readonly<Record<string, unknown>>): Promise<unknown>;
+  getJson(path: string): Promise<unknown>;
+  sendJson(method: string, path: string, body: unknown, timeoutMs?: number): Promise<unknown>;
+  readBytes(path: string): Promise<StudioFileBytes>;
+}
+
+export interface StudioFileBytes {
+  readonly mimeType: string;
+  readonly bytes: Uint8Array;
 }
 
 export function contentTypeForFile(filePath: string): string {
@@ -116,8 +124,21 @@ export function createStudioApiClient(options: StudioApiClientOptions): StudioAp
   }
 
   const getJson = (path: string) => send('GET', path, {});
-  const sendJson = (method: string, path: string, body: unknown) =>
-    send(method, path, { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const sendJson = (method: string, path: string, body: unknown, timeoutMs?: number) =>
+    send(method, path, { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), ...(timeoutMs === undefined ? {} : { timeoutMs }) });
+
+  async function readBytes(path: string): Promise<StudioFileBytes> {
+    let response: Response;
+    try {
+      response = await fetchImpl(`${apiUrl}${path}`, { method: 'GET', headers: authHeaders(), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) } as RequestInit);
+    } catch {
+      throw new StudioToolRuntimeError('STUDIO_UNAVAILABLE', 'could not reach the render API');
+    }
+    if (!response.ok) {
+      throw studioErrorFromResponse(response.status, await response.json().catch(() => null));
+    }
+    return { mimeType: response.headers.get('content-type') ?? 'application/octet-stream', bytes: new Uint8Array(await response.arrayBuffer()) };
+  }
 
   async function putFile(path: string, upload: StudioFileUpload): Promise<unknown> {
     const size = await assertReadableLocalFile(upload.filePath);
@@ -145,5 +166,8 @@ export function createStudioApiClient(options: StudioApiClientOptions): StudioAp
     uploadBrandFile: (id, kind, upload) =>
       putFile(`/brands/${encodeURIComponent(id)}/files/${encodeURIComponent(kind)}/${encodeURIComponent(upload.fileName ?? basename(upload.filePath))}`, upload),
     importBrandMusic: (id, body) => sendJson('POST', `/brands/${encodeURIComponent(id)}/music/import`, body),
+    getJson,
+    sendJson,
+    readBytes,
   };
 }

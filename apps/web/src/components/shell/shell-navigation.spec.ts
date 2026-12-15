@@ -7,6 +7,8 @@ describe('toolbarHeadingFor', () => {
     expect(toolbarHeadingFor('/').titleKey).toBe('toolbar.title.videos');
     expect(toolbarHeadingFor('/brands/acme').titleKey).toBe('toolbar.title.brands');
     expect(toolbarHeadingFor('/publish-queue').titleKey).toBe('toolbar.title.publishQueue');
+    expect(toolbarHeadingFor('/social').titleKey).toBe('toolbar.title.social');
+    expect(toolbarHeadingFor('/social/planner').titleKey).toBe('toolbar.title.socialPlanner');
     expect(toolbarHeadingFor('/settings').titleKey).toBe('toolbar.title.settings');
     expect(toolbarHeadingFor('/learn').titleKey).toBe('toolbar.title.learn');
     expect(toolbarHeadingFor('/about').titleKey).toBe('toolbar.title.about');

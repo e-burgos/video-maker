@@ -161,6 +161,59 @@ export const MIGRATIONS: readonly Migration[] = [
       `ALTER TABLE publish_queue ADD COLUMN channel_id TEXT`,
     ],
   },
+  {
+    version: 11,
+    statements: [
+      `CREATE TABLE social_connections (
+        id TEXT PRIMARY KEY,
+        network TEXT NOT NULL,
+        label TEXT NOT NULL,
+        handle TEXT,
+        method TEXT NOT NULL,
+        account TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE brand_social_links (
+        brand TEXT NOT NULL,
+        network TEXT NOT NULL,
+        connection_id TEXT NOT NULL REFERENCES social_connections(id) ON DELETE CASCADE
+      )`,
+      `CREATE UNIQUE INDEX brand_social_links_brand_network_idx ON brand_social_links (brand, network)`,
+      `CREATE TABLE social_pieces (
+        id TEXT PRIMARY KEY,
+        brand TEXT NOT NULL,
+        format TEXT NOT NULL,
+        title TEXT NOT NULL,
+        status TEXT NOT NULL,
+        content TEXT NOT NULL,
+        render TEXT,
+        approval TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX social_pieces_brand_idx ON social_pieces (brand, updated_at)`,
+      `CREATE TABLE social_schedule (
+        id TEXT PRIMARY KEY,
+        brand TEXT NOT NULL,
+        network TEXT NOT NULL,
+        connection_id TEXT NOT NULL REFERENCES social_connections(id) ON DELETE RESTRICT,
+        piece_id TEXT REFERENCES social_pieces(id) ON DELETE CASCADE,
+        video_slug TEXT,
+        video_file TEXT,
+        scheduled_at TEXT NOT NULL,
+        status TEXT NOT NULL,
+        handed_off_hash TEXT,
+        handed_off_at TEXT,
+        external_url TEXT,
+        published_at TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX social_schedule_brand_time_idx ON social_schedule (brand, scheduled_at)`,
+    ],
+  },
 ];
 
 export function currentUserVersion(sqlite: Database.Database): number {

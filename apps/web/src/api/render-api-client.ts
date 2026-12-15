@@ -1,5 +1,27 @@
 import type { StoryboardDocument, Timeline, VoiceScriptDirections } from '@video-maker/timeline-core';
 import { RENDER_API_BASE_PATH } from './artifact-url';
+import {
+  parseCalendarEntries,
+  parseSocialConnection,
+  parseSocialConnections,
+  parseSocialFormats,
+  parseSocialHandoff,
+  parseSocialPiece,
+  parseSocialPieces,
+  parseSocialScheduleItem,
+} from './parse-social';
+import type {
+  CalendarEntry,
+  NewSocialConnection,
+  SocialConnection,
+  SocialConnections,
+  SocialFormat,
+  SocialHandoff,
+  SocialPiece,
+  SocialScheduleItem,
+  SocialScheduleItemPatch,
+  SocialScheduleQuery,
+} from './social-types';
 import { parseGeneratedListing } from './parse-generated';
 import {
   parseJob,
@@ -270,6 +292,19 @@ export type RenderApiClient = {
   draftYouTubeMetadata: (slug: string, file: string) => Promise<YouTubeDraft>;
   createPublishJob: (slug: string, input: YouTubePublishInput) => Promise<PublishJob>;
   listYouTubePlaylists: () => Promise<YouTubePlaylist[]>;
+  listSocialFormats: () => Promise<SocialFormat[]>;
+  listSocialPieces: (brand: string) => Promise<SocialPiece[]>;
+  renderSocialPiece: (id: string) => Promise<SocialPiece>;
+  approveSocialPiece: (id: string, userConfirmation: string) => Promise<SocialPiece>;
+  deleteSocialPiece: (id: string) => Promise<void>;
+  listSocialConnections: () => Promise<SocialConnections>;
+  createSocialConnection: (input: NewSocialConnection) => Promise<SocialConnection>;
+  deleteSocialConnection: (id: string) => Promise<void>;
+  linkSocialBrandConnection: (brand: string, network: string, connectionId: string | null) => Promise<SocialConnections>;
+  listSocialCalendar: (query: SocialScheduleQuery) => Promise<CalendarEntry[]>;
+  updateSocialScheduleItem: (id: string, patch: SocialScheduleItemPatch) => Promise<SocialScheduleItem>;
+  deleteSocialScheduleItem: (id: string) => Promise<void>;
+  getSocialHandoff: (id: string) => Promise<SocialHandoff>;
   getPublishQueue: () => Promise<PublishQueue>;
   addToPublishQueue: (input: PublishQueueAddInput) => Promise<PublishQueueAddResult>;
   updatePublishQueueItem: (id: string, patch: PublishQueueItemPatch) => Promise<PublishQueueItem>;
@@ -371,6 +406,13 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
     }
 
     return body;
+  }
+
+  async function sendDelete(path: string): Promise<void> {
+    const response = await send(path, { method: 'DELETE' });
+    if (!response.ok) {
+      throw fromErrorResponse(response.status, await readJson(response));
+    }
   }
 
   async function requestText(path: string): Promise<string> {
@@ -1598,6 +1640,123 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         (value) => Array.isArray(value),
       );
       return parsePublications(body);
+    },
+
+    async listSocialFormats(): Promise<SocialFormat[]> {
+      const body = await requestJson('/social/formats', undefined, 'a social format listing', isRecord);
+      return parseSocialFormats(body);
+    },
+
+    async listSocialPieces(brand: string): Promise<SocialPiece[]> {
+      const body = await requestJson(
+        `/social/pieces?brand=${encodeURIComponent(brand)}`,
+        undefined,
+        'a social piece listing',
+        isRecord,
+      );
+      return parseSocialPieces(body);
+    },
+
+    async renderSocialPiece(id: string): Promise<SocialPiece> {
+      const body = await requestJson(
+        `/social/pieces/${encodeURIComponent(id)}/render`,
+        { method: 'POST' },
+        'a social piece',
+        isRecord,
+      );
+      return parseSocialPiece(body);
+    },
+
+    async approveSocialPiece(id: string, userConfirmation: string): Promise<SocialPiece> {
+      const body = await requestJson(
+        `/social/pieces/${encodeURIComponent(id)}/approve`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ userConfirmation }),
+        },
+        'a social piece',
+        isRecord,
+      );
+      return parseSocialPiece(body);
+    },
+
+    async deleteSocialPiece(id: string): Promise<void> {
+      await sendDelete(`/social/pieces/${encodeURIComponent(id)}`);
+    },
+
+    async listSocialConnections(): Promise<SocialConnections> {
+      const body = await requestJson('/social/connections', undefined, 'a social connection listing', isRecord);
+      return parseSocialConnections(body);
+    },
+
+    async createSocialConnection(input: NewSocialConnection): Promise<SocialConnection> {
+      const body = await requestJson(
+        '/social/connections',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(input),
+        },
+        'a social connection',
+        isRecord,
+      );
+      return parseSocialConnection(body);
+    },
+
+    async deleteSocialConnection(id: string): Promise<void> {
+      await sendDelete(`/social/connections/${encodeURIComponent(id)}`);
+    },
+
+    async linkSocialBrandConnection(brand: string, network: string, connectionId: string | null): Promise<SocialConnections> {
+      const body = await requestJson(
+        `/social/brands/${encodeURIComponent(brand)}/links/${encodeURIComponent(network)}`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ connectionId }),
+        },
+        'a social connection listing',
+        isRecord,
+      );
+      return parseSocialConnections(body);
+    },
+
+    async listSocialCalendar(query: SocialScheduleQuery): Promise<CalendarEntry[]> {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        params.set(key, value);
+      }
+      const body = await requestJson(`/social/schedule?${params.toString()}`, undefined, 'a social calendar', isRecord);
+      return parseCalendarEntries(body);
+    },
+
+    async updateSocialScheduleItem(id: string, patch: SocialScheduleItemPatch): Promise<SocialScheduleItem> {
+      const body = await requestJson(
+        `/social/schedule/${encodeURIComponent(id)}`,
+        {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(patch),
+        },
+        'a social schedule item',
+        isRecord,
+      );
+      return parseSocialScheduleItem(body);
+    },
+
+    async deleteSocialScheduleItem(id: string): Promise<void> {
+      await sendDelete(`/social/schedule/${encodeURIComponent(id)}`);
+    },
+
+    async getSocialHandoff(id: string): Promise<SocialHandoff> {
+      const body = await requestJson(
+        `/social/schedule/${encodeURIComponent(id)}/handoff`,
+        undefined,
+        'a social handoff',
+        isRecord,
+      );
+      return parseSocialHandoff(body);
     },
   };
 }

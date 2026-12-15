@@ -1,0 +1,152 @@
+export const SOCIAL_NETWORKS = ['instagram', 'facebook', 'linkedin'] as const;
+
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
+
+export const SOCIAL_CONNECTION_METHODS = ['business-suite', 'linkedin-page', 'linkedin-profile'] as const;
+
+export type SocialConnectionMethod = (typeof SOCIAL_CONNECTION_METHODS)[number];
+
+export const SOCIAL_PIECE_STATUSES = ['draft', 'in-review', 'approved'] as const;
+
+export type SocialPieceStatus = (typeof SOCIAL_PIECE_STATUSES)[number];
+
+export const SOCIAL_SCHEDULE_STATUSES = ['planned', 'scheduled', 'published', 'cancelled'] as const;
+
+export type SocialScheduleStatus = (typeof SOCIAL_SCHEDULE_STATUSES)[number];
+
+export type SocialFormat = {
+  id: string;
+  network: SocialNetwork;
+  label: string;
+  widthPx: number;
+  heightPx: number;
+  minSlides: number;
+  maxSlides: number;
+  output: 'jpg' | 'pdf';
+  captionMaxChars: number;
+  maxHashtags: number;
+  guidance: string;
+};
+
+export type SocialPieceContent = {
+  caption: string;
+  hashtags: string[];
+  firstComment: string | null;
+  altText: string | null;
+  documentTitle: string | null;
+  slideCount: number;
+};
+
+export type SocialPiece = {
+  id: string;
+  brand: string;
+  format: SocialFormat;
+  title: string;
+  status: SocialPieceStatus;
+  content: SocialPieceContent;
+  composedCaption: string;
+  renderUpToDate: boolean;
+  files: string[];
+  warnings: string[];
+  approvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SocialConnectionAccount = Record<string, string>;
+
+export type SocialConnection = {
+  id: string;
+  network: SocialNetwork;
+  label: string;
+  handle: string | null;
+  method: SocialConnectionMethod;
+  account: SocialConnectionAccount;
+  brands: string[];
+  openUrl: string | null;
+};
+
+export type SocialConnectionLink = {
+  brand: string;
+  network: SocialNetwork;
+  connectionId: string;
+};
+
+export type SocialConnections = {
+  connections: SocialConnection[];
+};
+
+export type NewSocialConnection = {
+  network: SocialNetwork;
+  label: string;
+  handle?: string;
+  method: SocialConnectionMethod;
+  account?: SocialConnectionAccount;
+};
+
+export type SocialSchedulePiece = {
+  id: string;
+  title: string;
+  format: string;
+  status: string;
+  thumbnail: string | null;
+};
+
+export type SocialScheduleItem = {
+  kind: 'social';
+  id: string;
+  brand: string;
+  network: SocialNetwork;
+  connectionId: string;
+  pieceId: string | null;
+  videoSlug: string | null;
+  scheduledAt: string;
+  status: SocialScheduleStatus;
+  externalUrl: string | null;
+  notes: string | null;
+  piece: SocialSchedulePiece | null;
+  connection: { id: string; label: string; handle: string | null };
+  ready: boolean;
+  outOfSync: boolean;
+};
+
+export type YoutubeScheduleEntry = {
+  kind: 'youtube';
+  id: string;
+  brand: string;
+  slug: string;
+  title: string;
+  scheduledAt: string;
+  status: string;
+  url: string | null;
+};
+
+export type CalendarEntry = SocialScheduleItem | YoutubeScheduleEntry;
+
+export type SocialScheduleQuery = {
+  brand?: string;
+  from?: string;
+  to?: string;
+};
+
+export type SocialScheduleItemPatch = {
+  scheduledAt?: string;
+  notes?: string | null;
+  status?: 'cancelled' | 'published' | 'planned';
+  externalUrl?: string | null;
+};
+
+export type SocialHandoff = {
+  item: SocialScheduleItem;
+  method: SocialConnectionMethod;
+  openUrl: string | null;
+  handle: string | null;
+  scheduledLocal: string;
+  timeZone: string;
+  postType: string;
+  caption: string;
+  firstComment: string | null;
+  altText: string | null;
+  documentTitle: string | null;
+  files: string[];
+};

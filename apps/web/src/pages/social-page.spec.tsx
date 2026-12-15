@@ -1,0 +1,140 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+
+import { socialBrand, socialPiece } from '../api/__fixtures__/social';
+import { RenderApiProvider } from '../api/render-api-context';
+import { RenderApiError } from '../api/render-api-error';
+import type { RenderApiClient } from '../api/render-api-client';
+import type { SocialPiece } from '../api/social-types';
+import { SocialPage } from './social-page';
+
+function renderPage(pieces: SocialPiece[], overrides: Partial<RenderApiClient> = {}) {
+  const client: Partial<RenderApiClient> = {
+    listBrands: vi.fn().mockResolvedValue([socialBrand(), socialBrand({ id: 'beta', name: 'Beta' })]),
+    listSocialPieces: vi.fn().mockResolvedValue(pieces),
+    renderSocialPiece: vi.fn().mockResolvedValue(pieces[0]),
+    approveSocialPiece: vi.fn().mockResolvedValue(pieces[0]),
+    deleteSocialPiece: vi.fn().mockResolvedValue(undefined),
+    ...overrides,
+  };
+  render(
+    <RenderApiProvider client={client as RenderApiClient}>
+      <MemoryRouter>
+        <SocialPage />
+      </MemoryRouter>
+    </RenderApiProvider>,
+  );
+  return client;
+}
+
+async function openFirstPiece() {
+  fireEvent.click((await screen.findAllByTestId('social-piece-card'))[0] as HTMLElement);
+  return screen.findByTestId('social-piece-viewer');
+}
+
+describe('SocialPage', () => {
+  it('asks for the pieces of the first brand and tells how to create them when there are none', async () => {
+    const client = renderPage([]);
+
+    await waitFor(() => expect(screen.getByTestId('social-empty')).toBeTruthy());
+    expect(client.listSocialPieces).toHaveBeenCalledWith('acme');
+    expect(screen.getByTestId('social-empty').textContent).toContain('Ask Claude in the chat');
+  });
+
+  it('lists the pieces with thumbnail, format, status and warnings', async () => {
+    renderPage([
+      socialPiece(),
+      socialPiece({ id: 'p2', title: 'Approved one', status: 'approved', warnings: ['one', 'two'], files: [] }),
+    ]);
+
+    const cards = await screen.findAllByTestId('social-piece-card');
+    expect(cards).toHaveLength(2);
+    expect(within(cards[0] as HTMLElement).getByRole('img').getAttribute('src')).toBe('/api/social/pieces/p1/files/abc/lamina-01.jpg');
+    expect(within(cards[0] as HTMLElement).getByText('Instagram carousel', { exact: false })).toBeTruthy();
+    expect(within(cards[0] as HTMLElement).getByTestId('social-piece-status').textContent).toBe('In review');
+    expect(within(cards[1] as HTMLElement).getByTestId('social-piece-status').textContent).toBe('Approved');
+    expect(within(cards[1] as HTMLElement).getByTestId('social-piece-warnings').textContent).toBe('2 warnings');
+  });
+
+  it('loads the pieces of the brand picked in the selector', async () => {
+    const client = renderPage([socialPiece()]);
+    await screen.findAllByTestId('social-piece-card');
+
+    fireEvent.change(screen.getByTestId('social-brand-select'), { target: { value: 'beta' } });
+
+    await waitFor(() => expect(client.listSocialPieces).toHaveBeenCalledWith('beta'));
+  });
+
+  it('opens the viewer with every slide, the pdf link, the text and the first comment', async () => {
+    renderPage([socialPiece({ files: ['social/p1/abc/lamina-01.jpg', 'social/p1/abc/lamina-02.jpg', 'social/p1/abc/doc.pdf'] })]);
+
+    const viewer = await openFirstPiece();
+
+    expect(within(viewer).getAllByTestId('social-piece-slide')).toHaveLength(2);
+    expect(within(viewer).getByTestId('social-piece-pdf').getAttribute('href')).toBe('/api/social/pieces/p1/files/abc/doc.pdf');
+    expect(within(viewer).getByTestId('social-piece-caption').textContent).toBe('Big news\n\n#acme');
+    expect(within(viewer).getByTestId('social-piece-first-comment').textContent).toBe('Link in bio');
+  });
+
+  it('renders the piece and reloads the list', async () => {
+    const client = renderPage([socialPiece()]);
+    await openFirstPiece();
+
+    fireEvent.click(screen.getByTestId('social-piece-render'));
+
+    await waitFor(() => expect(client.renderSocialPiece).toHaveBeenCalledWith('p1'));
+    await waitFor(() => expect(client.listSocialPieces).toHaveBeenCalledTimes(2));
+  });
+
+  it('only approves after asking for the written confirmation of the owner', async () => {
+    const client = renderPage([socialPiece()]);
+    await openFirstPiece();
+
+    fireEvent.click(screen.getByTestId('social-piece-approve'));
+    const accept = await screen.findByTestId('social-approve-accept');
+    expect((accept as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId('social-approve-modal').textContent).toContain('your decision as the owner');
+
+    fireEvent.change(screen.getByTestId('social-approve-input'), { target: { value: '  approved as is ' } });
+    fireEvent.click(accept);
+
+    await waitFor(() => expect(client.approveSocialPiece).toHaveBeenCalledWith('p1', 'approved as is'));
+    await waitFor(() => expect(screen.queryByTestId('social-approve-modal')).toBeNull());
+  });
+
+  it('does not offer to approve a piece that is already approved or not rendered', async () => {
+    renderPage([socialPiece({ status: 'approved' })]);
+    await openFirstPiece();
+    expect((screen.getByTestId('social-piece-approve') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('deletes only after confirming', async () => {
+    const client = renderPage([socialPiece()]);
+    await openFirstPiece();
+
+    fireEvent.click(screen.getByTestId('social-piece-delete'));
+    expect(client.deleteSocialPiece).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByTestId('social-delete-modal-accept'));
+
+    await waitFor(() => expect(client.deleteSocialPiece).toHaveBeenCalledWith('p1'));
+    await waitFor(() => expect(screen.queryByTestId('social-piece-viewer')).toBeNull());
+  });
+
+  it('shows the error of a failed action', async () => {
+    renderPage([socialPiece()], {
+      renderSocialPiece: vi.fn().mockRejectedValue(new RenderApiError('SOCIAL_RENDER_FAILED', 'chrome missing', 500, null)),
+    });
+    await openFirstPiece();
+
+    fireEvent.click(screen.getByTestId('social-piece-render'));
+
+    expect(await screen.findByText('SOCIAL_RENDER_FAILED')).toBeTruthy();
+  });
+
+  it('explains there are no brands', async () => {
+    renderPage([], { listBrands: vi.fn().mockResolvedValue([]) });
+
+    expect(await screen.findByText('There are no brands yet. Create one in "Brands" first.')).toBeTruthy();
+  });
+});
