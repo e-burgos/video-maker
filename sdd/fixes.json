@@ -8749,6 +8749,31 @@
         "libs/motion-graphics/assets/runtime/world3d-screens.js"
       ],
       "test_reference": "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts"
+    },
+    {
+      "author": "e-burgos",
+      "spec_id": null,
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-15",
+      "resolved_at": null,
+      "validated_at": null,
+      "status": "in-progress",
+      "cycle": null,
+      "id": "FIX-e-burgos-126",
+      "fix_document": "sdd/fixes/fix-e-burgos-126.md",
+      "estimation_hours": 12,
+      "title": "Piezas para redes (Instagram, Facebook, LinkedIn) y planificador por marca con conexiones compartidas",
+      "description": "Video Maker crea piezas para redes con formatos por red, las revisa y aprueba por el MCP, y las agenda por marca en un planificador que también muestra la cola de YouTube. Las conexiones de redes se comparten entre marcas. Instagram y Facebook se programan en Meta Business Suite y LinkedIn con su reloj nativo, ambos vía Claude in Chrome.",
+      "justification": "Pedido del dev (2026-12-15): diseñar y planificar piezas de redes desde Video Maker; plan aprobado en el chat con la ruta por Chrome.",
+      "related_modules": [
+        "local-store",
+        "render-api",
+        "producer-tools",
+        "web"
+      ],
+      "affected_files": [],
+      "test_reference": null
     }
   ]
 }
