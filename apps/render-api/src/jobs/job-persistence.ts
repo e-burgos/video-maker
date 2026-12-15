@@ -1,6 +1,6 @@
 import type { LogoMode, MontagePresetName, VoiceSource } from '@video-maker/auto-montage';
 import type { JobRecord as StoredJobRow } from '@video-maker/local-store';
-import { TimelineSchema } from '@video-maker/timeline-core';
+import { OUTPUT_PRESETS, TimelineSchema } from '@video-maker/timeline-core';
 import type { CaptionStyle, MusicMode, OutputPreset } from '@video-maker/timeline-core';
 
 import type { RenderApiErrorPayload } from '../errors/render-api-error';
@@ -13,6 +13,7 @@ import type {
   CreatePublishJobInput,
   CreateRenderJobInput,
   CreateReferenceJobInput,
+  CreateReframeJobInput,
   CreateReviewJobInput,
   CreateStoryboardJobInput,
   CreateVoiceJobInput,
@@ -31,6 +32,9 @@ import type {
   PublishPrivacy,
   ReferenceJobProgress,
   ReferenceJobReport,
+  ReframeJobProgress,
+  ReframeJobReport,
+  ReframeMode,
   RenderJobProgress,
   RenderJobState,
   ReviewJobProgress,
@@ -41,7 +45,7 @@ import type {
   VoiceJobReport,
 } from './render-job';
 import { isSampleSpec } from './sample-job-params';
-import { MOTION_PHASES, PUBLISH_PLATFORMS, PUBLISH_PRIVACIES, RENDER_JOB_STATES } from './render-job';
+import { MOTION_PHASES, PUBLISH_PLATFORMS, PUBLISH_PRIVACIES, REFRAME_MODES, RENDER_JOB_STATES } from './render-job';
 
 export type StoredJobParams =
   | Omit<CreateRenderJobInput, 'slug' | 'projectRoot'>
@@ -52,7 +56,8 @@ export type StoredJobParams =
   | Omit<CreateMotionJobInput, 'slug' | 'projectRoot'>
   | Omit<CreatePublishJobInput, 'slug' | 'projectRoot'>
   | Omit<CreateReviewJobInput, 'slug' | 'projectRoot'>
-  | Omit<CreateReferenceJobInput, 'slug' | 'projectRoot'>;
+  | Omit<CreateReferenceJobInput, 'slug' | 'projectRoot'>
+  | Omit<CreateReframeJobInput, 'slug' | 'projectRoot'>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -77,6 +82,7 @@ function isJobKind(value: string): value is JobKind {
     case 'publish':
     case 'review':
     case 'reference':
+    case 'reframe':
       return true;
     default:
       return false;
@@ -93,6 +99,14 @@ function isPublishPlatform(value: unknown): value is PublishPlatform {
 
 function isPublishPrivacy(value: unknown): value is PublishPrivacy {
   return typeof value === 'string' && (PUBLISH_PRIVACIES as readonly string[]).includes(value);
+}
+
+function isOutputPreset(value: unknown): value is OutputPreset {
+  return typeof value === 'string' && (OUTPUT_PRESETS as readonly string[]).includes(value);
+}
+
+function isReframeMode(value: unknown): value is ReframeMode {
+  return typeof value === 'string' && (REFRAME_MODES as readonly string[]).includes(value);
 }
 
 function isRenderJobState(value: string): value is RenderJobState {
@@ -160,6 +174,8 @@ export function toStoredParams(input: CreateJobInput): StoredJobParams {
       return { kind: 'review', file: input.file };
     case 'reference':
       return { kind: 'reference', file: input.file };
+    case 'reframe':
+      return { kind: 'reframe', file: input.file, preset: input.preset, mode: input.mode, output: input.output };
   }
 }
 
@@ -290,6 +306,12 @@ export function parseStoredParams(kind: JobKind, value: unknown): StoredJobParam
     case 'reference': {
       return typeof value.file === 'string' ? { kind: 'reference', file: value.file } : null;
     }
+    case 'reframe': {
+      const { file, preset, mode, output } = value;
+      return typeof file === 'string' && typeof output === 'string' && isOutputPreset(preset) && isReframeMode(mode)
+        ? { kind: 'reframe', file, preset, mode, output }
+        : null;
+    }
   }
 }
 
@@ -336,6 +358,8 @@ function buildInvalidJob(row: StoredJobRow, kind: JobKind): Job {
     case 'review':
       return { ...base, kind, progress: null, report: null };
     case 'reference':
+      return { ...base, kind, progress: null, report: null };
+    case 'reframe':
       return { ...base, kind, progress: null, report: null };
   }
 }
@@ -389,6 +413,8 @@ function buildTypedJob(row: StoredJobRow, kind: JobKind, state: RenderJobState):
         progress: progress as ReferenceJobProgress | null,
         report: report as ReferenceJobReport | null,
       };
+    case 'reframe':
+      return { ...base, kind, progress: progress as ReframeJobProgress | null, report: report as ReframeJobReport | null };
   }
 }
 

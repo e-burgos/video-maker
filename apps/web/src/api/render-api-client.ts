@@ -1,4 +1,4 @@
-import type { StoryboardDocument, Timeline, VoiceScriptDirections } from '@video-maker/timeline-core';
+import type { OutputPreset, StoryboardDocument, Timeline, VoiceScriptDirections } from '@video-maker/timeline-core';
 import { parseGeminiSettings } from './gemini-settings';
 import type { GeminiSettings, GeminiSettingsPatch, GenerativeShotRequest, GenerativeShotResult } from './gemini-settings';
 import { RENDER_API_BASE_PATH } from './artifact-url';
@@ -87,6 +87,7 @@ import type {
   InboxDeletion,
   InboxListing,
   Job,
+  ReframeMode,
   MontageJob,
   MontagePresetName,
   SearchFreeMediaInput,
@@ -336,6 +337,7 @@ export type RenderApiClient = {
   orderCategoriesByPlaylists: () => Promise<number>;
   getRenderReview: (slug: string, file: string) => Promise<ReviewReport | null>;
   createReviewJob: (slug: string, file: string) => Promise<ReviewJob>;
+  createReframeJob: (slug: string, input: { file: string; preset: OutputPreset; mode: ReframeMode }) => Promise<Job>;
   listReferences: (slug: string) => Promise<ReferenceSummary[]>;
   getReference: (slug: string, name: string) => Promise<ReferenceBrief>;
   createReferenceJob: (slug: string, file: string) => Promise<ReferenceJob>;
@@ -1711,6 +1713,20 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         }
         throw cause;
       }
+    },
+
+    async createReframeJob(slug: string, input: { file: string; preset: OutputPreset; mode: ReframeMode }): Promise<Job> {
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/jobs`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ kind: 'reframe', ...input }),
+        },
+        'a reframe job document',
+        (value) => isRecord(value),
+      );
+      return parseJob(body);
     },
 
     async createReviewJob(slug: string, file: string): Promise<ReviewJob> {

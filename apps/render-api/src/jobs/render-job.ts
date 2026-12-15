@@ -29,7 +29,7 @@ export function isTerminalRenderJobState(state: RenderJobState): boolean {
   return TERMINAL_RENDER_JOB_STATES.some((terminal) => terminal === state);
 }
 
-export type JobKind = 'render' | 'montage' | 'storyboard' | 'voice' | 'photo-aroll' | 'motion' | 'publish' | 'review' | 'reference';
+export type JobKind = 'render' | 'montage' | 'storyboard' | 'voice' | 'photo-aroll' | 'motion' | 'publish' | 'review' | 'reference' | 'reframe';
 
 export const MONTAGE_STAGES = ['discover', 'probe', 'transcribe', 'plan'] as const;
 export type MontageStage = (typeof MONTAGE_STAGES)[number];
@@ -54,6 +54,11 @@ export type ReviewStage = (typeof REVIEW_STAGES)[number];
 
 export const REFERENCE_STAGES = ['probe', 'scenes', 'transcribe', 'keyframes', 'persist'] as const;
 export type ReferenceStage = (typeof REFERENCE_STAGES)[number];
+
+export const REFRAME_STAGES = ['encode'] as const;
+export type ReframeStage = (typeof REFRAME_STAGES)[number];
+export const REFRAME_MODES = ['fit-blur', 'crop'] as const;
+export type ReframeMode = (typeof REFRAME_MODES)[number];
 
 export const PUBLISH_PLATFORMS = ['youtube'] as const;
 export type PublishPlatform = (typeof PUBLISH_PLATFORMS)[number];
@@ -127,6 +132,20 @@ export interface ReviewJobReport {
 export interface ReferenceJobProgress {
   readonly stage: ReferenceStage;
   readonly percent: number | null;
+}
+
+export interface ReframeJobProgress {
+  readonly stage: ReframeStage;
+  readonly percent: number | null;
+}
+
+export interface ReframeJobReport {
+  readonly source: string;
+  readonly path: string;
+  readonly preset: OutputPreset;
+  readonly mode: ReframeMode;
+  readonly width: number;
+  readonly height: number;
 }
 
 export interface ReferenceJobReport {
@@ -317,7 +336,14 @@ export type ReferenceJob = JobBase & {
   readonly report: ReferenceJobReport | null;
 };
 
+export type ReframeJob = JobBase & {
+  readonly kind: 'reframe';
+  readonly progress: ReframeJobProgress | null;
+  readonly report: ReframeJobReport | null;
+};
+
 export type Job =
+  | ReframeJob
   | RenderJob
   | MontageJob
   | StoryboardJob
@@ -332,7 +358,7 @@ export interface JobSummary {
   readonly id: string;
   readonly kind: JobKind;
   readonly state: RenderJobState;
-  readonly stage: RenderPipelineStage | MontageStage | StoryboardStage | VoiceStage | PhotoArollStage | MotionStage | PublishStage | ReviewStage | ReferenceStage | null;
+  readonly stage: RenderPipelineStage | MontageStage | StoryboardStage | VoiceStage | PhotoArollStage | MotionStage | PublishStage | ReviewStage | ReferenceStage | ReframeStage | null;
   readonly errorCode: RenderApiErrorCode | null;
   readonly createdAt: string;
   readonly startedAt: string | null;
@@ -351,7 +377,8 @@ export type CreateJobInput =
   | CreateMotionJobInput
   | CreatePublishJobInput
   | CreateReviewJobInput
-  | CreateReferenceJobInput;
+  | CreateReferenceJobInput
+  | CreateReframeJobInput;
 
 export interface CreateRenderJobInput {
   readonly kind: 'render';
@@ -423,6 +450,16 @@ export interface CreateReviewJobInput {
   readonly file: string;
 }
 
+export interface CreateReframeJobInput {
+  readonly kind: 'reframe';
+  readonly slug: string;
+  readonly projectRoot: string;
+  readonly file: string;
+  readonly preset: OutputPreset;
+  readonly mode: ReframeMode;
+  readonly output: string;
+}
+
 export interface CreateReferenceJobInput {
   readonly kind: 'reference';
   readonly slug: string;
@@ -459,6 +496,7 @@ export function toJob(record: MotionJob): MotionJob;
 export function toJob(record: PublishJob): PublishJob;
 export function toJob(record: ReviewJob): ReviewJob;
 export function toJob(record: ReferenceJob): ReferenceJob;
+export function toJob(record: ReframeJob): ReframeJob;
 export function toJob(record: Job): Job;
 export function toJob(record: Job): Job {
   switch (record.kind) {
@@ -558,6 +596,19 @@ export function toJob(record: Job): Job {
         id: record.id,
         slug: record.slug,
         kind: 'review',
+        state: record.state,
+        createdAt: record.createdAt,
+        startedAt: record.startedAt,
+        finishedAt: record.finishedAt,
+        progress: record.progress,
+        report: record.report,
+        error: record.error,
+      };
+    case 'reframe':
+      return {
+        id: record.id,
+        slug: record.slug,
+        kind: 'reframe',
         state: record.state,
         createdAt: record.createdAt,
         startedAt: record.startedAt,

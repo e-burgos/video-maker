@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import { artifactUrl } from '../api/artifact-url';
 import type { MotionOverviewScene } from '../api/motion-types';
@@ -9,6 +9,8 @@ import { RenderReviewPanel } from './render-review-panel';
 import { SampleTrigger } from './sample-trigger';
 import { OPAQUE_MEDIA_FRAME_CLASS, PANEL_CLASS, PANEL_HEADING_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
 import { YouTubePublishSection } from './youtube-publish-section';
+import { DeliveryFormatVersions } from './workspace/delivery-format-versions';
+import type { SourceSize } from './workspace/delivery-format-versions';
 
 export type MotionPreviewViewProps = {
   slug: string;
@@ -44,6 +46,8 @@ export function MotionPreviewView({ slug }: MotionPreviewViewProps) {
   const t = useT();
   const overview = useMotionOverview(slug);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [source, setSource] = useState<SourceSize | null>(null);
+  const [versionsMade, setVersionsMade] = useState(0);
   const video = overview.data?.video ?? null;
   const timeline = overview.data?.timeline ?? null;
 
@@ -92,6 +96,7 @@ export function MotionPreviewView({ slug }: MotionPreviewViewProps) {
                 controls
                 preload="metadata"
                 className="size-full bg-[#0b0d14] object-contain"
+                onLoadedMetadata={(event) => setSource({ width: event.currentTarget.videoWidth, height: event.currentTarget.videoHeight })}
               />
             </div>
 
@@ -120,8 +125,12 @@ export function MotionPreviewView({ slug }: MotionPreviewViewProps) {
           </section>
 
           <section className={PANEL_CLASS}>
+            <DeliveryFormatVersions slug={slug} file={video.path} source={source} onCreated={() => setVersionsMade((count) => count + 1)} />
+          </section>
+
+          <section className={PANEL_CLASS}>
             <h2 className={PANEL_HEADING_CLASS}>{t('youtube.publish.section')}</h2>
-            <YouTubePublishSection slug={slug} />
+            <YouTubePublishSection key={versionsMade} slug={slug} />
           </section>
         </>
       )}

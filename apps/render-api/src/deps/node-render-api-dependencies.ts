@@ -719,6 +719,15 @@ export function createNodeRenderApiDependencies(
       });
     },
 
+    reframeVideo: async ({ path, outPath, width, height, mode, projectRoot }) => {
+      const { reframeVideo: runReframeVideo } = await loadMediaLocal();
+      const [{ ffmpeg }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);
+      await runReframeVideo(path, outPath, { width, height, mode }, runner, {
+        ffmpegPath: ffmpeg,
+        runOptions: { cwd: projectRoot },
+      });
+    },
+
     concatVideoClips: async ({ listPath, outPath, projectRoot }) => {
       const { concatVideoClips: runConcatVideoClips } = await loadMediaLocal();
       const [{ ffmpeg }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);

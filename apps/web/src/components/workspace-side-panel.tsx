@@ -15,6 +15,7 @@ export type WorkspaceSidePanelProps = {
   assets: AsyncResource<AssetListing>;
   jobs: AsyncResource<RenderJobListing>;
   generated?: GeneratedListing | null;
+  onGenerated?: () => void;
   primaryRole?: AssetRole;
   reviewPending?: boolean;
 };
@@ -28,6 +29,7 @@ export function WorkspaceSidePanel({
   assets,
   jobs,
   generated = null,
+  onGenerated,
   primaryRole = 'aroll',
   reviewPending = false,
 }: WorkspaceSidePanelProps) {
@@ -63,7 +65,7 @@ export function WorkspaceSidePanel({
           {activeTab === 'material' ? (
             <WorkspaceMaterialTab slug={slug} assets={assets} primaryRole={primaryRole} reviewPending={reviewPending} />
           ) : (
-            <WorkspaceDeliveriesTab slug={slug} jobs={jobs} generated={generated} />
+            <WorkspaceDeliveriesTab slug={slug} jobs={jobs} generated={generated} onGenerated={onGenerated} />
           )}
         </div>
       </section>

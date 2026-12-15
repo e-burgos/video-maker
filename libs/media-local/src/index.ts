@@ -121,6 +121,8 @@ export {
   kenBurnsFilter,
 } from './ffmpeg/ken-burns-clip';
 export type { BuildKenBurnsClipOptions } from './ffmpeg/ken-burns-clip';
+export { reframeFilter, reframeVideo } from './ffmpeg/reframe-video';
+export type { ReframeMode, ReframeTarget, ReframeVideoOptions } from './ffmpeg/reframe-video';
 
 export { concatVideoClips } from './ffmpeg/concat-video-clips';
 export type { ConcatVideoClipsOptions } from './ffmpeg/concat-video-clips';

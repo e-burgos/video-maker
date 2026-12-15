@@ -155,6 +155,17 @@ export interface BuildKenBurnsClipInput {
   readonly projectRoot: string;
 }
 
+export interface ReframeVideoInput {
+  readonly path: string;
+  readonly outPath: string;
+  readonly width: number;
+  readonly height: number;
+  readonly mode: 'fit-blur' | 'crop';
+  readonly projectRoot: string;
+}
+
+export type ReframeVideoPort = (input: ReframeVideoInput) => Promise<void>;
+
 export type BuildKenBurnsClipPort = (input: BuildKenBurnsClipInput) => Promise<void>;
 
 export interface ConcatVideoClipsInput {
@@ -389,6 +400,7 @@ export interface RenderApiDependencies {
   readonly resizeImage: ResizeImagePort;
   readonly fetchRemote: FetchRemotePort;
   readonly buildKenBurnsClip: BuildKenBurnsClipPort;
+  readonly reframeVideo: ReframeVideoPort;
   readonly concatVideoClips: ConcatVideoClipsPort;
   readonly randomId: RandomIdPort;
   readonly clock: Clock;

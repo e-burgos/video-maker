@@ -374,6 +374,11 @@ function isJob(value: unknown): value is Job {
     );
   }
 
+  if (value['kind'] === 'reframe') {
+    const report = value['report'];
+    return report === null || (isRecord(report) && typeof report['path'] === 'string' && typeof report['preset'] === 'string');
+  }
+
   if (value['kind'] === 'reference') {
     return (
       (value['progress'] === null || isReferenceJobProgress(value['progress'])) &&

@@ -1,4 +1,4 @@
-import type { CaptionTheme } from '@video-maker/timeline-core';
+import type { CaptionTheme, OutputPreset } from '@video-maker/timeline-core';
 
 import type { MotionJob, MotionStage } from './motion-types';
 import type { ReviewJob } from './review-types';
@@ -395,7 +395,7 @@ export const RENDER_PIPELINE_STAGES = ['prepare', 'render', 'mix', 'mux', 'verif
 
 export type RenderPipelineStage = (typeof RENDER_PIPELINE_STAGES)[number];
 
-export const JOB_KINDS = ['render', 'montage', 'storyboard', 'voice', 'motion', 'publish', 'review', 'reference'] as const;
+export const JOB_KINDS = ['render', 'montage', 'storyboard', 'voice', 'motion', 'publish', 'review', 'reference', 'reframe'] as const;
 
 export type JobKind = (typeof JOB_KINDS)[number];
 
@@ -586,7 +586,34 @@ export type VoiceJob = {
   error: RenderApiErrorPayload | null;
 };
 
+export const REFRAME_MODES = ['fit-blur', 'crop'] as const;
+
+export type ReframeMode = (typeof REFRAME_MODES)[number];
+
+export type ReframeJobReport = {
+  source: string;
+  path: string;
+  preset: OutputPreset;
+  mode: ReframeMode;
+  width: number;
+  height: number;
+};
+
+export type ReframeJob = {
+  id: string;
+  kind: 'reframe';
+  slug: string;
+  state: RenderJobState;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  progress: { stage: 'encode'; percent: number | null } | null;
+  report: ReframeJobReport | null;
+  error: RenderApiErrorPayload | null;
+};
+
 export type Job =
+  | ReframeJob
   | RenderJob
   | MontageJob
   | StoryboardJob

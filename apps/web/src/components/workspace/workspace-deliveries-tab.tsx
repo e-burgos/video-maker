@@ -1,4 +1,5 @@
 import { StateBadge } from '@e-burgos/tucu-ui';
+import { useState } from 'react';
 
 import { artifactUrl } from '../../api/artifact-url';
 import { renderDeliveriesNewestFirst } from '../../api/workspace-panel';
@@ -10,15 +11,19 @@ import { SECONDARY_BUTTON_SMALL_CLASS } from '../ui/cl-controls';
 import { YouTubePublishSection } from '../youtube-publish-section';
 import type { GeneratedListing, RenderJobListing } from '../../api/render-api-types';
 import { LoadingState } from '../ui/status-states';
+import { DeliveryFormatVersions } from './delivery-format-versions';
+import type { SourceSize } from './delivery-format-versions';
 
 export type WorkspaceDeliveriesTabProps = {
   slug: string;
   jobs: AsyncResource<RenderJobListing>;
   generated: GeneratedListing | null;
+  onGenerated?: () => void;
 };
 
-export function WorkspaceDeliveriesTab({ slug, jobs, generated }: WorkspaceDeliveriesTabProps) {
+export function WorkspaceDeliveriesTab({ slug, jobs, generated, onGenerated }: WorkspaceDeliveriesTabProps) {
   const t = useT();
+  const [sizes, setSizes] = useState<Readonly<Record<string, SourceSize>>>({});
 
   if (jobs.status === 'loading') {
     return <LoadingState message={t('renderJobs.loading')} />;
@@ -46,6 +51,10 @@ export function WorkspaceDeliveriesTab({ slug, jobs, generated }: WorkspaceDeliv
                   controls
                   preload="metadata"
                   className="size-full bg-[#0b0d14] object-contain"
+                  onLoadedMetadata={(event) => {
+                    const { videoWidth, videoHeight } = event.currentTarget;
+                    setSizes((current) => ({ ...current, [delivery.path]: { width: videoWidth, height: videoHeight } }));
+                  }}
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -64,6 +73,15 @@ export function WorkspaceDeliveriesTab({ slug, jobs, generated }: WorkspaceDeliv
               {delivery.job === null && (
                 <RenderReviewPanel slug={slug} file={delivery.path} />
               )}
+              <DeliveryFormatVersions
+                slug={slug}
+                file={delivery.path}
+                source={sizes[delivery.path] ?? null}
+                onCreated={() => {
+                  jobs.reload();
+                  onGenerated?.();
+                }}
+              />
             </li>
           ))}
         </ul>

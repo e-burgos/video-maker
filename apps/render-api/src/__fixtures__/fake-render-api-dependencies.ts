@@ -272,6 +272,13 @@ export function createFakeRenderApiDependencies(
       }
     },
 
+    reframeVideo: async (input) => {
+      callLog.record('reframeVideo', input);
+      if (overrides?.reframeVideo) {
+        await overrides.reframeVideo(input);
+      }
+    },
+
     concatVideoClips: async (input) => {
       callLog.record('concatVideoClips', input);
       if (overrides?.concatVideoClips) {

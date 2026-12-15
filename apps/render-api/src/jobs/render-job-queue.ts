@@ -1,7 +1,9 @@
 import { resolveMediaProject } from '@video-maker/auto-montage';
 import type { LogoMode, MontagePresetName, VoiceSource } from '@video-maker/auto-montage';
 import { usesStoryboardPipeline } from '@video-maker/local-store';
+import { defaultFormat } from '@video-maker/timeline-core';
 import type { CaptionStyle, MusicMode, OutputPreset, Timeline } from '@video-maker/timeline-core';
+import { join } from 'node:path';
 
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import type { RenderApiErrorPayload } from '../errors/render-api-error';
@@ -52,6 +54,9 @@ import type {
   RenderJobState,
   ReferenceJobProgress,
   ReferenceJobReport,
+  ReframeJobProgress,
+  ReframeJobReport,
+  ReframeMode,
   ReviewJobProgress,
   ReviewJobReport,
   SampleSpec,
@@ -227,6 +232,16 @@ interface ReviewJobRecord extends JobRecordBase {
   report: ReviewJobReport | null;
 }
 
+interface ReframeJobRecord extends JobRecordBase {
+  readonly kind: 'reframe';
+  readonly file: string;
+  readonly preset: OutputPreset;
+  readonly mode: ReframeMode;
+  readonly output: string;
+  progress: ReframeJobProgress | null;
+  report: ReframeJobReport | null;
+}
+
 interface ReferenceJobRecord extends JobRecordBase {
   readonly kind: 'reference';
   readonly file: string;
@@ -243,7 +258,8 @@ type JobRecord =
   | MotionJobRecord
   | PublishJobRecord
   | ReviewJobRecord
-  | ReferenceJobRecord;
+  | ReferenceJobRecord
+  | ReframeJobRecord;
 
 export function createRenderJobQueue(
   deps: RenderApiDependencies,
@@ -634,6 +650,34 @@ export function createRenderJobQueue(
     settle(record, report, failure);
   }
 
+  async function runReframeJob(record: ReframeJobRecord): Promise<void> {
+    record.progress = { stage: 'encode', percent: null };
+    persistProgress(record, true);
+    const format = defaultFormat(record.preset);
+    const path = `out/${record.output}`;
+    let report: ReframeJobReport | null = null;
+    let failure: RenderApiErrorPayload | null = null;
+
+    try {
+      await deps.reframeVideo({
+        path: join(record.projectRoot, record.file),
+        outPath: join(record.projectRoot, path),
+        width: format.width,
+        height: format.height,
+        mode: record.mode,
+        projectRoot: record.projectRoot,
+      });
+      report = { source: record.file, path, preset: record.preset, mode: record.mode, width: format.width, height: format.height };
+    } catch (cause) {
+      failure = toErrorPayload(cause);
+    }
+
+    if (report !== null) {
+      record.progress = { stage: 'encode', percent: 100 };
+    }
+    settle(record, report, failure);
+  }
+
   function reviewableFile(record: JobRecord): string | null {
     if (record.state !== 'succeeded') {
       return null;
@@ -690,6 +734,9 @@ export function createRenderJobQueue(
         break;
       case 'reference':
         await runReferenceJob(record);
+        break;
+      case 'reframe':
+        await runReframeJob(record);
         break;
     }
 
@@ -831,6 +878,17 @@ export function createRenderJobQueue(
         return { ...base, kind: 'review', file: input.file, progress: null, report: null };
       case 'reference':
         return { ...base, kind: 'reference', file: input.file, progress: null, report: null };
+      case 'reframe':
+        return {
+          ...base,
+          kind: 'reframe',
+          file: input.file,
+          preset: input.preset,
+          mode: input.mode,
+          output: input.output,
+          progress: null,
+          report: null,
+        };
     }
   }
 

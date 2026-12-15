@@ -721,7 +721,7 @@ describe('handleCreateRenderJob', () => {
       expect(runtime.jobs.listBySlug('smoke-ingest')).toEqual([]);
     });
 
-    it('rejects an unknown kind and names the nine valid ones', async () => {
+    it('rejects an unknown kind and names the ten valid ones', async () => {
       const { deps, runtime } = storyboardHarness();
 
       await expect(
@@ -734,7 +734,7 @@ describe('handleCreateRenderJob', () => {
         ),
       ).rejects.toMatchObject({
         code: 'JOB_KIND_INVALID',
-        expected: "'render', 'montage', 'storyboard', 'voice', 'photo-aroll', 'motion', 'publish', 'review' or 'reference'",
+        expected: "'render', 'montage', 'storyboard', 'voice', 'photo-aroll', 'motion', 'publish', 'review', 'reference' or 'reframe'",
       });
       expect(runtime.jobs.listBySlug('smoke-ingest')).toEqual([]);
     });
