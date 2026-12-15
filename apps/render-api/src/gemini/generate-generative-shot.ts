@@ -161,6 +161,13 @@ function bare(text: string): string {
     .trim();
 }
 
+const AFFIRMATION = /(?<!\p{L})(s[ií]|dale|ok|okey|listo|gener[aá]l[ao]s?|gener[aá]|hacel[ao]s?|avanz[aá]|confirmo|aprobado|de una|yes|go)(?!\p{L})/iu;
+const ONLY_QUOTE = /(no\s+(la\s+|las\s+|lo\s+|los\s+)?gener|sin\s+generar|solo\s+(la\s+)?cotiz|s[oó]lo\s+(la\s+)?cotiz|todav[ií]a\s+no|don'?t\s+generate)/iu;
+
+export function approvesCost(message: string): boolean {
+  return AFFIRMATION.test(message) && !ONLY_QUOTE.test(message);
+}
+
 export function quotesWholeMessage(message: string, quote: string): boolean {
   const said = bare(message);
   const cited = bare(quote);
@@ -183,7 +190,7 @@ function requireUserConfirmation(deps: RenderApiDependencies, slug: string, quot
   if (lastUser === undefined || lastUser.createdAt <= stored.quotedAt) {
     throw notConfirmed('el usuario no escribió nada después de la última cotización: mostrale el costo y esperá su sí');
   }
-  if (!quotesWholeMessage(lastUser.text, quote)) {
+  if (!quotesWholeMessage(lastUser.text, quote) || !approvesCost(lastUser.text)) {
     throw notConfirmed('userConfirmation tiene que ser el último mensaje del usuario, textual y completo, escrito después de la cotización');
   }
   if (stored.usedUsd + costUsd > stored.totalUsd + 1e-9) {

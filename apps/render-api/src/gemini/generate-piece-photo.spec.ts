@@ -59,6 +59,15 @@ describe('generatePiecePhoto', () => {
     expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
   });
 
+  it('refuses a new quote request that follows an earlier quote', async () => {
+    const request = 'Pedido nuevo, solo cotización y no generes nada: un post con una foto';
+    const deps = await depsWithLastMessage(request);
+
+    const failure = await failureOf(generatePiecePhoto(deps, STORE, parsePiecePhotoInput({ ...PHOTO, userConfirmation: request })));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
   it('reads the amounts the producer showed, with comma or dot', () => {
     expect(showsAmountOf('Total: US$ 0,068', 0.034)).toBe(true);
     expect(showsAmountOf('cuesta USD 0.034', 0.0336)).toBe(true);

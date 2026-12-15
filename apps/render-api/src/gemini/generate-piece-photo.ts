@@ -8,7 +8,7 @@ import { generateGeminiImageViaApi } from './gemini-api';
 import { estimateGeminiImageUsd, GEMINI_IMAGE_ASPECT_RATIOS, GEMINI_IMAGE_SIZES } from './gemini-catalog';
 import type { GeminiImageAspectRatio, GeminiImageSize } from './gemini-catalog';
 import { GEMINI_SECRET_NAME, readGeminiConfig, readGeminiSpendToday, recordGeminiSpend } from './gemini-settings';
-import { quotesWholeMessage } from './generate-generative-shot';
+import { approvesCost, quotesWholeMessage } from './generate-generative-shot';
 
 const MAX_PHOTO_BYTES = 64 * 1024 * 1024;
 const GENERATED_DIRECTORY = 'generated';
@@ -81,7 +81,7 @@ async function requirePhotoConfirmation(deps: RenderApiDependencies, store: Stor
   const lastUserIndex = messages.map((message) => message.role).lastIndexOf('user');
   const lastUser = lastUserIndex < 0 ? undefined : messages[lastUserIndex];
   const shownBefore = messages.slice(0, Math.max(lastUserIndex, 0)).filter((message) => message.role === 'assistant').at(-1);
-  if (lastUser === undefined || !quotesWholeMessage(lastUser.text, input.userConfirmation) || shownBefore === undefined || !showsAmountOf(shownBefore.text, costUsd)) {
+  if (lastUser === undefined || !quotesWholeMessage(lastUser.text, input.userConfirmation) || !approvesCost(lastUser.text) || shownBefore === undefined || !showsAmountOf(shownBefore.text, costUsd)) {
     throw new PipelineStageError({
       code: 'GEMINI_COST_NOT_CONFIRMED',
       stage: null,

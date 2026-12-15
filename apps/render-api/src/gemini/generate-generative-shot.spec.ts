@@ -4,7 +4,7 @@ import { createCallLog } from '../__fixtures__/call-log';
 import { createFakeRenderApiDependencies } from '../__fixtures__/fake-render-api-dependencies';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { toErrorPayload } from '../errors/to-error-payload';
-import { generateGenerativeShot, parseGenerativeShotInput, parseShotQuoteInput, quoteGenerativeShots } from './generate-generative-shot';
+import { approvesCost, generateGenerativeShot, parseGenerativeShotInput, parseShotQuoteInput, quoteGenerativeShots } from './generate-generative-shot';
 import { recordGeminiSpend } from './gemini-settings';
 
 const PROJECT = { slug: 'demo', root: '/media/demo' } as Parameters<typeof generateGenerativeShot>[1];
@@ -214,5 +214,14 @@ describe('quoteGenerativeShots', () => {
 
   it('rejects an empty list', () => {
     expect(() => parseShotQuoteInput({ shots: [] })).toThrow();
+  });
+});
+
+describe('approvesCost', () => {
+  it('takes a yes and never a request that only asks for the quote', () => {
+    expect(approvesCost('Sí, generá la foto por US$ 0,034')).toBe(true);
+    expect(approvesCost('Dale')).toBe(true);
+    expect(approvesCost('Solo cotización, no generes nada')).toBe(false);
+    expect(approvesCost('Cotizame dos tomas de 3 s')).toBe(false);
   });
 });
