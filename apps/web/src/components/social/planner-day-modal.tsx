@@ -393,7 +393,7 @@ export function PlannerDayModal({
               onSelect={(value: string) => setChosenConnection(value)}
               placeholder={
                 accounts.length === 0
-                  ? t('social.plan.noAccount', { network })
+                  ? t('social.plan.noAccount', { network: t(`planner.network.${network}` as TranslationKey) })
                   : t('social.plan.pickAccount')
               }
               disabled={accounts.length === 0}

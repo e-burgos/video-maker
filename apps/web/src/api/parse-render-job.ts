@@ -455,6 +455,7 @@ function isRenderJobSummary(value: unknown): value is RenderJobSummary {
       isStoryboardStage(value['stage']) ||
       isVoiceStage(value['stage']) ||
       ((value['kind'] === 'publish' || value['kind'] === 'review') && typeof value['stage'] === 'string') ||
+      (value['kind'] === 'reframe' && value['stage'] === 'encode') ||
       isReferenceStage(value['stage']) ||
       (MOTION_STAGES as readonly string[]).includes(value['stage'] as string)) &&
     isStringOrNull(value['errorCode']) &&

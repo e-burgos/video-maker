@@ -262,6 +262,15 @@ describe('social schedule', () => {
     expect(() => createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z', connectionId: other.id })).toThrow('SOCIAL_SCHEDULE_INVALID');
   });
 
+  it('takes the brand of a video from its project, not from the request', () => {
+    const { deps } = setup();
+    sharedInstagram(deps);
+    deps.localStore.projects.insert('reel-cafe', null, 'motion', 'cafe-aroma', 'Reel');
+    const video = { slug: 'reel-cafe', file: 'out/video.mp4', network: 'instagram' as const, placement: 'reel' as const };
+
+    expect(() => createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z' })).toThrow('SOCIAL_SCHEDULE_INVALID');
+  });
+
   it('refuses to hand off a piece that changed after approval', async () => {
     const { deps } = setup();
     sharedInstagram(deps);

@@ -14,6 +14,7 @@ import { useLanguage, useT } from '../../i18n/language-context';
 import { formatDateTime } from '../../api/format-updated-at';
 import { ErrorNotice } from '../error-notice';
 import { TimelinePlayer } from '../timeline-player';
+import { versionPresetOf } from './delivery-format-versions';
 import type { GeneratedListing, ProjectDetail, RenderJobListing } from '../../api/render-api-types';
 
 export type WorkspacePreviewProps = {
@@ -52,7 +53,8 @@ function PreviewContent({ slug, jobs, generated }: WorkspacePreviewProps) {
   const client = useRenderApi();
   const t = useT();
   const { language } = useLanguage();
-  const latestRender = renderDeliveriesNewestFirst(jobs.data, generated)[0] ?? null;
+  const deliveries = renderDeliveriesNewestFirst(jobs.data, generated);
+  const latestRender = deliveries.find((delivery) => versionPresetOf(delivery.path) === null) ?? deliveries[0] ?? null;
   const latestMontage = latestSucceededJobOfKind(jobs.data, 'montage');
 
   const project = useAsyncResource<ProjectDetail>(

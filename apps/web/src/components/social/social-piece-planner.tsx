@@ -7,6 +7,7 @@ import { addDays, formatDateTimeInBuenosAires, fromLocalInputValue, todayKey } f
 import { useApiAction } from '../../hooks/use-api-action';
 import { useAsyncResource } from '../../hooks/use-async-resource';
 import { useLanguage, useT } from '../../i18n/language-context';
+import type { TranslationKey } from '../../i18n/messages-en';
 import { ErrorNotice } from '../error-notice';
 import { HINT_TEXT_CLASS, LINK_CLASS, PRIMARY_BUTTON_CLASS, TEXTAREA_CLASS } from '../ui/cl-controls';
 import { Select } from '../ui/select';
@@ -112,7 +113,7 @@ export function SocialPiecePlanner({ piece, onScheduled }: SocialPiecePlannerPro
           {schedule.status === 'pending' ? t('social.plan.saving') : t('social.plan.submit')}
         </button>
       </div>
-      <p className={HINT_TEXT_CLASS}>{noConnection ? t('social.plan.noAccount', { network: piece.format.network }) : t('social.plan.hint')}</p>
+      <p className={HINT_TEXT_CLASS}>{noConnection ? t('social.plan.noAccount', { network: t(`planner.network.${piece.format.network}` as TranslationKey) }) : t('social.plan.hint')}</p>
       {schedule.error !== null && <ErrorNotice error={schedule.error} />}
     </section>
   );

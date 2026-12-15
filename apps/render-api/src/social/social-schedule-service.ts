@@ -199,6 +199,16 @@ export function toScheduleItemView(
   };
 }
 
+function videoBrand(deps: RenderApiDependencies, slug: string): string | null {
+  const own = deps.localStore.projects.get(slug)?.brand ?? null;
+  if (own !== null) {
+    return own;
+  }
+  const organization = deps.localStore.organization.getOrganization();
+  const folderId = organization.videos[slug]?.folderId;
+  return organization.folders.find((folder) => folder.id === folderId)?.brands?.[0] ?? null;
+}
+
 function resolveConnectionId(
   deps: RenderApiDependencies,
   brand: string,
@@ -239,7 +249,11 @@ export function createScheduleItem(
     input.pieceId === undefined
       ? null
       : toPieceView(deps, requirePiece(deps, input.pieceId));
-  const brand = piece?.brand ?? input.brand;
+  const ownBrand = piece?.brand ?? (input.video === undefined ? null : videoBrand(deps, input.video.slug));
+  if (ownBrand !== null && input.brand !== undefined && input.brand !== ownBrand) {
+    throw scheduleInvalid(`${piece === null ? `video ${input.video?.slug ?? ''}` : `piece ${piece.id}`} belongs to ${ownBrand}`, input.brand);
+  }
+  const brand = ownBrand ?? input.brand;
   if (brand === undefined) {
     throw scheduleInvalid('a video schedule item needs its brand');
   }
