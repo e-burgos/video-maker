@@ -4,7 +4,7 @@
 | --- | --- |
 | **Tipo** | IMPROVEMENT |
 | **Fecha** | 2026-12-15 |
-| **Estado** | in-progress |
+| **Estado** | implemented |
 
 ## Pedido
 Gemini como motor aparte: imágenes para piezas (Nano Banana) y «video generativo» (Omni Flash), con API key, suscripción (consola oficial agy) e importación de Flow, todo desde Configuración.
@@ -30,3 +30,19 @@ Gemini como motor aparte: imágenes para piezas (Nano Banana) y «video generati
 
 - En el turno real del carrusel de Óptica Gestión, los subagentes (`image-generator`) solo usaron `generate_image`, `read_file` y `send_message`.
 - Prueba controlada: Gemini lanzó un subagente `self` y le pidió `touch` de un archivo. Lanzar el subagente no pide permiso, pero su `run_command` llegó al cliente ACP como pedido de permiso (`kind: execute`), se rechazó y el archivo no se creó. Los subagentes pasan por la misma política; el caso quedó como test.
+
+## Ronda de pruebas en loop (cierre)
+
+Una sesión aparte probó todo en el studio real y devolvió los bugs en tandas; cada tanda se arregló en commits locales y se volvió a probar hasta quedar limpia. Gasto real en Gemini: USD 0,1716, con OK del dev en el chat de la sesión de prueba.
+
+- Planificación: el modal del día solo ofrece cuentas de la marca de la pieza; el API rechaza una cuenta o una marca ajenas (la marca de un video sale de su proyecto o carpeta). Lugares oficiales por red, estados de YouTube traducidos, videos con fecha y duración.
+- Versiones para redes: una versión nunca pasa a ser el video principal (vista previa de motion, Entregas, revisión y YouTube usan el principal); las versiones se listan aparte con su descarga.
+- Tomas generativas desde el chat: `quote_generative_shots` cotiza y guarda la cotización; `generate_generative_shot` exige que la cita sea el último mensaje del usuario, casi completa, posterior a la cotización, que diga sí y no pida solo cotizar, sin pasar lo cotizado. Rechazo con `GEMINI_COST_NOT_CONFIRMED` (409).
+- Fotos de piezas: con el motor de imágenes en «api», `generate_piece_photo` cobra por la clave, respeta el tope y exige el sí con el monto mostrado antes; el generador propio de agy y sus subagentes quedan bloqueados en ese modo. Cada turno de una sesión de agy retomada lleva las reglas vigentes.
+- Chat del productor: chips sin duplicar, registro del turno sin repetir la respuesta, nombre del modelo, recarga de la conversación aunque el sondeo se corte, bienvenida de primer video en motion y 3D, «Motion 3D» en la propuesta.
+
+Decisiones abiertas del dev:
+- «Primer mes gratis» en Display Ads: el prompt de piezas prohíbe pruebas gratis en todas las marcas.
+- Mostrar en la propuesta el costo de la voz (créditos de ElevenLabs).
+- `approvedIn: "studio"` (clic en el panel de tomas) no pide mensaje del chat; el API solo escucha en 127.0.0.1.
+
