@@ -5,7 +5,7 @@ import type { StoreConfig } from '../config/store-config';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { parseProducerConversation, parseProducerSession } from '../producer/producer-documents';
 import { producerConversationPath, producerSessionPath } from '../producer/producer-paths';
-import { isValidProjectSlug } from './project-slug';
+import { isReservedMediaDirectory, isValidProjectSlug } from './project-slug';
 import { organizationPath, parseOrganization } from './organization-store';
 import type { Organization, VideoPlacement } from './organization';
 
@@ -54,6 +54,11 @@ async function readBriefBrand(deps: RenderApiDependencies, store: StoreConfig, s
 }
 
 async function importProjectDirectories(deps: RenderApiDependencies, store: StoreConfig): Promise<number> {
+  for (const record of deps.localStore.projects.list()) {
+    if (isReservedMediaDirectory(record.slug)) {
+      deps.localStore.projects.delete(record.slug);
+    }
+  }
   const entries = await deps.storage.listDirectory(store.mediaRoot);
   const slugs = (entries ?? [])
     .filter((entry) => entry.isDirectory && isValidProjectSlug(entry.name))

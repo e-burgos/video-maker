@@ -134,7 +134,7 @@ function AssetLibraryContent({ mode }: { mode: ProjectMode }) {
     [review.data],
   );
   const summary = useMemo(
-    () => roleSummary(allAssets, roles, primaryAssetRole(isMotion), flagged),
+    () => roleSummary(allAssets, roles, primaryAssetRole(mode), flagged),
     [allAssets, roles, isMotion, flagged],
   );
   const viewerItems = useMemo(

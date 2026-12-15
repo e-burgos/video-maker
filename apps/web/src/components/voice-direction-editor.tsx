@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { MAX_VOICE_PAUSE_AFTER_MS, VOICE_ENERGIES, VOICE_PACES } from '@video-maker/timeline-core';
 import type { VoiceDirection, VoiceEnergy, VoicePace } from '@video-maker/timeline-core';
 

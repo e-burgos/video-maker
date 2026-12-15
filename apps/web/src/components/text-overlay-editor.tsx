@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import type { TextOverlay, TextOverlayKind } from '@video-maker/timeline-core';
 import { MAX_TEXT_OVERLAY_EYEBROW_LENGTH, MAX_TEXT_OVERLAY_TEXT_LENGTH } from '@video-maker/timeline-core';
 

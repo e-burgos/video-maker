@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { RenderApiError } from '../api/render-api-error';
 import { useT } from '../i18n/language-context';
 import type { TranslationKey } from '../i18n/messages-en';

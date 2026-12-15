@@ -1,4 +1,5 @@
-import { SegmentedControl, Select } from '@e-burgos/tucu-ui';
+import { SegmentedControl } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 
 import { MUSIC_AUTO, MUSIC_NONE, musicAfterBrandChange } from '../api/motion-brief-form';
 import type { BriefDraft } from '../api/motion-brief-form';

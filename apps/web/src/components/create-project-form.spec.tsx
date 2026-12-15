@@ -74,7 +74,7 @@ describe('CreateProjectForm', () => {
     await chooseExistingPlacement();
     typeName('My next reel!');
 
-    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('my-next-reel'));
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('my-next-reel', 'footage'));
     expect(createProject).toHaveBeenCalledWith({ slug: 'my-next-reel', title: 'My next reel!', mode: 'footage', ...PLACEMENT });
     expect((screen.getByLabelText('Video name') as HTMLInputElement).value).toBe('');
   });

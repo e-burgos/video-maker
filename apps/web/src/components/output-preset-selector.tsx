@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import type { OutputPreset } from '@video-maker/timeline-core';
 
 import { OUTPUT_PRESETS, OUTPUT_PRESET_DETAILS } from '../api/output-presets';

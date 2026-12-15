@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import type { CaptionStyle, CaptionTheme } from '@video-maker/timeline-core';
 
 import {

@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { useCallback, useState } from 'react';
 import type { LogoOverlay, LogoPosition, TimelineBumpers } from '@video-maker/timeline-core';
 

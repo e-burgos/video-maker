@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import {
   MUSIC_FLOOR_DB_MAX,
   MUSIC_FLOOR_DB_MIN,

@@ -1,4 +1,5 @@
-import { Select, StateBadge } from '@e-burgos/tucu-ui';
+import { StateBadge } from '@e-burgos/tucu-ui';
+import { Select } from '../ui/select';
 import { useEffect, useMemo, useState } from 'react';
 
 import { producerEngineLabel } from '../../api/producer-engine-i18n';

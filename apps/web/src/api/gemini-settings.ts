@@ -8,8 +8,9 @@ export type GenerativeShotRequest = { prompt: string; aspectRatio: '9:16' | '16:
 
 export type GenerativeShotResult = { file: string; costUsd: number; spentTodayUsd: number };
 
-export function estimateShotUsd(model: GeminiModelOption | undefined, resolution: string, seconds: number): number {
-  return (model?.usdPerSecond?.[resolution] ?? 0) * seconds;
+export function estimateShotUsd(model: GeminiModelOption | undefined, resolution: string, seconds: number): number | null {
+  const perSecond = model?.usdPerSecond?.[resolution];
+  return perSecond === undefined || perSecond <= 0 ? null : perSecond * seconds;
 }
 
 function prices(value: unknown): Record<string, number> | null {

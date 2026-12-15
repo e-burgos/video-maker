@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import type { LogoBumper, TimelineBumpers } from '@video-maker/timeline-core';
 
 import {

@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { useCallback, useId, useState } from 'react';
 
 import { usesStoryboardPipeline } from '../api/project-mode';
@@ -40,7 +40,7 @@ const NEW_OPTION = '__new__';
 export type CreateProjectFormProps = {
   existingSlugs: readonly string[];
   initialFolderId?: string;
-  onCreated: (slug: string) => void;
+  onCreated: (slug: string, mode: ProjectMode) => void;
   onCancel?: () => void;
 };
 
@@ -103,7 +103,7 @@ export function CreateProjectForm({ existingSlugs, initialFolderId, onCreated, o
         ...(brand === null ? {} : { brand }),
       });
       setName('');
-      onCreated(detail.slug);
+      onCreated(detail.slug, mode);
     } catch (cause) {
       setServiceError(cause instanceof RenderApiError ? cause : serviceUnreachable(cause));
     } finally {
@@ -133,6 +133,17 @@ export function CreateProjectForm({ existingSlugs, initialFolderId, onCreated, o
           </button>
         )}
       </div>
+      {placementProblem && (
+        <p role="alert" className="text-sm text-[var(--tucu-state-orange-ink)]">
+          {t('createProject.placementRequired')}
+        </p>
+      )}
+      {localProblem && (
+        <p role="alert" className="text-sm text-[var(--tucu-state-orange-ink)]">
+          {t('createProject.nameRequired')}
+        </p>
+      )}
+      {serviceError !== null && <ErrorNotice error={serviceError} />}
       <div className="space-y-2">
         <p id={modeLabelId} className={FIELD_LABEL_CLASS}>
           {t('createProject.mode.label')}
@@ -240,17 +251,6 @@ export function CreateProjectForm({ existingSlugs, initialFolderId, onCreated, o
           )}
         </div>
       </div>
-      {placementProblem && (
-        <p role="alert" className="text-sm text-[var(--tucu-state-orange-ink)]">
-          {t('createProject.placementRequired')}
-        </p>
-      )}
-      {localProblem && (
-        <p role="alert" className="text-sm text-[var(--tucu-state-orange-ink)]">
-          {t('createProject.nameRequired')}
-        </p>
-      )}
-      {serviceError !== null && <ErrorNotice error={serviceError} />}
     </form>
   );
 }

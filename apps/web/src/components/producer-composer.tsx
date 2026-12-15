@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import type { ReactNode, Ref } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -84,7 +84,9 @@ export function ProducerComposer({
             hideLabel
             size="sm"
             menuWidth="content"
+            maxMenuHeight="auto"
             wrapDescription
+            placeholder={t('producer.modelLoading')}
             value={model}
             disabled={blocked || pending || busy}
             onSelect={onModelChange}

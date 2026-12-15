@@ -1,5 +1,8 @@
 import { Modal } from '@e-burgos/tucu-ui';
 
+import { useNavigate } from 'react-router-dom';
+
+import { projectHref } from '../../api/project-mode';
 import { useT } from '../../i18n/language-context';
 import { CreateProjectForm } from '../create-project-form';
 
@@ -13,6 +16,7 @@ export type CreateVideoModalProps = {
 
 export function CreateVideoModal({ isOpen, setIsOpen, existingSlugs, initialFolderId, onCreated }: CreateVideoModalProps) {
   const t = useT();
+  const navigate = useNavigate();
 
   return (
     <Modal
@@ -28,7 +32,11 @@ export function CreateVideoModal({ isOpen, setIsOpen, existingSlugs, initialFold
         <CreateProjectForm
           existingSlugs={existingSlugs}
           initialFolderId={initialFolderId}
-          onCreated={onCreated} onCancel={() => setIsOpen(false)}
+          onCreated={(slug, mode) => {
+            onCreated();
+            void navigate(projectHref({ slug, mode }));
+          }}
+          onCancel={() => setIsOpen(false)}
         />
       </div>
     </Modal>

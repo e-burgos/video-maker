@@ -17,7 +17,8 @@ import { useAsyncResource } from '../hooks/use-async-resource';
 import { useYouTubeIntegration } from '../hooks/use-youtube-integration';
 import { useLanguage, useT } from '../i18n/language-context';
 import type { TranslationKey } from '../i18n/messages-en';
-import { Select, StateBadge } from '@e-burgos/tucu-ui';
+import { StateBadge } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 
 import { ErrorNotice } from './error-notice';
 import { Modal } from './modal';

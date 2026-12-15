@@ -328,6 +328,7 @@ export const INBOX_PROPOSAL_REASONS = [
   'voice-name-hint',
   'music-name-hint',
   'short-audio',
+  'generative-shot',
 ] as const;
 
 export type InboxProposalReason = (typeof INBOX_PROPOSAL_REASONS)[number];

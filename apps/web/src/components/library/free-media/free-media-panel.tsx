@@ -1,4 +1,5 @@
-import { SegmentedControl, Select, segmentedControlPanelId, segmentedControlTabId } from '@e-burgos/tucu-ui';
+import { SegmentedControl, segmentedControlPanelId, segmentedControlTabId } from '@e-burgos/tucu-ui';
+import { Select } from '../../ui/select';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 

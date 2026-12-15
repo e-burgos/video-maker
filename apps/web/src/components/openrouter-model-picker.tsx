@@ -1,4 +1,5 @@
-import { SegmentedControl, Select, StateBadge } from '@e-burgos/tucu-ui';
+import { SegmentedControl, StateBadge } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useRenderApi } from '../api/render-api-context';

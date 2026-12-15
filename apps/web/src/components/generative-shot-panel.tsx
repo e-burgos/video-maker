@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { useCallback, useState } from 'react';
 
 import { estimateShotUsd } from '../api/gemini-settings';
@@ -39,12 +39,12 @@ export function GenerativeShotPanel({ slug, onGenerated }: GenerativeShotPanelPr
   const estimate = estimateShotUsd(model, resolution, seconds);
   const remaining = data === null ? 0 : data.dailyBudgetUsd - data.spentTodayUsd;
   const blockedReason =
-    data === null ? null : !data.keyConfigured ? t('generativeShot.needsKey') : estimate > remaining ? t('generativeShot.overBudget', { remaining: usd(Math.max(remaining, 0)) }) : null;
+    data === null ? null : !data.keyConfigured ? t('generativeShot.needsKey') : estimate === null ? t('generativeShot.noPrice') : estimate > remaining ? t('generativeShot.overBudget', { remaining: usd(Math.max(remaining, 0)) }) : null;
   const pending = generate.status === 'pending';
-  const canGenerate = data !== null && blockedReason === null && prompt.trim().length >= 10 && !pending;
+  const canGenerate = data !== null && estimate !== null && blockedReason === null && prompt.trim().length >= 10 && !pending;
 
   async function submit() {
-    const result = await generate.run({ prompt: prompt.trim(), aspectRatio, resolution, seconds, approvedUsd: estimate });
+    const result = await generate.run({ prompt: prompt.trim(), aspectRatio, resolution, seconds, approvedUsd: estimate ?? 0 });
     if (result !== null) {
       setLast(result);
       settings.reload();
@@ -104,7 +104,7 @@ export function GenerativeShotPanel({ slug, onGenerated }: GenerativeShotPanelPr
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" data-testid="generative-shot-generate" disabled={!canGenerate} onClick={() => void submit()} className={PRIMARY_BUTTON_CLASS}>
-          {pending ? t('generativeShot.generating') : t('generativeShot.generate', { cost: usd(estimate) })}
+          {pending ? t('generativeShot.generating') : estimate === null ? t('generativeShot.generateNoPrice') : t('generativeShot.generate', { cost: usd(estimate) })}
         </button>
         {data !== null && (
           <p data-testid="generative-shot-budget" className="text-xs text-[var(--cl-ink-3)]">

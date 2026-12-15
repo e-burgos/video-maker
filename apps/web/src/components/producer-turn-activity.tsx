@@ -136,7 +136,7 @@ export function ProducerTurnActivity({
             </span>
           </li>
         ))}
-        {eventCount === 0 && (
+        {eventCount === 0 && running && (
           <li className="flex items-center gap-2 text-[var(--cl-ink-3)]">
             <Spinner />
             {t('producer.waitingFirstStep')}

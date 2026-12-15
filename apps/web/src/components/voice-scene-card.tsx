@@ -1,4 +1,5 @@
-import { Select, StateBadge } from '@e-burgos/tucu-ui';
+import { StateBadge } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { useState } from 'react';
 
 import { artifactUrl } from '../api/artifact-url';

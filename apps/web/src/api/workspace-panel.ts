@@ -6,6 +6,7 @@ import type {
   AssetListing,
   AssetRole,
   JobKind,
+  ProjectMode,
   RenderJobListing,
   RenderJobSummary,
 } from './render-api-types';
@@ -134,8 +135,11 @@ export type MaterialSummaryEntry = {
   tone: 'green' | 'orange';
 };
 
-export function primaryAssetRole(isMotion: boolean): AssetRole {
-  return isMotion ? 'image' : 'aroll';
+export function primaryAssetRole(mode: ProjectMode): AssetRole {
+  if (mode === 'generative') {
+    return 'broll';
+  }
+  return mode === 'motion' || mode === '3d' ? 'image' : 'aroll';
 }
 
 export function materialSummary(groups: readonly AssetRoleGroup[], primaryRole: AssetRole): MaterialSummaryEntry[] {

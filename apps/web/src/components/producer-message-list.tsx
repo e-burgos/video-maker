@@ -8,6 +8,7 @@ export type ProducerMessageListProps = {
   messages: readonly ProducerMessage[];
   onPickReply: (text: string) => void;
   quickRepliesDisabled: boolean;
+  modelLabels?: Readonly<Record<string, string>>;
 };
 
 function Inlines({ inlines }: { inlines: readonly ProducerInline[] }) {
@@ -151,6 +152,7 @@ export function ProducerMessageList({
   messages,
   onPickReply,
   quickRepliesDisabled,
+  modelLabels = {},
 }: ProducerMessageListProps) {
   const t = useT();
   const { language } = useLanguage();
@@ -177,7 +179,7 @@ export function ProducerMessageList({
                 data-testid={`producer-message-model-${message.id}`}
                 className="font-data rounded-full border border-[var(--tucu-glass-sub-line)] px-1.5 py-0.5 text-[10px] text-[var(--cl-ink-3)]"
               >
-                {message.model}
+                {modelLabels[message.model] ?? message.model}
               </span>
             </p>
           )}

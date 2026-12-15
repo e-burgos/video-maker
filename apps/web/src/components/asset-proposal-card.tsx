@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { useState } from 'react';
 
 import { artifactUrl } from '../api/artifact-url';

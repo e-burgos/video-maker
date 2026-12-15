@@ -1,4 +1,4 @@
-import { Select } from '@e-burgos/tucu-ui';
+import { Select } from '../ui/select';
 import { brandFileUrl, fileStemSlug, uniqueKey } from '../../api/brand-files';
 import { withOptionalFlag, withOptionalSpokenName, withoutKey } from '../../api/brand-manifest-edit';
 import type { BrandDevice, BrandDeviceKind, BrandDevices } from '../../api/brand-types';

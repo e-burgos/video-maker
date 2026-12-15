@@ -59,6 +59,7 @@ export function PieceProducerChat({ folderId, onTurnSettled }: PieceProducerChat
               messages={messages}
               onPickReply={producer.submit}
               quickRepliesDisabled={producer.running || producer.sendPending}
+              modelLabels={Object.fromEntries(producer.models.map((option) => [option.id, option.label]))}
             />
           )}
           <ProducerTurnActivity

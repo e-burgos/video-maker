@@ -70,7 +70,7 @@ export function ProjectWorkspacePage() {
       assets={producer.assets}
       jobs={producer.jobs}
       generated={producer.generated.data}
-      primaryRole={primaryAssetRole(isMotion)}
+      primaryRole={primaryAssetRole(project.data === null ? 'footage' : projectModeOf(project.data))}
       reviewPending={warnings !== null && hasMaterialWarnings(warnings)}
     />
   );
