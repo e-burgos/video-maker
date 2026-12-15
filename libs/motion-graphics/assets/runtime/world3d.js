@@ -1,6 +1,7 @@
 import * as THREE from './three.module.min.js';
 import { ACCENT, clamp01, easeInOut, easeOutBack, lerp, window01 } from './world3d-kit.js';
 import { aiTimeline, screenPainter } from './world3d-screens.js';
+import { loadPeople, placeRealPeople } from './world3d-people.js';
 
 const canvas = document.getElementById('w3d-canvas');
 const dataNode = document.getElementById('w3d-data');
@@ -610,17 +611,21 @@ function buildWorld(spec, dur) {
   const main = objects[0];
   main.baseY = main.group.position.y;
   const target = main.group.position.clone();
-  const rigs = placePeople(scene, spec.people, main.isWall ? target : new THREE.Vector3(0, 0, -2.86));
-  const crowdCenter = rigs.length ? rigs.reduce((acc, r) => acc.add(r.root.position), new THREE.Vector3()).multiplyScalar(1 / rigs.length) : null;
+  const crowdTarget = main.isWall ? target : new THREE.Vector3(0, 1.8, -2.86);
+  const real = placeRealPeople(peopleKit, scene, spec.people, crowdTarget);
+  const rigs = real ? [] : placePeople(scene, spec.people, crowdTarget);
+  const crowdCenter = real ? real.center : rigs.length ? rigs.reduce((acc, r) => acc.add(r.root.position), new THREE.Vector3()).multiplyScalar(1 / rigs.length) : null;
   const glowHost = spec.shot === 'hand-off' && objects[1] ? objects[1] : main;
   const glow = new THREE.PointLight('#ffd9b0', glowHost.glow ? 3 : 0, 5, 1.5);
   glow.position.copy(glowHost.group.position).add(new THREE.Vector3(0, -0.15, 0.7));
   scene.add(glow);
   const camera = new THREE.PerspectiveCamera(PORTRAIT ? 50 : 34, WIDTH / HEIGHT, 0.05, 60);
   const change = main.switches && main.switches.length > 1 ? main.switches[1] : dur * 0.5;
+  if (real) real.start(change);
   return (t) => {
     objects.forEach((o) => o.paints.forEach((paint) => paint(t)));
-    animatePeople(rigs, spec.people ? spec.people.action : 'wait', t, dur, change);
+    if (real) real.animate(t, dur, change);
+    else animatePeople(rigs, spec.people ? spec.people.action : 'wait', t, dur, change);
     if ((spec.shot === 'hero-object' || spec.shot === 'hand-off') && main.device) poseHero(main, t);
     const since = t - change;
     glow.intensity = glowHost.glow ? 2.6 + (since >= 0 && since < 0.6 ? 4 * Math.sin((since / 0.6) * Math.PI) : 0) : 0;
@@ -647,7 +652,7 @@ function worldFor(spec, dur) {
 
 function renderAt(time) {
   lastTime = time;
-  if (!renderer || !canvas) return;
+  if (!renderer || !canvas || !peopleSettled) return;
   const active = DATA.scenes.map((spec) => ({ spec, timing: sectionTiming(spec.id) })).find(({ timing }) => timing && time >= timing.start && time < timing.start + timing.dur);
   if (!active) {
     canvas.style.opacity = '0';
@@ -662,7 +667,13 @@ function renderAt(time) {
   worldFor(active.spec, active.timing.dur)(local);
 }
 
-const ready = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+let peopleKit = null;
+let peopleSettled = false;
+const crowdSize = Math.max(0, ...DATA.scenes.map((spec) => (spec.people ? spec.people.count : 0)));
+const peopleReady = crowdSize > 0 ? loadPeople(crowdSize).then((kit) => { peopleKit = kit; }, () => { peopleKit = null; }) : Promise.resolve();
+peopleReady.then(() => { peopleSettled = true; });
+
+const ready = Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), peopleReady]).then(() => {
   DATA.scenes.forEach((spec) => {
     const timing = sectionTiming(spec.id);
     if (timing) worldFor(spec, timing.dur);
