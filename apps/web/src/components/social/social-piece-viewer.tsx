@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { pieceDocumentFile, pieceImageFiles, socialFileUrl } from '../../api/social-view';
 import type { SocialPiece } from '../../api/social-types';
 import { useT } from '../../i18n/language-context';
@@ -11,6 +13,7 @@ import {
   WARNING_LIST_CLASS,
 } from '../ui/cl-controls';
 import { SocialPieceStatusBadge } from './social-piece-status';
+import { SocialSlideLightbox } from './social-slide-lightbox';
 
 export type SocialPieceViewerActions = {
   busy: boolean;
@@ -41,6 +44,8 @@ function PieceFiles({ piece }: { piece: SocialPiece }) {
   const t = useT();
   const images = pieceImageFiles(piece.files);
   const document = pieceDocumentFile(piece.files);
+  const [zoomed, setZoomed] = useState<number | null>(null);
+  const sources = images.map((file) => socialFileUrl(piece.id, file));
 
   if (piece.files.length === 0) {
     return <p className={HINT_TEXT_CLASS}>{piece.renderUpToDate ? t('social.piece.notRendered') : t('social.piece.outdated')}</p>;
@@ -51,16 +56,27 @@ function PieceFiles({ piece }: { piece: SocialPiece }) {
       <h3 className="m-0 text-xs font-semibold uppercase tracking-wide text-[var(--cl-ink-3)]">{t('social.viewer.slides')}</h3>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {images.map((file, index) => (
-          <img
+          <button
             key={file}
-            data-testid="social-piece-slide"
-            src={socialFileUrl(piece.id, file)}
-            alt={t('social.viewer.slideAlt', { index: index + 1, title: piece.title })}
-            className="glass-sub w-full rounded-[12px] object-contain"
-            loading="lazy"
-          />
+            type="button"
+            data-testid="social-piece-slide-open"
+            aria-label={t('social.viewer.enlarge', { index: index + 1 })}
+            onClick={() => setZoomed(index)}
+            className="focus-cl cursor-zoom-in rounded-[12px] p-0 transition-transform hover:scale-[1.02]"
+          >
+            <img
+              data-testid="social-piece-slide"
+              src={sources[index]}
+              alt={t('social.viewer.slideAlt', { index: index + 1, title: piece.title })}
+              className="glass-sub w-full rounded-[12px] object-contain"
+              loading="lazy"
+            />
+          </button>
         ))}
       </div>
+      {zoomed !== null && (
+        <SocialSlideLightbox sources={sources} index={zoomed} title={piece.title} onIndexChange={setZoomed} onClose={() => setZoomed(null)} />
+      )}
       {document !== null && (
         <a
           data-testid="social-piece-pdf"

@@ -78,6 +78,24 @@ describe('SocialPage', () => {
     expect(within(viewer).getByTestId('social-piece-first-comment').textContent).toBe('Link in bio');
   });
 
+  it('opens a slide large, moves with the arrows and closes only the large view with Escape', async () => {
+    renderPage([socialPiece({ files: ['social/p1/abc/lamina-01.jpg', 'social/p1/abc/lamina-02.jpg'] })]);
+
+    const viewer = await openFirstPiece();
+    fireEvent.click(within(viewer).getAllByTestId('social-piece-slide-open')[0] as HTMLElement);
+
+    const large = () => screen.getByTestId('social-slide-large').getAttribute('src');
+    expect(large()).toBe('/api/social/pieces/p1/files/abc/lamina-01.jpg');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(large()).toBe('/api/social/pieces/p1/files/abc/lamina-02.jpg');
+    expect((screen.getByTestId('social-slide-next') as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(screen.queryByTestId('social-slide-lightbox')).toBeNull();
+    expect(screen.getByTestId('social-piece-viewer')).toBeTruthy();
+  });
+
   it('renders the piece and reloads the list', async () => {
     const client = renderPage([socialPiece()]);
     await openFirstPiece();
