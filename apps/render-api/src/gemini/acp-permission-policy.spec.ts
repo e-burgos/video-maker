@@ -34,4 +34,16 @@ describe('answerPermissionRequest', () => {
     expect(answer({ title: 'Write notes.md', kind: 'edit' })).toEqual(REJECTED);
     expect(answer({ title: 'File /home/u/.ssh/id_rsa', kind: 'read' })).toEqual(REJECTED);
   });
+
+  it('rejects a shell command that a subagent of agy asks to run', () => {
+    expect(
+      answer({
+        sessionUpdate: 'tool_call',
+        name: 'run_command',
+        args: { CommandLine: 'touch /tmp/marker', toolSummary: 'Create MARKER file' },
+        kind: 'execute',
+        title: 'touch /tmp/marker',
+      }),
+    ).toEqual(REJECTED);
+  });
 });

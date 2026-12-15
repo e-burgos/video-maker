@@ -25,3 +25,8 @@ Gemini como motor aparte: imágenes para piezas (Nano Banana) y «video generati
 - Panel «Tomas generativas» en la página del proyecto generativo: descripción, formato, resolución, duración, costo a la vista y gasto del día.
 - Los 36 `<select>` nativos de la web pasan al `Select` de tucu-ui (helpers de test en `src/test-support/select.ts`).
 - Chat con Gemini: la narración entre herramientas llega en bloques (sin texto duplicado), el selector muestra el modelo del turno en curso y el pie del chat ya no se aprieta.
+
+## Revisión: subagentes de agy y permisos
+
+- En el turno real del carrusel de Óptica Gestión, los subagentes (`image-generator`) solo usaron `generate_image`, `read_file` y `send_message`.
+- Prueba controlada: Gemini lanzó un subagente `self` y le pidió `touch` de un archivo. Lanzar el subagente no pide permiso, pero su `run_command` llegó al cliente ACP como pedido de permiso (`kind: execute`), se rechazó y el archivo no se creó. Los subagentes pasan por la misma política; el caso quedó como test.
