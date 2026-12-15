@@ -78,11 +78,12 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cta{align-self:flex-start;margin-top:auto;font-size:calc(38px*var(--scale));font-weight:700;color:var(--bg);background:var(--highlight);
   padding:22px 40px;border-radius:20px}
 .layout-cover .title{font-size:calc(104px*var(--scale));margin-top:auto}
-.layout-statement .content,.layout-list .content{justify-content:center}
+.layout-statement .content,.layout-list .content,.layout-cta .content{justify-content:center}
 .layout-statement .title{font-size:calc(80px*var(--scale))}
 .layout-list .title{font-size:calc(72px*var(--scale));margin-bottom:calc(12px*var(--scale))}
 .layout-list .items li{font-size:calc(46px*var(--scale))}
-.layout-cta .title{font-size:calc(88px*var(--scale));margin-top:auto}
+.layout-cta .title{font-size:calc(88px*var(--scale))}
+.layout-cta .cta{margin-top:calc(56px*var(--scale))}
 .foot{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:40px;font-size:28px;opacity:.85}
 .foot img{height:64px;width:auto}
 .theme-light .foot img{filter:brightness(0);opacity:.85}
