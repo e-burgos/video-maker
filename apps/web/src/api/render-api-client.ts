@@ -20,6 +20,7 @@ import type {
   SocialFormat,
   SocialHandoff,
   SocialPiece,
+  SocialPieceText,
   SocialScheduleItem,
   SocialScheduleItemPatch,
   SocialScheduleQuery,
@@ -309,6 +310,7 @@ export type RenderApiClient = {
   listSocialFormats: () => Promise<SocialFormat[]>;
   listSocialPieces: (brand: string) => Promise<SocialPiece[]>;
   renderSocialPiece: (id: string) => Promise<SocialPiece>;
+  saveSocialPieceText: (id: string, text: SocialPieceText) => Promise<SocialPiece>;
   approveSocialPiece: (id: string, userConfirmation: string) => Promise<SocialPiece>;
   deleteSocialPiece: (id: string) => Promise<void>;
   listSocialConnections: () => Promise<SocialConnections>;
@@ -1777,6 +1779,16 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         isRecord,
       );
       return parseSocialPieces(body);
+    },
+
+    async saveSocialPieceText(id: string, text: SocialPieceText): Promise<SocialPiece> {
+      const body = await requestJson(
+        `/social/pieces/${encodeURIComponent(id)}`,
+        { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(text) },
+        'a social piece',
+        isRecord,
+      );
+      return parseSocialPiece(body);
     },
 
     async renderSocialPiece(id: string): Promise<SocialPiece> {

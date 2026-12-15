@@ -163,6 +163,10 @@ function patchedContent(content: SocialPieceContent, patch: PiecePatch): unknown
   };
 }
 
+function sameRenderedContent(current: SocialPieceContent, next: SocialPieceContent): boolean {
+  return JSON.stringify([current.slides, current.documentTitle]) === JSON.stringify([next.slides, next.documentTitle]);
+}
+
 export function patchSocialPiece(deps: RenderApiDependencies, id: string, raw: unknown): SocialPieceView {
   const piece = requirePiece(deps, id);
   const patch = parseWith(PiecePatchSchema, raw);
@@ -170,11 +174,15 @@ export function patchSocialPiece(deps: RenderApiDependencies, id: string, raw: u
   const current = parseSocialPieceContent(piece.content);
   const content = parseSocialPieceContent(patchedContent(current, patch));
   assertFitsFormat(content, format);
-  const changed = pieceContentHash(deps, piece.format, content) !== pieceContentHash(deps, piece.format, current);
+  const currentHash = pieceContentHash(deps, piece.format, current);
+  const nextHash = pieceContentHash(deps, piece.format, content);
+  const changed = nextHash !== currentHash;
+  const keepsRender = changed && piece.render?.contentHash === currentHash && sameRenderedContent(current, content);
   deps.localStore.socialPieces.update(id, {
     ...(patch.title === undefined ? {} : { title: patch.title }),
     content,
-    ...(changed ? { status: 'draft' as const, approval: null } : {}),
+    ...(changed ? { status: keepsRender ? ('in-review' as const) : ('draft' as const), approval: null } : {}),
+    ...(keepsRender && piece.render !== null ? { render: { ...piece.render, contentHash: nextHash } } : {}),
     updatedAt: deps.clock.nowIso(),
   });
   return toPieceView(deps, requirePiece(deps, id));

@@ -5,6 +5,7 @@ import {
   buenosAiresDateKey,
   buenosAiresTime,
   calendarRange,
+  splitComposedCaption,
   entriesByDay,
   fromLocalInputValue,
   pieceDocumentFile,
@@ -73,5 +74,18 @@ describe('entries by day', () => {
 
     expect(grouped.get('2026-12-16')?.map((entry) => entry.id)).toEqual(['early', 'late']);
     expect(grouped.get('2026-12-17')?.map((entry) => entry.id)).toEqual(['y1']);
+  });
+});
+
+describe('splitComposedCaption', () => {
+  it('takes the last paragraph of hashtags apart from the text', () => {
+    expect(splitComposedCaption('Hola\n\nSegundo párrafo\n\n#óptica #dueñosdeóptica')).toEqual({
+      caption: 'Hola\n\nSegundo párrafo',
+      hashtags: ['#óptica', '#dueñosdeóptica'],
+    });
+  });
+
+  it('keeps everything as text when the last paragraph is not only hashtags', () => {
+    expect(splitComposedCaption('Hola #óptica')).toEqual({ caption: 'Hola #óptica', hashtags: [] });
   });
 });

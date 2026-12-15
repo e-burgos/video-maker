@@ -157,3 +157,9 @@ export type SocialHandoff = {
   documentTitle: string | null;
   files: string[];
 };
+
+export type SocialPieceText = {
+  caption: string;
+  hashtags: string[];
+  altText: string | null;
+};

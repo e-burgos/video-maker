@@ -157,3 +157,14 @@ export function formatDateTimeInBuenosAires(iso: string, language: Language): st
     hourCycle: 'h23',
   }).format(new Date(iso));
 }
+
+const HASHTAG_LINE = /^(#[\p{L}\p{N}_]+\s*)+$/u;
+
+export function splitComposedCaption(composed: string): { caption: string; hashtags: string[] } {
+  const paragraphs = composed.trim().split(/\n\s*\n/u);
+  const last = (paragraphs[paragraphs.length - 1] ?? '').trim();
+  if (!HASHTAG_LINE.test(last)) {
+    return { caption: composed.trim(), hashtags: [] };
+  }
+  return { caption: paragraphs.slice(0, -1).join('\n\n').trim(), hashtags: last.split(/\s+/u).filter((tag: string) => tag !== '') };
+}

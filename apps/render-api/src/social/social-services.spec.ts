@@ -139,6 +139,19 @@ describe('social pieces', () => {
     expect(edited.content.slides[1]).toMatchObject({ kind: 'template', title: 'Todo lo que incluye', items: ['Dominio propio', 'Pedidos por WhatsApp'] });
   });
 
+  it('keeps the rendered slides when only the post text and the alt text change', async () => {
+    const { deps } = setup();
+    const piece = await createSocialPiece(deps, STORE, { brand: 'iagestion-webs', format: 'instagram-carousel', title: 'Tu web vende sola', content: CAROUSEL_CONTENT });
+    await renderSocialPieceById(deps, STORE, piece.id);
+    approveSocialPiece(deps, piece.id, { userConfirmation: 'sí' });
+
+    const edited = patchSocialPiece(deps, piece.id, { caption: 'Texto corregido a mano', hashtags: ['#webs'], altText: 'Carrusel sobre webs' });
+
+    expect(edited).toMatchObject({ status: 'in-review', approval: null, renderUpToDate: true, composedCaption: 'Texto corregido a mano\n\n#webs' });
+    expect(edited.files).toHaveLength(3);
+    expect(edited.content.altText).toBe('Carrusel sobre webs');
+  });
+
   it('inserts and removes slides by their 1-based position', async () => {
     const { deps } = setup();
     const piece = await createSocialPiece(deps, STORE, { brand: 'iagestion-webs', format: 'instagram-carousel', title: 'x', content: CAROUSEL_CONTENT });

@@ -74,8 +74,23 @@ describe('SocialPage', () => {
 
     expect(within(viewer).getAllByTestId('social-piece-slide')).toHaveLength(2);
     expect(within(viewer).getByTestId('social-piece-pdf').getAttribute('href')).toBe('/api/social/pieces/p1/files/abc/doc.pdf');
-    expect(within(viewer).getByTestId('social-piece-caption').textContent).toBe('Big news\n\n#acme');
+    expect((within(viewer).getByTestId('social-piece-caption') as HTMLTextAreaElement).value).toBe('Big news\n\n#acme');
     expect(within(viewer).getByTestId('social-piece-first-comment').textContent).toBe('Link in bio');
+  });
+
+  it('saves the post text and the alt text edited by hand, with the hashtags apart', async () => {
+    const client = renderPage([socialPiece()], { saveSocialPieceText: vi.fn().mockResolvedValue(socialPiece()) });
+
+    const viewer = await openFirstPiece();
+    const save = within(viewer).getByTestId('social-piece-save-text') as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(within(viewer).getByTestId('social-piece-caption'), { target: { value: 'Otro texto\n\n#acme #nuevo' } });
+    fireEvent.change(within(viewer).getByTestId('social-piece-alt-text'), { target: { value: 'Foto del mostrador' } });
+    fireEvent.click(save);
+
+    await waitFor(() =>
+      expect(client.saveSocialPieceText).toHaveBeenCalledWith('p1', { caption: 'Otro texto', hashtags: ['#acme', '#nuevo'], altText: 'Foto del mostrador' }),
+    );
   });
 
   it('opens a slide large, moves with the arrows and closes only the large view with Escape', async () => {

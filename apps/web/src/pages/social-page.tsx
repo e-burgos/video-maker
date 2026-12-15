@@ -8,7 +8,7 @@ import { SocialPieceCard } from '../components/social/social-piece-card';
 import { SocialPieceViewer } from '../components/social/social-piece-viewer';
 import { EmptyState, LoadingState } from '../components/ui/status-states';
 import { useRenderApi } from '../api/render-api-context';
-import type { SocialPiece } from '../api/social-types';
+import type { SocialPiece, SocialPieceText } from '../api/social-types';
 import { useApiAction } from '../hooks/use-api-action';
 import { useAsyncResource } from '../hooks/use-async-resource';
 import { useSocialBrand } from '../hooks/use-social-brand';
@@ -32,11 +32,18 @@ export function SocialPage({ brandIds }: { brandIds?: readonly string[] } = {}) 
   const render = useApiAction((id: string) => client.renderSocialPiece(id));
   const approve = useApiAction((id: string, confirmation: string) => client.approveSocialPiece(id, confirmation));
   const remove = useApiAction((id: string) => client.deleteSocialPiece(id));
+  const saveText = useApiAction((id: string, text: SocialPieceText) => client.saveSocialPieceText(id, text));
 
   const list = pieces.data ?? [];
   const open = list.find((piece) => piece.id === openId) ?? null;
-  const busy = render.status === 'pending' || approve.status === 'pending' || remove.status === 'pending';
-  const actionError = render.error ?? approve.error ?? remove.error;
+  const busy = saveText.status === 'pending' || render.status === 'pending' || approve.status === 'pending' || remove.status === 'pending';
+  const actionError = saveText.error ?? render.error ?? approve.error ?? remove.error;
+
+  async function savePieceText(piece: SocialPiece, text: SocialPieceText) {
+    if ((await saveText.run(piece.id, text)) !== null) {
+      pieces.reload();
+    }
+  }
 
   async function renderPiece(piece: SocialPiece) {
     if ((await render.run(piece.id)) !== null) {
@@ -105,6 +112,8 @@ export function SocialPage({ brandIds }: { brandIds?: readonly string[] } = {}) 
           actions={{
             busy,
             rendering: render.status === 'pending',
+            savingText: saveText.status === 'pending',
+            onSaveText: (piece, text) => void savePieceText(piece, text),
             onRender: (piece) => void renderPiece(piece),
             onApprove: () => setStep('approve'),
             onDelete: () => setStep('delete'),
