@@ -83,9 +83,11 @@ import {
   handleCreateFolder,
   handleDeleteCategory,
   handleDeleteFolder,
+  handleSetFolderBrands,
   handleListFolders,
   handleRenameFolder,
 } from './handlers/folders-handler';
+import { handleFolderOverview } from './handlers/folder-overview-handler';
 import {
   handleGetStoryboard,
   handleGetStoryboardPrompts,
@@ -329,6 +331,10 @@ async function dispatchRoute(
         return await handleRenameFolder(deps, params, request);
       case 'folders.delete':
         return await handleDeleteFolder(deps, params);
+      case 'folders.brands.put':
+        return await handleSetFolderBrands(deps, store, params, request);
+      case 'folders.overview':
+        return await handleFolderOverview(deps, params);
       case 'folders.categories.create':
         return await handleCreateCategory(deps, params, request);
       case 'folders.categories.delete':

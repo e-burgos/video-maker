@@ -27,6 +27,18 @@ export const categories = sqliteTable('categories', {
   position: integer('position').notNull(),
 });
 
+export const folderBrands = sqliteTable(
+  'folder_brands',
+  {
+    folderId: text('folder_id')
+      .notNull()
+      .references(() => folders.id, { onDelete: 'cascade' }),
+    brand: text('brand').notNull(),
+    position: integer('position').notNull(),
+  },
+  (table) => [uniqueIndex('folder_brands_folder_brand_idx').on(table.folderId, table.brand)],
+);
+
 export const placements = sqliteTable('placements', {
   slug: text('slug')
     .primaryKey()

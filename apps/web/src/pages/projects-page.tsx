@@ -16,7 +16,7 @@ import { useToolbarAction } from '../components/shell/use-toolbar-action';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/ui/cl-controls';
 import { CreateFolderModal } from '../components/videos/create-folder-modal';
 import { CreateVideoModal } from '../components/videos/create-video-modal';
-import { FoldersTable } from '../components/videos/folders-table';
+import { ProjectCards } from '../components/project/project-cards';
 import { VideoSearchBar } from '../components/videos/video-search-bar';
 import { VideosTable } from '../components/videos/videos-table';
 import { VideosSkeleton } from '../components/videos/videos-skeleton';
@@ -46,7 +46,7 @@ function ReadyProjects({ videos, organization, updatedAt, query, onClearQuery, o
   );
 
   if (!searching) {
-    return <FoldersTable rows={folderRows} onChanged={onChanged} />;
+    return <ProjectCards rows={folderRows} />;
   }
 
   if (matching.length === 0) {

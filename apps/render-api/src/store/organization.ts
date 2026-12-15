@@ -6,6 +6,7 @@ export interface VideoCategory {
 export interface VideoFolder {
   readonly id: string;
   readonly name: string;
+  readonly brands?: readonly string[];
   readonly categories: readonly VideoCategory[];
 }
 

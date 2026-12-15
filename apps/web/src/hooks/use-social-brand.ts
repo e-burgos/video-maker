@@ -12,12 +12,13 @@ export type SocialBrandSelection = {
   select: (brand: string) => void;
 };
 
-export function useSocialBrand(): SocialBrandSelection {
+export function useSocialBrand(allowed?: readonly string[]): SocialBrandSelection {
   const client = useRenderApi();
   const load = useCallback(() => client.listBrands(), [client]);
   const resource = useAsyncResource<BrandSummary[]>(load, 'social-brands');
   const [chosen, setChosen] = useState<string | null>(null);
-  const brands = resource.data ?? [];
+  const loaded = resource.data ?? [];
+  const brands = allowed === undefined ? loaded : loaded.filter((entry) => allowed.includes(entry.id));
   const brand = brands.some((entry) => entry.id === chosen) ? chosen : (brands[0]?.id ?? null);
   return { resource, brands, brand, select: setChosen };
 }

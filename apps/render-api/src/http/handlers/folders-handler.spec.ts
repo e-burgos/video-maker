@@ -11,7 +11,9 @@ import {
   handleDeleteFolder,
   handleListFolders,
   handleRenameFolder,
+  handleSetFolderBrands,
 } from './folders-handler';
+import { handleFolderOverview } from './folder-overview-handler';
 
 async function* textBody(text: string): AsyncGenerator<Uint8Array> {
   yield new TextEncoder().encode(text);
@@ -102,7 +104,7 @@ describe('handleRenameFolder', () => {
       requestLine({ method: 'PUT', path: '/folders/display-ads', body: jsonBody({ name: 'Publicidad' }) }),
     );
 
-    expect(response.body).toEqual({ id: 'display-ads', name: 'Publicidad', categories: [] });
+    expect(response.body).toEqual({ id: 'display-ads', name: 'Publicidad', brands: [], categories: [] });
   });
 
   it('answers 404 for a folder that does not exist', async () => {
@@ -186,8 +188,69 @@ describe('categories', () => {
     });
 
     expect(response.body).toEqual({
-      folders: [{ id: 'display-ads', name: 'Display Ads', categories: [] }],
+      folders: [{ id: 'display-ads', name: 'Display Ads', brands: [], categories: [] }],
       videos: { 'editar-campana': { folderId: 'display-ads', categoryId: null, archived: false } },
     });
+  });
+});
+
+describe('handleSetFolderBrands', () => {
+  it('rejects a body without a brands array', async () => {
+    const { deps } = fakeDeps();
+    deps.localStore.organization.createFolder('display-ads', 'Display Ads');
+
+    const payload = await caughtErrorPayload(
+      handleSetFolderBrands(
+        deps,
+        {} as never,
+        { folderId: 'display-ads' },
+        requestLine({ method: 'PUT', path: '/folders/display-ads/brands', body: jsonBody({ brands: 'x' }) }),
+      ),
+    );
+
+    expect(payload.code).toBe('REQUEST_BODY_INVALID_JSON');
+  });
+
+  it('answers 404 for a folder that does not exist', async () => {
+    const { deps } = fakeDeps();
+
+    const payload = await caughtErrorPayload(
+      handleSetFolderBrands(
+        deps,
+        {} as never,
+        { folderId: 'ghost' },
+        requestLine({ method: 'PUT', path: '/folders/ghost/brands', body: jsonBody({ brands: [] }) }),
+      ),
+    );
+
+    expect(payload.code).toBe('FOLDER_NOT_FOUND');
+  });
+});
+
+describe('handleFolderOverview', () => {
+  it('summarizes the videos placed in the folder and skips archived ones', async () => {
+    const { deps } = fakeDeps();
+    deps.localStore.organization.createFolder('display-ads', 'Display Ads');
+    deps.localStore.organization.createCategory('reels', 'display-ads', 'Reels');
+    deps.localStore.projects.insert('reel-a');
+    deps.localStore.projects.insert('reel-b');
+    deps.localStore.projects.insert('reel-c');
+    deps.localStore.organization.setPlacement('reel-a', { folderId: 'display-ads', categoryId: 'reels', archived: false });
+    deps.localStore.organization.setPlacement('reel-b', { folderId: 'display-ads', categoryId: null, archived: false });
+    deps.localStore.organization.setPlacement('reel-c', { folderId: 'display-ads', categoryId: null, archived: true });
+
+    const response = await handleFolderOverview(deps, { folderId: 'display-ads' });
+    const body = response.body as { videos: { total: number; byCategory: Record<string, number> } };
+
+    expect(body.videos.total).toBe(2);
+    expect(body.videos.byCategory).toEqual({ reels: 1, none: 1 });
+  });
+
+  it('answers 404 for a folder that does not exist', async () => {
+    const { deps } = fakeDeps();
+
+    const payload = await caughtErrorPayload(handleFolderOverview(deps, { folderId: 'ghost' }));
+
+    expect(payload.code).toBe('FOLDER_NOT_FOUND');
   });
 });

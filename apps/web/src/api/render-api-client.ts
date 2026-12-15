@@ -105,6 +105,7 @@ import type {
   StoryboardJob,
   VideoDeletion,
   VideoFolder,
+  FolderOverview,
   VideoOrganization,
   VideoPlacement,
   VideoPlacementResult,
@@ -211,6 +212,8 @@ export type RenderApiClient = {
   getOrganization: () => Promise<VideoOrganization>;
   createFolder: (name: string) => Promise<VideoFolder>;
   renameFolder: (folderId: string, name: string) => Promise<VideoFolder>;
+  setFolderBrands: (folderId: string, brands: readonly string[]) => Promise<VideoFolder>;
+  getFolderOverview: (folderId: string) => Promise<FolderOverview>;
   deleteFolder: (folderId: string) => Promise<VideoOrganization>;
   createCategory: (folderId: string, name: string) => Promise<VideoCategory>;
   deleteCategory: (folderId: string, categoryId: string) => Promise<VideoOrganization>;
@@ -514,6 +517,30 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         (value) => isRecord(value) && typeof value['id'] === 'string',
       );
       return body as VideoFolder;
+    },
+
+    async setFolderBrands(folderId: string, brands: readonly string[]): Promise<VideoFolder> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/brands`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ brands }),
+        },
+        'a folder',
+        (value) => isRecord(value) && typeof value['id'] === 'string',
+      );
+      return body as VideoFolder;
+    },
+
+    async getFolderOverview(folderId: string): Promise<FolderOverview> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/overview`,
+        undefined,
+        'a folder overview',
+        (value) => isRecord(value) && isRecord(value['folder']) && isRecord(value['videos']),
+      );
+      return body as FolderOverview;
     },
 
     async renameFolder(folderId: string, name: string): Promise<VideoFolder> {

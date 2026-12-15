@@ -54,9 +54,10 @@ function renderPage(path: string, client: Partial<RenderApiClient> = {}, organiz
     listAssets: vi.fn().mockResolvedValue({ slug: 'x', source: 'catalog', assets: [], probeFailures: [] }),
     ...client,
   };
+  const entry = path.includes('?') || path.endsWith('/unassigned') ? path : `${path}?tab=videos`;
   render(
     <RenderApiProvider client={api as unknown as RenderApiClient}>
-      <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter initialEntries={[entry]}>
         <ToolbarActionProvider>
           <ShellToolbar title="My videos" subtitle={null} />
           <Routes>
@@ -250,5 +251,42 @@ describe('FolderPage', () => {
 
     await waitFor(() => expect(screen.getByTestId('home')).toBeTruthy());
     expect(deleteFolder).toHaveBeenCalledWith('display-ads');
+  });
+});
+
+describe('FolderPage as a project', () => {
+  const OVERVIEW = {
+    folder: { id: 'display-ads', name: 'Display Ads', brands: ['displayads'], categories: [] },
+    videos: { total: 2, byCategory: {}, byMode: {}, recent: [] },
+    youtube: {
+      publishedCount: 1,
+      recent: [{ slug: 'editar-campana', title: 'Campaign reel', url: 'https://youtu.be/x', publishedAt: '2026-12-01T10:00:00Z' }],
+      scheduled: [],
+      queued: [],
+    },
+    social: {
+      piecesByStatus: { 'in-review': 1 },
+      recentPieces: [{ id: 'p1', title: 'Store hours', brand: 'displayads', format: 'instagram-post', status: 'in-review' }],
+      upcoming: [],
+      links: [],
+    },
+  };
+
+  it('opens on the overview with the project numbers, its publications and its pieces', async () => {
+    renderPage('/folders/display-ads?tab=overview', { getFolderOverview: vi.fn().mockResolvedValue(OVERVIEW) });
+
+    await waitFor(() => expect(screen.getByTestId('project-overview').textContent).toContain('Campaign reel'));
+    expect(screen.getByTestId('project-stat-published').textContent).toContain('1');
+    expect(screen.getByTestId('project-pieces').textContent).toContain('Store hours');
+    expect(screen.queryByTestId('videos-table')).toBeNull();
+  });
+
+  it('switches to the videos from the tabs', async () => {
+    renderPage('/folders/display-ads?tab=overview', { getFolderOverview: vi.fn().mockResolvedValue(OVERVIEW) });
+
+    await waitFor(() => expect(screen.getByTestId('project-tab-videos')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('project-tab-videos'));
+
+    await waitFor(() => expect(screen.getByTestId('videos-table')).toBeTruthy());
   });
 });

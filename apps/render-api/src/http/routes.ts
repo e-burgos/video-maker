@@ -28,6 +28,8 @@ export const ROUTES = [
   { id: 'folders.create', method: 'POST', pattern: '/folders' },
   { id: 'folders.rename', method: 'PUT', pattern: '/folders/:folderId' },
   { id: 'folders.delete', method: 'DELETE', pattern: '/folders/:folderId' },
+  { id: 'folders.brands.put', method: 'PUT', pattern: '/folders/:folderId/brands' },
+  { id: 'folders.overview', method: 'GET', pattern: '/folders/:folderId/overview' },
   { id: 'folders.categories.create', method: 'POST', pattern: '/folders/:folderId/categories' },
   { id: 'folders.categories.delete', method: 'DELETE', pattern: '/folders/:folderId/categories/:categoryId' },
   { id: 'projects.assets.list', method: 'GET', pattern: '/projects/:slug/assets' },

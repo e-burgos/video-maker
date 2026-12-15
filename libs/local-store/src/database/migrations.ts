@@ -214,6 +214,17 @@ export const MIGRATIONS: readonly Migration[] = [
       `CREATE INDEX social_schedule_brand_time_idx ON social_schedule (brand, scheduled_at)`,
     ],
   },
+  {
+    version: 12,
+    statements: [
+      `CREATE TABLE folder_brands (
+        folder_id TEXT NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
+        brand TEXT NOT NULL,
+        position INTEGER NOT NULL
+      )`,
+      `CREATE UNIQUE INDEX folder_brands_folder_brand_idx ON folder_brands (folder_id, brand)`,
+    ],
+  },
 ];
 
 export function currentUserVersion(sqlite: Database.Database): number {

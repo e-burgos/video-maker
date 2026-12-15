@@ -1,6 +1,6 @@
 import { LucideIcons } from '@e-burgos/tucu-ui';
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { UNASSIGNED_FOLDER } from '../api/video-filter';
 import type { VideoFolder } from '../api/render-api-types';
@@ -24,6 +24,12 @@ import { FolderActionsMenu } from '../components/videos/folder-actions-menu';
 import { FolderCategoryChips } from '../components/videos/folder-category-chips';
 import { VideosSkeleton } from '../components/videos/videos-skeleton';
 import { VideosTable } from '../components/videos/videos-table';
+import { ProjectBrandsPanel } from '../components/project/project-brands-panel';
+import { ProjectOverview } from '../components/project/project-overview';
+import { ProjectTabs, toProjectTab } from '../components/project/project-tabs';
+import type { ProjectTab } from '../components/project/project-tabs';
+import { SocialPage } from './social-page';
+import { SocialPlannerPage } from './social-planner-page';
 
 type FolderContentProps = {
   folder: VideoFolder | null;
@@ -37,6 +43,13 @@ function FolderContent({ folder, folderId, library, onChanged, onFolderDeleted }
   const t = useT();
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab: ProjectTab = folder === null ? 'videos' : toProjectTab(searchParams.get('tab'));
+  const selectTab = useCallback(
+    (next: ProjectTab) => setSearchParams(next === 'overview' ? {} : { tab: next }, { replace: true }),
+    [setSearchParams],
+  );
+  const brandIds = folder?.brands ?? [];
 
   const folderVideos = useMemo(
     () => videosOfFolder(library.videos, library.organization, folderId),
@@ -85,7 +98,14 @@ function FolderContent({ folder, folderId, library, onChanged, onFolderDeleted }
         {folder !== null && <FolderActionsMenu folder={folder} onChanged={reloadAll} onDeleted={onFolderDeleted} />}
       </header>
 
-      {folder !== null && (
+      {folder !== null && <ProjectTabs tab={tab} onChange={selectTab} />}
+
+      {folder !== null && tab === 'overview' && <ProjectOverview folderId={folder.id} onTab={selectTab} />}
+      {folder !== null && tab === 'brand' && <ProjectBrandsPanel folder={folder} onChanged={reloadAll} />}
+      {folder !== null && tab === 'social' && <SocialPage brandIds={brandIds} />}
+      {folder !== null && tab === 'planner' && <SocialPlannerPage brandIds={brandIds} />}
+
+      {tab === 'videos' && folder !== null && (
         <FolderCategoryChips
           folder={folder}
           totalVideos={liveCount}
@@ -96,7 +116,7 @@ function FolderContent({ folder, folderId, library, onChanged, onFolderDeleted }
         />
       )}
 
-      {archivedCount > 0 && (
+      {tab === 'videos' && archivedCount > 0 && (
         <button
           type="button"
           data-testid="archived-toggle"
@@ -110,7 +130,7 @@ function FolderContent({ folder, folderId, library, onChanged, onFolderDeleted }
         </button>
       )}
 
-      {rows.length === 0 ? (
+      {tab !== 'videos' ? null : rows.length === 0 ? (
         <p data-testid="folder-empty" className="text-sm text-[var(--cl-ink-2)]">
           {allRows.length === 0 ? t('projects.folderEmpty') : t('folderPage.empty')}
         </p>

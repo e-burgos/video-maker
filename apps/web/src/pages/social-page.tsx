@@ -16,10 +16,10 @@ import { useT } from '../i18n/language-context';
 
 type PendingStep = 'approve' | 'delete' | null;
 
-export function SocialPage() {
+export function SocialPage({ brandIds }: { brandIds?: readonly string[] } = {}) {
   const client = useRenderApi();
   const t = useT();
-  const selection = useSocialBrand();
+  const selection = useSocialBrand(brandIds);
   const { brand } = selection;
   const loadPieces = useCallback(
     () => (brand === null ? Promise.resolve<SocialPiece[]>([]) : client.listSocialPieces(brand)),

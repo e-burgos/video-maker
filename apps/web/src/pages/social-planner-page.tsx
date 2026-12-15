@@ -55,11 +55,11 @@ function PlannerTabs({ tab, onChange }: { tab: PlannerTab; onChange: (tab: Plann
   );
 }
 
-export function SocialPlannerPage() {
+export function SocialPlannerPage({ brandIds }: { brandIds?: readonly string[] } = {}) {
   const client = useRenderApi();
   const t = useT();
   const { language } = useLanguage();
-  const selection = useSocialBrand();
+  const selection = useSocialBrand(brandIds);
   const { brand } = selection;
   const [tab, setTab] = useState<PlannerTab>('calendar');
   const [view, setView] = useState<CalendarView>('week');

@@ -170,7 +170,39 @@ export type VideoCategory = {
 export type VideoFolder = {
   id: string;
   name: string;
+  brands?: string[];
   categories: VideoCategory[];
+};
+
+export type FolderOverviewVideo = {
+  slug: string;
+  title: string | null;
+  brand: string | null;
+  mode: string;
+  categoryId: string | null;
+  updatedAt: string;
+};
+
+export type FolderOverview = {
+  folder: VideoFolder;
+  videos: {
+    total: number;
+    byCategory: Record<string, number>;
+    byMode: Record<string, number>;
+    recent: FolderOverviewVideo[];
+  };
+  youtube: {
+    publishedCount: number;
+    recent: { slug: string; title: string; url: string; publishedAt: string }[];
+    scheduled: { slug: string; title: string; at: string }[];
+    queued: { slug: string; title: string; status: string }[];
+  };
+  social: {
+    piecesByStatus: Record<string, number>;
+    recentPieces: { id: string; title: string; brand: string; format: string; status: string }[];
+    upcoming: { id: string; brand: string; network: string; pieceId: string | null; title: string; scheduledAt: string; status: string }[];
+    links: { brand: string; network: string; connectionId: string; label: string; handle: string | null }[];
+  };
 };
 
 export type VideoPlacement = {
