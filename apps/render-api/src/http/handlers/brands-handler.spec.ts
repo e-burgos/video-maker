@@ -24,6 +24,7 @@ import {
   handleGetBrandFile,
   handleListBrands,
   handlePutBrand,
+  handlePutHiddenBuiltInBrands,
   handlePutBrandFile,
 } from './brands-handler';
 
@@ -133,6 +134,24 @@ describe('GET /brands', () => {
     const items = (await handleListBrands(deps, STORE)).body as BrandListItem[];
 
     expect(items.map((item) => item.id)).toEqual(['displayads']);
+  });
+
+  it('leaves out the built-in brands the studio hides, keeping the user ones', async () => {
+    const { deps } = setup(USER_FILES, [{ id: 'mine', source: 'user', manifest: USER_MANIFEST }]);
+
+    const saved = await handlePutHiddenBuiltInBrands(deps, jsonRequest('PUT', '/settings/brands/hidden-built-in', { ids: ['displayads'] }));
+    const items = (await handleListBrands(deps, STORE)).body as BrandListItem[];
+
+    expect(saved.body).toEqual({ ids: ['displayads'] });
+    expect(items.map((item) => item.id)).toEqual(['mine']);
+  });
+
+  it('rejects hidden brands that are not a list of ids', async () => {
+    const { deps } = setup();
+
+    const payload = await caught(handlePutHiddenBuiltInBrands(deps, jsonRequest('PUT', '/settings/brands/hidden-built-in', { ids: 'displayads' })));
+
+    expect(payload.code).toBe('INVALID_INPUT');
   });
 });
 

@@ -194,9 +194,20 @@ export async function describeBrand(deps: RenderApiDependencies, brand: LocatedB
   };
 }
 
+export const HIDDEN_BUILT_IN_BRANDS_SETTING_KEY = 'brands.hiddenBuiltIn';
+
+export function hiddenBuiltInBrands(deps: RenderApiDependencies): readonly string[] {
+  const stored = deps.localStore.settings.get(HIDDEN_BUILT_IN_BRANDS_SETTING_KEY);
+  return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [];
+}
+
 export async function listBrands(deps: RenderApiDependencies, store: StoreConfig): Promise<readonly BrandListItem[]> {
   const items: BrandListItem[] = [];
+  const hidden = new Set(hiddenBuiltInBrands(deps));
   for (const document of await deps.listMotionBrands()) {
+    if (document.source === 'built-in' && hidden.has(document.id)) {
+      continue;
+    }
     let manifest: BrandManifest;
     try {
       manifest = parseBrandManifest(document.manifest);

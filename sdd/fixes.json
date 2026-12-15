@@ -8912,9 +8912,9 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-15",
-      "resolved_at": null,
+      "resolved_at": "2026-12-15",
       "validated_at": null,
-      "status": "in-progress",
+      "status": "implemented",
       "cycle": null,
       "id": "FIX-e-burgos-127",
       "fix_document": "sdd/fixes/fix-e-burgos-127.md",
@@ -9014,7 +9014,29 @@
         "apps/render-api/src/social/social-images.ts",
         "apps/render-api/src/social/social-images.spec.ts"
       ],
-      "test_reference": "apps/render-api/src/social/social-services.spec.ts, apps/render-api/src/social/social-piece.real.spec.ts (Chromium y ffmpeg reales), libs/local-store/src/repositories/social-repositories.spec.ts, libs/producer-tools/src/external/social-tool-handlers.spec.ts, apps/web/src/pages/social-page.spec.tsx y social-planner-page.spec.tsx. Prueba manual 2026-12-15 en un studio aparte (puertos 4499/4307, media de prueba): flujo completo por el MCP real (conexión compartida por iagestion-webs e iagestion-contable, carrusel y documento LinkedIn renderizados con la marca real, aprobación, agenda, handoff, confirmación y desincronización) y las tres pantallas en el navegador. Nada publicado. Segunda tanda 2026-12-15: lámina de imagen (social-images.spec.ts, social-slide-html.spec.ts, render real con diseño subido, social-tool-handlers.spec.ts con subida desde el MCP); conexiones reales de IA Gestión y Display Ads cargadas con IDs leídos en Chrome; 3 piezas pendientes de Óptica migradas al studio como «para revisar», sin aprobar ni agendar."
+      "test_reference": "apps/render-api/src/social/social-services.spec.ts, apps/render-api/src/social/social-piece.real.spec.ts (Chromium y ffmpeg reales), libs/local-store/src/repositories/social-repositories.spec.ts, libs/producer-tools/src/external/social-tool-handlers.spec.ts, apps/web/src/pages/social-page.spec.tsx y social-planner-page.spec.tsx. Prueba manual 2026-12-15 en un studio aparte (puertos 4499/4307, media de prueba): flujo completo por el MCP real (conexión compartida por iagestion-webs e iagestion-contable, carrusel y documento LinkedIn renderizados con la marca real, aprobación, agenda, handoff, confirmación y desincronización) y las tres pantallas en el navegador. Nada publicado. Segunda tanda 2026-12-15: lámina de imagen (social-images.spec.ts, social-slide-html.spec.ts, render real con diseño subido, social-tool-handlers.spec.ts con subida desde el MCP); conexiones reales de IA Gestión y Display Ads cargadas con IDs leídos en Chrome; 3 piezas pendientes de Óptica migradas al studio como «para revisar», sin aprobar ni agendar.",
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 2400000,
+        "tokens_out": 60000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-15",
+        "by_agent": [
+          {
+            "agent": "implementor-back",
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 2400000,
+            "tokens_out": 60000,
+            "tokens_total": 2460000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-15"
+          }
+        ]
+      }
     }
   ]
 }

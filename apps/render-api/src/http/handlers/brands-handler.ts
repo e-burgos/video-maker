@@ -1,6 +1,16 @@
 import type { StoreConfig } from '../../config/store-config';
 import type { RenderApiDependencies } from '../../deps/render-api-dependencies';
-import { createBrand, deleteBrand, getBrand, listBrands, resolveBrandFile, saveBrandFile, updateBrand } from '../../brands/brand-library';
+import {
+  createBrand,
+  deleteBrand,
+  getBrand,
+  HIDDEN_BUILT_IN_BRANDS_SETTING_KEY,
+  hiddenBuiltInBrands,
+  listBrands,
+  resolveBrandFile,
+  saveBrandFile,
+  updateBrand,
+} from '../../brands/brand-library';
 import type { BrandFileTarget, CreateBrandInput } from '../../brands/brand-library';
 import { addGoogleFont, parseFontFamily } from '../../brands/brand-fonts';
 import { createBrandPreview, resolveBrandPreviewFile } from '../../brands/brand-preview';
@@ -49,6 +59,20 @@ function parseCreateBrandBody(value: unknown): CreateBrandInput {
 
 export async function handleListBrands(deps: RenderApiDependencies, store: StoreConfig): Promise<HttpResponse> {
   return jsonResponse(200, await listBrands(deps, store));
+}
+
+export async function handleGetHiddenBuiltInBrands(deps: RenderApiDependencies): Promise<HttpResponse> {
+  return jsonResponse(200, { ids: hiddenBuiltInBrands(deps) });
+}
+
+export async function handlePutHiddenBuiltInBrands(deps: RenderApiDependencies, request: HttpRequestLine): Promise<HttpResponse> {
+  const body = await readRequestJson(request);
+  const ids = typeof body === 'object' && body !== null ? (body as { ids?: unknown }).ids : undefined;
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) {
+    throw new PipelineStageError({ code: 'INVALID_INPUT', stage: null, expected: 'an object with an ids array of built-in brand ids' });
+  }
+  deps.localStore.settings.set(HIDDEN_BUILT_IN_BRANDS_SETTING_KEY, [...new Set(ids as string[])]);
+  return jsonResponse(200, { ids: hiddenBuiltInBrands(deps) });
 }
 
 export async function handleGetBrand(deps: RenderApiDependencies, store: StoreConfig, params: RouteParams): Promise<HttpResponse> {

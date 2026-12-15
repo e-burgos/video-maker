@@ -107,6 +107,8 @@ import {
   handleGetBrand,
   handleGetBrandFile,
   handleListBrands,
+  handleGetHiddenBuiltInBrands,
+  handlePutHiddenBuiltInBrands,
   handlePutBrand,
   handleGetBrandPreviewFile,
   handlePostBrandFont,
@@ -323,6 +325,10 @@ async function dispatchRoute(
         return await handleGetBrandPreviewFile(deps, store, params, request);
       case 'brands.fonts.add':
         return await handlePostBrandFont(deps, store, params, request);
+      case 'settings.brands.hiddenBuiltIn.get':
+        return await handleGetHiddenBuiltInBrands(deps);
+      case 'settings.brands.hiddenBuiltIn.put':
+        return await handlePutHiddenBuiltInBrands(deps, request);
       case 'folders.list':
         return await handleListFolders(deps);
       case 'folders.create':
