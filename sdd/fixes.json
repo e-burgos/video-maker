@@ -9565,6 +9565,52 @@
           }
         ]
       }
+    },
+    {
+      "author": "e-burgos",
+      "spec_id": null,
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-15",
+      "resolved_at": null,
+      "validated_at": null,
+      "status": "in-progress",
+      "cycle": null,
+      "id": "FIX-e-burgos-132",
+      "fix_document": "sdd/fixes/fix-e-burgos-132.md",
+      "estimation_hours": 12,
+      "title": "Gemini como motor de imágenes y video generativo (API key y suscripción, configurable desde Configuración)",
+      "description": "Gemini como motor de imágenes y video generativo (API key y suscripción, configurable desde Configuración)",
+      "justification": "Pedido del dev (2026-12-15): sumar Gemini como motor aparte para piezas (Nano Banana) y para un tipo de video nuevo «video generativo» (Omni Flash), combinando API key, la suscripción de Google AI vía la consola oficial agy e importar tomas de Flow; todo configurable desde Configuración, sin variables de entorno.",
+      "related_modules": [
+        "apps/render-api",
+        "apps/web",
+        "libs/producer-tools"
+      ],
+      "affected_files": [],
+      "test_reference": "",
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-15",
+        "by_agent": [
+          {
+            "agent": "implementor-front",
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "tokens_total": 0,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-15"
+          }
+        ]
+      }
     }
   ]
 }

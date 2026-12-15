@@ -127,6 +127,12 @@ import { handleGetVoiceDirection, handlePutVoiceDirection } from './handlers/voi
 import { handleGetVoice, handlePutVoiceScene } from './handlers/voice-handler';
 import { handleGetVoicePreview } from './handlers/voice-preview-handler';
 import {
+  handleDeleteGeminiKey,
+  handleGetGeminiSettings,
+  handlePutGeminiKey,
+  handlePutGeminiSettings,
+} from './handlers/gemini-settings-handler';
+import {
   handleDeleteElevenLabsKey,
   handleGetElevenLabsSettings,
   handlePutElevenLabsKey,
@@ -453,6 +459,14 @@ async function dispatchRoute(
         return await handleDeleteElevenLabsKey(deps);
       case 'settings.voice.elevenlabsVoices.put':
         return await handlePutElevenLabsVoices(deps, request);
+      case 'settings.gemini.get':
+        return await handleGetGeminiSettings(deps);
+      case 'settings.gemini.put':
+        return await handlePutGeminiSettings(deps, request);
+      case 'settings.geminiKey.put':
+        return await handlePutGeminiKey(deps, request);
+      case 'settings.geminiKey.delete':
+        return await handleDeleteGeminiKey(deps);
       case 'folders.pieceProducer.get':
         return await handleGetPieceProducer(deps, store, params, runtime);
       case 'folders.pieceProducer.messages':

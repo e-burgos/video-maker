@@ -1,4 +1,6 @@
 import type { StoryboardDocument, Timeline, VoiceScriptDirections } from '@video-maker/timeline-core';
+import { parseGeminiSettings } from './gemini-settings';
+import type { GeminiSettings, GeminiSettingsPatch } from './gemini-settings';
 import { RENDER_API_BASE_PATH } from './artifact-url';
 import {
   parseCalendarEntries,
@@ -264,6 +266,10 @@ export type RenderApiClient = {
   getOpenRouterModels: (query?: GetOpenRouterModelsQuery) => Promise<OpenRouterModelsResult>;
   putOpenRouterKey: (apiKey: string) => Promise<OpenRouterKeyResult>;
   deleteOpenRouterKey: () => Promise<OpenRouterKeyResult>;
+  getGeminiSettings: () => Promise<GeminiSettings>;
+  putGeminiSettings: (patch: GeminiSettingsPatch) => Promise<GeminiSettings>;
+  putGeminiKey: (key: string) => Promise<{ keyConfigured: boolean; keyHint: string | null }>;
+  deleteGeminiKey: () => Promise<{ keyConfigured: boolean; keyHint: string | null }>;
   getElevenLabsSettings: () => Promise<ElevenLabsVoicesSettings>;
   putElevenLabsKey: (key: string) => Promise<ElevenLabsKeyResult>;
   deleteElevenLabsKey: () => Promise<void>;
@@ -1154,6 +1160,36 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         (value) => isRecord(value),
       );
       return parseOpenRouterKeyResult(body);
+    },
+
+    async getGeminiSettings(): Promise<GeminiSettings> {
+      return parseGeminiSettings(await requestJson('/settings/gemini', undefined, 'gemini settings', (value) => isRecord(value)));
+    },
+
+    async putGeminiSettings(patch: GeminiSettingsPatch): Promise<GeminiSettings> {
+      const body = await requestJson(
+        '/settings/gemini',
+        { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch) },
+        'gemini settings',
+        (value) => isRecord(value),
+      );
+      return parseGeminiSettings(body);
+    },
+
+    async putGeminiKey(key: string): Promise<{ keyConfigured: boolean; keyHint: string | null }> {
+      const body = await requestJson(
+        '/settings/gemini-key',
+        { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key }) },
+        'a gemini key result',
+        (value) => isRecord(value),
+      );
+      const result = isRecord(body) ? body : {};
+      return { keyConfigured: result['keyConfigured'] === true, keyHint: typeof result['keyHint'] === 'string' ? result['keyHint'] : null };
+    },
+
+    async deleteGeminiKey(): Promise<{ keyConfigured: boolean; keyHint: string | null }> {
+      await requestJson('/settings/gemini-key', { method: 'DELETE' }, 'a gemini key result', (value) => isRecord(value));
+      return { keyConfigured: false, keyHint: null };
     },
 
     async getElevenLabsSettings(): Promise<ElevenLabsVoicesSettings> {
