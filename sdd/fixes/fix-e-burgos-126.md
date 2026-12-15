@@ -4,7 +4,7 @@
 | --- | --- |
 | **Tipo** | IMPROVEMENT |
 | **Fecha** | 2026-12-15 |
-| **Estado** | in-progress |
+| **Estado** | implemented |
 
 ## Problema
 Las piezas para Instagram, Facebook y LinkedIn se diseñan fuera de Video Maker, en cada repo, y no hay un calendario por marca. Varias marcas comparten las mismas cuentas de redes.
@@ -17,4 +17,11 @@ Las piezas para Instagram, Facebook y LinkedIn se diseñan fuera de Video Maker,
 - Instagram y Facebook se programan en Meta Business Suite y LinkedIn con su reloj nativo, vía Claude in Chrome; nunca se publica sin orden del dev.
 
 ## Archivos
-Se completan al cerrar.
+- `libs/local-store`: migración v11 y repositorios `social-*`.
+- `apps/render-api/src/social/*`, `deps/html-capture.ts`, rutas y errores `SOCIAL_*`.
+- `libs/producer-tools/src/external/social-tool-*.ts` (14 herramientas MCP).
+- `apps/web`: páginas `social-page`, `social-planner-page` y `components/social/*`.
+- `plugins/video-maker/skills/video-maker-social/` (recetas de Business Suite y LinkedIn).
+
+## Verificación
+Tests de cada capa en verde y prueba manual del flujo completo en un studio aparte con datos de prueba; nada publicado.
