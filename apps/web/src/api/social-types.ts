@@ -173,7 +173,21 @@ export type SocialPieceSchedule = {
 };
 
 export type NewSocialScheduleItem = {
-  pieceId: string;
+  pieceId?: string;
+  video?: { slug: string; file: string; network: SocialNetwork };
+  brand?: string;
   scheduledAt: string;
   connectionId: string;
+  notes?: string | null;
+};
+
+export type PublishableVideo = {
+  slug: string;
+  title: string;
+  brand: string | null;
+  file: string;
+  width: number;
+  height: number;
+  durationSec: number;
+  networks: SocialNetwork[];
 };

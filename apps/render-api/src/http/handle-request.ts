@@ -14,6 +14,7 @@ import { PipelineStageError } from '../errors/pipeline-stage-error';
 import { toErrorPayload } from '../errors/to-error-payload';
 import { handleGetArtifact } from './handlers/artifact-handler';
 import {
+  handleListPublishableVideos,
   handleApproveSocialPiece,
   handleConfirmScheduleItem,
   handleCreateScheduleItem,
@@ -542,6 +543,8 @@ async function dispatchRoute(
         return await handleApproveSocialPiece(deps, params, request);
       case 'social.pieces.files.get':
         return await handleGetSocialPieceFile(deps, store, params);
+      case 'social.videos.list':
+        return await handleListPublishableVideos(deps, store, request, runtime);
       case 'social.schedule.list':
         return handleGetSocialCalendar(deps, request);
       case 'social.schedule.create':

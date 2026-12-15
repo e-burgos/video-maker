@@ -103,7 +103,7 @@ function FolderContent({ folder, folderId, library, onChanged, onFolderDeleted }
       {folder !== null && tab === 'overview' && <ProjectOverview folderId={folder.id} onTab={selectTab} />}
       {folder !== null && tab === 'brand' && <ProjectBrandsPanel folder={folder} onChanged={reloadAll} />}
       {folder !== null && tab === 'social' && <SocialPage brandIds={brandIds} />}
-      {folder !== null && tab === 'planner' && <SocialPlannerPage brandIds={brandIds} />}
+      {folder !== null && tab === 'planner' && <SocialPlannerPage brandIds={brandIds} folders={[folder]} folderId={folder.id} />}
 
       {tab === 'videos' && folder !== null && (
         <FolderCategoryChips

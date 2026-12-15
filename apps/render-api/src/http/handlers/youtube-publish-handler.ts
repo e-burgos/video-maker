@@ -25,7 +25,7 @@ import type { RouteParams } from '../router';
 import { channelIdFromQuery, describeProjectChannel, parseChannelIdField } from './youtube-channels-handler';
 import type { PublishChannelBody } from './youtube-channels-handler';
 
-interface PublishFileOption {
+export interface PublishFileOption {
   readonly path: string;
   readonly durationSec: number;
   readonly width: number;

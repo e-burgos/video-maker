@@ -21,7 +21,10 @@ import {
   requirePiece,
   toPieceView,
 } from '../../social/social-pieces-service';
+import { listPublishableVideos } from '../../social/publishable-videos';
 import { saveSocialImage } from '../../social/social-images';
+import { sampleFileClassifierFor } from '../../jobs/sample-files';
+import type { RenderApiRuntime } from '../render-api-runtime';
 import { socialPieceDirectory } from '../../social/social-piece-renderer';
 import {
   confirmScheduled,
@@ -161,4 +164,17 @@ export function handleGetScheduleHandoff(deps: RenderApiDependencies, store: Sto
 
 export async function handleConfirmScheduleItem(deps: RenderApiDependencies, params: RouteParams, request: HttpRequestLine): Promise<HttpResponse> {
   return json(200, confirmScheduled(deps, params.itemId ?? '', await readJsonObjectBody(request)));
+}
+
+export async function handleListPublishableVideos(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  request: HttpRequestLine,
+  runtime: RenderApiRuntime,
+): Promise<HttpResponse> {
+  const folderId = queryValue(request.path, 'folder');
+  if (folderId === null || folderId === '') {
+    throw new PipelineStageError({ code: 'INVALID_INPUT', stage: null, resource: 'folder', expected: 'the project folder id' });
+  }
+  return json(200, { videos: await listPublishableVideos(deps, store, folderId, (slug) => sampleFileClassifierFor(runtime.jobs, slug)) });
 }

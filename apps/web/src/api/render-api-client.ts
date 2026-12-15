@@ -5,6 +5,7 @@ import { RENDER_API_BASE_PATH } from './artifact-url';
 import {
   parseCalendarEntries,
   parseSocialConnection,
+  parsePublishableVideos,
   parseSocialConnections,
   parseSocialFormats,
   parseSocialHandoff,
@@ -16,6 +17,7 @@ import type {
   CalendarEntry,
   NewSocialConnection,
   NewSocialScheduleItem,
+  PublishableVideo,
   SocialConnection,
   SocialConnections,
   SocialFormat,
@@ -320,6 +322,7 @@ export type RenderApiClient = {
   linkSocialBrandConnection: (brand: string, network: string, connectionId: string | null) => Promise<SocialConnections>;
   listSocialCalendar: (query: SocialScheduleQuery) => Promise<CalendarEntry[]>;
   createSocialScheduleItem: (input: NewSocialScheduleItem) => Promise<SocialScheduleItem>;
+  listPublishableVideos: (folderId: string) => Promise<PublishableVideo[]>;
   updateSocialScheduleItem: (id: string, patch: SocialScheduleItemPatch) => Promise<SocialScheduleItem>;
   deleteSocialScheduleItem: (id: string) => Promise<void>;
   getSocialHandoff: (id: string) => Promise<SocialHandoff>;
@@ -1865,6 +1868,11 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       }
       const body = await requestJson(`/social/schedule?${params.toString()}`, undefined, 'a social calendar', isRecord);
       return parseCalendarEntries(body);
+    },
+
+    async listPublishableVideos(folderId: string): Promise<PublishableVideo[]> {
+      const body = await requestJson(`/social/videos?folder=${encodeURIComponent(folderId)}`, undefined, 'publishable videos', isRecord);
+      return parsePublishableVideos(body);
     },
 
     async createSocialScheduleItem(input: NewSocialScheduleItem): Promise<SocialScheduleItem> {

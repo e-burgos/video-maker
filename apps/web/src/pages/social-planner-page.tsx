@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { useRenderApi } from '../api/render-api-context';
+import type { VideoFolder } from '../api/render-api-types';
 import type { CalendarEntry, SocialScheduleItem, SocialScheduleItemPatch } from '../api/social-types';
 import {
   calendarRange,
@@ -14,6 +15,7 @@ import {
 import type { CalendarView } from '../api/social-view';
 import { ErrorNotice } from '../components/error-notice';
 import { PlannerCalendar } from '../components/social/planner-calendar';
+import { PlannerDayModal } from '../components/social/planner-day-modal';
 import { PlannerFieldModal } from '../components/social/planner-field-modal';
 import { PlannerHandoffModal } from '../components/social/planner-handoff-modal';
 import { PlannerItemModal } from '../components/social/planner-item-modal';
@@ -35,9 +37,11 @@ const ALL_BRANDS = '__all__';
 
 export type SocialPlannerPageProps = {
   brandIds?: readonly string[];
+  folders?: readonly VideoFolder[];
+  folderId?: string | null;
 };
 
-export function SocialPlannerPage({ brandIds }: SocialPlannerPageProps = {}) {
+export function SocialPlannerPage({ brandIds, folders = [], folderId = null }: SocialPlannerPageProps = {}) {
   const client = useRenderApi();
   const t = useT();
   const { language } = useLanguage();
@@ -54,6 +58,7 @@ export function SocialPlannerPage({ brandIds }: SocialPlannerPageProps = {}) {
   const [anchor, setAnchor] = useState(() => todayKey());
   const [openKey, setOpenKey] = useState<EntryKey | null>(null);
   const [step, setStep] = useState<PlannerStep | null>(null);
+  const [planDay, setPlanDay] = useState<string | null>(null);
 
   const range = useMemo(() => calendarRange(view, anchor), [view, anchor]);
   const loadCalendar = useCallback(
@@ -143,6 +148,7 @@ export function SocialPlannerPage({ brandIds }: SocialPlannerPageProps = {}) {
                 language={language}
                 entries={byDay}
                 onOpen={(entry) => setOpenKey({ kind: entry.kind, id: entry.id })}
+                onPlanDay={folders.length === 0 ? undefined : setPlanDay}
               />
               {calendar.data !== null && entries.length === 0 && (
                 <div data-testid="planner-empty">
@@ -222,6 +228,19 @@ export function SocialPlannerPage({ brandIds }: SocialPlannerPageProps = {}) {
           pending={busy}
           onCancel={() => setStep(null)}
           onConfirm={() => void removeItem(step.item)}
+        />
+      )}
+
+      {planDay !== null && (
+        <PlannerDayModal
+          day={planDay}
+          folders={folders}
+          initialFolderId={folderId}
+          onClose={() => setPlanDay(null)}
+          onPlanned={() => {
+            setPlanDay(null);
+            calendar.reload();
+          }}
         />
       )}
 

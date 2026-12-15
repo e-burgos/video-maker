@@ -108,7 +108,7 @@ export function AgendaPage() {
       {organization.error !== null && <ErrorNotice error={organization.error} onRetry={organization.reload} />}
 
       {tab === 'calendar' && organization.data !== null && (
-        <SocialPlannerPage key={projectId} brandIds={brandIds} />
+        <SocialPlannerPage key={projectId} brandIds={brandIds} folders={organization.data.folders} folderId={project?.id ?? null} />
       )}
       {tab === 'youtube' && <PublishQueuePage />}
     </section>

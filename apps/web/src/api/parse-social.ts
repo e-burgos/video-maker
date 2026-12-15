@@ -7,6 +7,7 @@ import {
   SOCIAL_SCHEDULE_STATUSES,
 } from './social-types';
 import type {
+  PublishableVideo,
   SocialPieceSchedule,
   CalendarEntry,
   SocialConnection,
@@ -302,4 +303,35 @@ export function parseSocialHandoff(value: unknown): SocialHandoff {
     documentTitle: stringOrNull(source['documentTitle']),
     files: source['files'],
   };
+}
+
+function parsePublishableVideo(value: unknown): PublishableVideo {
+  const context = 'a publishable video';
+  const source = requireRecord(value, context);
+  const networks = source['networks'];
+  const width = source['width'];
+  const height = source['height'];
+  const durationSec = source['durationSec'];
+  if (!isStringArray(networks) || typeof width !== 'number' || typeof height !== 'number' || typeof durationSec !== 'number') {
+    throw responseShapeUnexpected(200, context);
+  }
+  return {
+    slug: requireString(source, 'slug', context),
+    title: requireString(source, 'title', context),
+    brand: typeof source['brand'] === 'string' ? source['brand'] : null,
+    file: requireString(source, 'file', context),
+    width,
+    height,
+    durationSec,
+    networks: networks.filter((network): network is SocialNetwork => (SOCIAL_NETWORKS as readonly string[]).includes(network)),
+  };
+}
+
+export function parsePublishableVideos(value: unknown): PublishableVideo[] {
+  const source = requireRecord(value, 'publishable videos');
+  const videos = source['videos'];
+  if (!Array.isArray(videos)) {
+    throw responseShapeUnexpected(200, 'publishable videos');
+  }
+  return videos.map(parsePublishableVideo);
 }

@@ -144,6 +144,7 @@ export const ROUTES = [
   { id: 'social.pieces.render', method: 'POST', pattern: '/social/pieces/:pieceId/render' },
   { id: 'social.pieces.approve', method: 'POST', pattern: '/social/pieces/:pieceId/approve' },
   { id: 'social.pieces.files.get', method: 'GET', pattern: '/social/pieces/:pieceId/files/*path' },
+  { id: 'social.videos.list', method: 'GET', pattern: '/social/videos' },
   { id: 'social.schedule.list', method: 'GET', pattern: '/social/schedule' },
   { id: 'social.schedule.create', method: 'POST', pattern: '/social/schedule' },
   { id: 'social.schedule.update', method: 'PATCH', pattern: '/social/schedule/:itemId' },

@@ -14,6 +14,7 @@ export type PlannerCalendarProps = {
   language: Language;
   entries: ReadonlyMap<string, CalendarEntry[]>;
   onOpen: (entry: CalendarEntry) => void;
+  onPlanDay?: (day: string) => void;
 };
 
 function DayCell({
@@ -23,6 +24,7 @@ function DayCell({
   language,
   entries,
   onOpen,
+  onPlanDay,
 }: {
   day: string;
   dimmed: boolean;
@@ -30,7 +32,9 @@ function DayCell({
   language: Language;
   entries: readonly CalendarEntry[];
   onOpen: (entry: CalendarEntry) => void;
+  onPlanDay?: (day: string) => void;
 }) {
+  const t = useT();
   const tone = isToday ? 'border-[var(--cl-action-fill)]' : '';
   return (
     <div
@@ -39,7 +43,21 @@ function DayCell({
       data-today={isToday}
       className={`glass-sub flex min-h-24 min-w-0 flex-col gap-1 rounded-[12px] border p-1.5 ${tone} ${dimmed ? 'opacity-50' : ''}`}
     >
-      <p className="font-data m-0 text-[11px] font-semibold text-[var(--cl-ink-2)]">{formatDayHeader(day, language)}</p>
+      <div className="flex items-center justify-between gap-1">
+        <p className="font-data m-0 text-[11px] font-semibold text-[var(--cl-ink-2)]">{formatDayHeader(day, language)}</p>
+        {onPlanDay !== undefined && (
+          <button
+            type="button"
+            data-testid="planner-day-add"
+            aria-label={t('planner.day.add', { day: formatDayHeader(day, language) })}
+            title={t('planner.day.add', { day: formatDayHeader(day, language) })}
+            onClick={() => onPlanDay(day)}
+            className="focus-cl grid size-5 place-items-center rounded-[6px] text-xs font-bold text-[var(--cl-ink-3)] hover:bg-[var(--tucu-glass-sub-line)] hover:text-[var(--cl-ink)]"
+          >
+            +
+          </button>
+        )}
+      </div>
       {entries.map((entry) => (
         <PlannerEntryChip key={`${entry.kind}-${entry.id}`} entry={entry} onOpen={onOpen} />
       ))}
@@ -47,7 +65,7 @@ function DayCell({
   );
 }
 
-export function PlannerCalendar({ view, days, today, anchor, language, entries, onOpen }: PlannerCalendarProps) {
+export function PlannerCalendar({ view, days, today, anchor, language, entries, onOpen, onPlanDay }: PlannerCalendarProps) {
   const t = useT();
 
   return (
@@ -69,6 +87,7 @@ export function PlannerCalendar({ view, days, today, anchor, language, entries, 
             language={language}
             entries={entries.get(day) ?? []}
             onOpen={onOpen}
+            onPlanDay={onPlanDay}
           />
         ))}
       </div>
