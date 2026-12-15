@@ -8756,9 +8756,9 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-15",
-      "resolved_at": null,
+      "resolved_at": "2026-12-15",
       "validated_at": null,
-      "status": "in-progress",
+      "status": "implemented",
       "cycle": null,
       "id": "FIX-e-burgos-126",
       "fix_document": "sdd/fixes/fix-e-burgos-126.md",
@@ -8854,14 +8854,16 @@
         "sdd/context/apps/render-api/updates/2026-12-15-fix-e-burgos-126.md",
         "sdd/context/apps/web/updates/2026-12-15-fix-e-burgos-126.md",
         "sdd/context/libs/local-store/updates/2026-12-15-fix-e-burgos-126.md",
-        "sdd/context/libs/producer-tools/updates/2026-12-15-fix-e-burgos-126.md"
+        "sdd/context/libs/producer-tools/updates/2026-12-15-fix-e-burgos-126.md",
+        "apps/render-api/src/social/social-images.ts",
+        "apps/render-api/src/social/social-images.spec.ts"
       ],
-      "test_reference": "apps/render-api/src/social/social-services.spec.ts, apps/render-api/src/social/social-piece.real.spec.ts (Chromium y ffmpeg reales), libs/local-store/src/repositories/social-repositories.spec.ts, libs/producer-tools/src/external/social-tool-handlers.spec.ts, apps/web/src/pages/social-page.spec.tsx y social-planner-page.spec.tsx. Prueba manual 2026-12-15 en un studio aparte (puertos 4499/4307, media de prueba): flujo completo por el MCP real (conexión compartida por iagestion-webs e iagestion-contable, carrusel y documento LinkedIn renderizados con la marca real, aprobación, agenda, handoff, confirmación y desincronización) y las tres pantallas en el navegador. Nada publicado.",
+      "test_reference": "apps/render-api/src/social/social-services.spec.ts, apps/render-api/src/social/social-piece.real.spec.ts (Chromium y ffmpeg reales), libs/local-store/src/repositories/social-repositories.spec.ts, libs/producer-tools/src/external/social-tool-handlers.spec.ts, apps/web/src/pages/social-page.spec.tsx y social-planner-page.spec.tsx. Prueba manual 2026-12-15 en un studio aparte (puertos 4499/4307, media de prueba): flujo completo por el MCP real (conexión compartida por iagestion-webs e iagestion-contable, carrusel y documento LinkedIn renderizados con la marca real, aprobación, agenda, handoff, confirmación y desincronización) y las tres pantallas en el navegador. Nada publicado. Segunda tanda 2026-12-15: lámina de imagen (social-images.spec.ts, social-slide-html.spec.ts, render real con diseño subido, social-tool-handlers.spec.ts con subida desde el MCP); conexiones reales de IA Gestión y Display Ads cargadas con IDs leídos en Chrome; 3 piezas pendientes de Óptica migradas al studio como «para revisar», sin aprobar ni agendar.",
       "usage": {
         "provider_model": "claude/opus",
         "effort": "medium",
-        "tokens_in": 2700000,
-        "tokens_out": 110000,
+        "tokens_in": 4500000,
+        "tokens_out": 170000,
         "approx": true,
         "source": "declared-estimate",
         "recorded_at": "2026-12-15",
@@ -8870,9 +8872,9 @@
             "agent": "implementor-back",
             "provider_model": "claude/opus",
             "effort": "medium",
-            "tokens_in": 2500000,
-            "tokens_out": 95000,
-            "tokens_total": 2595000,
+            "tokens_in": 4150000,
+            "tokens_out": 150000,
+            "tokens_total": 4300000,
             "approx": true,
             "source": "declared-estimate",
             "recorded_at": "2026-12-15"
@@ -8888,6 +8890,18 @@
             "source": "agent-usage-notification",
             "recorded_at": "2026-12-15",
             "tool_uses": 39
+          },
+          {
+            "agent": "custom",
+            "provider_model": "claude/haiku",
+            "effort": "low",
+            "tokens_in": 110000,
+            "tokens_out": 9609,
+            "tokens_total": 119609,
+            "approx": true,
+            "source": "agent-usage-notification",
+            "recorded_at": "2026-12-15",
+            "tool_uses": 11
           }
         ]
       }

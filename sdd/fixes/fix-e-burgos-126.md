@@ -4,7 +4,7 @@
 | --- | --- |
 | **Tipo** | IMPROVEMENT |
 | **Fecha** | 2026-12-15 |
-| **Estado** | in-progress |
+| **Estado** | implemented |
 
 ## Problema
 Las piezas para Instagram, Facebook y LinkedIn se diseñan fuera de Video Maker, en cada repo, y no hay un calendario por marca. Varias marcas comparten las mismas cuentas de redes.
@@ -25,3 +25,9 @@ Las piezas para Instagram, Facebook y LinkedIn se diseñan fuera de Video Maker,
 
 ## Verificación
 Tests de cada capa en verde y prueba manual del flujo completo en un studio aparte con datos de prueba; nada publicado.
+
+## Segunda tanda (2026-12-15)
+- Lámina `image`: un diseño terminado se sube tal cual (`PUT /social/images/:name`, rechaza vacíos y extensiones que no son imagen) y se muestra a sangre completa, sin pie de marca.
+- Conexiones reales cargadas: IA Gestión (IG, FB, LinkedIn 145501869) para iagestion, iagestion-webs, iagestion-contable y optica-gestion (sin IG); Display Ads (IG, FB, LinkedIn 145321985) para displayads y displayads-carteleria-digital.
+- @optica.gestion no está en ningún portfolio de Business Suite: el dev tiene que sumarla para programarla.
+- Migradas las 3 piezas pendientes de Óptica («Qué guardar de cada receta», «Tu web sigue atendiendo», «Un día en tu óptica»), en revisión.

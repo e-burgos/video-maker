@@ -31,6 +31,9 @@ function imageExtension(name: string): string {
 
 export async function saveSocialImage(deps: RenderApiDependencies, store: StoreConfig, upload: SocialImageUpload): Promise<{ readonly source: string }> {
   const extension = imageExtension(upload.name);
+  if (upload.contentLength === 0) {
+    throw new PipelineStageError({ code: 'SOCIAL_PIECE_INVALID', stage: null, resource: upload.name, expected: 'a non-empty image file' });
+  }
   if (upload.contentLength > MAX_SOCIAL_IMAGE_BYTES) {
     throw new PipelineStageError({ code: 'ASSET_TOO_LARGE', stage: null, resource: upload.name, expected: `at most ${MAX_SOCIAL_IMAGE_BYTES} bytes` });
   }
