@@ -9,6 +9,7 @@ const DEPTH_SOFT_EXITS: readonly [SceneExit, ...SceneExit[]] = ['fold', 'push-ba
 const DEPTH_CHAPTER_EXITS: readonly [SceneExit, ...SceneExit[]] = ['wipe', 'iris', 'fold'];
 const CHAPTER_EXITS: readonly [SceneExit, ...SceneExit[]] = ['wipe', 'iris', 'slide-left'];
 const RECENT_EXITS_TO_AVOID = 2;
+const WORLD3D_EXIT: SceneExit = 'blur-up';
 
 function opensNewChapter(next: MotionStoryboardScene | undefined): boolean {
   return next?.chapter !== undefined;
@@ -25,8 +26,9 @@ export function planSceneExits(storyboard: MotionStoryboard): ReadonlyMap<string
 
   storyboard.scenes.slice(0, -1).forEach((scene, index) => {
     const chapter = opensNewChapter(storyboard.scenes[index + 1]);
-    const pool = storyboard.depth === false ? (chapter ? CHAPTER_EXITS : SOFT_EXITS) : chapter ? DEPTH_CHAPTER_EXITS : DEPTH_SOFT_EXITS;
-    const exit = scene.exit ?? pickAvoidingRecent(pool, used.slice(-RECENT_EXITS_TO_AVOID), next);
+    const flat = storyboard.depth === false || storyboard.scenes.some((s) => s.kind === 'world3d');
+    const pool = flat ? (chapter ? CHAPTER_EXITS : SOFT_EXITS) : chapter ? DEPTH_CHAPTER_EXITS : DEPTH_SOFT_EXITS;
+    const exit = scene.exit ?? (scene.kind === 'world3d' ? WORLD3D_EXIT : pickAvoidingRecent(pool, used.slice(-RECENT_EXITS_TO_AVOID), next));
     exits.set(scene.id, exit);
     used.push(exit);
   });

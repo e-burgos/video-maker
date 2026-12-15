@@ -26,6 +26,12 @@ describe('planSceneCameras', () => {
     expect([...cameras.values()]).toEqual(['orbit', 'dolly', 'orbit']);
   });
 
+  it('keeps every scene of a 3D world video still because the world camera already moves', () => {
+    const cameras = planSceneCameras(storyboard({ scenes: [{ id: 'w', vo: 'Hola', kind: 'world3d', props: {}, camera: 'orbit' }, { id: 'b', vo: 'Marca', kind: 'brand-reveal', props: {} }] } as Partial<MotionStoryboard>));
+
+    expect([...cameras.values()]).toEqual(['still', 'still']);
+  });
+
   it('keeps every scene still when depth is off', () => {
     const cameras = planSceneCameras(storyboard({ depth: false }));
 

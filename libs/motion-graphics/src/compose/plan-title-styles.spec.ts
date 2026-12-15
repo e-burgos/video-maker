@@ -25,6 +25,13 @@ describe('planTitleStyles', () => {
     expect(new Set(sequence).size).toBeGreaterThan(3);
   });
 
+  it('en escenas de mundo 3D usa solo entradas planas y calmas', () => {
+    const worlds = Array.from({ length: 8 }, (_, i) => hook(`w${i}`, { kind: 'world3d' } as Partial<MotionStoryboardScene>));
+    const styles = [...planTitleStyles(storyboardOf(worlds)).values()];
+
+    expect(styles.every((style) => ['mask-up', 'split-lines', 'split-words'].includes(style))).toBe(true);
+  });
+
   it('es determinista para el mismo storyboard y cambia entre videos distintos', () => {
     const sequence = (title: string) => [...planTitleStyles(storyboardOf(scenes, title)).values()].join();
 
