@@ -243,43 +243,359 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.good.cue` | string | no |  |  | `kind=do-dont` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.button` | string | yes |  |  | `kind=cta` |  |
 | `scenes[].props.buttonCue` | string | no |  |  | `kind=cta` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
-| `scenes[].props.set` | enum | yes | `cafe`, `store`, `office`, `studio` |  | `kind=world3d` | Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object) |
-| `scenes[].props.shot` | enum | yes | `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down`, `hand-off` |  | `kind=world3d` | Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI publishes, travels to the second object, a tv that receives the promo) |
-| `scenes[].props.objects` | object[] (minItems 1, maxItems 3) | yes |  |  | `kind=world3d` | The first object is the main one the camera looks at |
-| `scenes[].props.objects[].kind` | enum | yes | `tv`, `phone`, `laptop`, `tablet`, `chalkboard`, `screen-wall` |  | `kind=world3d` | tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together) |
+| `scenes[].props.set` | enum | yes | `cafe`, `store`, `office`, `studio`, `butcher`, `window`, `checkout`, `branch` |  | `kind=world3d` | Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall) |
+| `scenes[].props.shot` | enum | yes | `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down`, `hand-off`, `plug-in` |  | `kind=world3d` | Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up) |
+| `scenes[].props.objects` | object[] (minItems 1, maxItems 3) | no |  |  | `kind=world3d` | The first object is the main one the camera looks at; omit it only when the scene has stations |
+| `scenes[].props.objects[].kind` | enum | yes | `tv`, `phone`, `laptop`, `tablet`, `chalkboard`, `screen-wall`, `poster`, `map` |  | `kind=world3d` | tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter) |
 | `scenes[].props.objects[].screen` | object | no |  |  | `kind=world3d` | What its screen shows; a chalkboard only takes chalk |
-| `scenes[].props.objects[].screen.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk` |  |  |  |
+| `scenes[].props.objects[].screen.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
 | `scenes[].props.objects[].screen.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
 | `scenes[].props.objects[].screen.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
 | `scenes[].props.objects[].screen.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
 | `scenes[].props.objects[].screen.pages[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=menu` |  |
-| `scenes[].props.objects[].screen.pages[].feature` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta` |  | `kind=menu` | Big illustration of the featured dish beside the list; defaults to the first line |
+| `scenes[].props.objects[].screen.pages[].feature` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Big illustration of the featured dish beside the list; defaults to the first line |
 | `scenes[].props.objects[].screen.pages[].rows` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Product and price lines |
 | `scenes[].props.objects[].screen.pages[].rows[].text` | string | yes |  |  | `kind=menu` |  |
 | `scenes[].props.objects[].screen.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
-| `scenes[].props.objects[].screen.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta) |
+| `scenes[].props.objects[].screen.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
 | `scenes[].props.objects[].screen.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
-| `scenes[].props.objects[].screen.title` | string | no |  |  | `kind=schedule`, `kind=list` |  |
-| `scenes[].props.objects[].screen.subtitle` | string | no |  |  | `kind=schedule` |  |
+| `scenes[].props.objects[].screen.title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.objects[].screen.subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
 | `scenes[].props.objects[].screen.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
 | `scenes[].props.objects[].screen.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
 | `scenes[].props.objects[].screen.blocks[].hours` | string | yes |  |  | `kind=schedule` | Written like "07 a 12 h" |
 | `scenes[].props.objects[].screen.blocks[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=schedule` |  |
 | `scenes[].props.objects[].screen.toggle` | string | no |  |  | `kind=schedule` | Label of the switch that turns on at the end, for example Repetir todos los días |
-| `scenes[].props.objects[].screen.headline` | string | yes |  |  | `kind=promo`, `kind=ai-promo` | Headline of the promo the AI creates |
-| `scenes[].props.objects[].screen.detail` | string | no |  |  | `kind=promo`, `kind=ai-promo` |  |
-| `scenes[].props.objects[].screen.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
-| `scenes[].props.objects[].screen.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo` |  |
-| `scenes[].props.objects[].screen.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta` |  | `kind=promo`, `kind=ai-promo` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta) |
+| `scenes[].props.objects[].screen.headline` | string | yes |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Headline of the promo the AI creates |
+| `scenes[].props.objects[].screen.detail` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.objects[].screen.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
+| `scenes[].props.objects[].screen.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.objects[].screen.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
 | `scenes[].props.objects[].screen.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
 | `scenes[].props.objects[].screen.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].screen.items[].text` | string | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].screen.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
-| `scenes[].props.objects[].screen.rows` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=chalk` |  |
-| `scenes[].props.objects[].screen.rows[].text` | string | yes |  |  | `kind=chalk` |  |
-| `scenes[].props.objects[].screen.rows[].detail` | string | no |  |  | `kind=chalk` |  |
-| `scenes[].props.objects[].screen.rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta` |  | `kind=chalk` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta) |
+| `scenes[].props.objects[].screen.total` | integer (min 2, max 500) | no |  |  | `kind=list` | Screens in the whole network: a pill on the header counts up to total/total en línea as the rows turn green |
+| `scenes[].props.objects[].screen.footer` | string | no |  |  | `kind=list` | Blue band that rises at the bottom once every row is green, for example Cada franquiciado ve solo su local |
+| `scenes[].props.objects[].screen.rows` | object[] (minItems 1, maxItems 5) / object[] (minItems 2, maxItems 6) / object[] (minItems 1, maxItems 2) | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Lines of the digital board |
+| `scenes[].props.objects[].screen.rows[].text` | string | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` |  |
+| `scenes[].props.objects[].screen.rows[].detail` | string | no |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` | Price as written, for example $12.900 |
+| `scenes[].props.objects[].screen.rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=chalk` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].screen.rewrite` | string | no |  |  | `kind=chalk` | What is chalked again on the clean board after the eraser, one or two characters, for example ¿? |
 | `scenes[].props.objects[].screen.erase` | boolean | no |  |  | `kind=chalk` | An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry |
+| `scenes[].props.objects[].screen.messages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=chat` | Messages that pile up faster and faster |
+| `scenes[].props.objects[].screen.messages[].name` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.objects[].screen.messages[].text` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.objects[].screen.unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
+| `scenes[].props.objects[].screen.large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
+| `scenes[].props.objects[].screen.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.objects[].screen.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.objects[].screen.change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
+| `scenes[].props.objects[].screen.change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
+| `scenes[].props.objects[].screen.change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
+| `scenes[].props.objects[].screen.before` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=before-after` | Chalk lines of the old board |
+| `scenes[].props.objects[].screen.before[].text` | string | yes |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].screen.before[].detail` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].screen.before[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=before-after` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].screen.beforeLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].screen.afterLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].screen.text` | string | no |  |  | `kind=stale` | Faded words on an outdated screen, for example Contenido viejo |
+| `scenes[].props.objects[].screen.heading` | string | no |  |  | `kind=ficha` | App section on top, for example Fichas or Órdenes de servicio; Fichas when omitted |
+| `scenes[].props.objects[].screen.grid` | string | no |  |  | `kind=ficha` | Word over the eye column of the grid, for example Lejos or Cerca; Lejos when omitted |
+| `scenes[].props.objects[].screen.rows[].eye` | string | yes |  |  | `kind=ficha` | Eye of the row, for example OD or OI |
+| `scenes[].props.objects[].screen.rows[].sph` | string | yes |  |  | `kind=ficha` | Sphere as written, for example -1,25 |
+| `scenes[].props.objects[].screen.rows[].cyl` | string | yes |  |  | `kind=ficha` | Cylinder as written, for example -0,50 |
+| `scenes[].props.objects[].screen.rows[].axis` | string | yes |  |  | `kind=ficha` | Axis as written, for example 90° |
+| `scenes[].props.objects[].screen.add` | string | no |  |  | `kind=ficha` | Near addition shown as a pill under the grid, for example +2,00 |
+| `scenes[].props.objects[].screen.fields` | object[] (minItems 1, maxItems 3) | no |  |  | `kind=ficha` | Cards that appear after the grid, for example Armazón, Cristal, Historial |
+| `scenes[].props.objects[].screen.fields[].label` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].screen.fields[].value` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].screen.status` | object | no |  |  | `kind=ficha` | Status pill that changes near the end, for example En taller to Listo para retirar |
+| `scenes[].props.objects[].screen.status.from` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].screen.status.to` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].screen.filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.objects[].power` | enum | no | `off`, `turn-on` |  | `kind=world3d` | off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on |
+| `scenes[].props.objects[].cells` | object[] (minItems 2, maxItems 20) | no |  |  | `kind=world3d` | Only on a screen-wall: what each of its screens shows on its own (a promo each, or off), so they look different; up to 6 builds a 3 x 2 wall, more builds a large 4 x 5 wall of twenty smaller screens; when a phone or laptop of the scene publishes, every screen switches to the wall's `screen` |
+| `scenes[].props.objects[].cells[].kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.objects[].cells[].pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
+| `scenes[].props.objects[].cells[].pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
+| `scenes[].props.objects[].cells[].pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
+| `scenes[].props.objects[].cells[].pages[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=menu` |  |
+| `scenes[].props.objects[].cells[].pages[].feature` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Big illustration of the featured dish beside the list; defaults to the first line |
+| `scenes[].props.objects[].cells[].pages[].rows` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Product and price lines |
+| `scenes[].props.objects[].cells[].pages[].rows[].text` | string | yes |  |  | `kind=menu` |  |
+| `scenes[].props.objects[].cells[].pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
+| `scenes[].props.objects[].cells[].pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].cells[].clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
+| `scenes[].props.objects[].cells[].title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.objects[].cells[].subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
+| `scenes[].props.objects[].cells[].blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.objects[].cells[].blocks[].name` | string | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.objects[].cells[].blocks[].hours` | string | yes |  |  | `kind=schedule` | Written like "07 a 12 h" |
+| `scenes[].props.objects[].cells[].blocks[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=schedule` |  |
+| `scenes[].props.objects[].cells[].toggle` | string | no |  |  | `kind=schedule` | Label of the switch that turns on at the end, for example Repetir todos los días |
+| `scenes[].props.objects[].cells[].headline` | string | yes |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Headline of the promo the AI creates |
+| `scenes[].props.objects[].cells[].detail` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.objects[].cells[].badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
+| `scenes[].props.objects[].cells[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.objects[].cells[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].cells[].prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.objects[].cells[].items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
+| `scenes[].props.objects[].cells[].items[].text` | string | yes |  |  | `kind=list` |  |
+| `scenes[].props.objects[].cells[].items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
+| `scenes[].props.objects[].cells[].total` | integer (min 2, max 500) | no |  |  | `kind=list` | Screens in the whole network: a pill on the header counts up to total/total en línea as the rows turn green |
+| `scenes[].props.objects[].cells[].footer` | string | no |  |  | `kind=list` | Blue band that rises at the bottom once every row is green, for example Cada franquiciado ve solo su local |
+| `scenes[].props.objects[].cells[].rows` | object[] (minItems 1, maxItems 5) / object[] (minItems 2, maxItems 6) / object[] (minItems 1, maxItems 2) | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Lines of the digital board |
+| `scenes[].props.objects[].cells[].rows[].text` | string | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` |  |
+| `scenes[].props.objects[].cells[].rows[].detail` | string | no |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` | Price as written, for example $12.900 |
+| `scenes[].props.objects[].cells[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=chalk` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].cells[].rewrite` | string | no |  |  | `kind=chalk` | What is chalked again on the clean board after the eraser, one or two characters, for example ¿? |
+| `scenes[].props.objects[].cells[].erase` | boolean | no |  |  | `kind=chalk` | An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry |
+| `scenes[].props.objects[].cells[].messages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=chat` | Messages that pile up faster and faster |
+| `scenes[].props.objects[].cells[].messages[].name` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.objects[].cells[].messages[].text` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.objects[].cells[].unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
+| `scenes[].props.objects[].cells[].large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
+| `scenes[].props.objects[].cells[].button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.objects[].cells[].done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.objects[].cells[].change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
+| `scenes[].props.objects[].cells[].change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
+| `scenes[].props.objects[].cells[].change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
+| `scenes[].props.objects[].cells[].before` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=before-after` | Chalk lines of the old board |
+| `scenes[].props.objects[].cells[].before[].text` | string | yes |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].cells[].before[].detail` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].cells[].before[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=before-after` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].cells[].beforeLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].cells[].afterLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].cells[].text` | string | no |  |  | `kind=stale` | Faded words on an outdated screen, for example Contenido viejo |
+| `scenes[].props.objects[].cells[].heading` | string | no |  |  | `kind=ficha` | App section on top, for example Fichas or Órdenes de servicio; Fichas when omitted |
+| `scenes[].props.objects[].cells[].grid` | string | no |  |  | `kind=ficha` | Word over the eye column of the grid, for example Lejos or Cerca; Lejos when omitted |
+| `scenes[].props.objects[].cells[].rows[].eye` | string | yes |  |  | `kind=ficha` | Eye of the row, for example OD or OI |
+| `scenes[].props.objects[].cells[].rows[].sph` | string | yes |  |  | `kind=ficha` | Sphere as written, for example -1,25 |
+| `scenes[].props.objects[].cells[].rows[].cyl` | string | yes |  |  | `kind=ficha` | Cylinder as written, for example -0,50 |
+| `scenes[].props.objects[].cells[].rows[].axis` | string | yes |  |  | `kind=ficha` | Axis as written, for example 90° |
+| `scenes[].props.objects[].cells[].add` | string | no |  |  | `kind=ficha` | Near addition shown as a pill under the grid, for example +2,00 |
+| `scenes[].props.objects[].cells[].fields` | object[] (minItems 1, maxItems 3) | no |  |  | `kind=ficha` | Cards that appear after the grid, for example Armazón, Cristal, Historial |
+| `scenes[].props.objects[].cells[].fields[].label` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].cells[].fields[].value` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].cells[].status` | object | no |  |  | `kind=ficha` | Status pill that changes near the end, for example En taller to Listo para retirar |
+| `scenes[].props.objects[].cells[].status.from` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].cells[].status.to` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].cells[].filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.objects[].flip` | object | no |  |  | `kind=world3d` | Only on a chalkboard: the board turns around and its back is a tv showing this screen, for example prices with the same lines |
+| `scenes[].props.objects[].flip.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.objects[].flip.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
+| `scenes[].props.objects[].flip.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
+| `scenes[].props.objects[].flip.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
+| `scenes[].props.objects[].flip.pages[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=menu` |  |
+| `scenes[].props.objects[].flip.pages[].feature` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Big illustration of the featured dish beside the list; defaults to the first line |
+| `scenes[].props.objects[].flip.pages[].rows` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Product and price lines |
+| `scenes[].props.objects[].flip.pages[].rows[].text` | string | yes |  |  | `kind=menu` |  |
+| `scenes[].props.objects[].flip.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
+| `scenes[].props.objects[].flip.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].flip.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
+| `scenes[].props.objects[].flip.title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.objects[].flip.subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
+| `scenes[].props.objects[].flip.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.objects[].flip.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.objects[].flip.blocks[].hours` | string | yes |  |  | `kind=schedule` | Written like "07 a 12 h" |
+| `scenes[].props.objects[].flip.blocks[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=schedule` |  |
+| `scenes[].props.objects[].flip.toggle` | string | no |  |  | `kind=schedule` | Label of the switch that turns on at the end, for example Repetir todos los días |
+| `scenes[].props.objects[].flip.headline` | string | yes |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Headline of the promo the AI creates |
+| `scenes[].props.objects[].flip.detail` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.objects[].flip.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
+| `scenes[].props.objects[].flip.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.objects[].flip.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].flip.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.objects[].flip.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
+| `scenes[].props.objects[].flip.items[].text` | string | yes |  |  | `kind=list` |  |
+| `scenes[].props.objects[].flip.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
+| `scenes[].props.objects[].flip.total` | integer (min 2, max 500) | no |  |  | `kind=list` | Screens in the whole network: a pill on the header counts up to total/total en línea as the rows turn green |
+| `scenes[].props.objects[].flip.footer` | string | no |  |  | `kind=list` | Blue band that rises at the bottom once every row is green, for example Cada franquiciado ve solo su local |
+| `scenes[].props.objects[].flip.rows` | object[] (minItems 1, maxItems 5) / object[] (minItems 2, maxItems 6) / object[] (minItems 1, maxItems 2) | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Lines of the digital board |
+| `scenes[].props.objects[].flip.rows[].text` | string | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` |  |
+| `scenes[].props.objects[].flip.rows[].detail` | string | no |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` | Price as written, for example $12.900 |
+| `scenes[].props.objects[].flip.rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=chalk` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].flip.rewrite` | string | no |  |  | `kind=chalk` | What is chalked again on the clean board after the eraser, one or two characters, for example ¿? |
+| `scenes[].props.objects[].flip.erase` | boolean | no |  |  | `kind=chalk` | An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry |
+| `scenes[].props.objects[].flip.messages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=chat` | Messages that pile up faster and faster |
+| `scenes[].props.objects[].flip.messages[].name` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.objects[].flip.messages[].text` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.objects[].flip.unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
+| `scenes[].props.objects[].flip.large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
+| `scenes[].props.objects[].flip.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.objects[].flip.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.objects[].flip.change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
+| `scenes[].props.objects[].flip.change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
+| `scenes[].props.objects[].flip.change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
+| `scenes[].props.objects[].flip.before` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=before-after` | Chalk lines of the old board |
+| `scenes[].props.objects[].flip.before[].text` | string | yes |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].flip.before[].detail` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].flip.before[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=before-after` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.objects[].flip.beforeLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].flip.afterLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.objects[].flip.text` | string | no |  |  | `kind=stale` | Faded words on an outdated screen, for example Contenido viejo |
+| `scenes[].props.objects[].flip.heading` | string | no |  |  | `kind=ficha` | App section on top, for example Fichas or Órdenes de servicio; Fichas when omitted |
+| `scenes[].props.objects[].flip.grid` | string | no |  |  | `kind=ficha` | Word over the eye column of the grid, for example Lejos or Cerca; Lejos when omitted |
+| `scenes[].props.objects[].flip.rows[].eye` | string | yes |  |  | `kind=ficha` | Eye of the row, for example OD or OI |
+| `scenes[].props.objects[].flip.rows[].sph` | string | yes |  |  | `kind=ficha` | Sphere as written, for example -1,25 |
+| `scenes[].props.objects[].flip.rows[].cyl` | string | yes |  |  | `kind=ficha` | Cylinder as written, for example -0,50 |
+| `scenes[].props.objects[].flip.rows[].axis` | string | yes |  |  | `kind=ficha` | Axis as written, for example 90° |
+| `scenes[].props.objects[].flip.add` | string | no |  |  | `kind=ficha` | Near addition shown as a pill under the grid, for example +2,00 |
+| `scenes[].props.objects[].flip.fields` | object[] (minItems 1, maxItems 3) | no |  |  | `kind=ficha` | Cards that appear after the grid, for example Armazón, Cristal, Historial |
+| `scenes[].props.objects[].flip.fields[].label` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].flip.fields[].value` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].flip.status` | object | no |  |  | `kind=ficha` | Status pill that changes near the end, for example En taller to Listo para retirar |
+| `scenes[].props.objects[].flip.status.from` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].flip.status.to` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.objects[].flip.filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.objects[].poster` | object | no |  |  | `kind=world3d` | Only on a poster: the reprinted price cards |
+| `scenes[].props.objects[].poster.title` | string | no |  |  | `kind=world3d` | Red band on top of each card, for example Oferta |
+| `scenes[].props.objects[].poster.item` | string | yes |  |  | `kind=world3d` | Product of the card, for example Queso cremoso x kg |
+| `scenes[].props.objects[].poster.prices` | string[] (minItems 3, maxItems 6) | yes |  |  | `kind=world3d` | Each price in order; a new card is stuck on top for every rise, with the previous price crossed out |
+| `scenes[].props.objects[].poster.stamp` | string | no |  |  | `kind=world3d` | Word of the red seal before its number, for example Reimpresión |
+| `scenes[].props.objects[].map` | object | no |  |  | `kind=world3d` | Only on a map: how many pins and the counter word |
+| `scenes[].props.objects[].map.pins` | integer (min 5, max 40) | no |  |  | `kind=world3d` | Branch pins on the map, they turn green one by one |
+| `scenes[].props.objects[].map.label` | string | no |  |  | `kind=world3d` | Word of the counter under the map, for example locales: it reads 30/30 locales with a check |
+| `scenes[].props.objects[].plug` | boolean | no |  |  | `kind=world3d` | Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in |
+| `scenes[].props.stations` | object[] (minItems 2, maxItems 4) | no |  |  | `kind=world3d` | A tour of separate places (branches, the shop window, the checkout): the scene cuts from one to the next and in each one its tv updates from old content to its new piece with a green check. Use it instead of objects to show several screens in different places changing from the central platform |
+| `scenes[].props.stations[].set` | enum | yes | `cafe`, `store`, `office`, `studio`, `butcher`, `window`, `checkout`, `branch` |  | `kind=world3d` |  |
+| `scenes[].props.stations[].label` | string | yes |  |  | `kind=world3d` | Name of that screen or branch shown under the tv and on its check, for example Vidriera or Sucursal 2 |
+| `scenes[].props.stations[].sign` | string | no |  |  | `kind=world3d` | Only on set branch: the big sign on its wall, for example Sucursal 2 |
+| `scenes[].props.stations[].before` | object | no |  |  | `kind=world3d` | What the tv shows before the update; defaults to a faded old screen |
+| `scenes[].props.stations[].before.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.stations[].before.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
+| `scenes[].props.stations[].before.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
+| `scenes[].props.stations[].before.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
+| `scenes[].props.stations[].before.pages[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=menu` |  |
+| `scenes[].props.stations[].before.pages[].feature` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Big illustration of the featured dish beside the list; defaults to the first line |
+| `scenes[].props.stations[].before.pages[].rows` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Product and price lines |
+| `scenes[].props.stations[].before.pages[].rows[].text` | string | yes |  |  | `kind=menu` |  |
+| `scenes[].props.stations[].before.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
+| `scenes[].props.stations[].before.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.stations[].before.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
+| `scenes[].props.stations[].before.title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.stations[].before.subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
+| `scenes[].props.stations[].before.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.stations[].before.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.stations[].before.blocks[].hours` | string | yes |  |  | `kind=schedule` | Written like "07 a 12 h" |
+| `scenes[].props.stations[].before.blocks[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=schedule` |  |
+| `scenes[].props.stations[].before.toggle` | string | no |  |  | `kind=schedule` | Label of the switch that turns on at the end, for example Repetir todos los días |
+| `scenes[].props.stations[].before.headline` | string | yes |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Headline of the promo the AI creates |
+| `scenes[].props.stations[].before.detail` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.stations[].before.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
+| `scenes[].props.stations[].before.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.stations[].before.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.stations[].before.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.stations[].before.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
+| `scenes[].props.stations[].before.items[].text` | string | yes |  |  | `kind=list` |  |
+| `scenes[].props.stations[].before.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
+| `scenes[].props.stations[].before.total` | integer (min 2, max 500) | no |  |  | `kind=list` | Screens in the whole network: a pill on the header counts up to total/total en línea as the rows turn green |
+| `scenes[].props.stations[].before.footer` | string | no |  |  | `kind=list` | Blue band that rises at the bottom once every row is green, for example Cada franquiciado ve solo su local |
+| `scenes[].props.stations[].before.rows` | object[] (minItems 1, maxItems 5) / object[] (minItems 2, maxItems 6) / object[] (minItems 1, maxItems 2) | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Lines of the digital board |
+| `scenes[].props.stations[].before.rows[].text` | string | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` |  |
+| `scenes[].props.stations[].before.rows[].detail` | string | no |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` | Price as written, for example $12.900 |
+| `scenes[].props.stations[].before.rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=chalk` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.stations[].before.rewrite` | string | no |  |  | `kind=chalk` | What is chalked again on the clean board after the eraser, one or two characters, for example ¿? |
+| `scenes[].props.stations[].before.erase` | boolean | no |  |  | `kind=chalk` | An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry |
+| `scenes[].props.stations[].before.messages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=chat` | Messages that pile up faster and faster |
+| `scenes[].props.stations[].before.messages[].name` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.stations[].before.messages[].text` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.stations[].before.unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
+| `scenes[].props.stations[].before.large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
+| `scenes[].props.stations[].before.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.stations[].before.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.stations[].before.change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
+| `scenes[].props.stations[].before.change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
+| `scenes[].props.stations[].before.change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
+| `scenes[].props.stations[].before.before` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=before-after` | Chalk lines of the old board |
+| `scenes[].props.stations[].before.before[].text` | string | yes |  |  | `kind=before-after` |  |
+| `scenes[].props.stations[].before.before[].detail` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.stations[].before.before[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=before-after` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.stations[].before.beforeLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.stations[].before.afterLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.stations[].before.text` | string | no |  |  | `kind=stale` | Faded words on an outdated screen, for example Contenido viejo |
+| `scenes[].props.stations[].before.heading` | string | no |  |  | `kind=ficha` | App section on top, for example Fichas or Órdenes de servicio; Fichas when omitted |
+| `scenes[].props.stations[].before.grid` | string | no |  |  | `kind=ficha` | Word over the eye column of the grid, for example Lejos or Cerca; Lejos when omitted |
+| `scenes[].props.stations[].before.rows[].eye` | string | yes |  |  | `kind=ficha` | Eye of the row, for example OD or OI |
+| `scenes[].props.stations[].before.rows[].sph` | string | yes |  |  | `kind=ficha` | Sphere as written, for example -1,25 |
+| `scenes[].props.stations[].before.rows[].cyl` | string | yes |  |  | `kind=ficha` | Cylinder as written, for example -0,50 |
+| `scenes[].props.stations[].before.rows[].axis` | string | yes |  |  | `kind=ficha` | Axis as written, for example 90° |
+| `scenes[].props.stations[].before.add` | string | no |  |  | `kind=ficha` | Near addition shown as a pill under the grid, for example +2,00 |
+| `scenes[].props.stations[].before.fields` | object[] (minItems 1, maxItems 3) | no |  |  | `kind=ficha` | Cards that appear after the grid, for example Armazón, Cristal, Historial |
+| `scenes[].props.stations[].before.fields[].label` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.stations[].before.fields[].value` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.stations[].before.status` | object | no |  |  | `kind=ficha` | Status pill that changes near the end, for example En taller to Listo para retirar |
+| `scenes[].props.stations[].before.status.from` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.stations[].before.status.to` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.stations[].before.filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.stations[].screen` | object | no |  |  | `kind=world3d` | What the tv shows after the update; omit it and the tv keeps showing `before`, with no update, to show a branch out of control |
+| `scenes[].props.stations[].screen.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.stations[].screen.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
+| `scenes[].props.stations[].screen.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
+| `scenes[].props.stations[].screen.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
+| `scenes[].props.stations[].screen.pages[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=menu` |  |
+| `scenes[].props.stations[].screen.pages[].feature` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Big illustration of the featured dish beside the list; defaults to the first line |
+| `scenes[].props.stations[].screen.pages[].rows` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Product and price lines |
+| `scenes[].props.stations[].screen.pages[].rows[].text` | string | yes |  |  | `kind=menu` |  |
+| `scenes[].props.stations[].screen.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
+| `scenes[].props.stations[].screen.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.stations[].screen.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
+| `scenes[].props.stations[].screen.title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.stations[].screen.subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
+| `scenes[].props.stations[].screen.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.stations[].screen.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
+| `scenes[].props.stations[].screen.blocks[].hours` | string | yes |  |  | `kind=schedule` | Written like "07 a 12 h" |
+| `scenes[].props.stations[].screen.blocks[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=schedule` |  |
+| `scenes[].props.stations[].screen.toggle` | string | no |  |  | `kind=schedule` | Label of the switch that turns on at the end, for example Repetir todos los días |
+| `scenes[].props.stations[].screen.headline` | string | yes |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Headline of the promo the AI creates |
+| `scenes[].props.stations[].screen.detail` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.stations[].screen.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
+| `scenes[].props.stations[].screen.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
+| `scenes[].props.stations[].screen.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.stations[].screen.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.stations[].screen.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
+| `scenes[].props.stations[].screen.items[].text` | string | yes |  |  | `kind=list` |  |
+| `scenes[].props.stations[].screen.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
+| `scenes[].props.stations[].screen.total` | integer (min 2, max 500) | no |  |  | `kind=list` | Screens in the whole network: a pill on the header counts up to total/total en línea as the rows turn green |
+| `scenes[].props.stations[].screen.footer` | string | no |  |  | `kind=list` | Blue band that rises at the bottom once every row is green, for example Cada franquiciado ve solo su local |
+| `scenes[].props.stations[].screen.rows` | object[] (minItems 1, maxItems 5) / object[] (minItems 2, maxItems 6) / object[] (minItems 1, maxItems 2) | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Lines of the digital board |
+| `scenes[].props.stations[].screen.rows[].text` | string | yes |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` |  |
+| `scenes[].props.stations[].screen.rows[].detail` | string | no |  |  | `kind=chalk`, `kind=prices`, `kind=price-edit`, `kind=before-after` | Price as written, for example $12.900 |
+| `scenes[].props.stations[].screen.rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=chalk` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.stations[].screen.rewrite` | string | no |  |  | `kind=chalk` | What is chalked again on the clean board after the eraser, one or two characters, for example ¿? |
+| `scenes[].props.stations[].screen.erase` | boolean | no |  |  | `kind=chalk` | An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry |
+| `scenes[].props.stations[].screen.messages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=chat` | Messages that pile up faster and faster |
+| `scenes[].props.stations[].screen.messages[].name` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.stations[].screen.messages[].text` | string | yes |  |  | `kind=chat` |  |
+| `scenes[].props.stations[].screen.unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
+| `scenes[].props.stations[].screen.large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
+| `scenes[].props.stations[].screen.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.stations[].screen.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.stations[].screen.change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
+| `scenes[].props.stations[].screen.change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
+| `scenes[].props.stations[].screen.change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
+| `scenes[].props.stations[].screen.before` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=before-after` | Chalk lines of the old board |
+| `scenes[].props.stations[].screen.before[].text` | string | yes |  |  | `kind=before-after` |  |
+| `scenes[].props.stations[].screen.before[].detail` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.stations[].screen.before[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=before-after` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
+| `scenes[].props.stations[].screen.beforeLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.stations[].screen.afterLabel` | string | no |  |  | `kind=before-after` |  |
+| `scenes[].props.stations[].screen.text` | string | no |  |  | `kind=stale` | Faded words on an outdated screen, for example Contenido viejo |
+| `scenes[].props.stations[].screen.heading` | string | no |  |  | `kind=ficha` | App section on top, for example Fichas or Órdenes de servicio; Fichas when omitted |
+| `scenes[].props.stations[].screen.grid` | string | no |  |  | `kind=ficha` | Word over the eye column of the grid, for example Lejos or Cerca; Lejos when omitted |
+| `scenes[].props.stations[].screen.rows[].eye` | string | yes |  |  | `kind=ficha` | Eye of the row, for example OD or OI |
+| `scenes[].props.stations[].screen.rows[].sph` | string | yes |  |  | `kind=ficha` | Sphere as written, for example -1,25 |
+| `scenes[].props.stations[].screen.rows[].cyl` | string | yes |  |  | `kind=ficha` | Cylinder as written, for example -0,50 |
+| `scenes[].props.stations[].screen.rows[].axis` | string | yes |  |  | `kind=ficha` | Axis as written, for example 90° |
+| `scenes[].props.stations[].screen.add` | string | no |  |  | `kind=ficha` | Near addition shown as a pill under the grid, for example +2,00 |
+| `scenes[].props.stations[].screen.fields` | object[] (minItems 1, maxItems 3) | no |  |  | `kind=ficha` | Cards that appear after the grid, for example Armazón, Cristal, Historial |
+| `scenes[].props.stations[].screen.fields[].label` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.stations[].screen.fields[].value` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.stations[].screen.status` | object | no |  |  | `kind=ficha` | Status pill that changes near the end, for example En taller to Listo para retirar |
+| `scenes[].props.stations[].screen.status.from` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.stations[].screen.status.to` | string | yes |  |  | `kind=ficha` |  |
+| `scenes[].props.stations[].screen.filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
 | `scenes[].props.people` | object | no |  |  | `kind=world3d` | People in the set; omit for a scene with no people |
 | `scenes[].props.people.count` | integer (min 1, max 6) | yes |  |  | `kind=world3d` |  |
 | `scenes[].props.people.action` | enum | yes | `wait`, `look-phone`, `turn`, `celebrate` |  | `kind=world3d` | wait (they stand looking at the main object, breathing and swaying), look-phone (one of them checks the phone until the screen changes), turn (one turns the head as if asking), celebrate (they raise their arms when the screen changes) |

@@ -115,9 +115,9 @@ that changes, 5 s for a schedule.
 
 ## 4. Review
 
-Look at the sample (`sample.seconds` 20) before the full render: titles must not cover the main
+Look at a 20-second `sample` before the full render: titles must not cover the main
 object, the camera never sits inside a person and the screen text is readable at phone size. Fix by
-changing the `shot`, the `people.count` or the object order, then render again.
+changing the `shot`, the number of `people` or the object order, then render again.
 
 Also check, in frames taken one after another (not only a contact sheet), that heads, phones and
 screens do not jump between frames: movement must be slow and continuous.
