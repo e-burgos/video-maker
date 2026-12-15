@@ -26,7 +26,15 @@ export const HtmlSlideSchema = z.strictObject({
   css: z.string().max(20_000).default(''),
 });
 
-export const SocialSlideSchema = z.discriminatedUnion('kind', [TemplateSlideSchema, HtmlSlideSchema]);
+export const SOCIAL_IMAGE_FITS = ['cover', 'contain'] as const;
+
+export const ImageSlideSchema = z.strictObject({
+  kind: z.literal('image'),
+  source: z.string().regex(/^[a-z0-9-]+\.(png|jpe?g|webp)$/u, 'the source returned by the image upload'),
+  fit: z.enum(SOCIAL_IMAGE_FITS).default('cover'),
+});
+
+export const SocialSlideSchema = z.discriminatedUnion('kind', [TemplateSlideSchema, HtmlSlideSchema, ImageSlideSchema]);
 
 export const SocialPieceContentSchema = z.strictObject({
   slides: z.array(SocialSlideSchema).min(1),
@@ -39,6 +47,7 @@ export const SocialPieceContentSchema = z.strictObject({
 
 export type TemplateSlide = z.infer<typeof TemplateSlideSchema>;
 export type HtmlSlide = z.infer<typeof HtmlSlideSchema>;
+export type ImageSlide = z.infer<typeof ImageSlideSchema>;
 export type SocialSlide = z.infer<typeof SocialSlideSchema>;
 export type SocialPieceContent = z.infer<typeof SocialPieceContentSchema>;
 
@@ -87,6 +96,9 @@ export function assertFitsFormat(content: SocialPieceContent, format: SocialForm
 function slideTexts(slide: SocialSlide): readonly string[] {
   if (slide.kind === 'html') {
     return [slide.html.replace(/<[^>]*>/gu, ' ')];
+  }
+  if (slide.kind === 'image') {
+    return [];
   }
   return [slide.eyebrow ?? '', slide.title, slide.body ?? '', ...slide.items, slide.footer ?? ''];
 }

@@ -4,7 +4,7 @@
 | --- | --- |
 | **Tipo** | IMPROVEMENT |
 | **Fecha** | 2026-12-15 |
-| **Estado** | implemented |
+| **Estado** | in-progress |
 
 ## Problema
 Las piezas para Instagram, Facebook y LinkedIn se diseñan fuera de Video Maker, en cada repo, y no hay un calendario por marca. Varias marcas comparten las mismas cuentas de redes.

@@ -57,3 +57,20 @@ describe('overflowingSlides', () => {
     expect(escapeHtml(`"a" & 'b'`)).toBe('&quot;a&quot; &amp; &#39;b&#39;');
   });
 });
+
+describe('image slides', () => {
+  it('shows the uploaded design full bleed without the brand footer', () => {
+    const content = parseSocialPieceContent({ slides: [{ kind: 'image', source: 'abc-123.png', fit: 'contain' }] });
+
+    const html = slidesDocument(content.slides, STYLE, requireSocialFormat('instagram-feed'), { imagesRoot: '/media/social-images' });
+
+    expect(html).toContain('<img class="full fit-contain" src="file:///media/social-images/abc-123.png"');
+    expect(html).not.toContain('class="foot"');
+  });
+
+  it('rejects a source that was not returned by an upload', () => {
+    expect(() => parseSocialPieceContent({ slides: [{ kind: 'image', source: '../secreto.png' }] })).toThrow(
+      expect.objectContaining({ code: 'SOCIAL_PIECE_INVALID', hint: expect.stringContaining('source returned by the image upload') }),
+    );
+  });
+});

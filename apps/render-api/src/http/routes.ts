@@ -117,6 +117,7 @@ export const ROUTES = [
     pattern: '/integrations/youtube/category-playlists/order',
   },
   { id: 'social.formats.list', method: 'GET', pattern: '/social/formats' },
+  { id: 'social.images.put', method: 'PUT', pattern: '/social/images/:name' },
   { id: 'social.connections.list', method: 'GET', pattern: '/social/connections' },
   { id: 'social.connections.create', method: 'POST', pattern: '/social/connections' },
   { id: 'social.connections.update', method: 'PATCH', pattern: '/social/connections/:connectionId' },

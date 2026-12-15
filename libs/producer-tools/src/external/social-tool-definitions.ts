@@ -48,7 +48,13 @@ const HtmlSlideSchema = z.strictObject({
   css: z.string().optional(),
 });
 
-const SlideSchema = z.union([TemplateSlideSchema, HtmlSlideSchema]);
+const ImageSlideSchema = z.strictObject({
+  kind: z.literal('image'),
+  path: z.string().min(1).describe('Absolute path of a finished design (PNG, JPG or WebP) on this machine, ideally at the format size; it is uploaded and shown full bleed, without the brand footer'),
+  fit: z.enum(['cover', 'contain']).optional().describe('cover (default) fills the frame cropping the excess; contain shows it whole'),
+});
+
+const SlideSchema = z.union([TemplateSlideSchema, HtmlSlideSchema, ImageSlideSchema]);
 
 const ContentSchema = z.strictObject({
   slides: z.array(SlideSchema).min(1),
@@ -96,7 +102,7 @@ export const SOCIAL_TOOLS: Readonly<Record<SocialToolName, SocialToolDefinition>
   },
   create_social_piece: {
     description:
-      'Create a social piece (draft) for a brand in one format with its slides and post text. Every slide must carry a visual idea and the brands publish without prices. Then call render_social_piece and show the images to the user.',
+      'Create a social piece (draft) for a brand in one format with its slides and post text. Every slide must carry a visual idea and the brands publish without prices. A design already made elsewhere goes in as an image slide with its local path. Then call render_social_piece and show the images to the user.',
     input: z.strictObject({ brand: BrandIdSchema, format: IdSchema.describe('Format id from list_social_formats'), title: z.string().min(1).max(120), content: ContentSchema }),
     output: AnyObject,
   },

@@ -59,6 +59,7 @@ export interface StudioApiClient {
   getJson(path: string): Promise<unknown>;
   sendJson(method: string, path: string, body: unknown, timeoutMs?: number): Promise<unknown>;
   readBytes(path: string): Promise<StudioFileBytes>;
+  uploadSocialImage(upload: StudioFileUpload): Promise<unknown>;
 }
 
 export interface StudioFileBytes {
@@ -169,5 +170,6 @@ export function createStudioApiClient(options: StudioApiClientOptions): StudioAp
     getJson,
     sendJson,
     readBytes,
+    uploadSocialImage: (upload) => putFile(`/social/images/${encodeURIComponent(basename(upload.fileName ?? upload.filePath))}`, upload),
   };
 }

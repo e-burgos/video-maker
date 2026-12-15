@@ -1,5 +1,5 @@
 import type { SocialFormat } from './social-formats';
-import type { HtmlSlide, SocialSlide, TemplateSlide } from './social-piece-content';
+import type { HtmlSlide, ImageSlide, SocialSlide, TemplateSlide } from './social-piece-content';
 
 export interface SocialFontFace {
   readonly family: string;
@@ -89,6 +89,10 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .theme-light .foot img{filter:brightness(0);opacity:.85}
 .foot .page{font-variant-numeric:tabular-nums}
 .custom{position:relative;flex:1;min-height:0}
+.layout-image{padding:0;background:#000}
+.layout-image .full{position:absolute;inset:0;width:100%;height:100%}
+.fit-cover{object-fit:cover}
+.fit-contain{object-fit:contain}
 `;
 }
 
@@ -104,6 +108,10 @@ function templateSlideMarkup(slide: TemplateSlide): string {
   return `<div class="content">${eyebrow}${title}${body}${items}${footer}</div>`;
 }
 
+function imageSlideMarkup(slide: ImageSlide, imagesRoot: string, label: string): string {
+  return `<section class="piece layout-image"><img class="full fit-${slide.fit}" src="${fileUrl(`${imagesRoot}/${slide.source}`)}" alt="${escapeHtml(label)}"></section>`;
+}
+
 function htmlSlideMarkup(slide: HtmlSlide): string {
   return `<style>${slide.css}</style><div class="custom">${slide.html}</div>`;
 }
@@ -113,7 +121,10 @@ function footerMarkup(style: SocialBrandStyle, index: number, count: number): st
   return `<div class="foot"><img src="${fileUrl(style.logoPath)}" alt="${escapeHtml(style.name)}">${page}</div>`;
 }
 
-function slideMarkup(slide: SocialSlide, style: SocialBrandStyle, index: number, count: number): string {
+function slideMarkup(slide: SocialSlide, style: SocialBrandStyle, index: number, count: number, imagesRoot: string): string {
+  if (slide.kind === 'image') {
+    return imageSlideMarkup(slide, imagesRoot, style.name);
+  }
   const theme = slide.kind === 'template' ? slide.theme : 'dark';
   const layoutClass = slide.kind === 'template' ? `layout-${slide.layout}` : 'layout-html';
   const inner = slide.kind === 'template' ? templateSlideMarkup(slide) : htmlSlideMarkup(slide);
@@ -125,6 +136,7 @@ const FIT_SCRIPT = `<script>
   var overflowing = [];
   document.querySelectorAll('.piece').forEach(function (piece, index) {
     var box = piece.querySelector('.content') || piece.querySelector('.custom');
+    if (!box) { return; }
     var scale = 1;
     function overflows() { return box.scrollHeight > box.clientHeight + 6 || box.scrollWidth > box.clientWidth + 6; }
     while (overflows() && scale > 0.72) { scale = Math.round((scale - 0.04) * 100) / 100; piece.style.setProperty('--scale', String(scale)); }
@@ -134,8 +146,16 @@ const FIT_SCRIPT = `<script>
 })();
 </script>`;
 
-export function slidesDocument(slides: readonly SocialSlide[], style: SocialBrandStyle, format: SocialFormat, firstIndex = 0, total = slides.length): string {
-  const sections = slides.map((slide, offset) => slideMarkup(slide, style, firstIndex + offset, total)).join('\n');
+export interface SlidesDocumentOptions {
+  readonly firstIndex?: number;
+  readonly total?: number;
+  readonly imagesRoot?: string;
+}
+
+export function slidesDocument(slides: readonly SocialSlide[], style: SocialBrandStyle, format: SocialFormat, options: SlidesDocumentOptions = {}): string {
+  const firstIndex = options.firstIndex ?? 0;
+  const total = options.total ?? slides.length;
+  const sections = slides.map((slide, offset) => slideMarkup(slide, style, firstIndex + offset, total, options.imagesRoot ?? '')).join('\n');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>${baseCss(style, format, slides.length)}</style></head><body>${sections}${FIT_SCRIPT}</body></html>`;
 }
 

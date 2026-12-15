@@ -1,7 +1,10 @@
+import { execFile } from 'node:child_process';
+import { createReadStream } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -9,6 +12,7 @@ import { createBrand } from '../brands/brand-library';
 import type { StoreConfig } from '../config/store-config';
 import { createNodeRenderApiDependencies } from '../deps/node-render-api-dependencies';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
+import { saveSocialImage } from './social-images';
 import { createSocialPiece, renderSocialPieceById } from './social-pieces-service';
 
 const MOTION_ASSETS = fileURLToPath(new URL('../../../../libs/motion-graphics/assets', import.meta.url));
@@ -74,5 +78,24 @@ describe('social pieces rendered for real', () => {
     const pdf = await readFile(join(store.mediaRoot, files[0] ?? ''));
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
     expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/gu)).toHaveLength(4);
+  }, 120_000);
+
+  it('keeps an uploaded design as a full-bleed slide next to a template slide', async () => {
+    const designPath = join(root, 'diseño.png');
+    await promisify(execFile)(process.env.FFMPEG_PATH ?? 'ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=0xE4572E:s=1080x1350', '-frames:v', '1', designPath]);
+    const { source } = await saveSocialImage(deps, store, { name: 'diseño.png', contentLength: (await stat(designPath)).size, body: createReadStream(designPath) });
+
+    const piece = await createSocialPiece(deps, store, {
+      brand: brandId,
+      format: 'instagram-carousel',
+      title: 'Carrusel con diseño propio',
+      content: { slides: [{ kind: 'image', source }, SLIDES[3]] },
+    });
+    const files = (await renderSocialPieceById(deps, store, piece.id)).files;
+
+    const { stdout } = await promisify(execFile)(process.env.FFMPEG_PATH ?? 'ffmpeg', ['-loglevel', 'error', '-i', join(store.mediaRoot, files[0] ?? ''), '-vf', 'crop=1:1:540:675', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']);
+    const [red = 0, green = 0, blue = 0] = [...Buffer.from(stdout, 'latin1')];
+    expect(Math.abs(red - 0xe4) + Math.abs(green - 0x57) + Math.abs(blue - 0x2e)).toBeLessThan(40);
+    expect(files).toHaveLength(2);
   }, 120_000);
 });

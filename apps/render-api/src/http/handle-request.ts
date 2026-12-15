@@ -21,6 +21,7 @@ import {
   handleGetSocialPieceFile,
   handleListSocialConnections,
   handleListSocialFormats,
+  handlePutSocialImage,
   handleListSocialPieces,
   handlePatchSocialPiece,
   handlePutBrandSocialLink,
@@ -468,6 +469,8 @@ async function dispatchRoute(
         return await handlePutCategoryPlaylists(deps, request, runtime);
       case 'integrations.youtube.categoryPlaylists.order':
         return await handleOrderCategoriesByPlaylists(deps, runtime);
+      case 'social.images.put':
+        return await handlePutSocialImage(deps, store, params, request);
       case 'social.formats.list':
         return handleListSocialFormats();
       case 'social.connections.list':

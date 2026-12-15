@@ -61,6 +61,40 @@ async function renderedPiece(client: StudioApiClient, pieceId: string): Promise<
   return { data: piece, images };
 }
 
+function isLocalImageSlide(value: unknown): value is { readonly kind: 'image'; readonly path: string; readonly fit?: string } {
+  const slide = asRecord(value);
+  return slide.kind === 'image' && typeof slide.path === 'string';
+}
+
+async function uploadedSlide(client: StudioApiClient, slide: unknown): Promise<unknown> {
+  if (!isLocalImageSlide(slide)) {
+    return slide;
+  }
+  const { source } = asRecord(await client.uploadSocialImage({ filePath: slide.path }));
+  return { kind: 'image', source, ...(slide.fit === undefined ? {} : { fit: slide.fit }) };
+}
+
+async function uploadedSlides(client: StudioApiClient, slides: unknown): Promise<unknown> {
+  return Array.isArray(slides) ? Promise.all(slides.map((slide) => uploadedSlide(client, slide))) : slides;
+}
+
+async function withUploadedImages(client: StudioApiClient, body: Body): Promise<Body> {
+  const content = asRecord(body.content);
+  const insertSlides = Array.isArray(body.insertSlides)
+    ? await Promise.all(body.insertSlides.map(async (entry) => ({ ...asRecord(entry), slide: await uploadedSlide(client, asRecord(entry).slide) })))
+    : undefined;
+  const slideChanges = Array.isArray(body.slideChanges)
+    ? await Promise.all(body.slideChanges.map(async (entry) => ({ ...asRecord(entry), changes: await uploadedSlide(client, asRecord(entry).changes) })))
+    : undefined;
+  return {
+    ...body,
+    ...(body.content === undefined ? {} : { content: { ...content, slides: await uploadedSlides(client, content.slides) } }),
+    ...(body.slides === undefined ? {} : { slides: await uploadedSlides(client, body.slides) }),
+    ...(insertSlides === undefined ? {} : { insertSlides }),
+    ...(slideChanges === undefined ? {} : { slideChanges }),
+  };
+}
+
 export function createSocialToolHandlers(clientFor: () => Promise<StudioApiClient>): Readonly<Record<SocialToolName, StudioToolHandler>> {
   const input = (name: SocialToolName, raw: unknown): Body => parseWith(SOCIAL_TOOLS[name].input, raw);
   const data = async (request: (client: StudioApiClient) => Promise<unknown>): Promise<StudioToolHandlerResult> => ({ data: asRecord(await request(await clientFor())) });
@@ -88,11 +122,11 @@ export function createSocialToolHandlers(clientFor: () => Promise<StudioApiClien
     },
     create_social_piece: async (raw) => {
       const body = input('create_social_piece', raw);
-      return data((client) => client.sendJson('POST', '/social/pieces', body));
+      return data(async (client) => client.sendJson('POST', '/social/pieces', await withUploadedImages(client, body)));
     },
     patch_social_piece: async (raw) => {
       const body = input('patch_social_piece', raw);
-      return data((client) => client.sendJson('PATCH', `/social/pieces/${segment(body.pieceId)}`, withoutKey(body, 'pieceId')));
+      return data(async (client) => client.sendJson('PATCH', `/social/pieces/${segment(body.pieceId)}`, withoutKey(await withUploadedImages(client, body), 'pieceId')));
     },
     render_social_piece: async (raw) => {
       const { pieceId } = input('render_social_piece', raw);

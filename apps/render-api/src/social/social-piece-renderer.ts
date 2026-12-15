@@ -5,6 +5,7 @@ import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { PipelineStageError } from '../errors/pipeline-stage-error';
 import type { SocialFormat } from './social-formats';
 import type { SocialPieceContent } from './social-piece-content';
+import { SOCIAL_IMAGES_DIRECTORY } from './social-images';
 import { overflowingSlides, slidesDocument } from './social-slide-html';
 import type { SocialBrandStyle } from './social-slide-html';
 
@@ -14,6 +15,7 @@ const WORST_JPEG_QUALITY = 14;
 const DOCUMENT_FILE_NAME = 'documento.pdf';
 
 export interface SocialRenderRequest {
+  readonly mediaRoot: string;
   readonly pieceId: string;
   readonly contentHash: string;
   readonly format: SocialFormat;
@@ -23,6 +25,10 @@ export interface SocialRenderRequest {
 
 export function socialPieceDirectory(store: StoreConfig, pieceId: string): string {
   return join(store.mediaRoot, SOCIAL_MEDIA_DIRECTORY, pieceId);
+}
+
+function imagesRootOf(request: SocialRenderRequest): string {
+  return join(request.mediaRoot, SOCIAL_IMAGES_DIRECTORY);
 }
 
 function slideName(index: number, extension: string): string {
@@ -53,7 +59,7 @@ async function renderSlide(deps: RenderApiDependencies, request: SocialRenderReq
     throw new PipelineStageError({ code: 'SOCIAL_RENDER_FAILED', stage: null, resource: String(index) });
   }
   const htmlPath = join(directory, slideName(index, 'html'));
-  await deps.storage.writeTextFile(htmlPath, slidesDocument([slide], style, format, index, content.slides.length));
+  await deps.storage.writeTextFile(htmlPath, slidesDocument([slide], style, format, { firstIndex: index, total: content.slides.length, imagesRoot: imagesRootOf(request) }));
   const dom = await deps.captureHtml({ htmlPath, outPath: null, widthPx: format.widthPx, heightPx: format.heightPx, mode: 'dom' });
   if (overflowingSlides(dom).length > 0) {
     throw new PipelineStageError({
@@ -77,7 +83,7 @@ async function renderSlide(deps: RenderApiDependencies, request: SocialRenderReq
 async function renderDocument(deps: RenderApiDependencies, request: SocialRenderRequest, directory: string): Promise<string> {
   const { format, content, style } = request;
   const htmlPath = join(directory, 'documento.html');
-  await deps.storage.writeTextFile(htmlPath, slidesDocument(content.slides, style, format));
+  await deps.storage.writeTextFile(htmlPath, slidesDocument(content.slides, style, format, { imagesRoot: imagesRootOf(request) }));
   const pdfPath = join(directory, DOCUMENT_FILE_NAME);
   await deps.captureHtml({ htmlPath, outPath: pdfPath, widthPx: format.widthPx, heightPx: format.heightPx, mode: 'pdf' });
   return pdfPath;

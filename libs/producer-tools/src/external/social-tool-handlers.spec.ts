@@ -1,3 +1,7 @@
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { describe, expect, it } from 'vitest';
@@ -15,8 +19,12 @@ const API = 'http://127.0.0.1:4520';
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
 
 function studioFetch(requests: RecordedRequest[]): typeof fetch {
-  return (async (url: string, init: { method: string; body?: string }) => {
-    requests.push({ method: init.method, url, body: init.body === undefined ? null : (JSON.parse(init.body) as unknown) });
+  return (async (url: string, init: { method: string; body?: unknown }) => {
+    const body = typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : null;
+    requests.push({ method: init.method, url, body });
+    if (url.includes('/social/images/')) {
+      return new Response(JSON.stringify({ source: 'img-1.png' }), { status: 201, headers: { 'content-type': 'application/json' } });
+    }
     if (url.includes('/files/')) {
       return new Response(Buffer.from(JPEG_BYTES), { status: 200, headers: { 'content-type': 'image/jpeg' } });
     }
@@ -82,5 +90,22 @@ describe('social tools', () => {
 
     expect(result.isError).toBe(true);
     expect(requests).toEqual([]);
+  });
+
+  it('uploads a local design and sends the piece with the stored source', async () => {
+    const requests: RecordedRequest[] = [];
+    const client = await connect(requests);
+    const design = join(await mkdtemp(join(tmpdir(), 'social-design-')), 'lamina 1.png');
+    await writeFile(design, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+
+    await client.callTool({
+      name: 'create_social_piece',
+      arguments: { brand: 'optica-gestion', format: 'instagram-feed', title: 'Post', content: { slides: [{ kind: 'image', path: design }] } },
+    });
+
+    expect(requests.map((request) => [request.method, request.url.slice(API.length), request.body])).toEqual([
+      ['PUT', '/social/images/lamina%201.png', null],
+      ['POST', '/social/pieces', { brand: 'optica-gestion', format: 'instagram-feed', title: 'Post', content: { slides: [{ kind: 'image', source: 'img-1.png' }] } }],
+    ]);
   });
 });

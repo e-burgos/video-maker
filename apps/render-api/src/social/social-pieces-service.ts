@@ -12,6 +12,7 @@ import { requireSocialFormat } from './social-formats';
 import type { SocialFormat } from './social-formats';
 import { assertFitsFormat, composeCaption, contentWarnings, formatProblems, parseSocialPieceContent } from './social-piece-content';
 import type { SocialPieceContent } from './social-piece-content';
+import { assertSocialImagesExist } from './social-images';
 import { renderSocialPiece, socialPieceDirectory } from './social-piece-renderer';
 
 export const NewPieceSchema = z.strictObject({
@@ -182,8 +183,10 @@ export function patchSocialPiece(deps: RenderApiDependencies, id: string, raw: u
 export async function renderSocialPieceById(deps: RenderApiDependencies, store: StoreConfig, id: string): Promise<SocialPieceView> {
   const view = toPieceView(deps, requirePiece(deps, id));
   assertFitsFormat(view.content, view.format);
+  await assertSocialImagesExist(deps, store, view.content);
   const style = await loadSocialBrandStyle(deps, store, view.brand);
   const files = await renderSocialPiece(deps, store, {
+    mediaRoot: store.mediaRoot,
     pieceId: id,
     contentHash: view.contentHash,
     format: view.format,

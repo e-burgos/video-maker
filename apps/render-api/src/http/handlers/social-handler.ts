@@ -21,6 +21,7 @@ import {
   requirePiece,
   toPieceView,
 } from '../../social/social-pieces-service';
+import { saveSocialImage } from '../../social/social-images';
 import { socialPieceDirectory } from '../../social/social-piece-renderer';
 import {
   confirmScheduled,
@@ -44,6 +45,20 @@ function json(status: number, body: unknown): HttpResponse {
 function optionalQuery(request: HttpRequestLine, name: string): Record<string, string> {
   const value = queryValue(request.path, name);
   return value === null || value === '' ? {} : { [name]: value };
+}
+
+export async function handlePutSocialImage(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  params: RouteParams,
+  request: HttpRequestLine,
+): Promise<HttpResponse> {
+  const header = request.headers['content-length'];
+  const contentLength = header === undefined ? Number.NaN : Number(header);
+  if (!Number.isFinite(contentLength) || contentLength < 0) {
+    throw new PipelineStageError({ code: 'ASSET_CONTENT_LENGTH_REQUIRED', stage: null, resource: 'content-length' });
+  }
+  return json(201, await saveSocialImage(deps, store, { name: params.name ?? '', contentLength, body: request.body.stream() }));
 }
 
 export function handleListSocialFormats(): HttpResponse {
