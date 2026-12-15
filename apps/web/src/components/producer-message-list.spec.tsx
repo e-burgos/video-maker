@@ -47,7 +47,7 @@ describe('ProducerMessageList', () => {
       screen
         .getAllByText('Un corte de 30 segundos con la música de fondo.')
         .map((element) => element.closest('li,button')?.tagName),
-    ).toEqual(['LI', 'BUTTON']);
+    ).toEqual(['LI']);
     expect(screen.queryByText(/\*\*/u)).toBeNull();
   });
 
@@ -68,15 +68,17 @@ describe('ProducerMessageList', () => {
     expect(onPickReply).toHaveBeenCalledWith('Dale, avanzá');
   });
 
-  it('turns the numbered options of the answer into quick replies too', () => {
+  it('keeps the numbered options in the text when the answer already brings its chips', () => {
     renderList([assistant]);
 
-    expect(
-      screen.getByRole('button', { name: 'Un corte de 30 segundos con la música de fondo.' }),
-    ).toBeDefined();
-    expect(
-      screen.getByRole('button', { name: 'Un corte de 45 segundos con más B-roll.' }),
-    ).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Un corte de 30 segundos con la música de fondo.' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Dale, avanzá' })).toBeDefined();
+  });
+
+  it('turns the numbered options into chips when the answer brings none', () => {
+    renderList([{ ...assistant, suggestions: [] }]);
+
+    expect(screen.getByRole('button', { name: 'Un corte de 45 segundos con más B-roll.' })).toBeDefined();
   });
 
   it('offers the chips of the last answer only, never those of an old turn', () => {
@@ -189,14 +191,14 @@ describe('ProducerMessageList — the shapes the producer actually emits', () =>
 });
 
 describe('quickRepliesOf', () => {
-  it('does not offer the same text twice when a suggestion repeats a numbered option', () => {
+  it('offers only the suggestions when the answer brings them, never the numbered options as well', () => {
     const message = producerMessage({
       role: 'assistant',
       text: '1. Un corte de 30 s.\n2. Un corte de 45 s.',
       suggestions: ['Un corte de 30 s.'],
     });
 
-    expect(quickRepliesOf(message)).toEqual(['Un corte de 30 s.', 'Un corte de 45 s.']);
+    expect(quickRepliesOf(message)).toEqual(['Un corte de 30 s.']);
   });
 
   it('returns nothing for a message without suggestions or numbered options', () => {

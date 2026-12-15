@@ -142,10 +142,7 @@ export function ProducerMarkdown({ text }: { text: string }) {
 
 export function quickRepliesOf(message: ProducerMessage): string[] {
   const suggestions = message.suggestions ?? [];
-  const options = numberedOptions(message.text).filter(
-    (option) => !suggestions.includes(option),
-  );
-  return [...suggestions, ...options];
+  return suggestions.length > 0 ? [...suggestions] : numberedOptions(message.text);
 }
 
 export function ProducerMessageList({

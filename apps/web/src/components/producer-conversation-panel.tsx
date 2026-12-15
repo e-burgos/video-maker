@@ -158,6 +158,7 @@ export function ProducerConversationPanel({ producer, pinned = false, mode = 'fo
               messages={messages}
               onPickReply={pickReply}
               quickRepliesDisabled={running || sendPending}
+              modelLabels={Object.fromEntries(models.map((option) => [option.id, option.label]))}
             />
           )}
 
