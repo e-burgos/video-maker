@@ -1,6 +1,6 @@
 import type { MaterialReview, ReferenceBrief, SceneFrame, SceneVisualReview, VisualReview } from '@video-maker/timeline-core';
 
-export type RenderApiProjectMode = 'footage' | 'motion' | '3d';
+export type RenderApiProjectMode = 'footage' | 'motion' | '3d' | 'generative';
 
 export interface RenderApiMotionBrand {
   readonly id: string;

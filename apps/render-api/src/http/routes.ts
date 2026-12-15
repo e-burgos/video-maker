@@ -36,6 +36,7 @@ export const ROUTES = [
   { id: 'projects.assets.upload', method: 'PUT', pattern: '/projects/:slug/assets/:role/:filename' },
   { id: 'projects.assets.delete', method: 'DELETE', pattern: '/projects/:slug/assets/:role/:filename' },
   { id: 'projects.assets.copy', method: 'POST', pattern: '/projects/:slug/assets/copy' },
+  { id: 'projects.generativeShots.create', method: 'POST', pattern: '/projects/:slug/generative-shots' },
   { id: 'projects.inbox.list', method: 'GET', pattern: '/projects/:slug/inbox' },
   { id: 'projects.inbox.upload', method: 'PUT', pattern: '/projects/:slug/inbox/:filename' },
   { id: 'projects.inbox.delete', method: 'DELETE', pattern: '/projects/:slug/inbox/:assetId' },

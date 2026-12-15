@@ -8,8 +8,8 @@ import { ErrorNotice } from './error-notice';
 import { SettingsPanel } from './settings/settings-panel';
 import { useSettingsDraft } from './settings/settings-drafts-context';
 import { sameCategoryPlaylists } from './settings/category-playlists-draft';
-import { FIELD_CLASS, FIELD_LABEL_CLASS, HINT_TEXT_CLASS, SECONDARY_BUTTON_CLASS } from './ui/cl-controls';
-import { StateBadge } from '@e-burgos/tucu-ui';
+import { FIELD_LABEL_CLASS, HINT_TEXT_CLASS, SECONDARY_BUTTON_CLASS } from './ui/cl-controls';
+import { Select, StateBadge } from '@e-burgos/tucu-ui';
 import type { CategoryPlaylists } from '../api/publish-queue-types';
 import type { VideoFolder } from '../api/render-api-types';
 import type { YouTubePlaylist } from '../api/youtube-types';
@@ -42,20 +42,17 @@ function PlaylistSelect({
       <label htmlFor={id} className={FIELD_LABEL_CLASS}>
         {label}
       </label>
-      <select
+      <Select
         id={id}
+        aria-label={label}
         value={value ?? ''}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.value === '' ? null : event.target.value)}
-        className={`${FIELD_CLASS} w-full`}
-      >
-        <option value="">{t('youtube.categoryPlaylists.none')}</option>
-        {playlists.map((playlist) => (
-          <option key={playlist.id} value={playlist.id}>
-            {playlist.title}
-          </option>
-        ))}
-      </select>
+        onSelect={(next) => onChange(next === '' ? null : next)}
+        options={[
+          { value: '', name: t('youtube.categoryPlaylists.none') },
+          ...playlists.map((playlist) => ({ value: playlist.id, name: playlist.title })),
+        ]}
+      />
     </div>
   );
 }

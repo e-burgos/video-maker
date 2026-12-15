@@ -55,6 +55,7 @@ const TYPE_LABEL_KEY = {
   footage: 'projects.mode.footage',
   motion: 'projects.mode.motion',
   '3d': 'projects.mode.3d',
+  generative: 'projects.mode.generative',
 } as const;
 
 function TypeCell({ row }: { row: VideoRow }) {

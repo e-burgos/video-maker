@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import { useState } from 'react';
 
 import { fontFamilies } from '../../api/brand-manifest-edit';
@@ -149,20 +150,17 @@ export function BrandTypographySection({ editor, draft: { draft, setDraft } }: B
       {ROLES.map((role) => (
         <div key={role} className="flex flex-col gap-1.5">
           <BrandField label={t(ROLE_LABEL[role])}>
-            <select
+            <Select
               data-testid={`brand-typography-${role}`}
+              aria-label={t(ROLE_LABEL[role])}
               value={draft[role]}
               disabled={editor.readOnly}
-              onChange={(event) => setDraft((current) => ({ ...current, [role]: event.target.value }))}
-              className={BRAND_INPUT_CLASS}
-            >
-              {role === 'mono' && <option value="">{t('brands.typography.none')}</option>}
-              {families.map((family) => (
-                <option key={family} value={family}>
-                  {family}
-                </option>
-              ))}
-            </select>
+              onSelect={(value) => setDraft((current) => ({ ...current, [role]: value }))}
+              options={[
+                ...(role === 'mono' ? [{ value: '', name: t('brands.typography.none') }] : []),
+                ...families.map((family) => ({ value: family, name: family })),
+              ]}
+            />
           </BrandField>
           {draft[role] !== '' && (
             <p

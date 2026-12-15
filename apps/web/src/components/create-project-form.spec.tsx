@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption, optionNames } from '../test-support/select';
 import { CreateProjectForm } from './create-project-form';
 import { RenderApiError } from '../api/render-api-error';
 import { RenderApiProvider } from '../api/render-api-context';
@@ -38,10 +39,14 @@ function renderForm(
   return onCreated;
 }
 
+async function foldersLoaded() {
+  await waitFor(() => expect(optionNames(screen.getByLabelText('Folder'))).toContain('Clientes'));
+}
+
 async function chooseExistingPlacement() {
-  await screen.findByRole('option', { name: 'Clientes' });
-  fireEvent.change(screen.getByLabelText('Folder'), { target: { value: 'f1' } });
-  fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'c1' } });
+  await foldersLoaded();
+  chooseOption(screen.getByLabelText('Folder'), 'Clientes');
+  chooseOption(screen.getByLabelText('Category'), 'Tutoriales');
 }
 
 function typeName(value: string) {
@@ -197,7 +202,7 @@ describe('CreateProjectForm', () => {
   it('does not submit without a folder and category', async () => {
     const createProject = vi.fn();
     renderForm(createProject as unknown as RenderApiClient['createProject']);
-    await screen.findByRole('option', { name: 'Clientes' });
+    await foldersLoaded();
 
     typeName('Promo');
 
@@ -208,9 +213,9 @@ describe('CreateProjectForm', () => {
   it('creates new folder and category by name', async () => {
     const createProject = vi.fn().mockResolvedValue({ slug: 'promo' });
     renderForm(createProject as unknown as RenderApiClient['createProject']);
-    await screen.findByRole('option', { name: 'Clientes' });
+    await foldersLoaded();
 
-    fireEvent.change(screen.getByLabelText('Folder'), { target: { value: '__new__' } });
+    chooseOption(screen.getByLabelText('Folder'), 'New folder…');
     fireEvent.change(screen.getByLabelText('New folder name'), { target: { value: ' Marcas ' } });
     fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Reels' } });
     typeName('Promo');
@@ -229,10 +234,10 @@ describe('CreateProjectForm', () => {
   it('creates a new category by name inside an existing folder', async () => {
     const createProject = vi.fn().mockResolvedValue({ slug: 'promo' });
     renderForm(createProject as unknown as RenderApiClient['createProject']);
-    await screen.findByRole('option', { name: 'Clientes' });
+    await foldersLoaded();
 
-    fireEvent.change(screen.getByLabelText('Folder'), { target: { value: 'f1' } });
-    fireEvent.change(screen.getByLabelText('Category'), { target: { value: '__new__' } });
+    chooseOption(screen.getByLabelText('Folder'), 'Clientes');
+    chooseOption(screen.getByLabelText('Category'), 'New category…');
     fireEvent.change(screen.getByLabelText('New category name'), { target: { value: 'Casos' } });
     typeName('Promo');
 

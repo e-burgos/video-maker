@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { LogoBumper } from '@video-maker/timeline-core';
 
+import { chooseOption, optionNames, selectedName } from '../test-support/select';
 import { LogoBumperEditor } from './logo-bumper-editor';
 
 const INTRO: LogoBumper = {
@@ -67,9 +68,9 @@ describe('LogoBumperEditor', () => {
 
     expect(screen.getByTestId('bumper-settings-intro')).toBeTruthy();
     expect((screen.getByLabelText('Intro background colour') as HTMLInputElement).value).toBe('#ffffff');
-    expect((screen.getByLabelText('Intro duration') as HTMLSelectElement).value).toBe('2000');
-    expect((screen.getByLabelText('Intro animation') as HTMLSelectElement).value).toBe('zoom');
-    expect((screen.getByLabelText('Intro logo size') as HTMLSelectElement).value).toBe('medium');
+    expect(selectedName(screen.getByLabelText('Intro duration'))).toBe('2.0 s');
+    expect(selectedName(screen.getByLabelText('Intro animation'))).toBe('zoom');
+    expect(selectedName(screen.getByLabelText('Intro logo size'))).toBe('medium');
     expect(screen.queryByTestId('bumper-settings-outro')).toBeNull();
   });
 
@@ -104,16 +105,16 @@ describe('LogoBumperEditor', () => {
 
   it('la duración ofrece 1,5 / 2 / 3 / 4 s y despacha milisegundos', () => {
     const dispatch = renderEditor({ bumpers: { intro: INTRO } });
-    const select = screen.getByLabelText('Intro duration') as HTMLSelectElement;
+    const select = screen.getByLabelText('Intro duration');
 
-    expect([...select.options].map((option) => option.textContent)).toEqual([
+    expect(optionNames(select)).toEqual([
       '1.5 s',
       '2.0 s',
       '3.0 s',
       '4.0 s',
     ]);
 
-    fireEvent.change(select, { target: { value: '3000' } });
+    chooseOption(select, '3.0 s');
     expect(dispatch).toHaveBeenCalledWith({
       type: 'bumper-style',
       edge: 'intro',
@@ -124,16 +125,16 @@ describe('LogoBumperEditor', () => {
   it('la animación ofrece los revelados y el tamaño del logo mapea a su ratio', () => {
     const dispatch = renderEditor({ bumpers: { outro: { ...INTRO, logoWidthRatio: 0.55 } } });
 
-    expect((screen.getByLabelText('Outro logo size') as HTMLSelectElement).value).toBe('large');
+    expect(selectedName(screen.getByLabelText('Outro logo size'))).toBe('large');
 
-    fireEvent.change(screen.getByLabelText('Outro animation'), { target: { value: 'slide-up' } });
+    chooseOption(screen.getByLabelText('Outro animation'), 'slide up');
     expect(dispatch).toHaveBeenCalledWith({
       type: 'bumper-style',
       edge: 'outro',
       style: { reveal: 'slide-up', animation: 'slide-up' },
     });
 
-    fireEvent.change(screen.getByLabelText('Outro logo size'), { target: { value: 'small' } });
+    chooseOption(screen.getByLabelText('Outro logo size'), 'small');
     expect(dispatch).toHaveBeenCalledWith({
       type: 'bumper-style',
       edge: 'outro',
@@ -144,20 +145,20 @@ describe('LogoBumperEditor', () => {
   it('sin rotación no ofrece automático: el fondo arranca liso y el revelado es el de animation', () => {
     renderEditor({ bumpers: { intro: INTRO } });
 
-    expect((screen.getByLabelText('Intro animated background') as HTMLSelectElement).value).toBe('solid');
-    expect(screen.queryAllByRole('option', { name: 'automatic (changes per video)' })).toHaveLength(0);
+    expect(selectedName(screen.getByLabelText('Intro animated background'))).toBe('solid');
+    expect(optionNames(screen.getByLabelText('Intro animated background'))).not.toContain('automatic (changes per video)');
   });
 
   it('con rotación muestra automático y elegir un fondo o volver a automático despacha el estilo', () => {
     const dispatch = renderEditor({ bumpers: { intro: INTRO, style: { rotate: true } } });
 
-    expect((screen.getByLabelText('Intro animated background') as HTMLSelectElement).value).toBe('auto');
-    expect((screen.getByLabelText('Intro animation') as HTMLSelectElement).value).toBe('auto');
+    expect(selectedName(screen.getByLabelText('Intro animated background'))).toBe('automatic (changes per video)');
+    expect(selectedName(screen.getByLabelText('Intro animation'))).toBe('automatic (changes per video)');
 
-    fireEvent.change(screen.getByLabelText('Intro animated background'), { target: { value: 'noise' } });
+    chooseOption(screen.getByLabelText('Intro animated background'), 'moving blobs');
     expect(dispatch).toHaveBeenCalledWith({ type: 'bumper-style', edge: 'intro', style: { background: 'noise' } });
 
-    fireEvent.change(screen.getByLabelText('Intro animation'), { target: { value: 'pop' } });
+    chooseOption(screen.getByLabelText('Intro animation'), 'pop');
     expect(dispatch).toHaveBeenCalledWith({ type: 'bumper-style', edge: 'intro', style: { reveal: 'pop' } });
   });
 
@@ -173,17 +174,17 @@ describe('LogoBumperEditor', () => {
 
   it('el sonido arranca sin sonido sin rotación, ofrece automático con rotación y la elección a mano se despacha', () => {
     renderEditor({ bumpers: { intro: INTRO } });
-    expect((screen.getByLabelText('Intro sound') as HTMLSelectElement).value).toBe('none');
+    expect(selectedName(screen.getByLabelText('Intro sound'))).toBe('no sound');
   });
 
   it('con rotación el sonido muestra automático y volver a automático lo borra', () => {
     const dispatch = renderEditor({ bumpers: { intro: { ...INTRO, sfxKind: 'impact' }, style: { rotate: true } } });
 
-    expect((screen.getByLabelText('Intro sound') as HTMLSelectElement).value).toBe('impact');
-    fireEvent.change(screen.getByLabelText('Intro sound'), { target: { value: 'auto' } });
+    expect(selectedName(screen.getByLabelText('Intro sound'))).toBe('impact');
+    chooseOption(screen.getByLabelText('Intro sound'), 'automatic (changes per video)');
     expect(dispatch).toHaveBeenCalledWith({ type: 'bumper-style', edge: 'intro', style: { sfxKind: undefined } });
 
-    fireEvent.change(screen.getByLabelText('Intro sound'), { target: { value: 'none' } });
+    chooseOption(screen.getByLabelText('Intro sound'), 'no sound');
     expect(dispatch).toHaveBeenCalledWith({ type: 'bumper-style', edge: 'intro', style: { sfxKind: 'none' } });
   });
 });

@@ -8,6 +8,7 @@ import { useRenderApi } from '../api/render-api-context';
 import { primaryAssetRole } from '../api/workspace-panel';
 import { useAsyncResource } from '../hooks/use-async-resource';
 import { ErrorNotice } from '../components/error-notice';
+import { GenerativeShotPanel } from '../components/generative-shot-panel';
 import { ProducerConversationPanel } from '../components/producer-conversation-panel';
 import { ProposalStatusBadge } from '../components/proposal-status-badge';
 import { ToolbarStatus } from '../components/shell/toolbar-status';
@@ -33,6 +34,7 @@ export function ProjectWorkspacePage() {
   const [activeTab, setActiveTab] = useAutoSwitchingTab(producer.jobs.data);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isMotion = project.data !== null && usesStoryboardPipeline(projectModeOf(project.data));
+  const isGenerative = project.data !== null && projectModeOf(project.data) === 'generative';
 
   const proposal = producer.proposal.data?.proposal ?? null;
   const conceptToApprove = recommendedConceptToApprove(proposal);
@@ -83,6 +85,8 @@ export function ProjectWorkspacePage() {
       </ToolbarStatus>
 
       {approval.error !== null && <ErrorNotice error={approval.error} />}
+
+      {isGenerative && <GenerativeShotPanel slug={slug} onGenerated={() => producer.assets.reload()} />}
 
       {isMotion ? (
         <div className={isWide ? 'min-h-0 flex-1' : ''}>

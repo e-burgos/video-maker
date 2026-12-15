@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -7,6 +7,7 @@ import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
 import type { RenderApiClient } from '../api/render-api-client';
 import type { BrandDetail, BrandManifest } from '../api/brand-types';
+import { chooseOption, optionNames } from '../test-support/select';
 import { BrandEditorPage } from './brand-editor-page';
 
 const PREVIEW = { url: '/brands/mine/preview/index.html', composedAt: '2026-10-08T10:00:00Z', durationSec: 9 };
@@ -183,8 +184,7 @@ describe('BrandEditorPage', () => {
 
     await waitFor(() => expect(addBrandGoogleFont).toHaveBeenCalledWith('mine', 'poppins'));
     await waitFor(() => expect(client.composeBrandPreview).toHaveBeenCalledTimes(2));
-    const options = within(screen.getByTestId('brand-typography-display')).getAllByRole('option');
-    expect(options.map((option) => option.textContent)).toEqual(['Outfit', 'Poppins']);
+    expect(optionNames(screen.getByTestId('brand-typography-display'))).toEqual(['Outfit', 'Poppins']);
     expect(client.putBrand).not.toHaveBeenCalled();
   });
 
@@ -209,7 +209,7 @@ describe('BrandEditorPage', () => {
     const client = renderEditor({ getBrand: vi.fn().mockResolvedValue(brandDetail({ manifest })) });
     await openSection('typography');
 
-    fireEvent.change(screen.getByTestId('brand-typography-body'), { target: { value: 'Geist' } });
+    chooseOption(screen.getByTestId('brand-typography-body'), 'Geist');
     fireEvent.click(screen.getByTestId('brand-save'));
 
     await waitFor(() => expect(client.putBrand).toHaveBeenCalledTimes(1));
@@ -397,7 +397,7 @@ describe('BrandEditorPage', () => {
     await waitFor(() => expect(screen.getByTestId('brand-section-identity')).toBeTruthy());
     fireEvent.change(screen.getByLabelText('Tagline'), { target: { value: 'Nuevo eslogan' } });
     await openSection('typography');
-    fireEvent.change(screen.getByTestId('brand-typography-body'), { target: { value: 'Geist' } });
+    chooseOption(screen.getByTestId('brand-typography-body'), 'Geist');
     await openSection('voice');
     fireEvent.change(screen.getByTestId('brand-voice-speed'), { target: { value: '1.3' } });
 

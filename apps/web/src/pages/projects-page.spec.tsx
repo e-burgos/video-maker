@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption } from '../test-support/select';
 import { ProjectsPage } from './projects-page';
 import { ShellToolbar } from '../components/shell/shell-toolbar';
 import { ToolbarActionProvider } from '../components/shell/toolbar-action-provider';
@@ -200,7 +201,7 @@ describe('ProjectsPage', () => {
     await waitFor(() => expect(screen.getByText(/No videos yet/u)).toBeTruthy());
     fireEvent.click(screen.getByTestId('toolbar-action'));
     fireEvent.change(screen.getByLabelText('Video name'), { target: { value: 'fresh-one' } });
-    fireEvent.change(screen.getByLabelText('Folder'), { target: { value: '__new__' } });
+    chooseOption(screen.getByLabelText('Folder'), 'New folder…');
     fireEvent.change(screen.getByLabelText('New folder name'), { target: { value: 'Clientes' } });
     fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Reels' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create video' }));

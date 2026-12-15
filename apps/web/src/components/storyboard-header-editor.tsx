@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import type { StoryboardDocument, StoryboardFormat } from '@video-maker/timeline-core';
 
 import {
@@ -47,20 +48,12 @@ export function StoryboardHeaderEditor({ storyboard, onChange }: StoryboardHeade
 
       <label className={`flex flex-col gap-1 ${FIELD_LABEL_CLASS}`}>
         {t('storyboardHeader.format')}
-        <select
+        <Select
           aria-label={t('storyboardHeader.format')}
           value={storyboard.format}
-          onChange={(event) =>
-            onChange(setStoryboardHeader(storyboard, 'format', event.target.value as StoryboardFormat))
-          }
-          className={`${FIELD_CLASS} font-data`}
-        >
-          {STORYBOARD_FORMATS.map((format) => (
-            <option key={format} value={format}>
-              {format}
-            </option>
-          ))}
-        </select>
+          onSelect={(value) => onChange(setStoryboardHeader(storyboard, 'format', value as StoryboardFormat))}
+          options={STORYBOARD_FORMATS.map((format) => ({ value: format, name: format }))}
+        />
       </label>
 
       <label className={`flex flex-col gap-1 ${FIELD_LABEL_CLASS}`}>

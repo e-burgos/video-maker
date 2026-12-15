@@ -1,9 +1,10 @@
+import { Select } from '@e-burgos/tucu-ui';
 import { RenderApiError } from '../api/render-api-error';
 import { useT } from '../i18n/language-context';
 import type { TranslationKey } from '../i18n/messages-en';
 import type { YouTubeChannelSource, YouTubeChannelSummary, YouTubePublishTarget } from '../api/youtube-types';
 import { ErrorNotice } from './error-notice';
-import { FIELD_CLASS, FIELD_LABEL_CLASS } from './ui/cl-controls';
+import { FIELD_LABEL_CLASS } from './ui/cl-controls';
 
 export type YouTubeChannelPickerProps = {
   channels: readonly YouTubeChannelSummary[];
@@ -38,20 +39,15 @@ export function YouTubeChannelPicker({ channels, target, disabled, onChange }: Y
       <label htmlFor="youtube-channel" className={FIELD_LABEL_CLASS}>
         {t('youtube.publish.channelLabel')}
       </label>
-      <select
+      <Select
         id="youtube-channel"
+        aria-label={t('youtube.publish.channelLabel')}
         value={selectedId}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        className={`${FIELD_CLASS} w-full disabled:opacity-50`}
-      >
-        {selectedId === '' && <option value="">{t('youtube.publish.channelChoose')}</option>}
-        {channels.map((channel) => (
-          <option key={channel.id} value={channel.id}>
-            {channelLabel(channel)}
-          </option>
-        ))}
-      </select>
+        placeholder={t('youtube.publish.channelChoose')}
+        onSelect={onChange}
+        options={channels.map((channel) => ({ value: channel.id, name: channelLabel(channel) }))}
+      />
       {target.source !== null && (
         <p data-testid="youtube-channel-source" className="m-0 text-xs text-[var(--cl-ink-2)]">
           {t(SOURCE_HINT[target.source])}

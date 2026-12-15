@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import { useCallback, useState } from 'react';
 import type { LogoOverlay, LogoPosition, TimelineBumpers } from '@video-maker/timeline-core';
 
@@ -19,7 +20,7 @@ import { useT } from '../i18n/language-context';
 import { blockerId } from '../api/blockers';
 import { AssetUploader } from './asset-uploader';
 import { LogoBumperEditor } from './logo-bumper-editor';
-import { CHECKBOX_CLASS, CHECK_LABEL_CLASS, FIELD_SMALL_CLASS, INLINE_LABEL_CLASS, WARNING_LIST_CLASS } from './ui/cl-controls';
+import { CHECKBOX_CLASS, CHECK_LABEL_CLASS, INLINE_LABEL_CLASS, WARNING_LIST_CLASS } from './ui/cl-controls';
 import type { AssetListing } from '../api/render-api-types';
 
 export type LogoOverlayEditorProps = {
@@ -95,36 +96,26 @@ export function LogoOverlayEditor({ slug, logo, bumpers, dispatch }: LogoOverlay
 
         <label className={`${INLINE_LABEL_CLASS} justify-between`}>
           {t('logo.position')}
-          <select
+          <Select
             aria-label={t('logo.position')}
+            size="sm"
             value={position}
             disabled={asset === undefined}
-            onChange={(event) => move(event.target.value as LogoPosition)}
-            className={`${FIELD_SMALL_CLASS} font-data disabled:opacity-50`}
-          >
-            {LOGO_POSITIONS.map((candidate) => (
-              <option key={candidate} value={candidate}>
-                {candidate}
-              </option>
-            ))}
-          </select>
+            onSelect={(value) => move(value as LogoPosition)}
+            options={LOGO_POSITIONS.map((candidate) => ({ value: candidate, name: candidate }))}
+          />
         </label>
 
         <label className={`${INLINE_LABEL_CLASS} justify-between`}>
           {t('logo.size')}
-          <select
+          <Select
             aria-label={t('logo.size')}
+            size="sm"
             value={logo === undefined ? 'medium' : logoSizeOf(logo.widthRatio)}
             disabled={!shown}
-            onChange={(event) => resize(event.target.value as LogoSize)}
-            className={`${FIELD_SMALL_CLASS} font-data disabled:opacity-50`}
-          >
-            {LOGO_SIZES.map((size) => (
-              <option key={size} value={size}>
-                {t(`logo.size.${size}`)}
-              </option>
-            ))}
-          </select>
+            onSelect={(value) => resize(value as LogoSize)}
+            options={LOGO_SIZES.map((size) => ({ value: size, name: t(`logo.size.${size}`) }))}
+          />
         </label>
 
         <label className={`${INLINE_LABEL_CLASS} justify-between`}>

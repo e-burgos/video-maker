@@ -102,6 +102,7 @@ export async function startGeminiPieceTurn(
   await deps.ensureDirectory(cwd);
 
   let answer = '';
+  let narration = '';
   let replaying = false;
   let canceled = false;
 
@@ -114,15 +115,14 @@ export async function startGeminiPieceTurn(
     if (kind === 'agent_message_chunk') {
       const chunk = textOf(update['content']);
       answer += chunk;
-      if (chunk.trim() !== '') {
-        registry.appendEvents(turnId, [{ type: 'text', text: chunk }]);
-      }
+      narration += chunk;
     }
     if (kind === 'tool_call') {
       const event = toolEvent(update);
-      if (event !== null) {
-        registry.appendEvents(turnId, [event]);
-      }
+      const said = narration.trim();
+      narration = '';
+      answer = '';
+      registry.appendEvents(turnId, [...(said === '' ? [] : [{ type: 'text' as const, text: said }]), ...(event === null ? [] : [event])]);
     }
   }
 

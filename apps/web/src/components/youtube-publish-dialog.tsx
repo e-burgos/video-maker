@@ -17,11 +17,11 @@ import { useAsyncResource } from '../hooks/use-async-resource';
 import { useYouTubeIntegration } from '../hooks/use-youtube-integration';
 import { useLanguage, useT } from '../i18n/language-context';
 import type { TranslationKey } from '../i18n/messages-en';
-import { StateBadge } from '@e-burgos/tucu-ui';
+import { Select, StateBadge } from '@e-burgos/tucu-ui';
 
 import { ErrorNotice } from './error-notice';
 import { Modal } from './modal';
-import { FIELD_CLASS, FIELD_LABEL_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './ui/cl-controls';
+import { FIELD_LABEL_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './ui/cl-controls';
 import { PublishReviewNotice } from './publish-review-notice';
 import { YouTubeChannelPicker } from './youtube-channel-picker';
 import { YouTubeMetadataFields } from './youtube-metadata-fields';
@@ -50,7 +50,6 @@ const ISSUE_MESSAGE: Readonly<Record<YouTubePublishIssue, TranslationKey>> = {
   scheduleNotFuture: 'youtube.publish.issue.scheduleNotFuture',
 };
 
-const SELECT_CLASS = `${FIELD_CLASS} w-full disabled:opacity-50`;
 
 const LINK_CLASS = 'focus-cl rounded text-[var(--cl-action-text)] underline hover:text-[var(--cl-action-hover)]';
 
@@ -320,22 +319,21 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
                 <label htmlFor="youtube-file" className={FIELD_LABEL_CLASS}>
                   {t('youtube.publish.file')}
                 </label>
-                <select
+                <Select
                   id="youtube-file"
+                  aria-label={t('youtube.publish.file')}
                   value={values.file}
                   disabled={formDisabled}
-                  onChange={(event) => {
-                    patch({ file: event.target.value });
+                  menuWidth="content"
+                  onSelect={(value) => {
+                    patch({ file: value });
                     setIgnoreReview(false);
                   }}
-                  className={SELECT_CLASS}
-                >
-                  {optionsData.files.map((file) => (
-                    <option key={file.path} value={file.path}>
-                      {file.path} · {formatPublishDuration(file.durationSec)}
-                    </option>
-                  ))}
-                </select>
+                  options={optionsData.files.map((file) => ({
+                    value: file.path,
+                    name: `${file.path} · ${formatPublishDuration(file.durationSec)}`,
+                  }))}
+                />
                 <SelectedFileSummary options={optionsData} path={values.file} />
               </div>
 
@@ -376,39 +374,34 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
                   <label htmlFor="youtube-playlist" className={FIELD_LABEL_CLASS}>
                     {t('youtube.publish.playlist')}
                   </label>
-                  <select
+                  <Select
                     id="youtube-playlist"
+                    aria-label={t('youtube.publish.playlist')}
                     value={values.playlistId}
                     disabled={formDisabled}
-                    onChange={(event) => patch({ playlistId: event.target.value })}
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">{t('youtube.publish.noPlaylist')}</option>
-                    {optionsData.playlists.map((playlist) => (
-                      <option key={playlist.id} value={playlist.id}>
-                        {playlist.title}
-                      </option>
-                    ))}
-                  </select>
+                    onSelect={(value) => patch({ playlistId: value })}
+                    options={[
+                      { value: '', name: t('youtube.publish.noPlaylist') },
+                      ...optionsData.playlists.map((playlist) => ({ value: playlist.id, name: playlist.title })),
+                    ]}
+                  />
                 </div>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="youtube-thumbnail" className={FIELD_LABEL_CLASS}>
                     {t('youtube.publish.thumbnail')}
                   </label>
-                  <select
+                  <Select
                     id="youtube-thumbnail"
+                    aria-label={t('youtube.publish.thumbnail')}
                     value={values.thumbnail}
                     disabled={formDisabled}
-                    onChange={(event) => patch({ thumbnail: event.target.value })}
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">{t('youtube.publish.noThumbnail')}</option>
-                    {(images.data ?? []).map((image) => (
-                      <option key={image.path} value={image.path}>
-                        {image.path}
-                      </option>
-                    ))}
-                  </select>
+                    menuWidth="content"
+                    onSelect={(value) => patch({ thumbnail: value })}
+                    options={[
+                      { value: '', name: t('youtube.publish.noThumbnail') },
+                      ...(images.data ?? []).map((image) => ({ value: image.path, name: image.path })),
+                    ]}
+                  />
                 </div>
               </div>
 

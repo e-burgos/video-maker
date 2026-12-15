@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import { MAX_VOICE_PAUSE_AFTER_MS, VOICE_ENERGIES, VOICE_PACES } from '@video-maker/timeline-core';
 import type { VoiceDirection, VoiceEnergy, VoicePace } from '@video-maker/timeline-core';
 
@@ -36,34 +37,24 @@ export function VoiceDirectionEditor({ target, text, direction, onChange }: Voic
       <div className="flex flex-wrap items-end gap-3">
         <label className={LABEL_CLASS}>
           {t('voiceDirection.pace', { target })}
-          <select
+          <Select
             aria-label={t('voiceDirection.pace', { target })}
+            size="sm"
             value={direction?.pace ?? 'normal'}
-            onChange={(event) => onChange(withPace(direction, event.target.value as VoicePace))}
-            className={FIELD_SMALL_CLASS}
-          >
-            {VOICE_PACES.map((pace) => (
-              <option key={pace} value={pace}>
-                {t(PACE_KEYS[pace])}
-              </option>
-            ))}
-          </select>
+            onSelect={(value) => onChange(withPace(direction, value as VoicePace))}
+            options={VOICE_PACES.map((pace) => ({ value: pace, name: t(PACE_KEYS[pace]) }))}
+          />
         </label>
 
         <label className={LABEL_CLASS}>
           {t('voiceDirection.energy', { target })}
-          <select
+          <Select
             aria-label={t('voiceDirection.energy', { target })}
+            size="sm"
             value={direction?.energy ?? 'neutral'}
-            onChange={(event) => onChange(withEnergy(direction, event.target.value as VoiceEnergy))}
-            className={FIELD_SMALL_CLASS}
-          >
-            {VOICE_ENERGIES.map((energy) => (
-              <option key={energy} value={energy}>
-                {t(ENERGY_KEYS[energy])}
-              </option>
-            ))}
-          </select>
+            onSelect={(value) => onChange(withEnergy(direction, value as VoiceEnergy))}
+            options={VOICE_ENERGIES.map((energy) => ({ value: energy, name: t(ENERGY_KEYS[energy]) }))}
+          />
         </label>
 
         <label className={LABEL_CLASS}>

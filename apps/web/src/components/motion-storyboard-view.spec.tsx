@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption, selectedName } from '../test-support/select';
 import { motionOverviewFixture } from '../api/__fixtures__/motion-overview';
 import type { MotionOverview } from '../api/motion-types';
 import type { RenderApiClient } from '../api/render-api-client';
@@ -149,7 +150,7 @@ describe('MotionStoryboardView — dirección y música por tramos', () => {
 
     await screen.findAllByTestId('motion-storyboard-scene');
     const second = within(sceneNamed('s2'));
-    expect((second.getByRole('combobox', { name: 'Pace of scene s2' }) as HTMLSelectElement).value).toBe('slow');
+    expect(selectedName(second.getByRole('combobox', { name: 'Pace of scene s2' }))).toBe('Slow');
     expect(second.getByRole('button', { name: 'fotos' }).getAttribute('aria-pressed')).toBe('true');
     expect(second.getByTestId('motion-direction-badge')).toBeTruthy();
     expect(within(sceneNamed('s1')).queryByTestId('motion-direction-badge')).toBeNull();
@@ -165,7 +166,7 @@ describe('MotionStoryboardView — dirección y música por tramos', () => {
     expect(save.disabled).toBe(true);
 
     const first = within(sceneNamed('s1'));
-    fireEvent.change(first.getByRole('combobox', { name: 'Pace of scene s1' }), { target: { value: 'slow' } });
+    chooseOption(first.getByRole('combobox', { name: 'Pace of scene s1' }), 'Slow');
     fireEvent.change(first.getByRole('spinbutton', { name: 'Pause after scene s1 (ms)' }), { target: { value: '500' } });
     fireEvent.click(first.getByRole('button', { name: 'casa' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -209,10 +210,10 @@ describe('MotionStoryboardView — dirección y música por tramos', () => {
     renderView(withMusic({ track: 'drive', volume: 0.15 }), { putMotionStoryboard });
 
     await screen.findAllByTestId('motion-storyboard-scene');
-    expect((screen.getByRole('combobox', { name: 'Music mode' }) as HTMLSelectElement).value).toBe('bed');
+    expect(selectedName(screen.getByRole('combobox', { name: 'Music mode' }))).toBe('Continuous bed');
     expect(screen.queryByLabelText('Music floor while speaking (dB)')).toBeNull();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Music mode' }), { target: { value: 'segments' } });
+    chooseOption(screen.getByRole('combobox', { name: 'Music mode' }), 'By segments');
     fireEvent.change(screen.getByLabelText('Music floor while speaking (dB)'), { target: { value: '-20' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 
@@ -228,7 +229,7 @@ describe('MotionStoryboardView — dirección y música por tramos', () => {
     await screen.findAllByTestId('motion-storyboard-scene');
     expect((screen.getByLabelText('Music floor while speaking (dB)') as HTMLInputElement).value).toBe('-24');
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Music mode' }), { target: { value: 'bed' } });
+    chooseOption(screen.getByRole('combobox', { name: 'Music mode' }), 'Continuous bed');
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(putMotionStoryboard).toHaveBeenCalledTimes(1));
@@ -240,7 +241,7 @@ describe('MotionStoryboardView — dirección y música por tramos', () => {
     renderView(withMusic({ track: 'drive' }));
 
     await screen.findAllByTestId('motion-storyboard-scene');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Music mode' }), { target: { value: 'segments' } });
+    chooseOption(screen.getByRole('combobox', { name: 'Music mode' }), 'By segments');
     fireEvent.change(screen.getByLabelText('Music floor while speaking (dB)'), { target: { value: '-80' } });
 
     expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(true);
@@ -262,7 +263,7 @@ describe('MotionStoryboardView — dirección y música por tramos', () => {
     renderView(motionOverviewFixture(), { putMotionStoryboard, createMotionJob, getRenderJob });
 
     await screen.findAllByTestId('motion-storyboard-scene');
-    fireEvent.change(within(sceneNamed('s3')).getByRole('combobox', { name: 'Energy of scene s3' }), { target: { value: 'calm' } });
+    chooseOption(within(sceneNamed('s3')).getByRole('combobox', { name: 'Energy of scene s3' }), 'Calm');
     fireEvent.click(screen.getByRole('button', { name: 'Regenerate video with the changes' }));
 
     await waitFor(() => expect(createMotionJob).toHaveBeenCalledWith('promo', { phase: 'video', overwrite: true }));
@@ -276,7 +277,7 @@ describe('MotionStoryboardView — dirección y música por tramos', () => {
     renderView(motionOverviewFixture(), { putMotionStoryboard, createMotionJob });
 
     await screen.findAllByTestId('motion-storyboard-scene');
-    fireEvent.change(within(sceneNamed('s3')).getByRole('combobox', { name: 'Energy of scene s3' }), { target: { value: 'calm' } });
+    chooseOption(within(sceneNamed('s3')).getByRole('combobox', { name: 'Energy of scene s3' }), 'Calm');
     fireEvent.click(screen.getByRole('button', { name: 'Regenerate video with the changes' }));
 
     expect(await screen.findByRole('alert')).toBeTruthy();

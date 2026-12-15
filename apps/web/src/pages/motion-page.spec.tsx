@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption, optionNames, selectedName } from '../test-support/select';
 import { MotionPage } from './motion-page';
 import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
@@ -138,9 +139,9 @@ describe('MotionPage', () => {
   it('starts from defaults when no brief exists', async () => {
     renderPage({});
 
-    expect(((await screen.findByLabelText('Brand')) as HTMLSelectElement).value).toBe('displayads');
+    expect(selectedName(await screen.findByLabelText('Brand'))).toBe('DisplayAds');
     expect(screen.getByRole('radio', { name: '16:9' }).getAttribute('aria-checked')).toBe('true');
-    expect((screen.getByLabelText('Music') as HTMLSelectElement).value).toBe('auto');
+    expect(selectedName(screen.getByLabelText('Music'))).toBe('Automatic');
     expect((screen.getByLabelText('Sync scenes to the beat') as HTMLInputElement).checked).toBe(true);
   });
 
@@ -151,23 +152,23 @@ describe('MotionPage', () => {
       getMotionBrief,
     });
 
-    expect(((await screen.findByLabelText('Brand')) as HTMLSelectElement).value).toBe('other');
-    expect((screen.getByLabelText('Music') as HTMLSelectElement).value).toBe('none');
+    expect(selectedName(await screen.findByLabelText('Brand'))).toBe('Other');
+    expect(selectedName(screen.getByLabelText('Music'))).toBe('No music');
     expect(getMotionBrief).toHaveBeenCalledTimes(1);
   });
 
   it('offers only no music for a brand without tracks and keeps no music when switching back to one with tracks', async () => {
     renderPage({});
 
-    const brand = (await screen.findByLabelText('Brand')) as HTMLSelectElement;
-    fireEvent.change(brand, { target: { value: 'other' } });
+    const brand = await screen.findByLabelText('Brand');
+    chooseOption(brand, 'Other');
 
-    const music = screen.getByLabelText('Music') as HTMLSelectElement;
-    expect(Array.from(music.options).map((option) => option.value)).toEqual(['none']);
-    expect(music.value).toBe('none');
+    const music = screen.getByLabelText('Music');
+    expect(optionNames(music)).toEqual(['No music']);
+    expect(selectedName(music)).toBe('No music');
 
-    fireEvent.change(brand, { target: { value: 'displayads' } });
-    expect(music.value).toBe('none');
+    chooseOption(brand, 'DisplayAds');
+    expect(selectedName(music)).toBe('No music');
   });
 
   it('marks the user brands in the select', async () => {
@@ -175,8 +176,8 @@ describe('MotionPage', () => {
       getMotionBrands: vi.fn().mockResolvedValue([{ ...BRANDS[0], source: 'built-in' }, { ...BRANDS[1], source: 'user' }]),
     });
 
-    const brand = (await screen.findByLabelText('Brand')) as HTMLSelectElement;
-    expect(Array.from(brand.options).map((option) => option.textContent)).toEqual(['DisplayAds', 'Other (mine)']);
+    const brand = await screen.findByLabelText('Brand');
+    expect(optionNames(brand)).toEqual(['DisplayAds', 'Other (mine)']);
   });
 
   it('loads an existing brief into the form', async () => {
@@ -194,8 +195,8 @@ describe('MotionPage', () => {
     });
 
     expect(((await screen.findByLabelText('Script')) as HTMLTextAreaElement).value).toBe('Saved script');
-    expect((screen.getByLabelText('Brand') as HTMLSelectElement).value).toBe('other');
-    expect((screen.getByLabelText('Music') as HTMLSelectElement).value).toBe('none');
+    expect(selectedName(screen.getByLabelText('Brand'))).toBe('Other');
+    expect(selectedName(screen.getByLabelText('Music'))).toBe('No music');
     expect((screen.getByLabelText('Use a.png') as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText('What a.png shows') as HTMLInputElement).value).toBe('A caption');
     expect((screen.getByLabelText('Use b.png') as HTMLInputElement).checked).toBe(false);
@@ -206,7 +207,7 @@ describe('MotionPage', () => {
     await fillScript('My script');
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Promo' } });
     fireEvent.click(screen.getByRole('radio', { name: '9:16' }));
-    fireEvent.change(screen.getByLabelText('Music'), { target: { value: 'drive' } });
+    chooseOption(screen.getByLabelText('Music'), 'energetic · 120 bpm');
     fireEvent.click(screen.getByLabelText('Use b.png'));
     fireEvent.change(screen.getByLabelText('What b.png shows'), { target: { value: 'Dashboard' } });
 

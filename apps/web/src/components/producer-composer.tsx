@@ -96,7 +96,7 @@ export function ProducerComposer({
             }))}
           />
         </div>
-        <p className="min-w-0 flex-1 text-xs text-[var(--cl-ink-3)]">{t('producer.sendHint')}</p>
+        <p className="min-w-[12rem] flex-1 text-xs text-[var(--cl-ink-3)]">{t('producer.sendHint')}</p>
         {attachment}
         <button type="button" disabled={disabled} onClick={onSend} className={PRIMARY_BUTTON_SMALL_CLASS}>
           {pending ? t('producer.sending') : busy ? t('producer.queue') : t('producer.send')}

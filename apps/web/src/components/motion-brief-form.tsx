@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@e-burgos/tucu-ui';
+import { SegmentedControl, Select } from '@e-burgos/tucu-ui';
 
 import { MUSIC_AUTO, MUSIC_NONE, musicAfterBrandChange } from '../api/motion-brief-form';
 import type { BriefDraft } from '../api/motion-brief-form';
@@ -31,25 +31,23 @@ export function MotionBriefForm({ draft, brands, scriptProblem, onChange }: Moti
       <div className="grid gap-3 sm:grid-cols-2 min-[1280px]:grid-cols-3">
         <label className={LABEL_CLASS}>
           <span>{t('motion.brief.brand')}</span>
-          <select
+          <Select
+            aria-label={t('motion.brief.brand')}
             value={draft.brand}
-            onChange={(event) =>
+            onSelect={(value) =>
               patch({
-                brand: event.target.value,
+                brand: value,
                 music: musicAfterBrandChange(
                   draft.music,
-                  brands.find((candidate) => candidate.id === event.target.value),
+                  brands.find((candidate) => candidate.id === value),
                 ),
               })
             }
-            className={FIELD_CLASS}
-          >
-            {brands.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.source === 'user' ? t('motion.brief.brandUser', { name: option.name }) : option.name}
-              </option>
-            ))}
-          </select>
+            options={brands.map((option) => ({
+              value: option.id,
+              name: option.source === 'user' ? t('motion.brief.brandUser', { name: option.name }) : option.name,
+            }))}
+          />
         </label>
 
         <div className="flex min-w-0 flex-col gap-1">
@@ -69,15 +67,19 @@ export function MotionBriefForm({ draft, brands, scriptProblem, onChange }: Moti
 
         <label className={LABEL_CLASS}>
           <span>{t('motion.brief.music')}</span>
-          <select value={draft.music} onChange={(event) => patch({ music: event.target.value })} className={FIELD_CLASS}>
-            {musicTracks.length > 0 && <option value={MUSIC_AUTO}>{t('motion.brief.music.auto')}</option>}
-            {musicTracks.map((track) => (
-              <option key={track.id} value={track.id}>
-                {t('motion.brief.music.track', { mood: track.mood, bpm: track.bpm })}
-              </option>
-            ))}
-            <option value={MUSIC_NONE}>{t('motion.brief.music.none')}</option>
-          </select>
+          <Select
+            aria-label={t('motion.brief.music')}
+            value={draft.music}
+            onSelect={(value) => patch({ music: value })}
+            options={[
+              ...(musicTracks.length > 0 ? [{ value: MUSIC_AUTO, name: t('motion.brief.music.auto') }] : []),
+              ...musicTracks.map((track) => ({
+                value: track.id,
+                name: t('motion.brief.music.track', { mood: track.mood, bpm: track.bpm }),
+              })),
+              { value: MUSIC_NONE, name: t('motion.brief.music.none') },
+            ]}
+          />
         </label>
       </div>
 

@@ -7,7 +7,7 @@ import {
 } from '@video-maker/auto-montage';
 import type { MediaProject } from '@video-maker/auto-montage';
 import { PROJECT_MODES, UNPLACED_VIDEO } from '@video-maker/local-store';
-import { usesStoryboardPipeline } from '@video-maker/local-store';
+import { usesFootagePipeline, usesStoryboardPipeline } from '@video-maker/local-store';
 import type { ProjectMode, PublicationRecord } from '@video-maker/local-store';
 import type { CaptionTheme } from '@video-maker/timeline-core';
 import { join } from 'node:path/posix';
@@ -276,7 +276,7 @@ export async function handleCreateProject(
   }
 
   let captionTheme: CaptionTheme | null = null;
-  if (mode === 'footage' && brand !== null) {
+  if (usesFootagePipeline(mode) && brand !== null) {
     try {
       captionTheme = (await applyProjectBrand(deps, store, serializer, slug, brand)).captionTheme;
     } catch (cause) {
@@ -338,7 +338,7 @@ async function describeStoredProject(
   const brandMissing = brand !== null && !(await brandExists(deps, store, brand));
   const mode = record?.mode ?? 'footage';
   const captionTheme =
-    mode === 'footage' && brand !== null && !brandMissing ? await readBrandCaptionTheme(deps, store, brand) : null;
+    usesFootagePipeline(mode) && brand !== null && !brandMissing ? await readBrandCaptionTheme(deps, store, brand) : null;
   return buildProjectDetail(deps.storage, project, slug, mode, brand, record?.title ?? null, brandMissing, captionTheme);
 }
 
@@ -379,7 +379,7 @@ export async function handlePutProjectBrand(
   if (!deps.localStore.projects.exists(slug)) {
     deps.localStore.projects.insert(slug, deps.clock.nowIso());
   }
-  if ((deps.localStore.projects.get(slug)?.mode ?? 'footage') === 'footage') {
+  if (usesFootagePipeline(deps.localStore.projects.get(slug)?.mode)) {
     await applyProjectBrand(deps, store, serializer, slug, brand);
   }
   deps.localStore.projects.setBrand(slug, brand);

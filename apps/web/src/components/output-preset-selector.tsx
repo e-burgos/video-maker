@@ -1,9 +1,10 @@
+import { Select } from '@e-burgos/tucu-ui';
 import type { OutputPreset } from '@video-maker/timeline-core';
 
 import { OUTPUT_PRESETS, OUTPUT_PRESET_DETAILS } from '../api/output-presets';
 import type { TimelineEditAction } from '../api/timeline-edit/timeline-edit-state';
 import { useT } from '../i18n/language-context';
-import { FIELD_CLASS, INLINE_LABEL_CLASS } from './ui/cl-controls';
+import { INLINE_LABEL_CLASS } from './ui/cl-controls';
 
 export { OUTPUT_PRESETS };
 
@@ -18,20 +19,15 @@ export function OutputPresetSelector({ preset, dispatch }: OutputPresetSelectorP
   return (
     <label className={`${INLINE_LABEL_CLASS} flex-col items-stretch gap-1`}>
       {t('outputPreset.label')}
-      <select
+      <Select
         aria-label={t('outputPreset.label')}
         value={preset}
-        onChange={(event) =>
-          dispatch({ type: 'output-preset', preset: event.target.value as OutputPreset })
-        }
-        className={`${FIELD_CLASS} font-data`}
-      >
-        {OUTPUT_PRESET_DETAILS.map((detail) => (
-          <option key={detail.name} value={detail.name}>
-            {t(detail.labelKey)} · {detail.name}
-          </option>
-        ))}
-      </select>
+        onSelect={(value) => dispatch({ type: 'output-preset', preset: value as OutputPreset })}
+        options={OUTPUT_PRESET_DETAILS.map((detail) => ({
+          value: detail.name,
+          name: `${t(detail.labelKey)} · ${detail.name}`,
+        }))}
+      />
     </label>
   );
 }

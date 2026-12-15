@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption, selectedName } from '../test-support/select';
 import { openRouterModelsResult, producerSettings } from '../api/__fixtures__/producer';
 import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
@@ -42,7 +43,7 @@ describe('SettingsPage', () => {
     renderPage({});
 
     await waitFor(() => expect(screen.getByTestId('settings-producer-section')).toBeTruthy());
-    expect((screen.getByLabelText('Engine') as HTMLSelectElement).value).toBe('auto');
+    expect(selectedName(screen.getByLabelText('Engine'))).toBe('Automatic');
     expect(screen.getByTestId('settings-engine-status-claudeCli').textContent).toContain('available');
     expect(screen.getByTestId('settings-engine-status-openrouter').textContent).toContain(
       'unavailable',
@@ -73,8 +74,8 @@ describe('SettingsPage', () => {
     renderPage({ updateProducerSettings });
 
     await waitFor(() => expect(screen.getByTestId('settings-producer-section')).toBeTruthy());
-    fireEvent.change(screen.getByLabelText('Engine'), { target: { value: 'claude-cli' } });
-    fireEvent.change(screen.getByLabelText('Default Claude model'), { target: { value: 'opus' } });
+    chooseOption(screen.getByLabelText('Engine'), 'Claude');
+    chooseOption(screen.getByLabelText('Default Claude model'), 'Opus');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() =>
@@ -310,7 +311,7 @@ describe('SettingsPage', () => {
       expect(toolbarSave.disabled).toBe(true);
       expect(screen.getByTestId('settings-tab-producer').getAttribute('data-changed')).toBeNull();
 
-      fireEvent.change(screen.getByLabelText('Engine'), { target: { value: 'claude-cli' } });
+      chooseOption(screen.getByLabelText('Engine'), 'Claude');
 
       await waitFor(() => expect((screen.getByTestId('toolbar-action') as HTMLButtonElement).disabled).toBe(false));
       expect(screen.getByTestId('settings-producer-unsaved')).toBeTruthy();
@@ -327,7 +328,7 @@ describe('SettingsPage', () => {
       renderPage({ updateProducerSettings, getProducerSettings });
 
       await waitFor(() => expect(screen.getByTestId('settings-producer-section')).toBeTruthy());
-      fireEvent.change(screen.getByLabelText('Engine'), { target: { value: 'claude-cli' } });
+      chooseOption(screen.getByLabelText('Engine'), 'Claude');
       await waitFor(() => expect((screen.getByTestId('toolbar-action') as HTMLButtonElement).disabled).toBe(false));
       fireEvent.click(screen.getByTestId('toolbar-action'));
 
@@ -355,7 +356,7 @@ describe('SettingsPage', () => {
       await waitFor(() => expect(screen.getByLabelText('General playlist')).toBeTruthy());
       expect(screen.getByTestId('settings-tab-youtube').textContent).not.toContain('Unsaved');
 
-      fireEvent.change(screen.getByLabelText('General playlist'), { target: { value: 'PL1' } });
+      chooseOption(screen.getByLabelText('General playlist'), 'List one');
 
       await waitFor(() =>
         expect(screen.getByTestId('settings-tab-youtube').textContent).toContain('Unsaved changes in this tab'),

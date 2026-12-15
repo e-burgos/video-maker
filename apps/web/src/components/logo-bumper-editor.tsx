@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import type { LogoBumper, TimelineBumpers } from '@video-maker/timeline-core';
 
 import {
@@ -44,7 +45,6 @@ function durationLabel(durationMs: number, t: TranslateFn): string {
   return t('bumper.durationOption', { seconds: (durationMs / 1000).toFixed(1) });
 }
 
-const SELECT_CLASS = `${FIELD_SMALL_CLASS} font-data`;
 const BUMPER_LABEL_CLASS = `${INLINE_LABEL_CLASS} justify-between`;
 
 function BumperSettings({ edge, bumper, rotating, dispatch, t }: BumperSettingsProps) {
@@ -82,69 +82,58 @@ function BumperSettings({ edge, bumper, rotating, dispatch, t }: BumperSettingsP
 
       <label className={BUMPER_LABEL_CLASS}>
         {t('bumper.duration')}
-        <select
+        <Select
           aria-label={t(`bumper.duration.${edge}`)}
-          value={bumper.durationMs}
-          onChange={(event) => restyle({ durationMs: Number(event.target.value) })}
-          className={SELECT_CLASS}
-        >
-          {BUMPER_DURATIONS_MS.map((durationMs) => (
-            <option key={durationMs} value={durationMs}>
-              {durationLabel(durationMs, t)}
-            </option>
-          ))}
-        </select>
+          size="sm"
+          value={String(bumper.durationMs)}
+          onSelect={(value) => restyle({ durationMs: Number(value) })}
+          options={BUMPER_DURATIONS_MS.map((durationMs) => ({
+            value: String(durationMs),
+            name: durationLabel(durationMs, t),
+          }))}
+        />
       </label>
 
       <label className={BUMPER_LABEL_CLASS}>
         {t('bumper.animation')}
-        <select
+        <Select
           aria-label={t(`bumper.animation.${edge}`)}
+          size="sm"
           value={revealChoiceOf(bumper, rotating)}
-          onChange={(event) => restyle(styleForRevealChoice(event.target.value))}
-          className={SELECT_CLASS}
-        >
-          {rotating && <option value={AUTO_CHOICE}>{t('bumper.auto')}</option>}
-          {BUMPER_REVEALS.map((reveal) => (
-            <option key={reveal} value={reveal}>
-              {t(`bumper.animation.${reveal}`)}
-            </option>
-          ))}
-        </select>
+          onSelect={(value) => restyle(styleForRevealChoice(value))}
+          options={[
+            ...(rotating ? [{ value: AUTO_CHOICE, name: t('bumper.auto') }] : []),
+            ...BUMPER_REVEALS.map((reveal) => ({ value: reveal, name: t(`bumper.animation.${reveal}`) })),
+          ]}
+        />
       </label>
 
       <label className={BUMPER_LABEL_CLASS}>
         {t('bumper.backdrop')}
-        <select
+        <Select
           aria-label={t(`bumper.backdrop.${edge}`)}
+          size="sm"
           value={backdropChoiceOf(bumper, rotating)}
-          onChange={(event) => restyle(styleForBackdropChoice(event.target.value))}
-          className={SELECT_CLASS}
-        >
-          {rotating && <option value={AUTO_CHOICE}>{t('bumper.auto')}</option>}
-          {BUMPER_BACKDROPS.map((backdrop) => (
-            <option key={backdrop} value={backdrop}>
-              {t(`bumper.backdrop.${backdrop}`)}
-            </option>
-          ))}
-        </select>
+          onSelect={(value) => restyle(styleForBackdropChoice(value))}
+          options={[
+            ...(rotating ? [{ value: AUTO_CHOICE, name: t('bumper.auto') }] : []),
+            ...BUMPER_BACKDROPS.map((backdrop) => ({ value: backdrop, name: t(`bumper.backdrop.${backdrop}`) })),
+          ]}
+        />
       </label>
 
       <label className={BUMPER_LABEL_CLASS}>
         {t('bumper.sfx')}
-        <select
+        <Select
           aria-label={t(`bumper.sfx.${edge}`)}
+          size="sm"
           value={sfxChoiceOf(bumper, rotating)}
-          onChange={(event) => restyle(styleForSfxChoice(event.target.value))}
-          className={SELECT_CLASS}
-        >
-          {rotating && <option value={AUTO_CHOICE}>{t('bumper.auto')}</option>}
-          {BUMPER_SFX_CHOICES.map((choice) => (
-            <option key={choice} value={choice}>
-              {t(`bumper.sfx.${choice}`)}
-            </option>
-          ))}
-        </select>
+          onSelect={(value) => restyle(styleForSfxChoice(value))}
+          options={[
+            ...(rotating ? [{ value: AUTO_CHOICE, name: t('bumper.auto') }] : []),
+            ...BUMPER_SFX_CHOICES.map((choice) => ({ value: choice, name: t(`bumper.sfx.${choice}`) })),
+          ]}
+        />
       </label>
 
       <label className={BUMPER_LABEL_CLASS}>
@@ -162,22 +151,15 @@ function BumperSettings({ edge, bumper, rotating, dispatch, t }: BumperSettingsP
 
       <label className={BUMPER_LABEL_CLASS}>
         {t('bumper.logoSize')}
-        <select
+        <Select
           aria-label={t(`bumper.logoSize.${edge}`)}
+          size="sm"
           value={bumperLogoSizeOf(bumper.logoWidthRatio)}
-          onChange={(event) =>
-            restyle({
-              logoWidthRatio: BUMPER_LOGO_WIDTH_RATIO_BY_SIZE[event.target.value as BumperLogoSize],
-            })
+          onSelect={(value) =>
+            restyle({ logoWidthRatio: BUMPER_LOGO_WIDTH_RATIO_BY_SIZE[value as BumperLogoSize] })
           }
-          className={SELECT_CLASS}
-        >
-          {BUMPER_LOGO_SIZES.map((size) => (
-            <option key={size} value={size}>
-              {t(`bumper.logoSize.${size}`)}
-            </option>
-          ))}
-        </select>
+          options={BUMPER_LOGO_SIZES.map((size) => ({ value: size, name: t(`bumper.logoSize.${size}`) }))}
+        />
       </label>
     </div>
   );

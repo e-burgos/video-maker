@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
+import { chooseOption, optionNames, selectedName } from '../test-support/select';
 import { YouTubePublishDialog } from './youtube-publish-dialog';
 import type { RenderApiClient } from '../api/render-api-client';
 import type { PublishJob, YouTubeIntegration, YouTubePublishOptions } from '../api/youtube-types';
@@ -100,13 +101,13 @@ describe('YouTubePublishDialog', () => {
     renderDialog(baseClient());
 
     await waitForForm();
-    expect((screen.getByLabelText('Video') as HTMLSelectElement).value).toBe('out/short.mp4');
+    expect(selectedName(screen.getByLabelText('Video'))).toContain('out/short.mp4');
     const summary = screen.getByTestId('youtube-file-summary');
     expect(summary.textContent).toContain('0:45');
     expect(summary.textContent).toContain('4.2 MB');
     expect(summary.textContent).toContain('Short');
 
-    fireEvent.change(screen.getByLabelText('Video'), { target: { value: 'out/video.mp4' } });
+    chooseOption(screen.getByLabelText('Video'), /^out\/video\.mp4/);
     expect(screen.getByTestId('youtube-file-summary').textContent).not.toContain('Short');
   });
 
@@ -249,9 +250,9 @@ describe('YouTubePublishDialog', () => {
     fireEvent.click(screen.getByLabelText('Schedule'));
     const local = futureLocalValue();
     fireEvent.change(screen.getByLabelText('Publication date and time'), { target: { value: local } });
-    fireEvent.change(screen.getByLabelText('Playlist (optional)'), { target: { value: 'PL1' } });
+    chooseOption(screen.getByLabelText('Playlist (optional)'), 'Tutorials');
     expect(within(screen.getByLabelText('Thumbnail (optional)')).queryByText('raw/music/theme.mp3')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Thumbnail (optional)'), { target: { value: 'raw/images/cover.png' } });
+    chooseOption(screen.getByLabelText('Thumbnail (optional)'), 'raw/images/cover.png');
     fireEvent.click(screen.getByTestId('youtube-publish-submit'));
 
     await waitFor(() => expect(createPublishJob).toHaveBeenCalledTimes(1));
@@ -407,7 +408,7 @@ describe('YouTubePublishDialog', () => {
       renderDialog(reviewClient(createPublishJob));
 
       await waitForForm();
-      fireEvent.change(screen.getByLabelText('Video'), { target: { value: 'out/video.mp4' } });
+      chooseOption(screen.getByLabelText('Video'), /^out\/video\.mp4/);
       fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Fine' } });
       fireEvent.click(screen.getByLabelText('Private'));
 
@@ -437,7 +438,7 @@ describe('YouTubePublishDialog', () => {
 
     await waitForForm();
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Queued title' } });
-    fireEvent.change(screen.getByLabelText('Playlist (optional)'), { target: { value: 'PL1' } });
+    chooseOption(screen.getByLabelText('Playlist (optional)'), 'Tutorials');
     fireEvent.click(screen.getByTestId('youtube-publish-queue'));
 
     await waitFor(() => expect(screen.getByTestId('youtube-queued')).toBeTruthy());
@@ -483,7 +484,7 @@ describe('YouTubePublishDialog', () => {
       );
 
       await waitForForm();
-      expect((screen.getByLabelText('YouTube channel') as HTMLSelectElement).value).toBe('UCgestion');
+      expect(selectedName(screen.getByLabelText('YouTube channel'))).toBe('IA Gestión (@ia.gestion)');
       expect(screen.getByTestId('youtube-channel-source').textContent).toBe('Comes from the video brand.');
       fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Gestion video' } });
       fireEvent.click(screen.getByTestId('youtube-publish-queue'));
@@ -515,11 +516,11 @@ describe('YouTubePublishDialog', () => {
       expect((screen.getByTestId('youtube-publish-queue') as HTMLButtonElement).disabled).toBe(true);
       expect((screen.getByTestId('youtube-publish-submit') as HTMLButtonElement).disabled).toBe(true);
 
-      fireEvent.change(screen.getByLabelText('YouTube channel'), { target: { value: 'UCgestion' } });
+      chooseOption(screen.getByLabelText('YouTube channel'), 'IA Gestión (@ia.gestion)');
 
       await waitFor(() => expect(getYouTubePublishOptions).toHaveBeenLastCalledWith('demo', 'UCgestion'));
-      await waitFor(() => expect((screen.getByLabelText('YouTube channel') as HTMLSelectElement).value).toBe('UCgestion'));
-      expect(screen.getByRole('option', { name: 'Gestión' })).toBeTruthy();
+      await waitFor(() => expect(selectedName(screen.getByLabelText('YouTube channel'))).toBe('IA Gestión (@ia.gestion)'));
+      expect(optionNames(screen.getByLabelText('Playlist (optional)'))).toContain('Gestión');
       expect((screen.getByTestId('youtube-publish-queue') as HTMLButtonElement).disabled).toBe(false);
     });
   });

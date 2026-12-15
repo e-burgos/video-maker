@@ -7,6 +7,7 @@ import type { GeminiImageAspectRatio, GeminiImageSize } from './gemini-catalog';
 const GEMINI_RESPONSE_LIMIT_BYTES = 256 * 1024 * 1024;
 const GEMINI_VERIFY_TIMEOUT_MS = 15_000;
 const GEMINI_IMAGE_TIMEOUT_MS = 300_000;
+const GEMINI_VIDEO_TIMEOUT_MS = 900_000;
 
 export interface GeminiReferenceImage {
   readonly mimeType: string;
@@ -161,6 +162,45 @@ export async function generateGeminiImageViaApi(fetchRemote: FetchRemotePort, ke
   return {
     mimeType: typeof image.mime_type === 'string' ? image.mime_type : 'image/png',
     data: new Uint8Array(Buffer.from(image.data, 'base64')),
+    interactionId: interactionIdOf(body),
+  };
+}
+
+export interface GeminiVideoRequest {
+  readonly model: string;
+  readonly prompt: string;
+  readonly references: readonly GeminiReferenceImage[];
+  readonly aspectRatio: '9:16' | '16:9';
+  readonly resolution: '360p' | '720p' | '1080p';
+  readonly seconds: number;
+}
+
+export interface GeminiGeneratedVideo {
+  readonly mimeType: string;
+  readonly data: Uint8Array;
+  readonly interactionId: string | null;
+}
+
+export function buildVideoInteraction(request: GeminiVideoRequest): unknown {
+  return {
+    model: request.model,
+    input: [
+      { type: 'text', text: request.prompt },
+      ...request.references.map((reference) => ({ type: 'image', mime_type: reference.mimeType, data: base64(reference.data) })),
+    ],
+    response_format: { type: 'video', aspect_ratio: request.aspectRatio, resolution: request.resolution, duration: `${request.seconds}s` },
+  };
+}
+
+export async function generateGeminiVideoViaApi(fetchRemote: FetchRemotePort, key: string, request: GeminiVideoRequest): Promise<GeminiGeneratedVideo> {
+  const body = await postInteraction(fetchRemote, key, buildVideoInteraction(request), GEMINI_VIDEO_TIMEOUT_MS);
+  const video = findModelOutput(body, 'video');
+  if (video === null || typeof video.data !== 'string') {
+    throw generationFailed('video', 'Gemini respondió sin video; probá reformular la toma');
+  }
+  return {
+    mimeType: typeof video.mime_type === 'string' ? video.mime_type : 'video/mp4',
+    data: new Uint8Array(Buffer.from(video.data, 'base64')),
     interactionId: interactionIdOf(body),
   };
 }

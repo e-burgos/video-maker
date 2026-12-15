@@ -76,7 +76,8 @@ export function usePieceProducer(folderId: string, onTurnSettled?: (count: numbe
   );
   const lastAnswerModel = [...(conversation.data?.messages ?? [])].reverse().find((message) => message.role === 'assistant' && message.model !== undefined)?.model;
   const rememberedModel = models.some((option) => option.id === lastAnswerModel) ? lastAnswerModel : undefined;
-  const selectedModel = model ?? rememberedModel ?? conversation.data?.session?.model ?? conversation.data?.models.default ?? '';
+  const runningModel = conversation.data?.activeTurn?.model;
+  const selectedModel = model ?? runningModel ?? rememberedModel ?? conversation.data?.session?.model ?? conversation.data?.models.default ?? '';
   const running = poll.polling;
 
   async function send(text: string) {

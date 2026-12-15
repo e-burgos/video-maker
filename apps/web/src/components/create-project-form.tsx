@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import { useCallback, useId, useState } from 'react';
 
 import { usesStoryboardPipeline } from '../api/project-mode';
@@ -26,6 +27,11 @@ const MODE_OPTIONS = [
     value: 'footage',
     titleKey: 'createProject.mode.footage',
     hintKey: 'createProject.mode.footageHint',
+  },
+  {
+    value: 'generative',
+    titleKey: 'createProject.mode.generative',
+    hintKey: 'createProject.mode.generativeHint',
   },
 ] as const;
 
@@ -171,23 +177,20 @@ export function CreateProjectForm({ existingSlugs, initialFolderId, onCreated, o
           <label htmlFor="project-folder" className={FIELD_LABEL_CLASS}>
             {t('createProject.folder.label')}
           </label>
-          <select
+          <Select
             id="project-folder"
+            aria-label={t('createProject.folder.label')}
             value={folderChoice}
-            onChange={(event) => {
-              setFolderChoice(event.target.value);
+            placeholder={t('createProject.folder.placeholder')}
+            onSelect={(value) => {
+              setFolderChoice(value);
               setCategoryChoice('');
             }}
-            className={`${FIELD_CLASS} w-full`}
-          >
-            <option value="">{t('createProject.folder.placeholder')}</option>
-            {folders.map((folder) => (
-              <option key={folder.id} value={folder.id}>
-                {folder.name}
-              </option>
-            ))}
-            <option value={NEW_OPTION}>{t('createProject.folder.new')}</option>
-          </select>
+            options={[
+              ...folders.map((folder) => ({ value: folder.id, name: folder.name })),
+              { value: NEW_OPTION, name: t('createProject.folder.new') },
+            ]}
+          />
           {folderIsNew && (
             <input
               aria-label={t('createProject.folder.newPlaceholder')}
@@ -212,21 +215,18 @@ export function CreateProjectForm({ existingSlugs, initialFolderId, onCreated, o
             />
           ) : (
             <>
-              <select
+              <Select
                 id="project-category"
+                aria-label={t('createProject.category.label')}
                 value={categoryChoice}
                 disabled={knownFolder === undefined}
-                onChange={(event) => setCategoryChoice(event.target.value)}
-                className={`${FIELD_CLASS} w-full`}
-              >
-                <option value="">{t('createProject.category.placeholder')}</option>
-                {categoryOptions.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-                <option value={NEW_OPTION}>{t('createProject.category.new')}</option>
-              </select>
+                placeholder={t('createProject.category.placeholder')}
+                onSelect={setCategoryChoice}
+                options={[
+                  ...categoryOptions.map((category) => ({ value: category.id, name: category.name })),
+                  { value: NEW_OPTION, name: t('createProject.category.new') },
+                ]}
+              />
               {categoryIsNew && (
                 <input
                   aria-label={t('createProject.category.newPlaceholder')}

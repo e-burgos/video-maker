@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { selectedName } from '../test-support/select';
 import { FolderPage } from './folder-page';
 import { ShellToolbar } from '../components/shell/shell-toolbar';
 import { ToolbarActionProvider } from '../components/shell/toolbar-action-provider';
@@ -215,7 +216,7 @@ describe('FolderPage', () => {
 
     fireEvent.click(screen.getByTestId('toolbar-action'));
 
-    await waitFor(() => expect((screen.getByLabelText('Folder') as HTMLSelectElement).value).toBe('display-ads'));
+    await waitFor(() => expect(selectedName(screen.getByLabelText('Folder'))).toBe('Display Ads'));
   });
 
   it('shows the videos without folder under the unassigned id', async () => {

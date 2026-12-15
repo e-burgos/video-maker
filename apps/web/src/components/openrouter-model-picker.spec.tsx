@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { openRouterModelsResult } from '../api/__fixtures__/producer';
 import { RenderApiProvider } from '../api/render-api-context';
+import { chooseOption } from '../test-support/select';
 import { OpenRouterModelPicker } from './openrouter-model-picker';
 import type { RenderApiClient } from '../api/render-api-client';
 import type { OpenRouterModelsResult } from '../api/render-api-types';
@@ -60,7 +61,7 @@ describe('OpenRouterModelPicker', () => {
     fireEvent.click(screen.getByTestId('openrouter-models-tab-all'));
     await waitFor(() => expect(screen.getAllByTestId('openrouter-model-row').length).toBe(3));
 
-    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'price' } });
+    chooseOption(screen.getByLabelText('Sort'), 'Price');
 
     await waitFor(() =>
       expect(getOpenRouterModels).toHaveBeenCalledWith({ scope: 'all', q: '', sort: 'price' }),

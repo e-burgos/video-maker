@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import { brandFileUrl, fileStemSlug, uniqueKey } from '../../api/brand-files';
 import { withOptionalFlag, withOptionalSpokenName, withoutKey } from '../../api/brand-manifest-edit';
 import type { BrandDevice, BrandDeviceKind, BrandDevices } from '../../api/brand-types';
@@ -78,19 +79,14 @@ function DeviceCard({ deviceKey, device, brandId, readOnly, onChange, onRemove }
           />
         </BrandField>
         <BrandField label={t('brands.devices.kind')}>
-          <select
+          <Select
             data-testid={`brand-device-kind-${deviceKey}`}
+            aria-label={t('brands.devices.kind')}
             value={device.kind}
             disabled={readOnly}
-            onChange={(event) => onChange({ ...device, kind: event.target.value as BrandDeviceKind })}
-            className={BRAND_INPUT_CLASS}
-          >
-            {KINDS.map((kind) => (
-              <option key={kind} value={kind}>
-                {t(KIND_LABEL[kind])}
-              </option>
-            ))}
-          </select>
+            onSelect={(value) => onChange({ ...device, kind: value as BrandDeviceKind })}
+            options={KINDS.map((kind) => ({ value: kind, name: t(KIND_LABEL[kind]) }))}
+          />
         </BrandField>
         <div className="flex flex-wrap items-end gap-4 pb-2">
           <label className={CHECK_LABEL_CLASS}>

@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import { useState } from 'react';
 
 import { artifactUrl } from '../api/artifact-url';
@@ -7,7 +8,7 @@ import { referenceSuggestionReasonKey, suggestReferenceReason } from '../api/ref
 import { RenderApiError, serviceUnreachable } from '../api/render-api-error';
 import { useT } from '../i18n/language-context';
 import { ErrorNotice } from './error-notice';
-import { FIELD_SMALL_CLASS, PRIMARY_BUTTON_SMALL_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
+import { PRIMARY_BUTTON_SMALL_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
 import type { AssetRole, InboxAsset, ProjectMode } from '../api/render-api-types';
 
 export type AssetProposalCardProps = {
@@ -118,22 +119,18 @@ export function AssetProposalCard({
           <label htmlFor={`asset-proposal-role-${asset.id}`} className="text-xs font-medium text-[var(--cl-ink-2)]">
             {t('inbox.card.role')}
           </label>
-          <select
+          <Select
             id={`asset-proposal-role-${asset.id}`}
             data-testid="asset-proposal-role"
+            aria-label={t('inbox.card.role')}
+            size="sm"
             value={role}
             disabled={busy}
-            onChange={(event) => setRole(event.target.value as AssetRole)}
-            className={FIELD_SMALL_CLASS}
-          >
-            {orderedAssetRoles()
+            onSelect={(value) => setRole(value as AssetRole)}
+            options={orderedAssetRoles()
               .filter((choice) => choice.role !== 'reference' || isVideo)
-              .map((choice) => (
-              <option key={choice.role} value={choice.role}>
-                {t(choice.shortNameKey)}
-              </option>
-            ))}
-          </select>
+              .map((choice) => ({ value: choice.role, name: t(choice.shortNameKey) }))}
+          />
 
           <button
             type="button"

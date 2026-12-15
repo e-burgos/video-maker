@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption, selectTrigger } from '../../test-support/select';
 import { VideoRowActions } from './video-row-actions';
 import { RenderApiError } from '../../api/render-api-error';
 import { RenderApiProvider } from '../../api/render-api-context';
@@ -12,6 +13,8 @@ const VIDEO: ProjectSummary = {
   slug: 'editar-campana',
   layout: { raw: true, catalog: true, timeline: false, edl: false, out: false },
 };
+
+const UNASSIGNED_LABEL = 'No folder';
 
 const FOLDERS: VideoFolder[] = [
   { id: 'display-ads', name: 'Display Ads', categories: [{ id: 'campanas', name: 'Campañas' }] },
@@ -160,8 +163,8 @@ describe('assign modal', () => {
 
     openMenu();
     fireEvent.click(screen.getByTestId('video-card-menu-assign'));
-    fireEvent.change(screen.getByTestId('assign-video-folder'), { target: { value: 'display-ads' } });
-    fireEvent.change(screen.getByTestId('assign-video-category'), { target: { value: 'campanas' } });
+    chooseOption(screen.getByTestId('assign-video-folder'), 'Display Ads');
+    chooseOption(screen.getByTestId('assign-video-category'), 'Campañas');
     fireEvent.click(screen.getByTestId('assign-video-submit'));
 
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
@@ -178,7 +181,7 @@ describe('assign modal', () => {
 
     openMenu();
     fireEvent.click(screen.getByTestId('video-card-menu-assign'));
-    fireEvent.change(screen.getByTestId('assign-video-folder'), { target: { value: '' } });
+    chooseOption(screen.getByTestId('assign-video-folder'), UNASSIGNED_LABEL);
     fireEvent.click(screen.getByTestId('assign-video-submit'));
 
     await waitFor(() =>
@@ -196,7 +199,7 @@ describe('assign modal', () => {
 
     openMenu();
     fireEvent.click(screen.getByTestId('video-card-menu-assign'));
-    fireEvent.change(screen.getByTestId('assign-video-folder'), { target: { value: 'tutoriales' } });
+    chooseOption(screen.getByTestId('assign-video-folder'), 'Tutoriales');
     fireEvent.click(screen.getByTestId('assign-video-submit'));
 
     await waitFor(() =>
@@ -214,7 +217,7 @@ describe('assign modal', () => {
 
     openMenu();
     fireEvent.click(screen.getByTestId('video-card-menu-assign'));
-    fireEvent.change(screen.getByTestId('assign-video-folder'), { target: { value: 'tutoriales' } });
+    chooseOption(screen.getByTestId('assign-video-folder'), 'Tutoriales');
     fireEvent.click(screen.getByTestId('assign-video-submit'));
 
     await waitFor(() =>
@@ -231,10 +234,10 @@ describe('assign modal', () => {
 
     openMenu();
     fireEvent.click(screen.getByTestId('video-card-menu-assign'));
-    fireEvent.change(screen.getByTestId('assign-video-folder'), { target: { value: 'tutoriales' } });
+    chooseOption(screen.getByTestId('assign-video-folder'), 'Tutoriales');
 
     expect(screen.getByTestId('assign-video-no-categories')).toBeTruthy();
-    expect((screen.getByTestId('assign-video-category') as HTMLSelectElement).disabled).toBe(true);
+    expect((selectTrigger(screen.getByTestId('assign-video-category')) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('shows the typed service error and leaves the modal open', async () => {

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RenderApiError } from '../api/render-api-error';
+import { chooseOption, optionNames, selectedName } from '../test-support/select';
 import { AssetProposalCard } from './asset-proposal-card';
 import type { InboxAsset } from '../api/render-api-types';
 
@@ -31,7 +32,7 @@ describe('AssetProposalCard', () => {
 
     expect(screen.getByText('clip01.mp4')).toBeTruthy();
     expect(screen.getByText('has a voice track')).toBeTruthy();
-    expect((screen.getByTestId('asset-proposal-role') as HTMLSelectElement).value).toBe('aroll');
+    expect(selectedName(screen.getByTestId('asset-proposal-role'))).toBe('A-roll');
   });
 
   it('renders a video thumbnail for a video probe and an icon for audio', () => {
@@ -58,7 +59,7 @@ describe('AssetProposalCard', () => {
       />,
     );
 
-    fireEvent.change(screen.getByTestId('asset-proposal-role'), { target: { value: 'broll' } });
+    chooseOption(screen.getByTestId('asset-proposal-role'), 'B-roll');
     fireEvent.click(screen.getByText('Confirm'));
 
     await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('inbox-0001', 'broll'));
@@ -106,7 +107,7 @@ describe('AssetProposalCard', () => {
       />,
     );
 
-    expect((screen.getByTestId('asset-proposal-role') as HTMLSelectElement).value).toBe('reference');
+    expect(selectedName(screen.getByTestId('asset-proposal-role'))).toBe('Reference');
     expect(screen.getByTestId('asset-proposal-reference-suggestion').textContent).toContain(
       'file name looks like an example',
     );
@@ -142,12 +143,12 @@ describe('AssetProposalCard', () => {
       />,
     );
 
-    const select = screen.getByTestId('asset-proposal-role') as HTMLSelectElement;
-    expect(select.value).toBe('aroll');
-    expect(Array.from(select.options).map((option) => option.value)).toContain('reference');
+    const select = screen.getByTestId('asset-proposal-role');
+    expect(selectedName(select)).toBe('A-roll');
+    expect(optionNames(select)).toContain('Reference');
     expect(screen.queryByTestId('asset-proposal-reference-suggestion')).toBeNull();
 
-    fireEvent.change(select, { target: { value: 'reference' } });
+    chooseOption(select, 'Reference');
     expect(screen.getByTestId('asset-proposal-reference-note')).toBeTruthy();
     expect(screen.queryByTestId('asset-proposal-reference-suggestion')).toBeNull();
   });
@@ -162,7 +163,7 @@ describe('AssetProposalCard', () => {
         onDiscard={vi.fn()}
       />,
     );
-    expect((screen.getByTestId('asset-proposal-role') as HTMLSelectElement).value).toBe('reference');
+    expect(selectedName(screen.getByTestId('asset-proposal-role'))).toBe('Reference');
     unmount();
 
     render(
@@ -174,7 +175,7 @@ describe('AssetProposalCard', () => {
         onDiscard={vi.fn()}
       />,
     );
-    expect((screen.getByTestId('asset-proposal-role') as HTMLSelectElement).value).toBe('reference');
+    expect(selectedName(screen.getByTestId('asset-proposal-role'))).toBe('Reference');
     expect(screen.getByTestId('asset-proposal-reference-suggestion').textContent).toContain(
       'a video like this one',
     );
@@ -196,8 +197,8 @@ describe('AssetProposalCard', () => {
       />,
     );
 
-    const select = screen.getByTestId('asset-proposal-role') as HTMLSelectElement;
-    expect(select.value).toBe('image');
-    expect(Array.from(select.options).map((option) => option.value)).not.toContain('reference');
+    const select = screen.getByTestId('asset-proposal-role');
+    expect(selectedName(select)).toBe('Images');
+    expect(optionNames(select)).not.toContain('Reference');
   });
 });

@@ -1,6 +1,6 @@
 import type { StoryboardDocument, Timeline, VoiceScriptDirections } from '@video-maker/timeline-core';
 import { parseGeminiSettings } from './gemini-settings';
-import type { GeminiSettings, GeminiSettingsPatch } from './gemini-settings';
+import type { GeminiSettings, GeminiSettingsPatch, GenerativeShotRequest, GenerativeShotResult } from './gemini-settings';
 import { RENDER_API_BASE_PATH } from './artifact-url';
 import {
   parseCalendarEntries,
@@ -267,6 +267,7 @@ export type RenderApiClient = {
   putOpenRouterKey: (apiKey: string) => Promise<OpenRouterKeyResult>;
   deleteOpenRouterKey: () => Promise<OpenRouterKeyResult>;
   getGeminiSettings: () => Promise<GeminiSettings>;
+  createGenerativeShot: (slug: string, request: GenerativeShotRequest) => Promise<GenerativeShotResult>;
   putGeminiSettings: (patch: GeminiSettingsPatch) => Promise<GeminiSettings>;
   putGeminiKey: (key: string) => Promise<{ keyConfigured: boolean; keyHint: string | null }>;
   deleteGeminiKey: () => Promise<{ keyConfigured: boolean; keyHint: string | null }>;
@@ -1160,6 +1161,16 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         (value) => isRecord(value),
       );
       return parseOpenRouterKeyResult(body);
+    },
+
+    async createGenerativeShot(slug: string, request: GenerativeShotRequest): Promise<GenerativeShotResult> {
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/generative-shots`,
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) },
+        'generative shot',
+        (value) => isRecord(value) && typeof value['file'] === 'string' && typeof value['costUsd'] === 'number',
+      );
+      return body as GenerativeShotResult;
     },
 
     async getGeminiSettings(): Promise<GeminiSettings> {

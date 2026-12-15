@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RenderApiProvider } from '../api/render-api-context';
+import { chooseOption, selectTrigger, selectedName } from '../test-support/select';
 import { LogoOverlayEditor } from './logo-overlay-editor';
 import type { RenderApiClient } from '../api/render-api-client';
 import type { AssetListing } from '../api/render-api-types';
@@ -59,8 +60,8 @@ function checkbox(): HTMLInputElement {
   return screen.getByLabelText('Show logo') as HTMLInputElement;
 }
 
-function positionSelect(): HTMLSelectElement {
-  return screen.getByLabelText('Logo position') as HTMLSelectElement;
+function positionSelect(): HTMLButtonElement {
+  return selectTrigger(screen.getByLabelText('Logo position')) as HTMLButtonElement;
 }
 
 describe('LogoOverlayEditor', () => {
@@ -90,7 +91,7 @@ describe('LogoOverlayEditor', () => {
     });
 
     await waitFor(() => expect(positionSelect().disabled).toBe(false));
-    fireEvent.change(positionSelect(), { target: { value: 'top-left' } });
+    chooseOption(positionSelect(), 'top-left');
 
     expect(dispatch).toHaveBeenCalledWith({
       type: 'logo-set',
@@ -103,7 +104,7 @@ describe('LogoOverlayEditor', () => {
     const dispatch = renderEditor({ assets: listing(true) });
 
     await waitFor(() => expect(positionSelect().disabled).toBe(false));
-    fireEvent.change(positionSelect(), { target: { value: 'top-right' } });
+    chooseOption(positionSelect(), 'top-right');
 
     expect(dispatch).not.toHaveBeenCalled();
   });
@@ -161,8 +162,8 @@ describe('LogoOverlayEditor — tamaño, opacidad y transparencia (FIX-006-001)'
     opacity: 1,
   };
 
-  function sizeSelect(): HTMLSelectElement {
-    return screen.getByLabelText('Logo size') as HTMLSelectElement;
+  function sizeSelect(): HTMLButtonElement {
+    return selectTrigger(screen.getByLabelText('Logo size')) as HTMLButtonElement;
   }
 
   function opacityRange(): HTMLInputElement {
@@ -172,7 +173,7 @@ describe('LogoOverlayEditor — tamaño, opacidad y transparencia (FIX-006-001)'
   it('refleja el ancho del documento como el tamaño elegido', async () => {
     renderEditor({ assets: listing(true), logo: SHOWN_LOGO });
 
-    await waitFor(() => expect(sizeSelect().value).toBe('medium'));
+    await waitFor(() => expect(selectedName(sizeSelect())).toBe('medium'));
   });
 
   it('cambiar el tamaño despacha el ancho de ese tamaño conservando la opacidad', async () => {
@@ -182,7 +183,7 @@ describe('LogoOverlayEditor — tamaño, opacidad y transparencia (FIX-006-001)'
     });
 
     await waitFor(() => expect(sizeSelect().disabled).toBe(false));
-    fireEvent.change(sizeSelect(), { target: { value: 'small' } });
+    chooseOption(sizeSelect(), 'small');
 
     expect(dispatch).toHaveBeenCalledWith({ type: 'logo-style', widthRatio: 0.12, opacity: 0.6 });
   });

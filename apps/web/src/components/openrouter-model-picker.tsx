@@ -1,4 +1,4 @@
-import { SegmentedControl, StateBadge } from '@e-burgos/tucu-ui';
+import { SegmentedControl, Select, StateBadge } from '@e-burgos/tucu-ui';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useRenderApi } from '../api/render-api-context';
@@ -206,16 +206,18 @@ export function OpenRouterModelPicker({ value, onChange, recommendedIds }: OpenR
           <label htmlFor="openrouter-models-sort" className="text-xs text-[var(--cl-ink-2)]">
             {t('settings.openrouterModels.sortLabel')}
           </label>
-          <select
+          <Select
             id="openrouter-models-sort"
+            aria-label={t('settings.openrouterModels.sortLabel')}
+            size="sm"
             value={sortChoice}
-            onChange={(event) => changeSort(event.target.value as OpenRouterModelSortChoice)}
-            className={FIELD_SMALL_CLASS}
-          >
-            <option value="default">{t('settings.openrouterModels.sort.default')}</option>
-            <option value="price">{t('settings.openrouterModels.sort.price')}</option>
-            <option value="name">{t('settings.openrouterModels.sort.name')}</option>
-          </select>
+            onSelect={(value) => changeSort(value as OpenRouterModelSortChoice)}
+            options={[
+              { value: 'default', name: t('settings.openrouterModels.sort.default') },
+              { value: 'price', name: t('settings.openrouterModels.sort.price') },
+              { value: 'name', name: t('settings.openrouterModels.sort.name') },
+            ]}
+          />
         </div>
       )}
 

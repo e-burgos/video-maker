@@ -2,7 +2,22 @@ import { RenderApiError } from './render-api-error';
 
 export type GeminiImageEngine = 'api' | 'subscription';
 
-export type GeminiModelOption = { id: string; label: string; description: string };
+export type GeminiModelOption = { id: string; label: string; description: string; usdPerSecond?: Record<string, number> };
+
+export type GenerativeShotRequest = { prompt: string; aspectRatio: '9:16' | '16:9'; resolution: '360p' | '720p' | '1080p'; seconds: number; approvedUsd: number };
+
+export type GenerativeShotResult = { file: string; costUsd: number; spentTodayUsd: number };
+
+export function estimateShotUsd(model: GeminiModelOption | undefined, resolution: string, seconds: number): number {
+  return (model?.usdPerSecond?.[resolution] ?? 0) * seconds;
+}
+
+function prices(value: unknown): Record<string, number> | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === 'number'));
+}
 
 export type GeminiQuota = { group: string; window: string; remaining: string; resetsAt: string | null };
 
@@ -45,7 +60,15 @@ function strOrNull(value: unknown): string | null {
 
 function models(value: unknown): GeminiModelOption[] {
   return Array.isArray(value)
-    ? value.filter(isRecord).map((model) => ({ id: str(model['id'], 'model id'), label: str(model['label'], 'model label'), description: strOrNull(model['description']) ?? '' }))
+    ? value.filter(isRecord).map((model) => {
+        const usdPerSecond = prices(model['usdPerSecond']);
+        return {
+          id: str(model['id'], 'model id'),
+          label: str(model['label'], 'model label'),
+          description: strOrNull(model['description']) ?? '',
+          ...(usdPerSecond === null ? {} : { usdPerSecond }),
+        };
+      })
     : [];
 }
 
