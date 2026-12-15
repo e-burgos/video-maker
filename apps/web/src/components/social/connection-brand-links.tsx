@@ -1,8 +1,9 @@
 import type { BrandSummary } from '../../api/brand-types';
 import { SOCIAL_NETWORKS } from '../../api/social-types';
 import type { SocialConnection, SocialNetwork } from '../../api/social-types';
+import { SearchSelect } from '../ui/search-select';
 import { useT } from '../../i18n/language-context';
-import { FIELD_SMALL_CLASS, PANEL_CLASS, PANEL_HEADING_CLASS } from '../ui/cl-controls';
+import { PANEL_CLASS, PANEL_HEADING_CLASS } from '../ui/cl-controls';
 import { EmptyState } from '../ui/status-states';
 
 export type ConnectionBrandLinksProps = {
@@ -22,6 +23,8 @@ function linkedConnection(connections: readonly SocialConnection[], brand: strin
   return connections.find((connection) => connection.network === network && connection.brands.includes(brand))?.id ?? '';
 }
 
+const NO_CONNECTION = '__none__';
+
 export function ConnectionBrandLinks({ brands, connections, busy, onLink }: ConnectionBrandLinksProps) {
   const t = useT();
 
@@ -33,26 +36,29 @@ export function ConnectionBrandLinks({ brands, connections, busy, onLink }: Conn
         <div key={brand.id} data-testid="connection-links-brand" className="flex flex-wrap items-center gap-3">
           <span className="min-w-32 text-sm font-semibold text-[var(--cl-ink)]">{brand.name}</span>
           {SOCIAL_NETWORKS.map((network) => (
-            <label key={network} className="flex items-center gap-1.5 text-xs text-[var(--cl-ink-2)]">
+            <div key={network} className="flex items-center gap-1.5 text-xs text-[var(--cl-ink-2)]">
               <span>{t(NETWORK_LABEL[network])}</span>
-              <select
-                data-testid={`connection-link-${brand.id}-${network}`}
-                aria-label={`${brand.name}: ${t('connections.links.select', { network: t(NETWORK_LABEL[network]) })}`}
-                disabled={busy}
-                value={linkedConnection(connections, brand.id, network)}
-                onChange={(event) => onLink(brand.id, network, event.target.value === '' ? null : event.target.value)}
-                className={FIELD_SMALL_CLASS}
-              >
-                <option value="">{t('connections.links.none')}</option>
-                {connections
-                  .filter((connection) => connection.network === network)
-                  .map((connection) => (
-                    <option key={connection.id} value={connection.id}>
-                      {connection.label}
-                    </option>
-                  ))}
-              </select>
-            </label>
+              <div className="w-48">
+                <SearchSelect
+                  testId={`connection-link-${brand.id}-${network}`}
+                  ariaLabel={`${brand.name}: ${t('connections.links.select', { network: t(NETWORK_LABEL[network]) })}`}
+                  options={[
+                    { value: NO_CONNECTION, name: t('connections.links.none') },
+                    ...connections
+                      .filter((connection) => connection.network === network)
+                      .map((connection) => ({ value: connection.id, name: connection.label })),
+                  ]}
+                  value={linkedConnection(connections, brand.id, network) || NO_CONNECTION}
+                  onChange={(value) => {
+                    if (!busy) {
+                      onLink(brand.id, network, value === NO_CONNECTION ? null : value);
+                    }
+                  }}
+                  placeholder={t('connections.links.none')}
+                  noMatchesMessage={t('search.noMatches')}
+                />
+              </div>
+            </div>
           ))}
         </div>
       ))}

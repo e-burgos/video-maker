@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { pickSearchOption, searchValue } from '../api/__fixtures__/search-select';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -235,7 +236,7 @@ describe('SocialPlannerPage connections', () => {
   it('asks for the page url when the network is LinkedIn', async () => {
     await openConnections();
 
-    fireEvent.change(await screen.findByTestId('connection-network'), { target: { value: 'linkedin' } });
+    await pickSearchOption('connection-network', 'LinkedIn');
 
     expect(screen.getByTestId('connection-pageUrl')).toBeTruthy();
     expect(screen.queryByTestId('connection-businessId')).toBeNull();
@@ -244,11 +245,10 @@ describe('SocialPlannerPage connections', () => {
   it('links a brand to the connection of each network and unlinks it', async () => {
     const client = await openConnections();
 
-    const select = await screen.findByTestId('connection-link-acme-linkedin');
-    expect((screen.getByTestId('connection-link-acme-instagram') as HTMLSelectElement).value).toBe('c1');
-    fireEvent.change(screen.getByTestId('connection-link-acme-instagram'), { target: { value: '' } });
+    await screen.findByTestId('connection-link-acme-linkedin');
+    expect(searchValue('connection-link-acme-instagram')).toBe('Acme Instagram');
+    await pickSearchOption('connection-link-acme-instagram', 'Not connected');
     await waitFor(() => expect(client.linkSocialBrandConnection).toHaveBeenCalledWith('acme', 'instagram', null));
-    expect((select as HTMLSelectElement).value).toBe('');
   });
 
   it('deletes a connection after confirming', async () => {

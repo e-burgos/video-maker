@@ -1,6 +1,7 @@
 import type { BrandSummary } from '../../api/brand-types';
 import { useT } from '../../i18n/language-context';
-import { FIELD_CLASS, FIELD_LABEL_CLASS } from '../ui/cl-controls';
+import { FIELD_LABEL_CLASS } from '../ui/cl-controls';
+import { SearchSelect } from '../ui/search-select';
 
 export type SocialBrandSelectProps = {
   brands: readonly BrandSummary[];
@@ -12,20 +13,19 @@ export function SocialBrandSelect({ brands, value, onChange }: SocialBrandSelect
   const t = useT();
 
   return (
-    <label className="flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <span className={FIELD_LABEL_CLASS}>{t('social.brand.label')}</span>
-      <select
-        data-testid="social-brand-select"
-        value={value ?? ''}
-        onChange={(event) => onChange(event.target.value)}
-        className={FIELD_CLASS}
-      >
-        {brands.map((brand) => (
-          <option key={brand.id} value={brand.id}>
-            {brand.name}
-          </option>
-        ))}
-      </select>
-    </label>
+      <div className="w-56">
+        <SearchSelect
+          testId="social-brand-select"
+          ariaLabel={t('social.brand.label')}
+          options={brands.map((brand) => ({ value: brand.id, name: brand.name }))}
+          value={value}
+          onChange={onChange}
+          placeholder={t('social.brand.search')}
+          noMatchesMessage={t('social.brand.noMatches')}
+        />
+      </div>
+    </div>
   );
 }

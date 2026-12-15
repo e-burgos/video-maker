@@ -10,6 +10,9 @@ import { StudioLayout } from '../components/studio-layout';
 import { ProjectsPage } from '../pages/projects-page';
 import { LoadingState } from '../components/ui/status-states';
 
+const ProducerPickerPage = lazy(async () => ({
+  default: (await import('../pages/producer-picker-page')).ProducerPickerPage,
+}));
 const AssetLibraryPage = lazy(async () => ({
   default: (await import('../pages/asset-library-page')).AssetLibraryPage,
 }));
@@ -94,6 +97,14 @@ export function App() {
                 element={
                   <Suspense fallback={<RouteFallback messageKey="projects.loading" />}>
                     <FolderPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/producer"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="projects.loading" />}>
+                    <ProducerPickerPage />
                   </Suspense>
                 }
               />

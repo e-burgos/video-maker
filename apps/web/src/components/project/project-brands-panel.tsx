@@ -10,13 +10,12 @@ import { useAsyncResource } from '../../hooks/use-async-resource';
 import { useT } from '../../i18n/language-context';
 import { ErrorNotice } from '../error-notice';
 import {
-  CHECK_LABEL_CLASS,
-  CHECKBOX_CLASS,
   PANEL_CLASS,
   PANEL_HEADING_CLASS,
   PRIMARY_BUTTON_SMALL_CLASS,
   SECONDARY_BUTTON_SMALL_CLASS,
 } from '../ui/cl-controls';
+import { SearchSelect } from '../ui/search-select';
 import { EmptyState, LoadingState } from '../ui/status-states';
 
 function BrandTile({ brand }: { brand: BrandSummary }) {
@@ -57,22 +56,36 @@ function BrandPicker({
 }) {
   const t = useT();
   const [chosen, setChosen] = useState<string[]>([...linked]);
-  const toggle = (id: string) =>
-    setChosen((current) => (current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id]));
+  const available = brands.filter((brand) => !chosen.includes(brand.id));
+  const nameOf = (id: string) => brands.find((brand) => brand.id === id)?.name ?? id;
 
   return (
     <div data-testid="project-brand-picker" className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-        {brands.map((brand) => (
-          <label key={brand.id} className={CHECK_LABEL_CLASS}>
-            <input
-              type="checkbox"
-              className={CHECKBOX_CLASS}
-              checked={chosen.includes(brand.id)}
-              onChange={() => toggle(brand.id)}
-            />
-            {brand.name}
-          </label>
+      <div className="max-w-sm">
+        <SearchSelect
+          key={chosen.join(',')}
+          testId="project-brand-searcher"
+          ariaLabel={t('project.brand.add')}
+          options={available.map((brand) => ({ value: brand.id, name: brand.name, description: brand.id }))}
+          value={null}
+          onChange={(id) => setChosen((current) => [...current, id])}
+          placeholder={t('project.brand.add')}
+          noMatchesMessage={t('social.brand.noMatches')}
+        />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {chosen.map((id) => (
+          <span key={id} data-testid="project-brand-chip" className="glass-sub flex items-center gap-1.5 rounded-full py-1 pl-3 pr-1.5 text-xs text-[var(--cl-ink)]">
+            {nameOf(id)}
+            <button
+              type="button"
+              aria-label={t('project.brand.remove', { name: nameOf(id) })}
+              className="focus-cl rounded-full px-1 text-[var(--cl-ink-3)] hover:text-[var(--tucu-state-red-ink)]"
+              onClick={() => setChosen((current) => current.filter((entry) => entry !== id))}
+            >
+              ×
+            </button>
+          </span>
         ))}
       </div>
       <div className="flex gap-2">

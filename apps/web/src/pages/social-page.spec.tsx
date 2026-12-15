@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { pickSearchOption } from '../api/__fixtures__/search-select';
 import { describe, expect, it, vi } from 'vitest';
 
 import { socialBrand, socialPiece } from '../api/__fixtures__/social';
@@ -61,7 +62,7 @@ describe('SocialPage', () => {
     const client = renderPage([socialPiece()]);
     await screen.findAllByTestId('social-piece-card');
 
-    fireEvent.change(screen.getByTestId('social-brand-select'), { target: { value: 'beta' } });
+    await pickSearchOption('social-brand-select', /Beta/u);
 
     await waitFor(() => expect(client.listSocialPieces).toHaveBeenCalledWith('beta'));
   });

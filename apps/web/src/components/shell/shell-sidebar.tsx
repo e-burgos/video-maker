@@ -1,6 +1,6 @@
 import { LucideIcons } from '@e-burgos/tucu-ui';
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 
 import { useT } from '../../i18n/language-context';
 import { BrandMark, BrandWordmark } from '../ui/brand-mark';
@@ -24,6 +24,22 @@ function SidebarLink({ item }: { item: SidebarItem }) {
   const t = useT();
   const Icon = LucideIcons[item.icon];
   const label = t(item.labelKey);
+  const { pathname } = useLocation();
+  if (item.activePrefix !== undefined) {
+    const isActive = pathname === item.to || pathname.startsWith(`${item.to}/`) || pathname.startsWith(item.activePrefix);
+    return (
+      <Link
+        to={item.to}
+        data-testid={item.testId}
+        title={label}
+        aria-current={isActive ? 'page' : undefined}
+        className={itemClass({ isActive })}
+      >
+        <Icon aria-hidden size={17} className="shrink-0" />
+        <span className="max-[1099px]:sr-only first-letter:uppercase">{label}</span>
+      </Link>
+    );
+  }
   return (
     <NavLink to={item.to} end={item.end} data-testid={item.testId} title={label} className={itemClass}>
       <Icon aria-hidden size={17} className="shrink-0" />
@@ -60,7 +76,7 @@ export function ShellSidebar({ videoBlock, videoRail = null }: ShellSidebarProps
             {section.items.map((item) => (
               <div key={item.to} className="flex flex-col">
                 <SidebarLink item={item} />
-                {item.to === '/' && (
+                {item.to === '/producer' && (
                   <>
                     <div className="max-[1099px]:hidden">{videoBlock}</div>
                     <div className="hidden max-[1099px]:block">{videoRail}</div>

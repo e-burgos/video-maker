@@ -1,6 +1,6 @@
 import type { TranslationKey } from '../../i18n/messages-en';
 
-export type SidebarIcon = 'Film' | 'Palette' | 'Send' | 'Share2' | 'CalendarDays' | 'Settings' | 'BookOpen' | 'Info';
+export type SidebarIcon = 'Film' | 'Clapperboard' | 'Palette' | 'Send' | 'Share2' | 'CalendarDays' | 'Settings' | 'BookOpen' | 'Info';
 
 export type SidebarItem = {
   to: string;
@@ -8,6 +8,7 @@ export type SidebarItem = {
   labelKey: TranslationKey;
   icon: SidebarIcon;
   end?: boolean;
+  activePrefix?: string;
 };
 
 export type SidebarSection = {
@@ -22,6 +23,7 @@ export const SIDEBAR_SECTIONS: readonly SidebarSection[] = [
     labelKey: 'nav.section.produce',
     items: [
       { to: '/', testId: 'videos-nav', labelKey: 'nav.videos', icon: 'Film', end: true },
+      { to: '/producer', testId: 'producer-nav', labelKey: 'nav.producer', icon: 'Clapperboard', activePrefix: '/projects/' },
       { to: '/brands', testId: 'brands-nav', labelKey: 'nav.brands', icon: 'Palette' },
     ],
   },
@@ -80,6 +82,7 @@ export function projectSlugFromPathname(pathname: string): string | null {
 export type ToolbarHeading = { titleKey: TranslationKey; subtitleKey: TranslationKey | null };
 
 const TOP_LEVEL_HEADINGS: readonly { prefix: string; heading: ToolbarHeading }[] = [
+  { prefix: '/producer', heading: { titleKey: 'toolbar.title.producer', subtitleKey: 'toolbar.subtitle.producerPicker' } },
   { prefix: '/brands', heading: { titleKey: 'toolbar.title.brands', subtitleKey: 'toolbar.subtitle.brands' } },
   { prefix: '/publish-queue', heading: { titleKey: 'toolbar.title.publishQueue', subtitleKey: 'toolbar.subtitle.publishQueue' } },
   { prefix: '/social/planner', heading: { titleKey: 'toolbar.title.socialPlanner', subtitleKey: 'toolbar.subtitle.socialPlanner' } },
