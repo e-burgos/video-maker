@@ -22,6 +22,8 @@ import type { ExternalOnlyToolName } from './external-tool-definitions';
 import type { StudioConnection } from './studio-connection';
 import { studioCatalogGap } from './studio-catalog-gap';
 import type { StudioEndpoint } from './studio-endpoint';
+import { SOCIAL_TOOLS, SOCIAL_TOOL_NAMES } from './social-tool-definitions';
+import { createSocialToolHandlers } from './social-tool-handlers';
 
 export interface ExternalRegistrationsOptions {
   readonly connection: StudioConnection;
@@ -190,6 +192,15 @@ export function createExternalToolRegistrations(options: ExternalRegistrationsOp
     handler: guarded(externalOnlyHandlers[name]),
   }));
 
+  const socialHandlers = createSocialToolHandlers(async () => (await studioFor()).client);
+  const social: McpToolRegistration[] = SOCIAL_TOOL_NAMES.map((name) => ({
+    name,
+    description: SOCIAL_TOOLS[name].description,
+    input: SOCIAL_TOOLS[name].input,
+    output: SOCIAL_TOOLS[name].output,
+    handler: guarded(socialHandlers[name]),
+  }));
+
   const reusedNames = STUDIO_TOOL_NAMES.filter((name) => !EXTERNAL_EXCLUDED_TOOL_NAMES.includes(name));
   const reused: McpToolRegistration[] = reusedNames.map((name) => {
     const definition = STUDIO_TOOLS[name];
@@ -218,5 +229,5 @@ export function createExternalToolRegistrations(options: ExternalRegistrationsOp
     };
   });
 
-  return [...externalOnly, ...reused];
+  return [...externalOnly, ...social, ...reused];
 }
