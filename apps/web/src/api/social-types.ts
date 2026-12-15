@@ -55,6 +55,7 @@ export type SocialPiece = {
   warnings: string[];
   approvedAt: string | null;
   createdAt: string;
+  schedule: SocialPieceSchedule | null;
   updatedAt: string;
 };
 
@@ -162,4 +163,17 @@ export type SocialPieceText = {
   caption: string;
   hashtags: string[];
   altText: string | null;
+};
+
+export type SocialPieceSchedule = {
+  id: string;
+  scheduledAt: string;
+  status: string;
+  connectionId: string;
+};
+
+export type NewSocialScheduleItem = {
+  pieceId: string;
+  scheduledAt: string;
+  connectionId: string;
 };

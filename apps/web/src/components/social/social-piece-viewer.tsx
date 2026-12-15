@@ -14,6 +14,7 @@ import {
   WARNING_LIST_CLASS,
 } from '../ui/cl-controls';
 import { SocialPieceStatusBadge } from './social-piece-status';
+import { SocialPiecePlanner } from './social-piece-planner';
 import { SocialSlideLightbox } from './social-slide-lightbox';
 
 export type SocialPieceViewerActions = {
@@ -24,6 +25,7 @@ export type SocialPieceViewerActions = {
   onRender: (piece: SocialPiece) => void;
   onApprove: (piece: SocialPiece) => void;
   onDelete: (piece: SocialPiece) => void;
+  onScheduled: () => void;
 };
 
 export type SocialPieceViewerProps = {
@@ -186,6 +188,7 @@ export function SocialPieceViewer({ piece, actions, onClose }: SocialPieceViewer
         </section>
       )}
       <PieceFiles piece={piece} />
+      {approved && piece.renderUpToDate && <SocialPiecePlanner piece={piece} onScheduled={actions.onScheduled} />}
       <PieceTextEditor key={piece.updatedAt} piece={piece} actions={actions} />
       {piece.content.firstComment !== null && (
         <TextBlock label={t('social.viewer.firstComment')} text={piece.content.firstComment} testId="social-piece-first-comment" />

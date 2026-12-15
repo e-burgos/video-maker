@@ -7,6 +7,7 @@ import {
   SOCIAL_SCHEDULE_STATUSES,
 } from './social-types';
 import type {
+  SocialPieceSchedule,
   CalendarEntry,
   SocialConnection,
   SocialConnectionAccount,
@@ -128,6 +129,17 @@ function approvedAtOf(value: unknown): string | null {
   return isRecord(value) ? stringOrNull(value['approvedAt']) : null;
 }
 
+function pieceScheduleOf(value: unknown): SocialPieceSchedule | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+  const record = value as Record<string, unknown>;
+  const { id, scheduledAt, status, connectionId } = record;
+  return typeof id === 'string' && typeof scheduledAt === 'string' && typeof status === 'string' && typeof connectionId === 'string'
+    ? { id, scheduledAt, status, connectionId }
+    : null;
+}
+
 export function parseSocialPiece(value: unknown): SocialPiece {
   const context = 'a social piece';
   const source = requireRecord(value, context);
@@ -152,6 +164,7 @@ export function parseSocialPiece(value: unknown): SocialPiece {
     files: source['files'],
     warnings: source['warnings'],
     approvedAt: approvedAtOf(source['approval']),
+    schedule: pieceScheduleOf(source['schedule']),
     createdAt: requireString(source, 'createdAt', context),
     updatedAt: requireString(source, 'updatedAt', context),
   };

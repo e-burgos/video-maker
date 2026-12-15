@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { pickSearchOption } from '../api/__fixtures__/search-select';
 import { describe, expect, it, vi } from 'vitest';
 
-import { socialBrand, socialPiece } from '../api/__fixtures__/social';
+import { scheduleItem, socialBrand, socialConnection, socialPiece } from '../api/__fixtures__/social';
 import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
 import type { RenderApiClient } from '../api/render-api-client';
@@ -91,6 +91,35 @@ describe('SocialPage', () => {
     await waitFor(() =>
       expect(client.saveSocialPieceText).toHaveBeenCalledWith('p1', { caption: 'Otro texto', hashtags: ['#acme', '#nuevo'], altText: 'Foto del mostrador' }),
     );
+  });
+
+  it('schedules an approved piece by hand on the linked account of its network', async () => {
+    const client = renderPage([socialPiece({ status: 'approved' })], {
+      listSocialConnections: vi.fn().mockResolvedValue({
+        connections: [socialConnection({ id: 'other', label: 'Otra', brands: [] }), socialConnection(), socialConnection({ id: 'li', network: 'linkedin' })],
+      }),
+      createSocialScheduleItem: vi.fn().mockResolvedValue(scheduleItem()),
+    });
+
+    const viewer = await openFirstPiece();
+    await waitFor(() => expect(within(viewer).getByTestId('social-plan-account').textContent).toContain('Acme Instagram'));
+    fireEvent.change(within(viewer).getByTestId('social-plan-when'), { target: { value: '2026-12-18T19:30' } });
+    fireEvent.click(within(viewer).getByTestId('social-plan-submit'));
+
+    await waitFor(() =>
+      expect(client.createSocialScheduleItem).toHaveBeenCalledWith({ pieceId: 'p1', scheduledAt: '2026-12-18T22:30:00.000Z', connectionId: 'c1' }),
+    );
+  });
+
+  it('shows when an approved piece is already in the agenda instead of the form', async () => {
+    renderPage([socialPiece({ status: 'approved', schedule: { id: 's1', scheduledAt: '2026-12-18T22:30:00.000Z', status: 'planned', connectionId: 'c1' } })], {
+      listSocialConnections: vi.fn().mockResolvedValue({ connections: [] }),
+    });
+
+    const viewer = await openFirstPiece();
+
+    expect(within(viewer).getByTestId('social-piece-scheduled')).toBeTruthy();
+    expect(within(viewer).queryByTestId('social-piece-planner')).toBeNull();
   });
 
   it('opens a slide large, moves with the arrows and closes only the large view with Escape', async () => {

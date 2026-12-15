@@ -47,6 +47,7 @@ export function socialPiece(overrides: Partial<SocialPiece> = {}): SocialPiece {
     files: ['social/p1/abc/lamina-01.jpg', 'social/p1/abc/lamina-02.jpg'],
     warnings: [],
     approvedAt: null,
+    schedule: null,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
     ...overrides,

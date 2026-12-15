@@ -41,6 +41,18 @@ export const ApprovalSchema = z.strictObject({ userConfirmation: z.string().trim
 
 type PiecePatch = z.infer<typeof PiecePatchSchema>;
 
+export interface PieceScheduleSummary {
+  readonly id: string;
+  readonly scheduledAt: string;
+  readonly status: string;
+  readonly connectionId: string;
+}
+
+function pieceSchedule(deps: RenderApiDependencies, pieceId: string): PieceScheduleSummary | null {
+  const item = deps.localStore.socialSchedule.listForPiece(pieceId).find((record) => record.status !== 'cancelled');
+  return item === undefined ? null : { id: item.id, scheduledAt: item.scheduledAt, status: item.status, connectionId: item.connectionId };
+}
+
 export interface SocialPieceView {
   readonly id: string;
   readonly brand: string;
@@ -54,12 +66,22 @@ export interface SocialPieceView {
   readonly files: readonly string[];
   readonly warnings: readonly string[];
   readonly approval: SocialPieceRecord['approval'];
+  readonly schedule: PieceScheduleSummary | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
 
+const PHOTO_TEXT_FIELDS = ['eyebrow', 'title', 'body'] as const;
+
+function withoutEmptyPhotoText(slide: SocialPieceContent['slides'][number]): unknown {
+  if (slide.kind !== 'image') {
+    return slide;
+  }
+  return Object.fromEntries(Object.entries(slide).filter(([key, value]) => !(PHOTO_TEXT_FIELDS as readonly string[]).includes(key) || value !== null));
+}
+
 export function pieceContentHash(deps: RenderApiDependencies, format: string, content: SocialPieceContent): string {
-  return deps.hashText(JSON.stringify({ format, content }));
+  return deps.hashText(JSON.stringify({ format, content: { ...content, slides: content.slides.map(withoutEmptyPhotoText) } }));
 }
 
 export function requirePiece(deps: RenderApiDependencies, id: string): SocialPieceRecord {
@@ -88,6 +110,7 @@ export function toPieceView(deps: RenderApiDependencies, piece: SocialPieceRecor
     files: renderUpToDate ? (piece.render?.files ?? []) : [],
     warnings: [...formatProblems(content, format), ...contentWarnings(content)],
     approval: piece.approval,
+    schedule: pieceSchedule(deps, piece.id),
     createdAt: piece.createdAt,
     updatedAt: piece.updatedAt,
   };

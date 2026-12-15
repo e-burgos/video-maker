@@ -6,7 +6,8 @@ import { createFakeRenderApiDependencies } from '../__fixtures__/fake-render-api
 import type { StoreConfig } from '../config/store-config';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { createSocialConnection, deleteSocialConnection, linkBrandConnection, listSocialConnections } from './social-connections-service';
-import { approveSocialPiece, createSocialPiece, deleteSocialPiece, patchSocialPiece, renderSocialPieceById } from './social-pieces-service';
+import { parseSocialPieceContent } from './social-piece-content';
+import { approveSocialPiece, createSocialPiece, deleteSocialPiece, patchSocialPiece, pieceContentHash, renderSocialPieceById } from './social-pieces-service';
 import { confirmScheduled, createScheduleItem, scheduleHandoff, socialCalendar, updateScheduleItem } from './social-schedule-service';
 
 const STORE: StoreConfig = {
@@ -150,6 +151,14 @@ describe('social pieces', () => {
     expect(edited).toMatchObject({ status: 'in-review', approval: null, renderUpToDate: true, composedCaption: 'Texto corregido a mano\n\n#webs' });
     expect(edited.files).toHaveLength(3);
     expect(edited.content.altText).toBe('Carrusel sobre webs');
+  });
+
+  it('keeps the content hash of a photo slide without text, so older renders stay current', () => {
+    const { deps } = setup();
+    const content = parseSocialPieceContent({ slides: [{ kind: 'image', source: 'foto.jpg' }] });
+    const before = deps.hashText(JSON.stringify({ format: 'instagram-carousel', content: { ...content, slides: [{ kind: 'image', source: 'foto.jpg', fit: 'cover' }] } }));
+
+    expect(pieceContentHash(deps, 'instagram-carousel', content)).toBe(before);
   });
 
   it('inserts and removes slides by their 1-based position', async () => {

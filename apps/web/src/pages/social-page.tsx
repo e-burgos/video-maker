@@ -117,6 +117,7 @@ export function SocialPage({ brandIds }: { brandIds?: readonly string[] } = {}) 
             onRender: (piece) => void renderPiece(piece),
             onApprove: () => setStep('approve'),
             onDelete: () => setStep('delete'),
+            onScheduled: () => pieces.reload(),
           }}
         />
       )}

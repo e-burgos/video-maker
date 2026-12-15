@@ -15,6 +15,7 @@ import {
 import type {
   CalendarEntry,
   NewSocialConnection,
+  NewSocialScheduleItem,
   SocialConnection,
   SocialConnections,
   SocialFormat,
@@ -318,6 +319,7 @@ export type RenderApiClient = {
   deleteSocialConnection: (id: string) => Promise<void>;
   linkSocialBrandConnection: (brand: string, network: string, connectionId: string | null) => Promise<SocialConnections>;
   listSocialCalendar: (query: SocialScheduleQuery) => Promise<CalendarEntry[]>;
+  createSocialScheduleItem: (input: NewSocialScheduleItem) => Promise<SocialScheduleItem>;
   updateSocialScheduleItem: (id: string, patch: SocialScheduleItemPatch) => Promise<SocialScheduleItem>;
   deleteSocialScheduleItem: (id: string) => Promise<void>;
   getSocialHandoff: (id: string) => Promise<SocialHandoff>;
@@ -1863,6 +1865,16 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       }
       const body = await requestJson(`/social/schedule?${params.toString()}`, undefined, 'a social calendar', isRecord);
       return parseCalendarEntries(body);
+    },
+
+    async createSocialScheduleItem(input: NewSocialScheduleItem): Promise<SocialScheduleItem> {
+      const body = await requestJson(
+        '/social/schedule',
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) },
+        'a social schedule item',
+        isRecord,
+      );
+      return parseSocialScheduleItem(body);
     },
 
     async updateSocialScheduleItem(id: string, patch: SocialScheduleItemPatch): Promise<SocialScheduleItem> {
