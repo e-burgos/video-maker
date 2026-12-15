@@ -72,7 +72,7 @@ export function usePieceProducer(folderId: string, onTurnSettled?: (count: numbe
   }, [pieceTools]);
 
   const reloadConversation = conversation.reload;
-  const settledTurnId = poll.stopReason === 'terminal' ? (poll.turn?.turnId ?? null) : null;
+  const settledTurnId = poll.stopReason === null ? null : (poll.turn?.turnId ?? turnId);
   useEffect(() => {
     if (settledTurnId !== null && settledRef.current !== settledTurnId) {
       settledRef.current = settledTurnId;

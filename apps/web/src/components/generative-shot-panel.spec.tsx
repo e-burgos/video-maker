@@ -43,7 +43,7 @@ describe('GenerativeShotPanel', () => {
     fireEvent.change(await screen.findByTestId('generative-shot-prompt'), { target: { value: PROMPT } });
     const button = screen.getByTestId('generative-shot-generate') as HTMLButtonElement;
     await waitFor(() => expect(button.disabled).toBe(false));
-    expect(button.textContent).toContain('USD 0.35');
+    expect(button.textContent).toContain('US$ 0.350');
 
     fireEvent.click(button);
 

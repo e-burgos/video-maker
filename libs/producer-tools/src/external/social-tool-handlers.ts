@@ -9,6 +9,7 @@ import { SOCIAL_TOOLS } from './social-tool-definitions';
 import type { SocialToolName } from './social-tool-definitions';
 
 const RENDER_TIMEOUT_MS = 5 * 60_000;
+const PHOTO_TIMEOUT_MS = 6 * 60_000;
 const MAX_IMAGES_RETURNED = 10;
 
 type Body = Record<string, unknown>;
@@ -119,6 +120,10 @@ export function createSocialToolHandlers(clientFor: () => Promise<StudioApiClien
     list_social_pieces: async (raw) => {
       const body = input('list_social_pieces', raw);
       return data((client) => client.getJson(`/social/pieces${queryString(body)}`));
+    },
+    generate_piece_photo: async (raw) => {
+      const body = input('generate_piece_photo', raw);
+      return data((client) => client.sendJson('POST', '/social/images/generate', body, PHOTO_TIMEOUT_MS));
     },
     create_social_piece: async (raw) => {
       const body = input('create_social_piece', raw);

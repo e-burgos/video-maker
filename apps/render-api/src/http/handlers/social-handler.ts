@@ -40,6 +40,7 @@ import type { HttpRequestLine, HttpResponse } from '../http-message';
 import { queryValue } from '../query-value';
 import { readJsonObjectBody } from '../read-json-object-body';
 import type { RouteParams } from '../router';
+import { generatePiecePhoto, parsePiecePhotoInput } from '../../gemini/generate-piece-photo';
 
 function json(status: number, body: unknown): HttpResponse {
   return { status, headers: { 'content-type': JSON_CONTENT_TYPE }, body };
@@ -62,6 +63,10 @@ export async function handlePutSocialImage(
     throw new PipelineStageError({ code: 'ASSET_CONTENT_LENGTH_REQUIRED', stage: null, resource: 'content-length' });
   }
   return json(201, await saveSocialImage(deps, store, { name: params.name ?? '', contentLength, body: request.body.stream() }));
+}
+
+export async function handleGeneratePiecePhoto(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine): Promise<HttpResponse> {
+  return json(201, await generatePiecePhoto(deps, store, parsePiecePhotoInput(await readJsonObjectBody(request))));
 }
 
 export function handleListSocialFormats(): HttpResponse {

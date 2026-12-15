@@ -19,6 +19,7 @@ import type { HttpRequestLine, HttpResponse } from '../http-message';
 import { MAX_JSON_BODY_BYTES, readJsonBody } from '../read-json-body';
 import type { RenderApiRuntime } from '../render-api-runtime';
 import type { RouteParams } from '../router';
+import { estimateGeminiImageUsd } from '../../gemini/gemini-catalog';
 
 function jsonResponse(status: number, body: unknown): HttpResponse {
   return { status, headers: { 'content-type': JSON_CONTENT_TYPE }, body };
@@ -92,7 +93,9 @@ export async function handleCreatePieceProducerMessage(
     .filter((brand) => linked.has(brand.id))
     .map((brand) => ({ id: brand.id, name: brand.name }));
   const geminiModel = typeof value.model === 'string' && value.model.startsWith('gemini-') ? value.model : null;
-  const systemPrompt = buildPieceProducerPrompt({ folderName: folder.name, brands, formats: SOCIAL_FORMATS, engine: geminiModel === null ? 'claude' : 'gemini' });
+  const gemini = readGeminiConfig(deps);
+  const photosByApi = gemini.imageEngine === 'api' ? { model: gemini.imageModel, usdPerPhoto: estimateGeminiImageUsd(gemini.imageModel, '1K', 1) } : null;
+  const systemPrompt = buildPieceProducerPrompt({ folderName: folder.name, folderId, brands, formats: SOCIAL_FORMATS, engine: geminiModel === null ? 'claude' : 'gemini', photosByApi });
 
   if (geminiModel !== null) {
     const startedGemini = await startGeminiPieceTurn(deps, store, runtime.producerTurns, { folderId, text, model: geminiModel, systemPrompt, config: runtime.producer });

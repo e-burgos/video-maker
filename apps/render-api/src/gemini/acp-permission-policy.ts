@@ -6,6 +6,7 @@ type JsonRecord = Record<string, unknown>;
 export interface AcpPermissionContext {
   readonly isStudioTool: (name: string) => boolean;
   readonly agentDataDir: string;
+  readonly allowNativeImages?: boolean;
 }
 
 interface AcpPermissionOption {
@@ -43,7 +44,8 @@ function isImageGeneration(kind: string, title: string): boolean {
 export function isAllowedToolCall(toolCall: JsonRecord, context: AcpPermissionContext): boolean {
   const kind = String(toolCall['kind'] ?? '');
   const title = titleOf(toolCall);
-  return isStudioMcpCall(title, context) || isAgentOwnRead(kind, toolCall, context) || isImageGeneration(kind, title);
+  const nativeImages = context.allowNativeImages !== false;
+  return isStudioMcpCall(title, context) || isAgentOwnRead(kind, toolCall, context) || (nativeImages && isImageGeneration(kind, title));
 }
 
 export function answerPermissionRequest(params: JsonRecord, context: AcpPermissionContext): JsonRecord {

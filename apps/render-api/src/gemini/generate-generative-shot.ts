@@ -161,6 +161,12 @@ function bare(text: string): string {
     .trim();
 }
 
+export function quotesWholeMessage(message: string, quote: string): boolean {
+  const said = bare(message);
+  const cited = bare(quote);
+  return cited !== '' && said.includes(cited) && cited.length >= said.length * CONFIRMATION_COVERAGE;
+}
+
 function notConfirmed(hint: string): PipelineStageError {
   return new PipelineStageError({ code: 'GEMINI_COST_NOT_CONFIRMED', stage: null, resource: 'userConfirmation', hint });
 }
@@ -177,9 +183,7 @@ function requireUserConfirmation(deps: RenderApiDependencies, slug: string, quot
   if (lastUser === undefined || lastUser.createdAt <= stored.quotedAt) {
     throw notConfirmed('el usuario no escribió nada después de la última cotización: mostrale el costo y esperá su sí');
   }
-  const said = bare(lastUser.text);
-  const cited = bare(quote);
-  if (cited === '' || !said.includes(cited) || cited.length < said.length * CONFIRMATION_COVERAGE) {
+  if (!quotesWholeMessage(lastUser.text, quote)) {
     throw notConfirmed('userConfirmation tiene que ser el último mensaje del usuario, textual y completo, escrito después de la cotización');
   }
   if (stored.usedUsd + costUsd > stored.totalUsd + 1e-9) {

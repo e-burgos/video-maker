@@ -46,4 +46,8 @@ describe('answerPermissionRequest', () => {
       }),
     ).toEqual(REJECTED);
   });
+
+  it('rejects the agent image generator when the photos go through the API key', () => {
+    expect(answerPermissionRequest({ toolCall: { title: 'Generate image', kind: 'other' }, options: OPTIONS }, { ...CONTEXT, allowNativeImages: false })).toEqual(REJECTED);
+  });
 });

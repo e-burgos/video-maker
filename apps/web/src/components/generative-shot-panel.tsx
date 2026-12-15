@@ -1,30 +1,30 @@
 import { Select } from './ui/select';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { estimateShotUsd } from '../api/gemini-settings';
 import type { GenerativeShotRequest, GenerativeShotResult } from '../api/gemini-settings';
 import { useRenderApi } from '../api/render-api-context';
 import { useApiAction } from '../hooks/use-api-action';
 import { useAsyncResource } from '../hooks/use-async-resource';
-import { useT } from '../i18n/language-context';
+import { useLanguage, useT } from '../i18n/language-context';
+import { formatProducerCostAmount } from '../api/producer-cost-format';
 import { ErrorNotice } from './error-notice';
 import { FIELD_LABEL_CLASS, PRIMARY_BUTTON_CLASS, TEXTAREA_CLASS } from './ui/cl-controls';
 
 const SECONDS = [3, 4, 5, 6, 8, 10, 12, 15] as const;
-const RESOLUTIONS = ['720p', '1080p', '360p'] as const;
+const RESOLUTIONS = ['360p', '720p', '1080p'] as const;
 const ASPECTS = ['9:16', '16:9'] as const;
 
 type GenerativeShotPanelProps = {
   slug: string;
   onGenerated: (result: GenerativeShotResult) => void;
+  chatRunning?: boolean;
 };
 
-function usd(value: number): string {
-  return `USD ${value.toFixed(2)}`;
-}
-
-export function GenerativeShotPanel({ slug, onGenerated }: GenerativeShotPanelProps) {
+export function GenerativeShotPanel({ slug, onGenerated, chatRunning = false }: GenerativeShotPanelProps) {
   const t = useT();
+  const { language } = useLanguage();
+  const usd = (value: number) => `US$ ${formatProducerCostAmount(value, language)}`;
   const client = useRenderApi();
   const settings = useAsyncResource(useCallback(async () => client.getGeminiSettings(), [client]), 'gemini-settings:shots');
   const [prompt, setPrompt] = useState('');
@@ -32,6 +32,12 @@ export function GenerativeShotPanel({ slug, onGenerated }: GenerativeShotPanelPr
   const [resolution, setResolution] = useState<GenerativeShotRequest['resolution']>('720p');
   const [seconds, setSeconds] = useState(5);
   const [last, setLast] = useState<GenerativeShotResult | null>(null);
+  const reloadSettings = settings.reload;
+  useEffect(() => {
+    if (!chatRunning) {
+      reloadSettings();
+    }
+  }, [chatRunning, reloadSettings]);
   const generate = useApiAction((request: GenerativeShotRequest) => client.createGenerativeShot(slug, request));
 
   const data = settings.data;

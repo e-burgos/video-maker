@@ -87,7 +87,7 @@ export function ProjectWorkspacePage() {
 
       {approval.error !== null && <ErrorNotice error={approval.error} />}
 
-      {isGenerative && <GenerativeShotPanel slug={slug} onGenerated={() => producer.assets.reload()} />}
+      {isGenerative && <GenerativeShotPanel slug={slug} onGenerated={() => producer.assets.reload()} chatRunning={producer.running} />}
 
       {isMotion ? (
         <div className={isWide ? 'min-h-0 flex-1' : ''}>

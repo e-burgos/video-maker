@@ -6,6 +6,7 @@ export const SOCIAL_TOOL_NAMES = [
   'create_social_connection',
   'link_brand_social',
   'list_social_pieces',
+  'generate_piece_photo',
   'create_social_piece',
   'patch_social_piece',
   'render_social_piece',
@@ -101,6 +102,19 @@ export const SOCIAL_TOOLS: Readonly<Record<SocialToolName, SocialToolDefinition>
   list_social_pieces: {
     description: 'List the social pieces, optionally of one brand, with status (draft, in-review, approved), format, rendered files and warnings.',
     input: z.strictObject({ brand: BrandIdSchema.optional() }),
+    output: AnyObject,
+  },
+  generate_piece_photo: {
+    description:
+      'Generate ONE realistic photo for a piece with the owner Gemini API key and return its absolute path, to use as an image slide. It spends real money: call it ONLY after telling the user how many photos and their price and after their yes, copying their last message whole in `userConfirmation`. The photo carries no text; the slide fields set the words over it.',
+    input: z.strictObject({
+      folderId: IdSchema.describe('The project id given in your instructions'),
+      prompt: z.string().min(1).max(4000).describe('What the photo shows: scene, people, light, brand colors in props; never text or logos'),
+      aspectRatio: z.enum(['1:1', '4:5', '3:4', '9:16', '16:9', '4:3', '3:2', '2:3', '21:9', '5:4', '4:1', '1:4']).describe('The aspect ratio of the piece format'),
+      size: z.enum(['1K', '2K', '4K']).optional().describe('1K (default) is enough for social pieces'),
+      approvedUsd: z.number().positive().describe('Price of this photo the user approved'),
+      userConfirmation: z.string().min(1).max(500),
+    }),
     output: AnyObject,
   },
   create_social_piece: {

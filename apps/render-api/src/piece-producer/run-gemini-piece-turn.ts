@@ -129,7 +129,7 @@ export async function startGeminiPieceTurn(
 
   function onRequest(method: string, params: JsonRecord): JsonRecord | null {
     if (method === 'session/request_permission') {
-      return answerPermissionRequest(params, PERMISSION_CONTEXT);
+      return answerPermissionRequest(params, { ...PERMISSION_CONTEXT, allowNativeImages: settings.imageEngine === 'subscription' });
     }
     return null;
   }
