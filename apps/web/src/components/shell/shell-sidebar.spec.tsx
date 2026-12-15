@@ -27,7 +27,7 @@ describe('ShellSidebar', () => {
     const nav = screen.getByRole('navigation', { name: 'Main navigation' });
 
     const hrefs = within(nav).getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/', '/producer', '/brands', '/agenda', '/settings', '/learn', '/about']);
+    expect(hrefs).toEqual(['/', '/producer', '/pieces', '/brands', '/agenda', '/settings', '/learn', '/about']);
     expect(within(nav).getByText('Produce')).toBeTruthy();
     expect(within(nav).getByText('Output')).toBeTruthy();
     expect(within(nav).getByText('System')).toBeTruthy();
@@ -50,7 +50,7 @@ describe('ShellSidebar', () => {
       expect(link.tagName).toBe('A');
       expect(link.tabIndex).toBeGreaterThanOrEqual(0);
     });
-    links[2]?.focus();
+    links[3]?.focus();
     expect(document.activeElement).toBe(screen.getByTestId('brands-nav'));
   });
 

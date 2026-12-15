@@ -50,6 +50,9 @@ const MotionPage = lazy(async () => ({
 }));
 
 
+const PieceProducerPage = lazy(async () => ({
+  default: (await import('../pages/piece-producer-page')).PieceProducerPage,
+}));
 const AgendaPage = lazy(async () => ({
   default: (await import('../pages/agenda-page')).AgendaPage,
 }));
@@ -99,6 +102,14 @@ export function App() {
                 element={
                   <Suspense fallback={<RouteFallback messageKey="projects.loading" />}>
                     <ProducerPickerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/pieces"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="producer.loading" />}>
+                    <PieceProducerPage />
                   </Suspense>
                 }
               />

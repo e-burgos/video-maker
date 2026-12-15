@@ -255,6 +255,10 @@ export type RenderApiClient = {
   sendProducerMessage: (slug: string, text: string, model?: string) => Promise<ProducerTurnAccepted>;
   getProducerTurn: (slug: string, turnId: string) => Promise<ProducerTurn>;
   cancelProducerTurn: (slug: string, turnId: string) => Promise<ProducerTurn>;
+  getPieceProducer: (folderId: string) => Promise<ProducerConversation>;
+  sendPieceProducerMessage: (folderId: string, text: string, model?: string) => Promise<ProducerTurnAccepted>;
+  getPieceProducerTurn: (folderId: string, turnId: string) => Promise<ProducerTurn>;
+  cancelPieceProducerTurn: (folderId: string, turnId: string) => Promise<ProducerTurn>;
   getProducerSettings: () => Promise<ProducerSettings>;
   updateProducerSettings: (update: ProducerSettingsUpdate) => Promise<ProducerSettings>;
   getOpenRouterModels: (query?: GetOpenRouterModelsQuery) => Promise<OpenRouterModelsResult>;
@@ -1033,6 +1037,50 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         `/projects/${encodeURIComponent(slug)}/producer/turns/${encodeURIComponent(turnId)}`,
         { method: 'DELETE' },
         'a producer turn',
+        (value) => isRecord(value),
+      );
+      return parseProducerTurn(body);
+    },
+
+    async getPieceProducer(folderId: string): Promise<ProducerConversation> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/piece-producer`,
+        undefined,
+        'a piece producer conversation',
+        (value) => isRecord(value),
+      );
+      return parseProducerConversation(body);
+    },
+
+    async sendPieceProducerMessage(folderId: string, text: string, model?: string): Promise<ProducerTurnAccepted> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/piece-producer/messages`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(model === undefined || model === '' ? { text } : { text, model }),
+        },
+        'an accepted piece producer turn',
+        (value) => isRecord(value),
+      );
+      return parseProducerTurnAccepted(body);
+    },
+
+    async getPieceProducerTurn(folderId: string, turnId: string): Promise<ProducerTurn> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/piece-producer/turns/${encodeURIComponent(turnId)}`,
+        undefined,
+        'a piece producer turn',
+        (value) => isRecord(value),
+      );
+      return parseProducerTurn(body);
+    },
+
+    async cancelPieceProducerTurn(folderId: string, turnId: string): Promise<ProducerTurn> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/piece-producer/turns/${encodeURIComponent(turnId)}`,
+        { method: 'DELETE' },
+        'a piece producer turn',
         (value) => isRecord(value),
       );
       return parseProducerTurn(body);

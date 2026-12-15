@@ -1,3 +1,9 @@
+import {
+  handleCancelPieceProducerTurn,
+  handleCreatePieceProducerMessage,
+  handleGetPieceProducer,
+  handleGetPieceProducerTurn,
+} from './handlers/piece-producer-handler';
 import { handleOrderCategoriesByPlaylists } from './handlers/category-playlist-order-handler';
 import type { ServerConfig } from '../config/server-config';
 import type { StoreConfig } from '../config/store-config';
@@ -447,6 +453,14 @@ async function dispatchRoute(
         return await handleDeleteElevenLabsKey(deps);
       case 'settings.voice.elevenlabsVoices.put':
         return await handlePutElevenLabsVoices(deps, request);
+      case 'folders.pieceProducer.get':
+        return await handleGetPieceProducer(deps, store, params, runtime);
+      case 'folders.pieceProducer.messages':
+        return await handleCreatePieceProducerMessage(deps, store, params, request, runtime);
+      case 'folders.pieceProducer.turn.get':
+        return await handleGetPieceProducerTurn(params, runtime);
+      case 'folders.pieceProducer.turn.cancel':
+        return await handleCancelPieceProducerTurn(params, runtime);
       case 'projects.producer.get':
         return await handleGetProducer(deps, store, params, runtime);
       case 'projects.producer.messages':
