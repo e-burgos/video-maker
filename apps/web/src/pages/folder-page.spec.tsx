@@ -108,18 +108,24 @@ describe('FolderPage', () => {
     expect(within(screen.getByRole('row', { name: 'linea-de-tiempo' })).getByText('Cut ready')).toBeTruthy();
   });
 
-  it('filters by category chip and clears with All', async () => {
+  it('filters by category with the searcher and clears with All categories', async () => {
     renderPage('/folders/display-ads');
     await ready();
 
-    const chips = screen.getAllByTestId('category-chip');
-    expect(chips.map((chip) => chip.textContent)).toEqual(['All2', 'Campañas1', 'Reportes1']);
+    const searcher = screen.getByTestId('category-searcher');
+    fireEvent.focus(searcher);
+    const listbox = await screen.findByRole('listbox');
+    const options = within(listbox).getAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual(['All categories2 videos', 'Campañas1 videos', 'Reportes1 videos']);
 
-    fireEvent.click(chips[2] as HTMLElement);
+    fireEvent.change(searcher, { target: { value: 'Repo' } });
+    fireEvent.click(await screen.findByRole('option', { name: /Reportes/ }));
     await waitFor(() => expect(visibleSlugs()).toEqual(['linea-de-tiempo']));
-    expect((screen.getAllByTestId('category-chip')[2] as HTMLElement).getAttribute('aria-pressed')).toBe('true');
+    expect((screen.getByTestId('category-searcher') as HTMLInputElement).value).toBe('Reportes');
 
-    fireEvent.click(screen.getAllByTestId('category-chip')[0] as HTMLElement);
+    fireEvent.change(screen.getByTestId('category-searcher'), { target: { value: '' } });
+    fireEvent.focus(screen.getByTestId('category-searcher'));
+    fireEvent.click(await screen.findByRole('option', { name: /All categories/ }));
     await waitFor(() => expect(visibleSlugs()).toEqual(['editar-campana', 'linea-de-tiempo']));
   });
 

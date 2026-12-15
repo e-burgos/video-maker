@@ -1,3 +1,5 @@
+import { InputSearcher, LucideIcons } from '@e-burgos/tucu-ui';
+import type { SelectOption } from '@e-burgos/tucu-ui';
 import { useState } from 'react';
 
 import type { VideoCategory, VideoFolder } from '../../api/render-api-types';
@@ -13,12 +15,10 @@ export type FolderCategoryChipsProps = {
   onChanged: () => void;
 };
 
-const CHIP_BASE = 'focus-cl inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold';
-const CHIP_IDLE = 'glass-thin text-[var(--cl-ink-2)] hover:text-[var(--cl-ink)]';
-const CHIP_SELECTED = 'border border-transparent bg-[var(--cl-ink)] text-[var(--cl-canvas)]';
+const ALL_CATEGORIES = '__all__';
 
-function chipClass(selected: boolean): string {
-  return `${CHIP_BASE} ${selected ? CHIP_SELECTED : CHIP_IDLE}`;
+function pickedOption(option: SelectOption | SelectOption[]): SelectOption | undefined {
+  return Array.isArray(option) ? option[0] : option;
 }
 
 export function FolderCategoryChips({
@@ -36,47 +36,53 @@ export function FolderCategoryChips({
     return null;
   }
 
+  const videoCount = (count: number) => t('folderPage.videoCount', { count: String(count) });
+  const options: SelectOption[] = [
+    { name: t('folderPage.allCategories'), value: ALL_CATEGORIES, description: videoCount(totalVideos) },
+    ...folder.categories.map((category) => ({
+      name: category.name,
+      value: category.id,
+      description: videoCount(countByCategory[category.id] ?? 0),
+    })),
+  ];
+  const selectedCategory = folder.categories.find((category) => category.id === selected) ?? null;
+
+  const handleSelect = (option: SelectOption | SelectOption[]) => {
+    const picked = pickedOption(option);
+    if (picked === undefined) {
+      return;
+    }
+    onSelect(picked.value === ALL_CATEGORIES ? null : picked.value);
+  };
+
   return (
     <>
-      <ul aria-label={t('folderPage.categoriesLabel')} data-testid="folder-categories" className="flex flex-wrap items-center gap-2">
-        <li>
+      <div data-testid="folder-categories" className="flex w-full max-w-sm items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <InputSearcher
+            data-testid="category-searcher"
+            aria-label={t('folderPage.categoriesLabel')}
+            options={options}
+            initialValue={selectedCategory?.name ?? ''}
+            onOptionSelect={handleSelect}
+            placeholder={`${t('folderPage.allCategories')} · ${videoCount(totalVideos)}`}
+            noMatchesMessage={t('folderPage.noCategoryMatches')}
+            size="sm"
+          />
+        </div>
+        {selectedCategory !== null && (
           <button
             type="button"
-            data-testid="category-chip"
-            data-chip="all"
-            aria-pressed={selected === null}
-            onClick={() => onSelect(null)}
-            className={chipClass(selected === null)}
+            data-testid="folder-category-delete"
+            aria-label={t('folder.deleteCategoryAria', { name: selectedCategory.name })}
+            title={t('folder.deleteCategoryAria', { name: selectedCategory.name })}
+            onClick={() => setCategoryToDelete(selectedCategory)}
+            className="focus-cl mb-1.5 rounded p-1 text-[var(--cl-ink-3)] hover:text-[var(--tucu-state-red-ink)]"
           >
-            <span>{t('projects.filter.all')}</span>
-            <span className="font-data text-[11px] opacity-80">{totalVideos}</span>
+            <LucideIcons.Trash2 size={15} aria-hidden="true" />
           </button>
-        </li>
-        {folder.categories.map((category) => (
-          <li key={category.id} className="flex items-center gap-1">
-            <button
-              type="button"
-              data-testid="category-chip"
-              data-chip={category.id}
-              aria-pressed={selected === category.id}
-              onClick={() => onSelect(selected === category.id ? null : category.id)}
-              className={chipClass(selected === category.id)}
-            >
-              <span className="truncate">{category.name}</span>
-              <span className="font-data text-[11px] opacity-80">{countByCategory[category.id] ?? 0}</span>
-            </button>
-            <button
-              type="button"
-              data-testid="folder-category-delete"
-              aria-label={t('folder.deleteCategoryAria', { name: category.name })}
-              onClick={() => setCategoryToDelete(category)}
-              className="focus-cl rounded text-[13px] leading-none text-[var(--cl-ink-3)] hover:text-[var(--tucu-state-red-ink)]"
-            >
-              ×
-            </button>
-          </li>
-        ))}
-      </ul>
+        )}
+      </div>
 
       {categoryToDelete !== null && (
         <DeleteCategoryModal
@@ -87,6 +93,7 @@ export function FolderCategoryChips({
           onClose={() => setCategoryToDelete(null)}
           onDeleted={() => {
             setCategoryToDelete(null);
+            onSelect(null);
             onChanged();
           }}
         />
