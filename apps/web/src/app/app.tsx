@@ -50,6 +50,14 @@ const PublishQueuePage = lazy(async () => ({
   default: (await import('../pages/publish-queue-page')).PublishQueuePage,
 }));
 
+const SocialPage = lazy(async () => ({
+  default: (await import('../pages/social-page')).SocialPage,
+}));
+
+const SocialPlannerPage = lazy(async () => ({
+  default: (await import('../pages/social-planner-page')).SocialPlannerPage,
+}));
+
 const SettingsPage = lazy(async () => ({
   default: (await import('../pages/settings-page')).SettingsPage,
 }));
@@ -127,6 +135,22 @@ export function App() {
                 element={
                   <Suspense fallback={<RouteFallback messageKey="publishQueue.loading" />}>
                     <PublishQueuePage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/social"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="social.loading" />}>
+                    <SocialPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/social/planner"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="planner.loading" />}>
+                    <SocialPlannerPage />
                   </Suspense>
                 }
               />
