@@ -29,7 +29,13 @@ export type UsePieceProducerResult = {
   poll: ProducerTurnPoll;
 };
 
-export function usePieceProducer(folderId: string, onTurnSettled?: (count: number) => void): UsePieceProducerResult {
+const PIECE_TOOL = /(create|patch|render)_social_piece$/u;
+
+function finishedPieceTools(events: readonly { type: string; name?: string }[]): number {
+  return events.filter((event, index) => index < events.length - 1 && event.type === 'tool' && PIECE_TOOL.test(event.name ?? '')).length;
+}
+
+export function usePieceProducer(folderId: string, onTurnSettled?: (count: number) => void, onPiecesChanged?: () => void): UsePieceProducerResult {
   const client = useRenderApi();
   const loadConversation = useCallback(() => client.getPieceProducer(folderId), [client, folderId]);
   const loadHealth = useCallback(() => client.getHealth(), [client]);
@@ -55,6 +61,15 @@ export function usePieceProducer(folderId: string, onTurnSettled?: (count: numbe
   const poll = useProducerTurnPoll(turnId, loadTurn);
   const sendAction = useApiAction((text: string, chosen: string) => client.sendPieceProducerMessage(folderId, text, chosen));
   const cancelAction = useApiAction((current: string) => client.cancelPieceProducerTurn(folderId, current));
+
+  const piecesChangedRef = useRef(onPiecesChanged);
+  piecesChangedRef.current = onPiecesChanged;
+  const pieceTools = finishedPieceTools(poll.turn?.events ?? []);
+  useEffect(() => {
+    if (pieceTools > 0) {
+      piecesChangedRef.current?.();
+    }
+  }, [pieceTools]);
 
   const reloadConversation = conversation.reload;
   const settledTurnId = poll.stopReason === 'terminal' ? (poll.turn?.turnId ?? null) : null;

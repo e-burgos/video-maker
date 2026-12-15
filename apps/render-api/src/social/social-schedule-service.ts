@@ -213,6 +213,9 @@ function resolveConnectionId(
         explicit,
       );
     }
+    if (!deps.localStore.socialConnections.linksOfBrand(brand).some((link) => link.connectionId === connection.id)) {
+      throw scheduleInvalid(`connection ${connection.id} is not linked to ${brand}: link it to the brand first or pick one of its own accounts`, explicit);
+    }
     return connection.id;
   }
   const linked = brandConnection(deps, brand, network);

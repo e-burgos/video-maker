@@ -17,6 +17,7 @@ const VERTICAL: PublishableVideo = {
   width: 1080,
   height: 1920,
   durationSec: 40,
+  renderedAt: '2026-12-15T21:09:15.837Z',
   networks: ['instagram', 'facebook', 'linkedin', 'youtube'],
   placements: [
     { network: 'instagram', placement: 'reel' },
@@ -26,13 +27,13 @@ const VERTICAL: PublishableVideo = {
   ],
 };
 
-function renderModal() {
+const ACME_ACCOUNTS = [socialConnection(), socialConnection({ id: 'li', network: 'linkedin', label: 'Acme LinkedIn' })];
+
+function renderModal(connections = ACME_ACCOUNTS) {
   const client: Partial<RenderApiClient> = {
     listSocialPieces: vi.fn().mockResolvedValue([]),
     listPublishableVideos: vi.fn().mockResolvedValue([VERTICAL]),
-    listSocialConnections: vi.fn().mockResolvedValue({
-      connections: [socialConnection(), socialConnection({ id: 'li', network: 'linkedin', label: 'Acme LinkedIn' })],
-    }),
+    listSocialConnections: vi.fn().mockResolvedValue({ connections }),
     createSocialScheduleItem: vi.fn().mockResolvedValue(scheduleItem()),
   };
   const onPlanned = vi.fn();
@@ -79,6 +80,18 @@ describe('PlannerDayModal', () => {
     await chooseOption(screen.getByTestId('planner-day-network'), 'YouTube · Short');
 
     expect(screen.getByTestId('planner-day-youtube')).toBeTruthy();
+    expect(screen.queryByTestId('planner-day-hint')).toBeNull();
+    expect((screen.getByTestId('planner-day-submit') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('never offers the account of another brand', async () => {
+    renderModal([socialConnection({ id: 'otra', label: 'Display Ads', handle: '@displayads.com.ar', brands: ['display-ads'] })]);
+
+    fireEvent.click(screen.getByTestId('planner-day-tab-video'));
+    await chooseOption(await screen.findByTestId('planner-day-video'), /Fichas de óptica/u);
+    await chooseOption(screen.getByTestId('planner-day-network'), 'Instagram · Reel');
+
+    expect(screen.queryByText(/displayads/u)).toBeNull();
     expect((screen.getByTestId('planner-day-submit') as HTMLButtonElement).disabled).toBe(true);
   });
 });

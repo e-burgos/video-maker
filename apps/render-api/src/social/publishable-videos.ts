@@ -18,6 +18,7 @@ export interface PublishableVideo {
   readonly width: number;
   readonly height: number;
   readonly durationSec: number;
+  readonly renderedAt: string;
   readonly networks: readonly SocialNetwork[];
   readonly placements: readonly VideoPlacementOption[];
 }
@@ -73,6 +74,7 @@ async function videosOfProject(
       width: file.width,
       height: file.height,
       durationSec: file.durationSec,
+      renderedAt: file.modifiedAt,
       networks: networksOf(placements),
       placements,
     };

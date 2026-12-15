@@ -43,6 +43,10 @@ const DEFAULT_TIME = '19:00';
 const videoKey = (video: PublishableVideo): string =>
   `${video.slug}/${video.file}`;
 
+function renderedLabel(renderedAt: string | null): string | null {
+  return renderedAt === null ? null : new Date(renderedAt).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' });
+}
+
 function aspectLabel(video: PublishableVideo): string {
   const ratio = video.width / video.height;
   if (ratio < 0.7) {
@@ -59,14 +63,12 @@ function connectionsFor(
   brand: string | null,
   all: readonly SocialConnection[],
 ): SocialConnection[] {
-  const ofNetwork = all.filter((connection) => connection.network === network);
-  const linked = ofNetwork.filter(
-    (connection) => brand !== null && connection.brands.includes(brand),
+  return all.filter(
+    (connection) =>
+      connection.network === network &&
+      brand !== null &&
+      connection.brands.includes(brand),
   );
-  return [
-    ...linked,
-    ...ofNetwork.filter((connection) => !linked.includes(connection)),
-  ];
 }
 
 function placeKey(option: VideoPlacementOption): string {
@@ -321,8 +323,8 @@ export function PlannerDayModal({
               size="sm"
               options={(videos.data ?? []).map((candidate) => ({
                 value: videoKey(candidate),
-                name: candidate.title,
-                description: `${candidate.file} · ${aspectLabel(candidate)} · ${Math.round(candidate.durationSec)} s`,
+                name: `${candidate.title} · ${aspectLabel(candidate)}`,
+                description: [renderedLabel(candidate.renderedAt), `${Math.round(candidate.durationSec)} s`, candidate.file].filter((part) => part !== null).join(' · '),
               }))}
               value={chosenVideo ?? undefined}
               onSelect={(value: string) => setChosenVideo(value)}
@@ -341,6 +343,7 @@ export function PlannerDayModal({
                 label={t('planner.day.network')}
                 data-testid="planner-day-network"
                 size="sm"
+                maxMenuHeight="auto"
                 options={video.placements.map((option) => ({
                   value: placeKey(option),
                   name: `${t(`planner.network.${option.network}` as TranslationKey)} · ${t(`planner.placement.${option.placement}` as TranslationKey)}`,
@@ -398,7 +401,11 @@ export function PlannerDayModal({
           )
         )}
 
-        <p className={HINT_TEXT_CLASS}>{t('social.plan.hint')}</p>
+        {!goesToYoutube && (
+          <p data-testid="planner-day-hint" className={HINT_TEXT_CLASS}>
+            {t('social.plan.hint')}
+          </p>
+        )}
         {[pieces.error, videos.error, plan.error].map(
           (error, index) =>
             error !== null && <ErrorNotice key={index} error={error} />,

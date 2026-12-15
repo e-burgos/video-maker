@@ -333,6 +333,7 @@ function parsePublishableVideo(value: unknown): PublishableVideo {
     width,
     height,
     durationSec,
+    renderedAt: typeof source['renderedAt'] === 'string' ? source['renderedAt'] : null,
     networks: networks.filter((network): network is SocialNetwork => (SOCIAL_NETWORKS as readonly string[]).includes(network)),
     placements: Array.isArray(source['placements']) ? source['placements'].flatMap(parsePlacementOption) : [],
   };

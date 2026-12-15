@@ -1,6 +1,6 @@
 import { pieceImageFiles, socialFileUrl } from '../../api/social-view';
 import type { SocialPiece } from '../../api/social-types';
-import { useT } from '../../i18n/language-context';
+import { useT, useTn } from '../../i18n/language-context';
 import { SocialPieceStatusBadge } from './social-piece-status';
 
 export type SocialPieceCardProps = {
@@ -10,6 +10,7 @@ export type SocialPieceCardProps = {
 
 export function SocialPieceCard({ piece, onOpen }: SocialPieceCardProps) {
   const t = useT();
+  const tn = useTn();
   const [thumbnail] = pieceImageFiles(piece.files);
 
   return (
@@ -33,7 +34,7 @@ export function SocialPieceCard({ piece, onOpen }: SocialPieceCardProps) {
       </div>
       <p className="m-0 truncate text-sm font-bold text-[var(--cl-ink)]">{piece.title}</p>
       <p className="m-0 text-xs text-[var(--cl-ink-2)]">
-        {piece.format.label} · {t('social.piece.slides', { count: piece.content.slideCount })}
+        {piece.format.label} · {tn('social.piece.slides', piece.content.slideCount)}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <SocialPieceStatusBadge status={piece.status} />

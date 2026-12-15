@@ -2,6 +2,7 @@ import { defaultFormat } from '@video-maker/timeline-core';
 import type { OutputPreset } from '@video-maker/timeline-core';
 import { useEffect, useRef, useState } from 'react';
 
+import { artifactUrl } from '../../api/artifact-url';
 import { outputPresetDetail } from '../../api/output-presets';
 import { useRenderApi } from '../../api/render-api-context';
 import { REFRAME_MODES } from '../../api/render-api-types';
@@ -11,7 +12,7 @@ import { useRenderJobPoll } from '../../hooks/use-render-job-poll';
 import { useT } from '../../i18n/language-context';
 import type { TranslationKey } from '../../i18n/messages-en';
 import { ErrorNotice } from '../error-notice';
-import { HINT_TEXT_CLASS, PRIMARY_BUTTON_SMALL_CLASS } from '../ui/cl-controls';
+import { HINT_TEXT_CLASS, LINK_CLASS, PRIMARY_BUTTON_SMALL_CLASS } from '../ui/cl-controls';
 import { Select } from '../ui/select';
 
 const SOCIAL_PRESETS: readonly OutputPreset[] = [
@@ -30,6 +31,28 @@ export type DeliveryFormatVersionsProps = {
   source: SourceSize | null;
   onCreated: () => void;
 };
+
+const VERSION_SUFFIX = new RegExp(`-(${SOCIAL_PRESETS.join('|')})\\.mp4$`, 'u');
+
+export function versionPresetOf(file: string): OutputPreset | null {
+  const match = VERSION_SUFFIX.exec(file);
+  return match === null ? null : (match[1] as OutputPreset);
+}
+
+function useElapsedSeconds(active: boolean): number {
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) {
+      setStartedAt(null);
+      return undefined;
+    }
+    setStartedAt(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [active]);
+  return startedAt === null ? 0 : Math.max(0, Math.round((now - startedAt) / 1000));
+}
 
 export function presetsForSource(source: SourceSize | null): OutputPreset[] {
   return SOCIAL_PRESETS.filter((preset) => {
@@ -62,6 +85,8 @@ export function DeliveryFormatVersions({
   const state = poll.job?.state ?? null;
   const working =
     start.status === 'pending' || state === 'queued' || state === 'running';
+  const elapsed = useElapsedSeconds(working);
+  const made = poll.job?.kind === 'reframe' ? (poll.job.report ?? null) : null;
 
   const notified = useRef<string | null>(null);
   const onCreatedRef = useRef(onCreated);
@@ -133,13 +158,16 @@ export function DeliveryFormatVersions({
           className={PRIMARY_BUTTON_SMALL_CLASS}
         >
           {working
-            ? t('workspace.versions.working')
+            ? t('workspace.versions.working', { seconds: elapsed })
             : t('workspace.versions.submit')}
         </button>
       </div>
-      {state === 'succeeded' && (
+      {state === 'succeeded' && made !== null && (
         <p data-testid="delivery-version-done" className={HINT_TEXT_CLASS}>
-          {t('workspace.versions.done')}
+          {t('workspace.versions.done', { format: t(outputPresetDetail(made.preset).labelKey) })}{' '}
+          <a href={artifactUrl(slug, made.path)} className={LINK_CLASS} data-testid="delivery-version-download">
+            {t('workspace.versions.download')}
+          </a>
         </p>
       )}
       {state === 'failed' && poll.job?.error != null && (

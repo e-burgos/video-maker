@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { ErrorNotice } from '../components/error-notice';
 import { SocialApproveModal } from '../components/social/social-approve-modal';
@@ -16,7 +16,7 @@ import { useT } from '../i18n/language-context';
 
 type PendingStep = 'approve' | 'delete' | null;
 
-export function SocialPage({ brandIds }: { brandIds?: readonly string[] } = {}) {
+export function SocialPage({ brandIds, refreshSignal = 0 }: { brandIds?: readonly string[]; refreshSignal?: number } = {}) {
   const client = useRenderApi();
   const t = useT();
   const selection = useSocialBrand(brandIds);
@@ -26,6 +26,12 @@ export function SocialPage({ brandIds }: { brandIds?: readonly string[] } = {}) 
     [client, brand],
   );
   const pieces = useAsyncResource<SocialPiece[]>(loadPieces, `social-pieces-${brand ?? 'none'}`);
+  const reloadPieces = pieces.reload;
+  useEffect(() => {
+    if (refreshSignal > 0) {
+      reloadPieces();
+    }
+  }, [refreshSignal, reloadPieces]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [step, setStep] = useState<PendingStep>(null);
 

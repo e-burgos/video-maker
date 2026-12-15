@@ -33,6 +33,7 @@ export interface PublishFileOption {
   readonly isShort: boolean;
   readonly sizeBytes: number;
   readonly reviewStatus: ReviewStatus | null;
+  readonly modifiedAt: string;
 }
 
 interface PublishPlaylistOption {
@@ -100,7 +101,7 @@ export async function listPublishFiles(
 ): Promise<PublishFileOption[]> {
   const entries = (await deps.storage.listDirectory(project.outDir)) ?? [];
   const candidates = entries.filter((entry) => entry.isFile && !entry.name.startsWith('.') && entry.name.endsWith('.mp4') && !isSample(`${OUT_DIRECTORY}/${entry.name}`));
-  const files: (PublishFileOption & { readonly modifiedAtMs: number })[] = [];
+  const files: (Omit<PublishFileOption, 'modifiedAt'> & { readonly modifiedAtMs: number })[] = [];
 
   for (const entry of candidates) {
     const path = `${OUT_DIRECTORY}/${entry.name}`;
@@ -132,6 +133,7 @@ export async function listPublishFiles(
       isShort: file.isShort,
       sizeBytes: file.sizeBytes,
       reviewStatus: file.reviewStatus,
+      modifiedAt: new Date(file.modifiedAtMs).toISOString(),
     }));
 }
 

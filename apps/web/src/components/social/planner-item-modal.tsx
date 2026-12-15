@@ -12,7 +12,7 @@ import {
   WARNING_TEXT_CLASS,
 } from '../ui/cl-controls';
 import { SocialEntryMedia, YoutubeEntryMedia } from './planner-entry-media';
-import { ScheduleFlags, ScheduleStatusBadge, entryTitle } from './planner-entry-chip';
+import { ScheduleFlags, ScheduleStatusBadge, entryTitle, youtubeStatusLabel } from './planner-entry-chip';
 
 export type PlannerItemActions = {
   busy: boolean;
@@ -46,7 +46,7 @@ function YoutubeBody({ entry, language }: { entry: Extract<CalendarEntry, { kind
       <YoutubeEntryMedia entry={entry} />
       <dl className="m-0 flex flex-col gap-2">
         <Detail label={t('planner.item.when')}>{formatDateTimeInBuenosAires(entry.scheduledAt, language)}</Detail>
-        <Detail label={t('planner.youtube')}>{entry.status}</Detail>
+        <Detail label={t('planner.youtube')}>{youtubeStatusLabel(entry.status, t)}</Detail>
         {entry.url !== null && (
           <Detail label={t('planner.item.link')}>
             <a href={entry.url} target="_blank" rel="noreferrer" className={LINK_CLASS}>

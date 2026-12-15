@@ -338,8 +338,8 @@ describe('GET /projects/:slug/publish/youtube/options', () => {
     expect(Object.keys(body).sort()).toEqual(['channels', 'defaults', 'files', 'playlists', 'target']);
     expect(body.target).toMatchObject({ channel: { id: 'UC1', title: 'Canal', handle: null }, source: 'default', error: null });
     expect(body.files.map((file) => file.path)).toEqual(['out/short.mp4', 'out/video.mp4']);
-    expect(Object.keys(body.files[0] ?? {}).sort()).toEqual(['durationSec', 'height', 'isShort', 'path', 'reviewStatus', 'sizeBytes', 'width']);
-    expect(body.files[0]).toEqual({ path: 'out/short.mp4', durationSec: 30, width: 1080, height: 1920, isShort: true, sizeBytes: 3, reviewStatus: null });
+    expect(Object.keys(body.files[0] ?? {}).sort()).toEqual(['durationSec', 'height', 'isShort', 'modifiedAt', 'path', 'reviewStatus', 'sizeBytes', 'width']);
+    expect(body.files[0]).toEqual({ path: 'out/short.mp4', durationSec: 30, width: 1080, height: 1920, isShort: true, sizeBytes: 3, reviewStatus: null, modifiedAt: expect.any(String) as string });
     expect(body.files[1]).toMatchObject({ path: 'out/video.mp4', durationSec: 42, isShort: false, sizeBytes: 10 });
     expect(body.playlists).toEqual([{ id: 'PL1', title: 'Tutoriales' }]);
     expect(body.defaults).toEqual({ privacy: 'public' });

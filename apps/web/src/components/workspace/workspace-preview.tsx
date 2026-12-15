@@ -10,7 +10,8 @@ import { useRenderApi } from '../../api/render-api-context';
 import { renderDeliveriesNewestFirst, latestSucceededJobOfKind } from '../../api/workspace-panel';
 import { useAsyncResource } from '../../hooks/use-async-resource';
 import type { AsyncResource } from '../../hooks/use-async-resource';
-import { useT } from '../../i18n/language-context';
+import { useLanguage, useT } from '../../i18n/language-context';
+import { formatDateTime } from '../../api/format-updated-at';
 import { ErrorNotice } from '../error-notice';
 import { TimelinePlayer } from '../timeline-player';
 import type { GeneratedListing, ProjectDetail, RenderJobListing } from '../../api/render-api-types';
@@ -50,6 +51,7 @@ function EmptyStage() {
 function PreviewContent({ slug, jobs, generated }: WorkspacePreviewProps) {
   const client = useRenderApi();
   const t = useT();
+  const { language } = useLanguage();
   const latestRender = renderDeliveriesNewestFirst(jobs.data, generated)[0] ?? null;
   const latestMontage = latestSucceededJobOfKind(jobs.data, 'montage');
 
@@ -83,7 +85,7 @@ function PreviewContent({ slug, jobs, generated }: WorkspacePreviewProps) {
           />
         </Stage>
         <p className="font-data text-xs text-[var(--cl-ink-2)]">
-          {t('workspace.preview.latestRender')} · {latestRender.finishedAt}
+          {t('workspace.preview.latestRender')} · {formatDateTime(Date.parse(latestRender.finishedAt), language)}
         </p>
       </div>
     );

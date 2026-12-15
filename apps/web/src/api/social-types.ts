@@ -195,6 +195,7 @@ export type PublishableVideo = {
   width: number;
   height: number;
   durationSec: number;
+  renderedAt: string | null;
   networks: SocialNetwork[];
   placements: VideoPlacementOption[];
 };

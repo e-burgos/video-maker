@@ -20,6 +20,8 @@ export function PieceProducerPage() {
   const loadOrganization = useCallback(() => client.getOrganization(), [client]);
   const organization = useAsyncResource<VideoOrganization>(loadOrganization, 'piece-producer-organization');
   const [settled, setSettled] = useState(0);
+  const [pieceChanges, setPieceChanges] = useState(0);
+  const countPieceChange = useCallback(() => setPieceChanges((count) => count + 1), []);
 
   const folders = organization.data?.folders ?? [];
   const project = folders.find((folder) => folder.id === projectId) ?? null;
@@ -53,13 +55,13 @@ export function PieceProducerPage() {
       {project !== null && (
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex min-h-[520px] flex-col">
-            <PieceProducerChat key={project.id} folderId={project.id} onTurnSettled={setSettled} />
+            <PieceProducerChat key={project.id} folderId={project.id} onTurnSettled={setSettled} onPiecesChanged={countPieceChange} />
           </div>
           <div className="min-h-0 overflow-y-auto" data-testid="piece-producer-pieces">
             {brandIds.length === 0 ? (
               <p className={HINT_TEXT_CLASS}>{t('pieceProducer.noBrand')}</p>
             ) : (
-              <SocialPage key={`${project.id}-${settled}`} brandIds={brandIds} />
+              <SocialPage key={`${project.id}-${settled}`} brandIds={brandIds} refreshSignal={pieceChanges} />
             )}
           </div>
         </div>

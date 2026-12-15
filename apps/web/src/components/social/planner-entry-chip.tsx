@@ -28,6 +28,13 @@ const NETWORK_LABEL = {
   youtube: 'planner.network.youtube',
 } as const satisfies Record<SocialScheduleItem['network'], TranslationKey>;
 
+const YOUTUBE_STATUSES = ['queued', 'publishing', 'published', 'alreadyPublished', 'failed'] as const;
+
+export function youtubeStatusKey(status: string): TranslationKey | null {
+  const bare = status.replace(/^queue-/u, '');
+  return (YOUTUBE_STATUSES as readonly string[]).includes(bare) ? (`publishQueue.status.${bare}` as TranslationKey) : null;
+}
+
 export function entryTitle(entry: CalendarEntry, fallback: string): string {
   return entry.kind === 'youtube' ? entry.title : (entry.piece?.title ?? fallback);
 }
@@ -114,9 +121,14 @@ export function PlannerEntryChip({ entry, onOpen }: PlannerEntryChipProps) {
             {buenosAiresTime(entry.scheduledAt)} · {t('planner.youtube')}
           </p>
           <p className="m-0 truncate text-xs font-semibold text-[var(--cl-ink)]">{entry.title}</p>
-          <p className="m-0 text-[11px] text-[var(--cl-ink-3)]">{entry.status}</p>
+          <p className="m-0 text-[11px] text-[var(--cl-ink-3)]">{youtubeStatusLabel(entry.status, t)}</p>
         </>
       )}
     </button>
   );
+}
+
+export function youtubeStatusLabel(status: string, t: (key: TranslationKey) => string): string {
+  const key = youtubeStatusKey(status);
+  return key === null ? status : t(key);
 }

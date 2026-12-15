@@ -19,6 +19,7 @@ const STARTERS: readonly TranslationKey[] = [
 export type PieceProducerChatProps = {
   folderId: string;
   onTurnSettled: (count: number) => void;
+  onPiecesChanged?: () => void;
 };
 
 function Welcome({ onPick }: { onPick: (text: string) => void }) {
@@ -38,9 +39,9 @@ function Welcome({ onPick }: { onPick: (text: string) => void }) {
   );
 }
 
-export function PieceProducerChat({ folderId, onTurnSettled }: PieceProducerChatProps) {
+export function PieceProducerChat({ folderId, onTurnSettled, onPiecesChanged }: PieceProducerChatProps) {
   const t = useT();
-  const producer = usePieceProducer(folderId, onTurnSettled);
+  const producer = usePieceProducer(folderId, onTurnSettled, onPiecesChanged);
   const messages = producer.conversation.data?.messages ?? [];
   const { scrollRef, contentRef, onScroll } = useStickToBottom<HTMLDivElement, HTMLDivElement>(messages.length > 0);
   const firstUse = producer.conversation.data !== null && messages.length === 0;

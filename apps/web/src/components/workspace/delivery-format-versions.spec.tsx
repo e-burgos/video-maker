@@ -31,7 +31,7 @@ describe('DeliveryFormatVersions', () => {
   it('asks for a cropped square version of a vertical video and says when it is ready', async () => {
     const client: Partial<RenderApiClient> = {
       createReframeJob: vi.fn().mockResolvedValue(QUEUED),
-      getRenderJob: vi.fn().mockResolvedValue({ ...QUEUED, state: 'succeeded' }),
+      getRenderJob: vi.fn().mockResolvedValue({ ...QUEUED, state: 'succeeded', report: { source: 'out/video.mp4', path: 'out/video-linkedin-1x1.mp4', preset: 'linkedin-1x1', mode: 'crop', width: 1080, height: 1080 } }),
     };
     const onCreated = vi.fn();
     render(

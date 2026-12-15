@@ -246,6 +246,22 @@ describe('social schedule', () => {
     expect(() => createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z' })).toThrow();
   });
 
+  it('refuses an account of another brand even when the network matches', () => {
+    const { deps } = setup();
+    const other = createSocialConnection(deps, {
+      network: 'instagram',
+      label: 'Display Ads',
+      handle: '@displayads.com.ar',
+      method: 'business-suite',
+      account: { businessId: '1' },
+    });
+    linkBrandConnection(deps, 'iagestion-contable', 'instagram', other.id);
+    deps.localStore.projects.insert('reel-fichas', null, 'motion', 'iagestion-webs', 'Reel');
+    const video = { slug: 'reel-fichas', file: 'out/video.mp4', network: 'instagram' as const, placement: 'reel' as const };
+
+    expect(() => createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z', connectionId: other.id })).toThrow('SOCIAL_SCHEDULE_INVALID');
+  });
+
   it('refuses to hand off a piece that changed after approval', async () => {
     const { deps } = setup();
     sharedInstagram(deps);
