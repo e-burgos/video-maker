@@ -25,6 +25,7 @@ export function GenerativeShotPanel({ slug, onGenerated, chatRunning = false }: 
   const t = useT();
   const { language } = useLanguage();
   const usd = (value: number) => `US$ ${formatProducerCostAmount(value, language)}`;
+  const budgetUsd = (value: number) => `US$ ${new Intl.NumberFormat(language === 'es' ? 'es-AR' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)}`;
   const client = useRenderApi();
   const settings = useAsyncResource(useCallback(async () => client.getGeminiSettings(), [client]), 'gemini-settings:shots');
   const [prompt, setPrompt] = useState('');
@@ -114,7 +115,7 @@ export function GenerativeShotPanel({ slug, onGenerated, chatRunning = false }: 
         </button>
         {data !== null && (
           <p data-testid="generative-shot-budget" className="text-xs text-[var(--cl-ink-3)]">
-            {t('generativeShot.budget', { spent: usd(data.spentTodayUsd), budget: usd(data.dailyBudgetUsd) })}
+            {t('generativeShot.budget', { spent: usd(data.spentTodayUsd), budget: budgetUsd(data.dailyBudgetUsd) })}
           </p>
         )}
       </div>

@@ -24,6 +24,7 @@ export type ProposalCardProps = {
   slug: string;
   proposal: AsyncResource<ProposalDocument>;
   materialReview?: AsyncResource<MaterialReviewDocument>;
+  is3d?: boolean;
 };
 
 function EstimateLines({ estimate }: { estimate: ProposalEstimate | undefined }) {
@@ -64,14 +65,14 @@ function EstimateLines({ estimate }: { estimate: ProposalEstimate | undefined })
   );
 }
 
-function ConceptFields({ concept }: { concept: ProposalConcept }) {
+function ConceptFields({ concept, is3d }: { concept: ProposalConcept; is3d: boolean }) {
   const t = useT();
   const tn = useTn();
   const rows: readonly (readonly [TranslationKey, string])[] = [
     ['proposal.field.format', t(outputPresetDetail(concept.format).labelKey)],
     ['proposal.field.duration', formatDurationSeconds(concept.durationSec)],
     ['proposal.field.scenes', tn('proposal.scenes', concept.scenes)],
-    ['proposal.field.delivery', t(`proposal.delivery.${concept.delivery.kind}` as TranslationKey)],
+    ['proposal.field.delivery', t(is3d && concept.delivery.kind === 'motion' ? 'proposal.delivery.motion3d' : (`proposal.delivery.${concept.delivery.kind}` as TranslationKey))],
     ...(concept.musicMode === undefined
       ? []
       : ([['proposal.field.music', t(`musicMode.${concept.musicMode}` as TranslationKey)]] as const)),
@@ -96,9 +97,10 @@ type ConceptItemProps = {
   approved: boolean;
   approving: boolean;
   onApprove: (conceptId: string) => void;
+  is3d: boolean;
 };
 
-function ConceptItem({ concept, estimate, recommended, approved, approving, onApprove }: ConceptItemProps) {
+function ConceptItem({ concept, estimate, recommended, approved, approving, onApprove, is3d }: ConceptItemProps) {
   const t = useT();
 
   return (
@@ -122,7 +124,7 @@ function ConceptItem({ concept, estimate, recommended, approved, approving, onAp
         )}
       </div>
       <p className="text-sm text-[var(--cl-ink-2)]">{concept.angle}</p>
-      <ConceptFields concept={concept} />
+      <ConceptFields concept={concept} is3d={is3d} />
       <EstimateLines estimate={estimate} />
       {concept.notes !== undefined && <p className="text-xs text-[var(--cl-ink-3)]">{concept.notes}</p>}
       {!approved && (
@@ -140,7 +142,7 @@ function ConceptItem({ concept, estimate, recommended, approved, approving, onAp
   );
 }
 
-export function ProposalCard({ slug, proposal, materialReview }: ProposalCardProps) {
+export function ProposalCard({ slug, proposal, materialReview, is3d = false }: ProposalCardProps) {
   const client = useRenderApi();
   const t = useT();
   const approveAction = useApiAction((conceptId: string) => client.approveProposal(slug, conceptId));
@@ -182,6 +184,7 @@ export function ProposalCard({ slug, proposal, materialReview }: ProposalCardPro
             approved={document.status === 'approved' && concept.id === document.approvedConceptId}
             approving={approveAction.status === 'pending'}
             onApprove={(conceptId) => void approve(conceptId)}
+            is3d={is3d}
           />
         ))}
       </ul>

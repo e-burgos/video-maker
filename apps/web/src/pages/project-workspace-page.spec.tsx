@@ -101,7 +101,7 @@ describe('ProjectWorkspacePage', () => {
     expect(screen.queryByTestId('service-health-label')).toBeNull();
   });
 
-  it('shows the motion intro with example chips instead of the footage panels for a motion project', async () => {
+  it('shows the first-video intro with example chips instead of the footage panels for a new motion project', async () => {
     stubMatchMedia(true);
     const motionProject = {
       slug: 'demo-01',
@@ -116,7 +116,8 @@ describe('ProjectWorkspacePage', () => {
     });
 
     const chips = await screen.findByTestId('motion-examples');
-    expect(chips.querySelectorAll('button')).toHaveLength(4);
+    expect(chips.querySelectorAll('button')).toHaveLength(3);
+    expect(screen.getByText('Make a 20 s reel for Instagram')).toBeTruthy();
     expect(screen.queryByTestId('producer-recipes')).toBeNull();
     expect(screen.queryByTestId('producer-inventory')).toBeNull();
     expect(screen.queryByTestId('workspace-panel-toggle')).toBeNull();

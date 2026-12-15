@@ -60,8 +60,8 @@ export function MaterialWarningsBlock({ slug, warnings }: { slug: string; warnin
       className="space-y-3 rounded-[12px] border border-[var(--tucu-state-orange-line)] bg-[var(--tucu-state-orange-soft)] p-3"
     >
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-[var(--tucu-state-orange-ink)]">{t('proposal.material.heading')}</h3>
-        <p className="text-xs text-[var(--cl-ink-2)]">{t('proposal.material.intro')}</p>
+        <h3 className="text-sm font-semibold text-[var(--tucu-state-orange-ink)]">{t(warnings.items.length > 0 ? 'proposal.material.heading' : 'proposal.material.headingGaps')}</h3>
+        <p className="text-xs text-[var(--cl-ink-2)]">{t(warnings.items.length > 0 ? 'proposal.material.intro' : 'proposal.material.introGaps')}</p>
       </div>
       {warnings.items.length > 0 && (
         <ul className="space-y-2">

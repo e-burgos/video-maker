@@ -17,6 +17,7 @@ export type ProducerWelcomeProps = {
   hasTimedScript?: boolean;
   compact?: boolean;
   mode?: 'footage' | 'motion';
+  hasVideo?: boolean;
 };
 
 export type InventoryEntry = {
@@ -43,14 +44,21 @@ export const MOTION_EXAMPLE_KEYS = [
   'motion.workspace.example.redo',
 ] as const satisfies readonly TranslationKey[];
 
-function MotionWelcome({ onDraft }: { onDraft: (text: string) => void }) {
+export const MOTION_FIRST_KEYS = [
+  'motion.workspace.example.reel',
+  'motion.workspace.example.pain',
+  'motion.workspace.example.options',
+] as const satisfies readonly TranslationKey[];
+
+function MotionWelcome({ onDraft, hasVideo }: { onDraft: (text: string) => void; hasVideo: boolean }) {
   const t = useT();
+  const examples = hasVideo ? MOTION_EXAMPLE_KEYS : MOTION_FIRST_KEYS;
 
   return (
     <div data-testid="producer-welcome" data-mode="motion" className="glass-sub space-y-3 rounded-[14px] p-4">
-      <p className="text-sm font-semibold text-[var(--cl-ink)]">{t('motion.workspace.intro')}</p>
+      <p className="text-sm font-semibold text-[var(--cl-ink)]">{t(hasVideo ? 'motion.workspace.intro' : 'motion.workspace.introNew')}</p>
       <ul data-testid="motion-examples" className="flex flex-wrap gap-2">
-        {MOTION_EXAMPLE_KEYS.map((key) => (
+        {examples.map((key) => (
           <li key={key}>
             <button
               type="button"
@@ -99,6 +107,7 @@ export function ProducerWelcome({
   hasTimedScript = false,
   compact = false,
   mode = 'footage',
+  hasVideo = true,
 }: ProducerWelcomeProps) {
   const t = useT();
   const tn = useTn();
@@ -112,7 +121,7 @@ export function ProducerWelcome({
   }
 
   if (mode === 'motion') {
-    return <MotionWelcome onDraft={onDraft} />;
+    return <MotionWelcome onDraft={onDraft} hasVideo={hasVideo} />;
   }
 
   if (compact) {

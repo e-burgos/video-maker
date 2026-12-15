@@ -26,7 +26,7 @@ function apiPhotoGuide(folderId: string, photos: { readonly model: string; reado
 
 Realistic images (paid with the owner's Gemini API key, ${photos.model}, USD ${photos.usdPerPhoto.toFixed(3)} per photo at 1K):
 - Your own image generator and subagents are blocked here: make every photo with the studio tool generate_piece_photo (folderId "${folderId}"), at the aspect ratio of the format, with the brand colors in the light and props. Never draw words, titles or logos inside the photo.
-- Before generating, tell the user how many photos you will make and the total in USD, and wait for their yes. Then call generate_piece_photo once per photo with approvedUsd set to the price of one photo and userConfirmation holding their last message whole and verbatim. Tell them what was spent.
+- Before generating, tell the user how many photos you will make and the total, written the Argentine way with a decimal comma (US$ 0,034), and wait for their yes. Then call generate_piece_photo once per photo with approvedUsd set to the price of one photo and userConfirmation holding their last message whole and verbatim. Tell them what was spent.
 - The tool answers with the absolute path of the photo: use it as an image slide in create_social_piece, with its words in the slide fields, which the studio sets with the brand font, a dark gradient, the logo and the slide counter: {"kind":"image","path":"/absolute/path.png","eyebrow":"Paso 3","title":"Avisás por WhatsApp","body":"Una línea corta"}. Leave the lower part of the photo calm so the text reads well. Never run shell commands, never edit files.`;
 }
 

@@ -91,7 +91,7 @@ export function ProjectWorkspacePage() {
 
       {isMotion ? (
         <div className={isWide ? 'min-h-0 flex-1' : ''}>
-          <ProducerConversationPanel producer={producer} pinned={isWide} mode="motion" />
+          <ProducerConversationPanel producer={producer} pinned={isWide} mode="motion" is3d={project.data !== null && projectModeOf(project.data) === '3d'} />
         </div>
       ) : isWide ? (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2.2fr)] gap-3">

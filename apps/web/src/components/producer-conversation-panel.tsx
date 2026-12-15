@@ -20,9 +20,10 @@ export type ProducerConversationPanelProps = {
   producer: UseProducerConversationResult;
   pinned?: boolean;
   mode?: 'footage' | 'motion';
+  is3d?: boolean;
 };
 
-export function ProducerConversationPanel({ producer, pinned = false, mode = 'footage' }: ProducerConversationPanelProps) {
+export function ProducerConversationPanel({ producer, pinned = false, mode = 'footage', is3d = false }: ProducerConversationPanelProps) {
   const t = useT();
   const {
     slug,
@@ -150,6 +151,7 @@ export function ProducerConversationPanel({ producer, pinned = false, mode = 'fo
               hasTimedScript={hasTimedScript}
               compact={pendingAssets.length > 0}
               mode={mode}
+              hasVideo={(producer.generated.data?.files ?? []).some((file) => file.path.startsWith('out/') && file.path.endsWith('.mp4') && !file.sample)}
             />
           )}
 
@@ -162,7 +164,7 @@ export function ProducerConversationPanel({ producer, pinned = false, mode = 'fo
             />
           )}
 
-          <ProposalCard slug={slug} proposal={proposal} materialReview={materialReview} />
+          <ProposalCard slug={slug} proposal={proposal} materialReview={materialReview} is3d={is3d} />
 
           <ProducerTurnActivity
             turn={poll.turn}
