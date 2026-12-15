@@ -10,7 +10,7 @@ import type { CalendarEntry } from '../api/social-types';
 import { AgendaPage } from './agenda-page';
 
 function youtube(id: string, brand: string, title: string): CalendarEntry {
-  return { kind: 'youtube', id, brand, slug: id, title, scheduledAt: '2026-12-15T15:00:00.000Z', status: 'published', url: null };
+  return { kind: 'youtube', id, brand, slug: id, title, scheduledAt: '2026-12-15T15:00:00.000Z', status: 'published', url: null, file: null };
 }
 
 function renderPage() {

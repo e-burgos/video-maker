@@ -11,6 +11,7 @@ import {
   SECONDARY_BUTTON_SMALL_CLASS,
   WARNING_TEXT_CLASS,
 } from '../ui/cl-controls';
+import { SocialEntryMedia, YoutubeEntryMedia } from './planner-entry-media';
 import { ScheduleFlags, ScheduleStatusBadge, entryTitle } from './planner-entry-chip';
 
 export type PlannerItemActions = {
@@ -42,6 +43,7 @@ function YoutubeBody({ entry, language }: { entry: Extract<CalendarEntry, { kind
   const t = useT();
   return (
     <>
+      <YoutubeEntryMedia entry={entry} />
       <dl className="m-0 flex flex-col gap-2">
         <Detail label={t('planner.item.when')}>{formatDateTimeInBuenosAires(entry.scheduledAt, language)}</Detail>
         <Detail label={t('planner.youtube')}>{entry.status}</Detail>
@@ -72,6 +74,7 @@ function SocialBody({ item, language, actions }: { item: SocialScheduleItem; lan
         {!item.ready && <span className="text-xs text-[var(--tucu-state-orange-ink)]">{t('planner.notReady')}</span>}
       </div>
       {item.outOfSync && <p className={WARNING_TEXT_CLASS}>{t('planner.outOfSyncHint')}</p>}
+      <SocialEntryMedia item={item} />
       <dl className="m-0 flex flex-col gap-2">
         <Detail label={t('planner.item.when')}>{formatDateTimeInBuenosAires(item.scheduledAt, language)}</Detail>
         <Detail label={t('planner.item.account')}>

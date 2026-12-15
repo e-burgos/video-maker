@@ -49,6 +49,19 @@ afterEach(() => {
 });
 
 describe('SocialPlannerPage calendar', () => {
+  it('shows the video and the slides that go out inside the entry modal', async () => {
+    renderPage([scheduleItem()]);
+    const social = await openEntry(0);
+    expect(within(social).getByTestId('planner-entry-slides').querySelectorAll('img')).toHaveLength(2);
+  });
+
+  it('plays the video of a YouTube entry inside its modal', async () => {
+    renderPage([youtubeEntry()]);
+    fireEvent.click(await screen.findByTestId('planner-entry-youtube'));
+    const video = await screen.findByTestId('planner-item-modal');
+    expect(within(video).getByTestId('planner-entry-video').getAttribute('src')).toBe('/api/projects/demo/files/out/video.mp4');
+  });
+
   it('asks for the week of the brand and says when nothing is planned', async () => {
     const client = renderPage([]);
 

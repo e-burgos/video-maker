@@ -235,6 +235,7 @@ function parseSchedulePiece(value: unknown, context: string): SocialScheduleItem
     format: requireString(source, 'format', context),
     status: requireString(source, 'status', context),
     thumbnail: stringOrNull(source['thumbnail']),
+    files: Array.isArray(source['files']) ? source['files'].filter((file): file is string => typeof file === 'string') : [],
   };
 }
 
@@ -249,6 +250,7 @@ function parseYoutubeEntry(source: JsonObject): YoutubeScheduleEntry {
     scheduledAt: requireString(source, 'scheduledAt', context),
     status: requireString(source, 'status', context),
     url: stringOrNull(source['url']),
+    file: stringOrNull(source['file']),
   };
 }
 

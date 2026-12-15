@@ -1786,6 +1786,7 @@ export const MESSAGES_ES: Messages = {
   'planner.network.facebook': 'Facebook',
   'planner.network.linkedin': 'LinkedIn',
   'planner.item.close': 'Cerrar',
+  'planner.item.media': 'Lo que se publica',
   'planner.item.when': 'Cuándo',
   'planner.item.account': 'Cuenta',
   'planner.item.notes': 'Notas',

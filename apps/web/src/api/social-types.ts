@@ -90,6 +90,7 @@ export type SocialSchedulePiece = {
   format: string;
   status: string;
   thumbnail: string | null;
+  files: string[];
 };
 
 export type SocialScheduleItem = {
@@ -119,6 +120,7 @@ export type YoutubeScheduleEntry = {
   scheduledAt: string;
   status: string;
   url: string | null;
+  file: string | null;
 };
 
 export type CalendarEntry = SocialScheduleItem | YoutubeScheduleEntry;

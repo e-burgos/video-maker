@@ -1790,6 +1790,7 @@ export const MESSAGES_EN = {
   'planner.network.facebook': 'Facebook',
   'planner.network.linkedin': 'LinkedIn',
   'planner.item.close': 'Close',
+  'planner.item.media': 'What goes out',
   'planner.item.when': 'When',
   'planner.item.account': 'Account',
   'planner.item.notes': 'Notes',

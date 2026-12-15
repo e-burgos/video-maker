@@ -42,7 +42,7 @@ export const CalendarQuerySchema = z.strictObject({
 
 export interface ScheduleItemView extends SocialScheduleRecord {
   readonly kind: 'social';
-  readonly piece: { readonly id: string; readonly title: string; readonly format: string; readonly status: string; readonly thumbnail: string | null } | null;
+  readonly piece: { readonly id: string; readonly title: string; readonly format: string; readonly status: string; readonly thumbnail: string | null; readonly files: readonly string[] } | null;
   readonly connection: { readonly id: string; readonly label: string; readonly handle: string | null };
   readonly ready: boolean;
   readonly outOfSync: boolean;
@@ -57,6 +57,7 @@ export interface YoutubeCalendarEntry {
   readonly scheduledAt: string;
   readonly status: string;
   readonly url: string | null;
+  readonly file: string | null;
 }
 
 export type CalendarEntry = ScheduleItemView | YoutubeCalendarEntry;
@@ -106,7 +107,7 @@ export function toScheduleItemView(deps: RenderApiDependencies, item: SocialSche
     piece:
       piece === null
         ? null
-        : { id: piece.id, title: piece.title, format: piece.format.id, status: piece.status, thumbnail: piece.files.find((file) => !file.endsWith('.pdf')) ?? null },
+        : { id: piece.id, title: piece.title, format: piece.format.id, status: piece.status, thumbnail: piece.files.find((file) => !file.endsWith('.pdf')) ?? null, files: piece.files },
     connection: { id: connection.id, label: connection.label, handle: connection.handle },
     ready: piece === null ? item.videoFile !== null : isApprovedAndCurrent(piece),
     outOfSync: item.status === 'scheduled' && item.handedOffHash !== syncHash(deps, item, piece),
@@ -266,7 +267,7 @@ function youtubeEntries(deps: RenderApiDependencies, brand: string | undefined, 
       .flatMap((publication): YoutubeCalendarEntry[] => {
         const at = publication.publishAt ?? publication.publishedAt;
         return inRange(at, from, to)
-          ? [{ kind: 'youtube', id: publication.id, brand: brandOf.get(project.slug) ?? '', slug: project.slug, title: publication.title, scheduledAt: at, status: publication.status, url: publication.url }]
+          ? [{ kind: 'youtube', id: publication.id, brand: brandOf.get(project.slug) ?? '', slug: project.slug, title: publication.title, scheduledAt: at, status: publication.status, url: publication.url, file: publication.file }]
           : [];
       }),
   );
@@ -275,7 +276,7 @@ function youtubeEntries(deps: RenderApiDependencies, brand: string | undefined, 
     .filter((entry) => brandOf.has(entry.slug) && (entry.status === 'queued' || entry.status === 'publishing'))
     .flatMap((entry): YoutubeCalendarEntry[] =>
       inRange(entry.metadata.publishAt ?? null, from, to)
-        ? [{ kind: 'youtube', id: entry.id, brand: brandOf.get(entry.slug) ?? '', slug: entry.slug, title: entry.metadata.title, scheduledAt: entry.metadata.publishAt as string, status: `queue-${entry.status}`, url: null }]
+        ? [{ kind: 'youtube', id: entry.id, brand: brandOf.get(entry.slug) ?? '', slug: entry.slug, title: entry.metadata.title, scheduledAt: entry.metadata.publishAt as string, status: `queue-${entry.status}`, url: null, file: entry.file }]
         : [],
     );
   return [...published, ...queued];
