@@ -8567,6 +8567,53 @@
           }
         ]
       }
+    },
+    {
+      "author": "e-burgos",
+      "spec_id": null,
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "status": "implemented",
+      "cycle": null,
+      "id": "FIX-e-burgos-122",
+      "fix_document": "sdd/fixes/fix-e-burgos-122.md",
+      "estimation_hours": 4,
+      "title": "Video 3D: ilustraciones en las pantallas, promos rediseñadas y escena de la IA que arma la promo",
+      "description": "Las cartas y menús de las pantallas 3D suman ilustraciones de comida dibujadas por el motor y un plato destacado; la promo se rediseña (ilustración grande, sello, brillo, vapor); nueva pantalla ai-promo (pedido tipeado, la IA piensa, la promo se arma y se publica) con una toma que pasa del dispositivo a la tele, que recibe la promo.",
+      "justification": "Pedido del dev (2026-12-14) al ver el Reel 3 en Video 3D.",
+      "related_modules": [
+        "motion-graphics",
+        "render-api"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/world3d.js",
+        "libs/motion-graphics/src/storyboard/world3d.schema.ts"
+      ],
+      "test_reference": "libs/motion-graphics/src/auto/build-auto-storyboard-request.spec.ts",
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "medium",
+        "tokens_in": 260000,
+        "tokens_out": 30000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "medium",
+            "tokens_in": 260000,
+            "tokens_out": 30000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }

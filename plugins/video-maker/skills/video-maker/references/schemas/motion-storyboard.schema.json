@@ -8050,9 +8050,10 @@
                       "orbit",
                       "over-shoulder",
                       "hero-object",
-                      "crane-down"
+                      "crane-down",
+                      "hand-off"
                     ],
-                    "description": "Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object)"
+                    "description": "Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI publishes, travels to the second object, a tv that receives the promo)"
                   },
                   "objects": {
                     "minItems": 1,
@@ -8111,6 +8112,22 @@
                                           "brand"
                                         ]
                                       },
+                                      "feature": {
+                                        "type": "string",
+                                        "enum": [
+                                          "coffee",
+                                          "croissant",
+                                          "toast",
+                                          "salad",
+                                          "milanesa",
+                                          "cake",
+                                          "juice",
+                                          "pizza",
+                                          "burger",
+                                          "pasta"
+                                        ],
+                                        "description": "Big illustration of the featured dish beside the list; defaults to the first line"
+                                      },
                                       "rows": {
                                         "minItems": 1,
                                         "maxItems": 4,
@@ -8125,6 +8142,22 @@
                                             "detail": {
                                               "type": "string",
                                               "minLength": 1
+                                            },
+                                            "icon": {
+                                              "type": "string",
+                                              "enum": [
+                                                "coffee",
+                                                "croissant",
+                                                "toast",
+                                                "salad",
+                                                "milanesa",
+                                                "cake",
+                                                "juice",
+                                                "pizza",
+                                                "burger",
+                                                "pasta"
+                                              ],
+                                              "description": "Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta)"
                                             }
                                           },
                                           "required": [
@@ -8235,7 +8268,7 @@
                                 "badge": {
                                   "type": "string",
                                   "minLength": 1,
-                                  "description": "Small badge on the corner, for example Promo IA"
+                                  "description": "Seal on the corner, one or two short words, for example 2x1 or Promo IA"
                                 },
                                 "tone": {
                                   "type": "string",
@@ -8248,10 +8281,87 @@
                                     "red",
                                     "brand"
                                   ]
+                                },
+                                "icon": {
+                                  "type": "string",
+                                  "enum": [
+                                    "coffee",
+                                    "croissant",
+                                    "toast",
+                                    "salad",
+                                    "milanesa",
+                                    "cake",
+                                    "juice",
+                                    "pizza",
+                                    "burger",
+                                    "pasta"
+                                  ],
+                                  "description": "Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta)"
                                 }
                               },
                               "required": [
                                 "kind",
+                                "headline"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "ai-promo"
+                                },
+                                "prompt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "What the owner types to the AI assistant, short and natural, for example \"Armame una promo para la merienda\""
+                                },
+                                "headline": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Headline of the promo the AI creates"
+                                },
+                                "detail": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "badge": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "tone": {
+                                  "type": "string",
+                                  "enum": [
+                                    "gold",
+                                    "brown",
+                                    "purple",
+                                    "green",
+                                    "blue",
+                                    "red",
+                                    "brand"
+                                  ]
+                                },
+                                "icon": {
+                                  "type": "string",
+                                  "enum": [
+                                    "coffee",
+                                    "croissant",
+                                    "toast",
+                                    "salad",
+                                    "milanesa",
+                                    "cake",
+                                    "juice",
+                                    "pizza",
+                                    "burger",
+                                    "pasta"
+                                  ],
+                                  "description": "Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta)"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "prompt",
                                 "headline"
                               ],
                               "additionalProperties": false
@@ -8322,6 +8432,22 @@
                                       "detail": {
                                         "type": "string",
                                         "minLength": 1
+                                      },
+                                      "icon": {
+                                        "type": "string",
+                                        "enum": [
+                                          "coffee",
+                                          "croissant",
+                                          "toast",
+                                          "salad",
+                                          "milanesa",
+                                          "cake",
+                                          "juice",
+                                          "pizza",
+                                          "burger",
+                                          "pasta"
+                                        ],
+                                        "description": "Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta)"
                                       }
                                     },
                                     "required": [

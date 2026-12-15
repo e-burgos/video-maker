@@ -33,7 +33,8 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
 
 - `title` and `accent`: a short flat headline over the world, at the top.
 - `set`: `cafe`, `store`, `office` or `studio` (a clean podium for one hero object).
-- `shot`: `dolly-in`, `orbit`, `over-shoulder`, `hero-object` or `crane-down`. Never repeat it in
+- `shot`: `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down` or `hand-off` (starts on the
+  phone or laptop and, when the AI publishes, travels to the tv that receives the promo). Never repeat it in
   two scenes in a row; `hero-object` for a phone or tablet the viewer has to read.
 - `objects` (1 to 3, the first is the one the camera looks at): `tv`, `screen-wall`, `chalkboard`,
   `phone`, `tablet`, `laptop`, each with a `screen`:
@@ -41,9 +42,17 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
     `detail`). Each next page slides in when the clock chip reaches its start hour.
   - `schedule`: blocks with `name`, `hours` and `tone` that grow in order, and an optional `toggle`
     that switches on at the end.
-  - `promo`: `headline`, `detail`, `badge`, `tone`.
+  - `promo`: `headline`, `detail` (a pill), `badge` (a seal of one or two words), `tone`, with a big
+    food illustration, stripes and a shine.
+  - `ai-promo` (on a phone, tablet or laptop): the owner types `prompt` to the AI assistant, the AI
+    thinks and builds the promo (`headline`, `detail`, `badge`, `tone`), then «Publicar en
+    pantallas». Pair it with a second object `tv` whose `screen` is a `promo` with the same texts
+    and `shot: "hand-off"`: the tv receives it when it is published. Give the scene `minSec` 6.
   - `list`: a `title` and items that turn green one by one.
   - `chalk` (only on a chalkboard): hand-written `rows`, `erase: true` to sweep them away.
+- Menus and promos draw food illustrations from the item names (café, medialunas, tostado,
+  ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta). Set `icon` on a row or a promo, or
+  `feature` on a menu page, only when the words do not say the dish.
 - `people` (optional): `count` 1 to 6 and `action`: `wait`, `look-phone` (one checks the phone
   until the screen changes), `turn` or `celebrate`.
 

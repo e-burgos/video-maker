@@ -244,18 +244,20 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.button` | string | yes |  |  | `kind=cta` |  |
 | `scenes[].props.buttonCue` | string | no |  |  | `kind=cta` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.set` | enum | yes | `cafe`, `store`, `office`, `studio` |  | `kind=world3d` | Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object) |
-| `scenes[].props.shot` | enum | yes | `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down` |  | `kind=world3d` | Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object) |
+| `scenes[].props.shot` | enum | yes | `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down`, `hand-off` |  | `kind=world3d` | Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI publishes, travels to the second object, a tv that receives the promo) |
 | `scenes[].props.objects` | object[] (minItems 1, maxItems 3) | yes |  |  | `kind=world3d` | The first object is the main one the camera looks at |
 | `scenes[].props.objects[].kind` | enum | yes | `tv`, `phone`, `laptop`, `tablet`, `chalkboard`, `screen-wall` |  | `kind=world3d` | tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together) |
 | `scenes[].props.objects[].screen` | object | no |  |  | `kind=world3d` | What its screen shows; a chalkboard only takes chalk |
-| `scenes[].props.objects[].screen.kind` | const menu / const schedule / const promo / const list / const chalk | yes | `menu`, `schedule`, `promo`, `list`, `chalk` |  |  |  |
+| `scenes[].props.objects[].screen.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk` |  |  |  |
 | `scenes[].props.objects[].screen.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
 | `scenes[].props.objects[].screen.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
 | `scenes[].props.objects[].screen.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
 | `scenes[].props.objects[].screen.pages[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=menu` |  |
+| `scenes[].props.objects[].screen.pages[].feature` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta` |  | `kind=menu` | Big illustration of the featured dish beside the list; defaults to the first line |
 | `scenes[].props.objects[].screen.pages[].rows` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Product and price lines |
 | `scenes[].props.objects[].screen.pages[].rows[].text` | string | yes |  |  | `kind=menu` |  |
 | `scenes[].props.objects[].screen.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
+| `scenes[].props.objects[].screen.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta) |
 | `scenes[].props.objects[].screen.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
 | `scenes[].props.objects[].screen.title` | string | no |  |  | `kind=schedule`, `kind=list` |  |
 | `scenes[].props.objects[].screen.subtitle` | string | no |  |  | `kind=schedule` |  |
@@ -264,16 +266,19 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].screen.blocks[].hours` | string | yes |  |  | `kind=schedule` | Written like "07 a 12 h" |
 | `scenes[].props.objects[].screen.blocks[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=schedule` |  |
 | `scenes[].props.objects[].screen.toggle` | string | no |  |  | `kind=schedule` | Label of the switch that turns on at the end, for example Repetir todos los días |
-| `scenes[].props.objects[].screen.headline` | string | yes |  |  | `kind=promo` |  |
-| `scenes[].props.objects[].screen.detail` | string | no |  |  | `kind=promo` |  |
-| `scenes[].props.objects[].screen.badge` | string | no |  |  | `kind=promo` | Small badge on the corner, for example Promo IA |
-| `scenes[].props.objects[].screen.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo` |  |
+| `scenes[].props.objects[].screen.headline` | string | yes |  |  | `kind=promo`, `kind=ai-promo` | Headline of the promo the AI creates |
+| `scenes[].props.objects[].screen.detail` | string | no |  |  | `kind=promo`, `kind=ai-promo` |  |
+| `scenes[].props.objects[].screen.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
+| `scenes[].props.objects[].screen.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo` |  |
+| `scenes[].props.objects[].screen.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta` |  | `kind=promo`, `kind=ai-promo` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta) |
+| `scenes[].props.objects[].screen.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
 | `scenes[].props.objects[].screen.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].screen.items[].text` | string | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].screen.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
 | `scenes[].props.objects[].screen.rows` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=chalk` |  |
 | `scenes[].props.objects[].screen.rows[].text` | string | yes |  |  | `kind=chalk` |  |
 | `scenes[].props.objects[].screen.rows[].detail` | string | no |  |  | `kind=chalk` |  |
+| `scenes[].props.objects[].screen.rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta` |  | `kind=chalk` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta) |
 | `scenes[].props.objects[].screen.erase` | boolean | no |  |  | `kind=chalk` | An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry |
 | `scenes[].props.people` | object | no |  |  | `kind=world3d` | People in the set; omit for a scene with no people |
 | `scenes[].props.people.count` | integer (min 1, max 6) | yes |  |  | `kind=world3d` |  |

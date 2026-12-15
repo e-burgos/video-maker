@@ -42,6 +42,8 @@ const WORLD3D_RULES = [
   '- Vary `shot` between consecutive scenes (dolly-in, orbit, over-shoulder, hero-object, crane-down); use hero-object for a phone or tablet the viewer has to read.',
   '- Screen texts are short and real: product names and prices only when the script gives them, menu hours written like "07 a 12 h".',
   '- Give every `world3d` scene `minSec` so its screen has time to play: 4.5 for a chalkboard, 5.5 for a menu that changes pages, 5 for a schedule, 4.5 for the rest. Every object carries a `screen`, except a chalkboard without text.',
+  '- When the script says the AI creates a promo, show it: a `world3d` scene with `shot: "hand-off"`, first object a `phone` (or `laptop`) whose `screen` is `ai-promo` (the owner types the `prompt`, the AI builds the promo with `headline`, `detail` and a short `badge`) and second object a `tv` whose `screen` is `promo` with the same texts: the tv receives it when it is published.',
+  '- Menus and promos draw food illustrations from the item names; set `icon` or `feature` only when the words do not say the dish.',
   '- Titles are flat and short: `title` in white and `accent` with the key words, an accent in at most three scenes.',
 ].join('\n');
 

@@ -1,6 +1,7 @@
 import * as THREE from './three.module.min.js';
+import { ACCENT, clamp01, easeInOut, easeOutBack, lerp, window01 } from './world3d-kit.js';
+import { aiTimeline, screenPainter } from './world3d-screens.js';
 
-const root = document.getElementById('root');
 const canvas = document.getElementById('w3d-canvas');
 const dataNode = document.getElementById('w3d-data');
 const DATA = dataNode ? JSON.parse(dataNode.textContent || '{"scenes":[]}') : { scenes: [] };
@@ -9,32 +10,6 @@ const HEIGHT = canvas ? canvas.height : 1920;
 const PORTRAIT = HEIGHT > WIDTH;
 const FADE_IN = 0.3;
 
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const lerp = (a, b, p) => a + (b - a) * p;
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const easeOut = (p) => 1 - Math.pow(1 - p, 3);
-const easeOutBack = (p) => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2);
-const window01 = (t, from, len) => clamp01((t - from) / len);
-
-const probe = document.createElement('canvas').getContext('2d');
-const cssVar = (name, fallback) => {
-  const raw = root ? getComputedStyle(root).getPropertyValue(name).trim() : '';
-  return raw || fallback;
-};
-const cssColor = (name, fallback) => {
-  probe.fillStyle = fallback;
-  probe.fillStyle = cssVar(name, fallback);
-  return probe.fillStyle;
-};
-const FONT = cssVar('--mg-font-display', 'sans-serif');
-const ACCENT = cssColor('--mg-accent', '#0ea5e9');
-const HIGHLIGHT = cssColor('--mg-highlight', '#facc15');
-const TONES = { gold: '#c9a24a', brown: '#b8582f', purple: '#9b4f86', green: '#3f7a52', blue: '#3b6ea5', red: '#dc2626', brand: ACCENT };
-const tone = (name, fallback) => TONES[name] || fallback;
-const font = (weight, size) => `${weight} ${Math.round(size)}px ${FONT}`;
-
-const hoursOf = (text) => (String(text || '').match(/\d{1,2}/gu) || []).map(Number);
-const clockText = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 
 const renderer = canvas ? new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }) : null;
 if (renderer) {
@@ -294,307 +269,12 @@ function buildStudio(scene) {
 
 const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio };
 
-function paintMenu(ctx, w, h, screen, t, plan) {
-  const pages = screen.pages;
-  const index = plan.pageAt(t);
-  const slide = plan.slideAt(t);
-  const drawPage = (page, offsetX) => {
-    ctx.save();
-    ctx.translate(offsetX, 0);
-    ctx.fillStyle = '#1c1410';
-    ctx.fillRect(0, 0, w, h);
-    const header = h * 0.2;
-    ctx.fillStyle = tone(page.tone, '#c9a24a');
-    ctx.fillRect(0, 0, w, header);
-    ctx.fillStyle = '#fff';
-    ctx.textBaseline = 'middle';
-    ctx.font = font(900, header * 0.6);
-    const name = page.name.toUpperCase();
-    ctx.fillText(name, w * 0.05, header / 2);
-    const nameWidth = ctx.measureText(name).width;
-    if (page.hours) {
-      ctx.font = font(500, header * 0.26);
-      ctx.fillText(page.hours, w * 0.075 + nameWidth, header / 2 + header * 0.05);
-    }
-    const rows = page.rows;
-    const rowH = (h - header) / (rows.length + 1);
-    rows.forEach((row, i) => {
-      const y = header + rowH * (i + 1);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = font(500, rowH * 0.36);
-      ctx.fillText(row.text, w * 0.06, y);
-      const itemW = ctx.measureText(row.text).width;
-      ctx.font = font(800, rowH * 0.42);
-      const price = row.detail || '';
-      const priceW = ctx.measureText(price).width;
-      ctx.fillStyle = 'rgba(248,250,252,0.35)';
-      for (let x = w * 0.06 + itemW + 20; x < w * 0.94 - priceW - 20; x += 22) ctx.fillRect(x, y + rowH * 0.1, 7, 7);
-      ctx.fillStyle = HIGHLIGHT;
-      ctx.textAlign = 'right';
-      ctx.fillText(price, w * 0.94, y);
-      ctx.textAlign = 'left';
-    });
-    ctx.restore();
-  };
-  const previous = pages[Math.max(0, index - 1)];
-  if (slide < 1 && index > 0) {
-    drawPage(previous, -easeInOut(slide) * w);
-    drawPage(pages[index], (1 - easeInOut(slide)) * w);
-  } else {
-    drawPage(pages[index], 0);
-  }
-  if (plan.clock) {
-    const text = plan.clockAt(t);
-    const pop = plan.popAt(t);
-    const cw = w * 0.2 * pop;
-    const ch = h * 0.13 * pop;
-    const x = w - w * 0.03 - cw;
-    const y = h * 0.1 - ch / 2;
-    ctx.fillStyle = '#16a34a';
-    ctx.beginPath();
-    ctx.roundRect(x, y, cw, ch, ch * 0.25);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = font(800, ch * 0.66);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, x + cw / 2, y + ch / 2 + 2);
-    ctx.textAlign = 'left';
-  }
-}
 
-function menuPlan(screen, dur) {
-  const pages = screen.pages;
-  const n = pages.length;
-  const switches = pages.map((_, i) => (i === 0 ? -Infinity : dur * (0.18 + (0.62 * i) / n)));
-  const starts = pages.map((page, i) => hoursOf(page.hours)[0] ?? 7 + i * 4);
-  const pageAt = (t) => switches.reduce((acc, at, i) => (t >= at ? i : acc), 0);
-  return {
-    switches,
-    clock: screen.clock ?? n > 1,
-    pageAt,
-    slideAt: (t) => clamp01((t - switches[pageAt(t)]) / 0.6),
-    clockAt: (t) => {
-      const i = pageAt(t);
-      const next = i + 1 < n ? i + 1 : i;
-      if (i + 1 < n) return clockText(starts[next] - 1, 59);
-      return clockText(starts[i], 0);
-    },
-    popAt: (t) => {
-      const since = t - switches[pageAt(t)];
-      return since >= 0 && since < 0.3 ? 1 + 0.18 * Math.sin((since / 0.3) * Math.PI) : 1;
-    },
-  };
-}
-
-function paintSchedule(ctx, w, h, screen, t, dur) {
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(0, 0, w, h);
-  const pad = w * 0.07;
-  const tall = h > w;
-  ctx.fillStyle = '#0f172a';
-  ctx.textBaseline = 'alphabetic';
-  const titleSize = tall ? w * 0.09 : h * 0.1;
-  ctx.font = font(800, titleSize);
-  ctx.fillText(screen.title || 'Programación', pad, pad + titleSize);
-  if (screen.subtitle) {
-    ctx.fillStyle = '#64748b';
-    ctx.font = font(500, titleSize * 0.55);
-    ctx.fillText(screen.subtitle, pad, pad + titleSize * 1.8);
-  }
-  const blocks = screen.blocks;
-  const hours = blocks.flatMap((b) => hoursOf(b.hours));
-  const first = Math.min(...hours, 7);
-  const last = Math.max(...hours, 21);
-  const top = pad + titleSize * 2.4;
-  const bottom = screen.toggle ? h - h * (tall ? 0.13 : 0.22) : h - pad;
-  const span = Math.max(1, last - first);
-  blocks.forEach((block, i) => {
-    const [from = first + i * 4, to = from + 4] = hoursOf(block.hours);
-    const p = easeOut(window01(t, dur * 0.15 + i * 0.45, 0.4));
-    if (p <= 0) return;
-    ctx.fillStyle = tone(block.tone, ['#c9a24a', '#b8582f', '#9b4f86', '#3f7a52', '#3b6ea5'][i % 5]);
-    ctx.beginPath();
-    if (tall) {
-      const y0 = top + ((from - first) / span) * (bottom - top) + 4;
-      const full = ((to - from) / span) * (bottom - top) - 8;
-      ctx.roundRect(pad * 1.6, y0, w - pad * 2.6, full * p, 18);
-      ctx.fill();
-      if (p > 0.6) {
-        ctx.fillStyle = '#fff';
-        ctx.font = font(800, w * 0.065);
-        ctx.fillText(block.name, pad * 2.1, y0 + w * 0.1);
-        ctx.font = font(500, w * 0.042);
-        ctx.fillText(block.hours, pad * 2.1, y0 + w * 0.165);
-      }
-    } else {
-      const x0 = pad + ((from - first) / span) * (w - pad * 2) + 4;
-      const full = ((to - from) / span) * (w - pad * 2) - 8;
-      ctx.roundRect(x0, top, full * p, bottom - top, 18);
-      ctx.fill();
-      if (p > 0.6) {
-        ctx.fillStyle = '#fff';
-        ctx.font = font(800, h * 0.07);
-        ctx.fillText(block.name, x0 + 18, top + h * 0.1);
-        ctx.font = font(500, h * 0.045);
-        ctx.fillText(block.hours, x0 + 18, top + h * 0.17);
-      }
-    }
-  });
-  if (screen.toggle) {
-    const on = easeOut(window01(t, dur * 0.15 + blocks.length * 0.45 + 0.3, 0.25));
-    const rowY = bottom + (h - bottom) * 0.15;
-    const rowH = (h - bottom) * 0.7;
-    ctx.fillStyle = '#f1f5f9';
-    ctx.beginPath();
-    ctx.roundRect(pad * 0.6, rowY, w - pad * 1.2, rowH, 26);
-    ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.font = font(700, rowH * 0.3);
-    ctx.textBaseline = 'middle';
-    ctx.fillText(screen.toggle, pad, rowY + rowH / 2);
-    const sw = rowH * 0.9;
-    const sh = rowH * 0.5;
-    const sx = w - pad - sw;
-    const sy = rowY + rowH / 2 - sh / 2;
-    ctx.fillStyle = on > 0.5 ? '#22c55e' : '#cbd5e1';
-    ctx.beginPath();
-    ctx.roundRect(sx, sy, sw, sh, sh / 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(sx + sh / 2 + on * (sw - sh), sy + sh / 2, sh * 0.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.textBaseline = 'alphabetic';
-  }
-}
-
-function paintPromo(ctx, w, h, screen, t, dur) {
-  const color = tone(screen.tone, ACCENT);
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, color);
-  grad.addColorStop(1, '#0b1020');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-  const p = easeOutBack(window01(t, dur * 0.12, 0.6));
-  const size = Math.min(w, h) * 0.16;
-  ctx.save();
-  ctx.translate(w / 2, h / 2);
-  ctx.scale(Math.max(0.01, p), Math.max(0.01, p));
-  ctx.fillStyle = '#fff';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = font(900, size);
-  ctx.fillText(screen.headline, 0, screen.detail ? -size * 0.4 : 0, w * 0.9);
-  if (screen.detail) {
-    ctx.fillStyle = HIGHLIGHT;
-    ctx.font = font(800, size * 0.55);
-    ctx.fillText(screen.detail, 0, size * 0.55, w * 0.9);
-  }
-  ctx.restore();
-  if (screen.badge) {
-    ctx.font = font(800, size * 0.32);
-    const bw = ctx.measureText(screen.badge.toUpperCase()).width + size * 0.5;
-    ctx.fillStyle = '#dc2626';
-    ctx.beginPath();
-    ctx.roundRect(w - bw - w * 0.05, h * 0.06, bw, size * 0.55, 12);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(screen.badge.toUpperCase(), w - bw - w * 0.05 + size * 0.25, h * 0.06 + size * 0.28);
-  }
-}
-
-function paintList(ctx, w, h, screen, t, dur) {
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(0, 0, w, h);
-  const pad = Math.min(w, h) * 0.07;
-  const size = Math.min(w, h) * 0.08;
-  ctx.fillStyle = '#fff';
-  ctx.font = font(800, size);
-  ctx.textBaseline = 'middle';
-  ctx.fillText(screen.title, pad, pad + size / 2);
-  const rowH = (h - pad * 2 - size * 1.4) / screen.items.length;
-  screen.items.forEach((item, i) => {
-    const y = pad + size * 1.4 + rowH * (i + 0.5);
-    const turned = window01(t, dur * 0.15 + i * 0.35, 0.2) >= 1;
-    const status = item.status === 'off' ? 'off' : turned || item.status === 'ok' ? 'ok' : 'pending';
-    ctx.fillStyle = status === 'ok' ? '#22c55e' : status === 'off' ? '#ef4444' : '#64748b';
-    ctx.beginPath();
-    ctx.arc(pad + size * 0.25, y, size * 0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = font(600, size * 0.6);
-    ctx.fillText(item.text, pad + size * 0.7, y);
-  });
-}
-
-function paintChalk(ctx, w, h, screen, t, dur) {
-  const grad = ctx.createRadialGradient(w * 0.4, h * 0.35, 10, w * 0.5, h * 0.5, w * 0.8);
-  grad.addColorStop(0, '#2f4f3e');
-  grad.addColorStop(1, '#1f3529');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-  const pad = w * 0.08;
-  const rowH = (h - pad * 2) / screen.rows.length;
-  screen.rows.forEach((row, i) => {
-    const erased = screen.erase ? window01(t, dur * 0.2 + i * 0.25, 0.4) : 0;
-    ctx.save();
-    ctx.globalAlpha = 0.9 - erased * 0.85;
-    ctx.fillStyle = '#fff';
-    ctx.font = `italic ${font(500, rowH * 0.42)}`;
-    ctx.textBaseline = 'middle';
-    ctx.translate(0, pad + rowH * (i + 0.5));
-    ctx.rotate(-0.02);
-    ctx.fillText(row.text, pad, 0);
-    if (row.detail) {
-      ctx.textAlign = 'right';
-      ctx.fillText(row.detail, w - pad, 0);
-      ctx.textAlign = 'left';
-    }
-    ctx.restore();
-  });
-  if (screen.erase) {
-    const p = window01(t, dur * 0.15, dur * 0.5);
-    if (p > 0 && p < 1) {
-      const path = [[0.15, 0.2], [0.75, 0.25], [0.2, 0.45], [0.7, 0.55], [0.25, 0.75]];
-      const seg = Math.min(path.length - 2, Math.floor(p * (path.length - 1)));
-      const local = p * (path.length - 1) - seg;
-      const [ax, ay] = path[seg];
-      const [bx, by] = path[seg + 1];
-      const x = lerp(ax, bx, local) * w;
-      const y = lerp(ay, by, local) * h;
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.beginPath();
-      ctx.ellipse(x + w * 0.09, y + h * 0.05, w * 0.16, h * 0.07, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#a16207';
-      ctx.beginPath();
-      ctx.roundRect(x, y, w * 0.18, h * 0.05, 10);
-      ctx.fill();
-      ctx.fillStyle = '#e5e7eb';
-      ctx.beginPath();
-      ctx.roundRect(x, y + h * 0.05, w * 0.18, h * 0.045, 8);
-      ctx.fill();
-    }
-  }
-}
-
-function screenPainter(screen, dur) {
-  if (!screen) return () => undefined;
-  if (screen.kind === 'menu') {
-    const plan = menuPlan(screen, dur);
-    return Object.assign((ctx, w, h, t) => paintMenu(ctx, w, h, screen, t, plan), { switches: plan.switches });
-  }
-  if (screen.kind === 'schedule') return (ctx, w, h, t) => paintSchedule(ctx, w, h, screen, t, dur);
-  if (screen.kind === 'promo') return (ctx, w, h, t) => paintPromo(ctx, w, h, screen, t, dur);
-  if (screen.kind === 'list') return (ctx, w, h, t) => paintList(ctx, w, h, screen, t, dur);
-  return (ctx, w, h, t) => paintChalk(ctx, w, h, screen, t, dur);
-}
+let currentWorld = { publishAt: null };
 
 function liveScreen(width, height, aspectW, aspectH, screen, dur) {
   const surface = canvasTexture(width, height);
-  const painter = screenPainter(screen, dur);
+  const painter = screenPainter(screen, dur, currentWorld);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(aspectW, aspectH), new THREE.MeshBasicMaterial({ map: surface.texture, toneMapped: false }));
   const paint = (t) => {
     painter(surface.ctx, width, height, t);
@@ -868,28 +548,48 @@ function animatePeople(rigs, action, t, dur, change) {
 const DISTANCE = PORTRAIT ? 4.6 : 3.4;
 const EYE_LIFT = 0.55;
 
-function cameraFor(shot, main, t, dur, camera, crowdCenter) {
+function shotPose(shot, main, t, dur, crowdCenter) {
   const p = easeInOut(clamp01(t / dur));
   const focus = main.group.getWorldPosition(new THREE.Vector3());
   const look = focus.clone().add(new THREE.Vector3(0, -0.12, 0));
+  const position = new THREE.Vector3();
   if (shot === 'orbit') {
     const angle = lerp(-0.45, 0.45, p);
     const r = DISTANCE * 0.95;
-    camera.position.set(focus.x + Math.sin(angle) * r, focus.y - 0.15, focus.z + Math.cos(angle) * r);
+    position.set(focus.x + Math.sin(angle) * r, focus.y - 0.15, focus.z + Math.cos(angle) * r);
   } else if (shot === 'over-shoulder') {
     const base = crowdCenter || focus.clone().add(new THREE.Vector3(0, 0, 3));
-    camera.position.set(lerp(base.x - 0.9, base.x - 0.6, p), lerp(2.45, 2.3, p), lerp(base.z + 2.6, base.z + 2.1, p));
+    position.set(lerp(base.x - 0.9, base.x - 0.6, p), lerp(2.45, 2.3, p), lerp(base.z + 2.6, base.z + 2.1, p));
   } else if (shot === 'crane-down') {
-    camera.position.set(lerp(focus.x - 0.6, focus.x - 0.15, p), lerp(focus.y + 1.3, focus.y + 0.2, p), lerp(focus.z + DISTANCE * 1.1, focus.z + DISTANCE * 0.85, p));
-  } else if (shot === 'hero-object' && !main.device) {
-    camera.position.set(lerp(focus.x + 0.5, focus.x + 0.1, p), lerp(focus.y - 0.05, focus.y - 0.12, p), lerp(focus.z + DISTANCE * 0.75, focus.z + DISTANCE * 0.5, p));
-  } else if (shot === 'hero-object') {
-    camera.position.set(lerp(focus.x + 0.25, focus.x + 0.05, p), lerp(focus.y + 0.12, focus.y + 0.08, p), lerp(focus.z + 1.75, focus.z + 1.5, p));
+    position.set(lerp(focus.x - 0.6, focus.x - 0.15, p), lerp(focus.y + 1.3, focus.y + 0.2, p), lerp(focus.z + DISTANCE * 1.1, focus.z + DISTANCE * 0.85, p));
+  } else if ((shot === 'hero-object' || shot === 'hand-off') && !main.device) {
+    position.set(lerp(focus.x + 0.5, focus.x + 0.1, p), lerp(focus.y - 0.05, focus.y - 0.12, p), lerp(focus.z + DISTANCE * 0.75, focus.z + DISTANCE * 0.5, p));
+  } else if (shot === 'hero-object' || shot === 'hand-off') {
+    position.set(lerp(focus.x + 0.22, focus.x + 0.05, p), lerp(focus.y + 0.1, focus.y + 0.06, p), lerp(focus.z + 1.45, focus.z + 1.22, p));
     look.copy(focus).add(new THREE.Vector3(0, 0.16, 0));
   } else {
-    camera.position.set(lerp(focus.x + 0.5, focus.x + 0.05, p), lerp(focus.y + EYE_LIFT, focus.y + EYE_LIFT * 0.6, p), lerp(focus.z + DISTANCE * 1.3, focus.z + DISTANCE * 0.85, p));
+    position.set(lerp(focus.x + 0.5, focus.x + 0.05, p), lerp(focus.y + EYE_LIFT, focus.y + EYE_LIFT * 0.6, p), lerp(focus.z + DISTANCE * 1.3, focus.z + DISTANCE * 0.85, p));
   }
+  return { position, look };
+}
+
+function aimCamera(camera, { position, look }) {
+  camera.position.copy(position);
   camera.lookAt(look);
+}
+
+function handOffPose(objects, t, dur, crowdCenter, at) {
+  const from = shotPose('hand-off', objects[0], t, dur, crowdCenter);
+  const target = objects[1];
+  if (!target) return from;
+  const focus = target.group.getWorldPosition(new THREE.Vector3());
+  const q = easeInOut(window01(t, at - 0.15, 1.2));
+  const drift = window01(t, at, dur - at);
+  const to = {
+    position: new THREE.Vector3(focus.x + 0.12, focus.y + 0.2, focus.z + lerp(DISTANCE * 1.12, DISTANCE * 1.02, drift)),
+    look: focus.clone().add(new THREE.Vector3(0, -0.05, 0)),
+  };
+  return { position: from.position.clone().lerp(to.position, q), look: from.look.clone().lerp(to.look, q) };
 }
 
 function poseHero(main, t) {
@@ -904,24 +604,27 @@ function buildWorld(spec, dur) {
   const layout = builder(scene);
   scene.environment = environmentFor(layout.env);
   scene.environmentIntensity = 0.55;
+  const aiScreen = spec.objects.some((o) => o.screen && o.screen.kind === 'ai-promo');
+  currentWorld = { publishAt: aiScreen ? aiTimeline(dur).publish : null };
   const objects = placeObjects(scene, spec.objects, dur, layout);
   const main = objects[0];
   main.baseY = main.group.position.y;
   const target = main.group.position.clone();
   const rigs = placePeople(scene, spec.people, main.isWall ? target : new THREE.Vector3(0, 0, -2.86));
   const crowdCenter = rigs.length ? rigs.reduce((acc, r) => acc.add(r.root.position), new THREE.Vector3()).multiplyScalar(1 / rigs.length) : null;
-  const glow = new THREE.PointLight('#ffd9b0', main.glow ? 3 : 0, 5, 1.5);
-  glow.position.copy(target).add(new THREE.Vector3(0, -0.15, 0.7));
+  const glowHost = spec.shot === 'hand-off' && objects[1] ? objects[1] : main;
+  const glow = new THREE.PointLight('#ffd9b0', glowHost.glow ? 3 : 0, 5, 1.5);
+  glow.position.copy(glowHost.group.position).add(new THREE.Vector3(0, -0.15, 0.7));
   scene.add(glow);
   const camera = new THREE.PerspectiveCamera(PORTRAIT ? 50 : 34, WIDTH / HEIGHT, 0.05, 60);
   const change = main.switches && main.switches.length > 1 ? main.switches[1] : dur * 0.5;
   return (t) => {
     objects.forEach((o) => o.paints.forEach((paint) => paint(t)));
     animatePeople(rigs, spec.people ? spec.people.action : 'wait', t, dur, change);
-    if (spec.shot === 'hero-object' && main.device) poseHero(main, t);
+    if ((spec.shot === 'hero-object' || spec.shot === 'hand-off') && main.device) poseHero(main, t);
     const since = t - change;
-    glow.intensity = main.glow ? 2.6 + (since >= 0 && since < 0.6 ? 2 * Math.sin((since / 0.6) * Math.PI) : 0) : 0;
-    cameraFor(spec.shot, main, t, dur, camera, crowdCenter);
+    glow.intensity = glowHost.glow ? 2.6 + (since >= 0 && since < 0.6 ? 4 * Math.sin((since / 0.6) * Math.PI) : 0) : 0;
+    aimCamera(camera, spec.shot === 'hand-off' ? handOffPose(objects, t, dur, crowdCenter, change) : shotPose(spec.shot, main, t, dur, crowdCenter));
     renderer.render(scene, camera);
   };
 }
