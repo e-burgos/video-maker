@@ -158,3 +158,68 @@ export const publishQueue = sqliteTable(
   },
   (table) => [index('publish_queue_status_position_idx').on(table.status, table.position)],
 );
+
+export const socialConnections = sqliteTable('social_connections', {
+  id: text('id').primaryKey(),
+  network: text('network').notNull(),
+  label: text('label').notNull(),
+  handle: text('handle'),
+  method: text('method').notNull(),
+  account: text('account').notNull(),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const brandSocialLinks = sqliteTable(
+  'brand_social_links',
+  {
+    brand: text('brand').notNull(),
+    network: text('network').notNull(),
+    connectionId: text('connection_id')
+      .notNull()
+      .references(() => socialConnections.id, { onDelete: 'cascade' }),
+  },
+  (table) => [uniqueIndex('brand_social_links_brand_network_idx').on(table.brand, table.network)],
+);
+
+export const socialPieces = sqliteTable(
+  'social_pieces',
+  {
+    id: text('id').primaryKey(),
+    brand: text('brand').notNull(),
+    format: text('format').notNull(),
+    title: text('title').notNull(),
+    status: text('status').notNull(),
+    content: text('content').notNull(),
+    render: text('render'),
+    approval: text('approval'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (table) => [index('social_pieces_brand_idx').on(table.brand, table.updatedAt)],
+);
+
+export const socialSchedule = sqliteTable(
+  'social_schedule',
+  {
+    id: text('id').primaryKey(),
+    brand: text('brand').notNull(),
+    network: text('network').notNull(),
+    connectionId: text('connection_id')
+      .notNull()
+      .references(() => socialConnections.id, { onDelete: 'restrict' }),
+    pieceId: text('piece_id').references(() => socialPieces.id, { onDelete: 'cascade' }),
+    videoSlug: text('video_slug'),
+    videoFile: text('video_file'),
+    scheduledAt: text('scheduled_at').notNull(),
+    status: text('status').notNull(),
+    handedOffHash: text('handed_off_hash'),
+    handedOffAt: text('handed_off_at'),
+    externalUrl: text('external_url'),
+    publishedAt: text('published_at'),
+    notes: text('notes'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (table) => [index('social_schedule_brand_time_idx').on(table.brand, table.scheduledAt)],
+);
