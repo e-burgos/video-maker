@@ -8722,6 +8722,33 @@
           }
         ]
       }
+    },
+    {
+      "author": "e-burgos",
+      "spec_id": null,
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": null,
+      "validated_at": null,
+      "status": "in-progress",
+      "cycle": null,
+      "id": "FIX-e-burgos-125",
+      "fix_document": "sdd/fixes/fix-e-burgos-125.md",
+      "estimation_hours": 4,
+      "title": "Video 3D: tele que se prende, Easy Pro al HDMI, chat de grupo y publicar promo; Reels 1 y 2 en 3D",
+      "description": "Para rehacer los Reels 1 (comercios) y 2 (franquicias) en Video 3D respetando su contexto: objetos que arrancan apagados o se prenden (power), el Easy Pro que se enchufa al HDMI de la tele con la toma marcada en rojo (plug y toma plug-in), pantalla de chat de grupo que explota de mensajes (chat) y pantalla para publicar una promo sin IA que llega a las pantallas (publish).",
+      "justification": "Pedido del dev (2026-12-15): ver los Reels 1 y 2 resueltos en Video 3D con todo su contexto.",
+      "related_modules": [
+        "motion-graphics",
+        "render-api"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/src/storyboard/world3d.schema.ts",
+        "libs/motion-graphics/assets/runtime/world3d.js",
+        "libs/motion-graphics/assets/runtime/world3d-screens.js"
+      ],
+      "test_reference": "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts"
     }
   ]
 }

@@ -43,6 +43,9 @@ const WORLD3D_RULES = [
   '- Screen texts are short and real: product names and prices only when the script gives them, menu hours written like "07 a 12 h".',
   '- Give every `world3d` scene `minSec` so its screen has time to play: 4.5 for a chalkboard, 5.5 for a menu that changes pages, 5 for a schedule, 4.5 for the rest. Every object carries a `screen`, except a chalkboard without text.',
   '- When the script says the AI creates a promo, show it: a `world3d` scene with `shot: "hand-off"`, first object a `phone` (or `laptop`) whose `screen` is `ai-promo` (the owner types the `prompt`, the AI builds the promo with `headline`, `detail` and a short `badge`) and second object a `tv` whose `screen` is `promo` with the same texts: the tv receives it when it is published.',
+  '- When the script says the owner publishes or changes a promo from the phone or a panel (no AI), use `shot: "hand-off"` with a `phone` or `laptop` whose `screen` is `publish` (the promo, a `button` like "Publicar en 30 locales" that is pressed and a `done` confirmation) and a second object `tv` or `screen-wall` whose `screen` is `promo` with the same texts.',
+  '- People appear in one scene at most, usually the first: seen from behind looking at the board or screen (`shot: "over-shoulder"`), one of them distracted with the phone (`look-phone`). After that the screens tell the story.',
+  '- A tv that nobody uses takes `power: "off"`; to show that any tv or monitor with HDMI works, plug the Easy Pro: a `tv` with `plug: true` and `shot: "plug-in"`. A group chat that explodes with messages is a `phone` with a `chat` screen.',
   '- Menus and promos draw food illustrations from the item names; set `icon` or `feature` only when the words do not say the dish.',
   '- Titles are flat and short: `title` in white and `accent` with the key words, an accent in at most three scenes.',
 ].join('\n');

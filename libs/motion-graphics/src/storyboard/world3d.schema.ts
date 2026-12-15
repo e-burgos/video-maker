@@ -3,7 +3,8 @@ import { z } from 'zod';
 const Text = z.string().trim().min(1);
 
 export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio'] as const;
-export const WORLD3D_SHOTS = ['dolly-in', 'orbit', 'over-shoulder', 'hero-object', 'crane-down', 'hand-off'] as const;
+export const WORLD3D_SHOTS = ['dolly-in', 'orbit', 'over-shoulder', 'hero-object', 'crane-down', 'hand-off', 'plug-in'] as const;
+export const WORLD3D_POWER = ['off', 'turn-on'] as const;
 export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall'] as const;
 export const WORLD3D_ACTIONS = ['wait', 'look-phone', 'turn', 'celebrate'] as const;
 export const WORLD3D_FOODS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta'] as const;
@@ -66,11 +67,32 @@ const ChalkScreen = z.strictObject({
   erase: z.boolean().describe('An eraser sweeps the board and the lines fade, like rewriting it by hand in a hurry').optional(),
 });
 
-export const World3dScreenSchema = z.discriminatedUnion('kind', [MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen]);
+const ChatScreen = z.strictObject({
+  kind: z.literal('chat'),
+  title: Text.describe('Name of the group, for example Franquiciados'),
+  subtitle: Text.describe('Line under the name, for example 30 participantes').optional(),
+  messages: z.array(z.strictObject({ name: Text, text: Text })).min(2).max(6).describe('Messages that pile up faster and faster'),
+  unread: Text.describe('Unread counter that climbs on the corner, for example ×29').optional(),
+});
+const PublishScreen = z.strictObject({
+  kind: z.literal('publish'),
+  headline: Text.describe('Headline of the promo being published'),
+  detail: Text.optional(),
+  badge: Text.optional(),
+  tone: z.enum(WORLD3D_TONES).optional(),
+  icon: Food.optional(),
+  button: Text.describe('Label of the button that is pressed, for example Publicar en 30 locales'),
+  done: Text.describe('Confirmation after the press, for example Publicada en 30 locales').optional(),
+});
+const OffScreen = z.strictObject({ kind: z.literal('off') });
+export const World3dScreenSchema = z.discriminatedUnion('kind', [MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen]);
 
 export const World3dObjectSchema = z.strictObject({
   kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together)'),
   screen: World3dScreenSchema.describe('What its screen shows; a chalkboard only takes chalk').optional(),
+  power: z.enum(WORLD3D_POWER).describe('off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on').optional(),
+  cells: z.array(World3dScreenSchema).min(2).max(6).describe('Only on a screen-wall: what each of its six screens shows on its own (a promo each, or off), so they look different; when a phone or laptop of the scene publishes, every screen switches to the wall\'s `screen`').optional(),
+  plug: z.boolean().describe('Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in').optional(),
 });
 
 export const World3dPeopleSchema = z.strictObject({
@@ -80,7 +102,7 @@ export const World3dPeopleSchema = z.strictObject({
 
 export const world3dFields = {
   set: z.enum(WORLD3D_SETS).describe('Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object)'),
-  shot: z.enum(WORLD3D_SHOTS).describe('Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI publishes, travels to the second object, a tv that receives the promo)'),
+  shot: z.enum(WORLD3D_SHOTS).describe('Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up)'),
   objects: z.array(World3dObjectSchema).min(1).max(3).describe('The first object is the main one the camera looks at'),
   people: World3dPeopleSchema.describe('People in the set; omit for a scene with no people').optional(),
 };

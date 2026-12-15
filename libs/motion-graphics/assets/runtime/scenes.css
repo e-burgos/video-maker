@@ -690,5 +690,6 @@ body { margin: 0; background: var(--mg-bg); color: var(--mg-text); font-family: 
 
 .w3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0; }
 .w3d-frame, .fmt-9x16 .w3d-frame { justify-content: flex-start; }
-.w3d-copy { max-width: 88%; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55); }
+.w3d-frame::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 36%; background: linear-gradient(180deg, rgba(6, 9, 16, 0.72) 0%, rgba(6, 9, 16, 0.45) 55%, rgba(6, 9, 16, 0) 100%); pointer-events: none; z-index: 0; }
+.w3d-copy { position: relative; z-index: 1; max-width: 88%; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55); }
 .fmt-9x16 .w3d-copy { margin-top: 10px; }

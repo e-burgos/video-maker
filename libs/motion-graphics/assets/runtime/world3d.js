@@ -1,6 +1,6 @@
 import * as THREE from './three.module.min.js';
 import { ACCENT, clamp01, easeInOut, easeOutBack, lerp, window01 } from './world3d-kit.js';
-import { aiTimeline, screenPainter } from './world3d-screens.js';
+import { aiTimeline, publishTimeline, screenPainter, withPower } from './world3d-screens.js';
 import { loadPeople, placeRealPeople } from './world3d-people.js';
 
 const canvas = document.getElementById('w3d-canvas');
@@ -273,9 +273,10 @@ const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: 
 
 let currentWorld = { publishAt: null };
 
-function liveScreen(width, height, aspectW, aspectH, screen, dur) {
+function liveScreen(width, height, aspectW, aspectH, screen, dur, powerAt = null) {
   const surface = canvasTexture(width, height);
-  const painter = screenPainter(screen, dur, currentWorld);
+  const content = screenPainter(screen, dur, currentWorld);
+  const painter = Object.assign(withPower(content, powerAt), { switches: Number.isFinite(powerAt) ? [0, powerAt] : content.switches });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(aspectW, aspectH), new THREE.MeshBasicMaterial({ map: surface.texture, toneMapped: false }));
   const paint = (t) => {
     painter(surface.ctx, width, height, t);
@@ -284,10 +285,97 @@ function liveScreen(width, height, aspectW, aspectH, screen, dur) {
   return { mesh, paint, switches: painter.switches || [] };
 }
 
-function buildTv(screen, dur, onStand) {
+export function plugTimeline(dur) {
+  const at = Math.min(2.4, Math.max(1.4, dur * 0.38));
+  return { at, on: at + 0.55 };
+}
+
+function labelPlane(text, color, width, height) {
+  const surface = canvasTexture(256, 96);
+  surface.ctx.fillStyle = color;
+  surface.ctx.font = '800 72px sans-serif';
+  surface.ctx.textAlign = 'center';
+  surface.ctx.textBaseline = 'middle';
+  surface.ctx.fillText(text, 128, 52);
+  surface.texture.needsUpdate = true;
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: surface.texture, transparent: true, toneMapped: false }));
+}
+
+function buildEasyPro() {
+  const player = new THREE.Group();
+  const head = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.024, 0.05), mat('#a1a1aa', 0.35, 0.8)));
+  const cable = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.16, 12), mat('#18181b', 0.6)));
+  cable.rotation.x = Math.PI / 2;
+  cable.position.z = -0.1;
+  const body = slab(0.17, 0.17, 0.04, 0.035, 0.008, new THREE.MeshPhysicalMaterial({ color: '#1f1f23', roughness: 0.35, metalness: 0.5, clearcoat: 0.7 }));
+  body.position.z = -0.2;
+  const led = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.008), new THREE.MeshBasicMaterial({ color: '#3f3f46', toneMapped: false }));
+  led.rotation.y = Math.PI;
+  led.position.set(0, -0.06, -0.222);
+  const brand = labelPlane('Easy Pro', '#e4e4e7', 0.13, 0.05);
+  brand.rotation.y = Math.PI;
+  brand.position.set(0, 0.02, -0.222);
+  player.add(head, cable, body, led, brand);
+  return { player, led };
+}
+
+function addPlug(group, dur) {
+  const timing = plugTimeline(dur);
+  const port = new THREE.Vector3(0.55, -0.32, -0.072);
+  const socket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 0.01), mat('#09090b', 0.5));
+  socket.position.copy(port);
+  const red = new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, toneMapped: false });
+  const frame = new THREE.Group();
+  [[0.16, 0.012, 0, 0.045], [0.16, 0.012, 0, -0.045], [0.012, 0.1, 0.075, 0], [0.012, 0.1, -0.075, 0]].forEach(([w, h, x, y]) => {
+    const bar = new THREE.Mesh(new THREE.PlaneGeometry(w, h), red);
+    bar.position.set(x, y, 0);
+    frame.add(bar);
+  });
+  frame.rotation.y = Math.PI;
+  frame.position.copy(port).add(new THREE.Vector3(0, 0, -0.012));
+  const tag = labelPlane('HDMI', '#ef4444', 0.2, 0.075);
+  tag.material.color = new THREE.Color('#ffffff');
+  tag.rotation.y = Math.PI;
+  tag.position.copy(port).add(new THREE.Vector3(0, 0.1, -0.012));
+  const { player, led } = buildEasyPro();
+  const spark = new THREE.PointLight('#e0f2fe', 0, 1.2, 2);
+  spark.position.copy(port).add(new THREE.Vector3(0, 0, -0.15));
+  const back = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.95, 0.04), mat('#52525b', 0.55, 0.2)));
+  back.position.set(0, -0.02, -0.05);
+  group.add(back);
+  socket.position.z = -0.075;
+  frame.position.z = -0.088;
+  tag.position.z = -0.088;
+  const fill = new THREE.SpotLight('#dbeafe', 9, 4, 0.7, 0.6, 1.2);
+  fill.position.copy(port).add(new THREE.Vector3(0.6, 0.5, -1.4));
+  fill.target.position.copy(port);
+  const backLight = new THREE.PointLight('#93c5fd', 1.6, 3, 1.5);
+  backLight.position.set(-0.4, 0.3, -0.9);
+  group.add(socket, frame, tag, player, spark, fill, fill.target, backLight);
+  const inserted = port.clone().add(new THREE.Vector3(0, 0, -0.03));
+  const ready = port.clone().add(new THREE.Vector3(0, 0, -0.16));
+  const start = port.clone().add(new THREE.Vector3(0.1, -0.32, -0.42));
+  return (t) => {
+    const approach = easeInOut(window01(t, 0.2, timing.at - 0.55));
+    const push = easeInOut(window01(t, timing.at - 0.3, 0.3));
+    player.position.copy(start).lerp(ready, approach).lerp(inserted, push);
+    player.rotation.z = lerp(0.35, 0, approach);
+    const plugged = t >= timing.at + 0.12;
+    led.material.color.set(plugged ? '#f8fafc' : '#3f3f46');
+    const pulse = 0.55 + 0.45 * Math.sin(t * 6);
+    const fade = 1 - window01(t, timing.at + 0.5, 0.5);
+    red.opacity = (t < timing.at ? pulse : 1) * fade;
+    tag.material.opacity = fade;
+    const since = t - timing.at;
+    spark.intensity = since > 0 && since < 0.4 ? 3 * Math.sin((since / 0.4) * Math.PI) : 0;
+  };
+}
+
+function buildTv(o, dur, onStand, powerAt) {
+  const screen = o.screen;
   const group = new THREE.Group();
   group.add(slab(2.02, 1.18, 0.06, 0.03, 0.012, new THREE.MeshPhysicalMaterial({ color: '#0d0d10', roughness: 0.3, metalness: 0.7, clearcoat: 0.6 })));
-  const live = liveScreen(1280, 720, 1.92, 1.08, screen, dur);
+  const live = liveScreen(1280, 720, 1.92, 1.08, screen, dur, powerAt);
   live.mesh.position.z = 0.043;
   group.add(live.mesh);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.08), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, transparent: true, opacity: 0.07, clearcoat: 1 }));
@@ -305,7 +393,8 @@ function buildTv(screen, dur, onStand) {
     mount.position.z = -0.07;
     group.add(mount);
   }
-  return { group, paints: [live.paint], switches: live.switches, glow: true };
+  const paints = o.plug ? [live.paint, addPlug(group, dur)] : [live.paint];
+  return { group, paints, switches: live.switches, glow: true };
 }
 
 function buildChalkboard(screen, dur) {
@@ -317,15 +406,41 @@ function buildChalkboard(screen, dur) {
   return { group, paints: [live.paint], switches: [] };
 }
 
-function buildScreenWall(screen, dur) {
+const CELL_STAGGER = 0.12;
+const CELL_DELAY = 1.0;
+
+function cellScreen(o, index, dur, powerAt) {
+  const own = o.cells[index % o.cells.length];
+  const publishAt = currentWorld.publishAt;
+  const switchAt = publishAt === null ? null : publishAt + CELL_DELAY + index * CELL_STAGGER;
+  if (switchAt === null) return liveScreen(640, 360, 0.96, 0.54, own, dur, powerAt);
+  const saved = currentWorld;
+  currentWorld = { ...saved, publishAt: switchAt };
+  const after = screenPainter(o.screen, dur, currentWorld);
+  currentWorld = saved;
+  const ownPainter = screenPainter(own, dur, saved);
+  const surface = canvasTexture(640, 360);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.54), new THREE.MeshBasicMaterial({ map: surface.texture, toneMapped: false }));
+  const paint = (t) => {
+    if (t < switchAt) ownPainter(surface.ctx, 640, 360, t);
+    else after(surface.ctx, 640, 360, t);
+    surface.texture.needsUpdate = true;
+  };
+  return { mesh, paint, switches: [0, switchAt] };
+}
+
+function buildScreenWall(o, dur, powerAt) {
   const group = new THREE.Group();
-  const live = liveScreen(1280, 720, 0.96, 0.54, screen, dur);
-  const paints = [live.paint];
+  const shared = o.cells ? null : liveScreen(1280, 720, 0.96, 0.54, o.screen, dur, powerAt);
+  const cells = o.cells ? Array.from({ length: 6 }, (_, i) => cellScreen(o, i, dur, powerAt)) : [];
+  const live = shared || cells[0];
+  const paints = shared ? [shared.paint] : cells.map((cell) => cell.paint);
   for (let r = 0; r < 2; r += 1) {
     for (let c = 0; c < 3; c += 1) {
       const cell = new THREE.Group();
       cell.add(slab(1.02, 0.6, 0.05, 0.02, 0.008, mat('#0d0d10', 0.3, 0.7)));
-      const face = new THREE.Mesh(live.mesh.geometry, live.mesh.material);
+      const source = shared || cells[r * 3 + c];
+      const face = new THREE.Mesh(source.mesh.geometry, source.mesh.material);
       face.position.z = 0.035;
       cell.add(face);
       cell.position.set((c - 1) * 1.08, (0.5 - r) * 0.66, 0);
@@ -373,9 +488,9 @@ function buildLaptop(screen, dur) {
 }
 
 const OBJECT_BUILDERS = {
-  tv: (o, dur, layout) => buildTv(o.screen, dur, layout.standTv),
+  tv: (o, dur, layout, powerAt) => buildTv(o, dur, layout.standTv || o.plug, powerAt),
   chalkboard: (o, dur) => buildChalkboard(o.screen, dur),
-  'screen-wall': (o, dur) => buildScreenWall(o.screen, dur),
+  'screen-wall': (o, dur, layout, powerAt) => buildScreenWall(o, dur, powerAt),
   phone: (o, dur) => buildPhone(o.screen, dur, false),
   tablet: (o, dur) => buildPhone(o.screen, dur, true),
   laptop: (o, dur) => buildLaptop(o.screen, dur),
@@ -384,14 +499,21 @@ const OBJECT_BUILDERS = {
 const WALL_KINDS = new Set(['tv', 'chalkboard', 'screen-wall']);
 const WALL_SLOTS = [new THREE.Vector3(-0.25, 2.05, -2.86), new THREE.Vector3(-1.9, 1.95, -2.86), new THREE.Vector3(1.4, 2.05, -2.86)];
 
+function powerFor(spec, dur) {
+  if (spec.plug) return plugTimeline(dur).on;
+  if (spec.power === 'off') return Infinity;
+  if (spec.power === 'turn-on') return dur * 0.45;
+  return null;
+}
+
 function placeObjects(scene, objects, dur, layout) {
   let wallIndex = 0;
   let deviceIndex = 0;
   return objects.map((spec, index) => {
-    const built = OBJECT_BUILDERS[spec.kind](spec, dur, layout);
+    const built = OBJECT_BUILDERS[spec.kind](spec, dur, layout, powerFor(spec, dur));
     const isWall = WALL_KINDS.has(spec.kind);
     if (isWall) {
-      const slot = layout.standTv && spec.kind === 'tv' ? new THREE.Vector3(0, 1.85 + 0.25, -1.6) : WALL_SLOTS[wallIndex % WALL_SLOTS.length];
+      const slot = (layout.standTv || spec.plug) && spec.kind === 'tv' ? new THREE.Vector3(0, 1.85 + 0.25, -1.6) : WALL_SLOTS[wallIndex % WALL_SLOTS.length];
       wallIndex += 1;
       built.group.position.copy(slot);
       if (spec.kind === 'screen-wall') built.group.position.y = 2.1;
@@ -587,10 +709,32 @@ function handOffPose(objects, t, dur, crowdCenter, at) {
   const q = easeInOut(window01(t, at - 0.15, 1.2));
   const drift = window01(t, at, dur - at);
   const to = {
-    position: new THREE.Vector3(focus.x + 0.12, focus.y + 0.2, focus.z + lerp(DISTANCE * 1.12, DISTANCE * 1.02, drift)),
+    position: new THREE.Vector3(focus.x + 0.12, focus.y + 0.2, focus.z + lerp(DISTANCE * 1.12, DISTANCE * 1.02, drift) * (target.spec.kind === 'screen-wall' ? 1.3 : 1)),
     look: focus.clone().add(new THREE.Vector3(0, -0.05, 0)),
   };
   return { position: from.position.clone().lerp(to.position, q), look: from.look.clone().lerp(to.look, q) };
+}
+
+function plugInPose(main, t, dur) {
+  const focus = main.group.getWorldPosition(new THREE.Vector3());
+  const port = main.group.localToWorld(new THREE.Vector3(0.55, -0.32, -0.072));
+  const { at } = plugTimeline(dur);
+  const turn = easeInOut(window01(t, at + 0.25, 1.5));
+  const drift = window01(t, 0, dur);
+  const angle = lerp(2.45, 0.12, turn);
+  const radius = lerp(1.25 - drift * 0.1, DISTANCE * 0.95, turn);
+  const height = lerp(port.y + 0.05, focus.y - 0.1, turn);
+  const center = new THREE.Vector3().lerpVectors(port, focus, turn);
+  return {
+    position: new THREE.Vector3(center.x + Math.sin(angle) * radius, height, center.z + Math.cos(angle) * radius),
+    look: port.clone().lerp(focus.clone().add(new THREE.Vector3(0, -0.12, 0)), turn),
+  };
+}
+
+function cameraPose(shot, objects, t, dur, crowdCenter, change) {
+  if (shot === 'hand-off') return handOffPose(objects, t, dur, crowdCenter, change);
+  if (shot === 'plug-in') return plugInPose(objects[0], t, dur);
+  return shotPose(shot, objects[0], t, dur, crowdCenter);
 }
 
 function poseHero(main, t) {
@@ -605,8 +749,9 @@ function buildWorld(spec, dur) {
   const layout = builder(scene);
   scene.environment = environmentFor(layout.env);
   scene.environmentIntensity = 0.55;
-  const aiScreen = spec.objects.some((o) => o.screen && o.screen.kind === 'ai-promo');
-  currentWorld = { publishAt: aiScreen ? aiTimeline(dur).publish : null };
+  const screens = spec.objects.map((o) => o.screen && o.screen.kind);
+  const publishAt = screens.includes('ai-promo') ? aiTimeline(dur).publish : screens.includes('publish') ? publishTimeline(dur).publish : null;
+  currentWorld = { publishAt };
   const objects = placeObjects(scene, spec.objects, dur, layout);
   const main = objects[0];
   main.baseY = main.group.position.y;
@@ -629,7 +774,7 @@ function buildWorld(spec, dur) {
     if ((spec.shot === 'hero-object' || spec.shot === 'hand-off') && main.device) poseHero(main, t);
     const since = t - change;
     glow.intensity = glowHost.glow ? 2.6 + (since >= 0 && since < 0.6 ? 4 * Math.sin((since / 0.6) * Math.PI) : 0) : 0;
-    aimCamera(camera, spec.shot === 'hand-off' ? handOffPose(objects, t, dur, crowdCenter, change) : shotPose(spec.shot, main, t, dur, crowdCenter));
+    aimCamera(camera, cameraPose(spec.shot, objects, t, dur, crowdCenter, change));
     renderer.render(scene, camera);
   };
 }

@@ -611,6 +611,189 @@ function paintChalk(ctx, w, h, screen, t, dur) {
   }
 }
 
+export function publishTimeline(dur) {
+  const k = Math.max(0.75, Math.min(1.3, dur / 6));
+  const button = 0.45 * k;
+  const press = button + 1.0 * k;
+  return { button, press, publish: press + 0.25 };
+}
+
+function paintPublish(ctx, w, h, screen, t, dur) {
+  const tl = publishTimeline(dur);
+  const wide = w > h;
+  const s = Math.min(w, h);
+  ctx.fillStyle = '#f4f5fa';
+  ctx.fillRect(0, 0, w, h);
+  const pad = s * 0.06;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0f172a';
+  ctx.font = font(800, s * 0.068);
+  ctx.fillText('Campañas', pad, pad + s * 0.04);
+  ctx.fillStyle = '#64748b';
+  ctx.font = font(500, s * 0.042);
+  ctx.fillText('Tus pantallas', pad, pad + s * 0.11);
+  const card = wide ? { x: pad, y: pad + s * 0.2, w: w * 0.56, h: h - pad * 2 - s * 0.2 } : { x: pad, y: h * 0.16, w: w - pad * 2, h: h * 0.56 };
+  ctx.save();
+  ctx.shadowColor = 'rgba(15,23,42,0.18)';
+  ctx.shadowBlur = s * 0.04;
+  ctx.shadowOffsetY = s * 0.015;
+  roundRect(ctx, card.x, card.y, card.w, card.h, s * 0.035, '#ffffff');
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(card.x, card.y, card.w, card.h, s * 0.035);
+  ctx.clip();
+  ctx.translate(card.x, card.y);
+  paintPromo(ctx, card.w, card.h, screen, t, 0);
+  ctx.restore();
+  const shown = easeOut(window01(t, tl.button, 0.3));
+  if (shown <= 0) return;
+  const done = t >= tl.publish;
+  const bw = wide ? w - card.w - pad * 3 : w - pad * 2;
+  const bh = s * 0.13;
+  const bx = wide ? card.x + card.w + pad : pad;
+  const by = wide ? h / 2 - bh / 2 : h - h * 0.06 - bh;
+  const press = 1 - 0.08 * Math.sin(window01(t, tl.press, 0.22) * Math.PI);
+  const label = done ? `✓ ${screen.done || 'Publicada'}` : screen.button;
+  ctx.save();
+  ctx.globalAlpha = shown;
+  ctx.translate(bx + bw / 2, by + bh / 2 + (1 - shown) * s * 0.04);
+  ctx.scale(press, press);
+  roundRect(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2, done ? '#16a34a' : ACCENT);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  fitFont(ctx, label, 800, bh * 0.36, bw * 0.86);
+  ctx.fillText(label, 0, 2);
+  ctx.restore();
+  const ripple = window01(t, tl.press, 0.5);
+  if (ripple > 0 && ripple < 1) circle(ctx, bx + bw / 2, by + bh / 2, bh * (0.3 + ripple * 1.4), `rgba(255,255,255,${(0.55 * (1 - ripple)).toFixed(3)})`);
+  ctx.textAlign = 'left';
+}
+
+function chatTimes(count, dur) {
+  const span = dur * 0.78;
+  return Array.from({ length: count }, (_, i) => dur * 0.06 + span * Math.pow(i / count, 0.62));
+}
+
+function bubbleLines(ctx, message, maxWidth, s) {
+  ctx.font = font(600, s * 0.05);
+  return wrapText(ctx, message.text, maxWidth);
+}
+
+function paintChat(ctx, w, h, screen, t, dur) {
+  const s = Math.min(w, h);
+  ctx.fillStyle = '#ece5dd';
+  ctx.fillRect(0, 0, w, h);
+  const head = h * 0.11;
+  roundRect(ctx, 0, 0, w, head, 0, '#1f2937');
+  circle(ctx, s * 0.1, head * 0.55, s * 0.055, ACCENT);
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff';
+  fitFont(ctx, screen.title, 800, s * 0.058, w * 0.55);
+  ctx.fillText(screen.title, s * 0.19, head * 0.42);
+  const times = chatTimes(screen.messages.length, dur);
+  const typing = times.some((at) => t > at - 0.35 && t < at);
+  ctx.fillStyle = typing ? '#86efac' : '#cbd5e1';
+  ctx.font = font(500, s * 0.038);
+  ctx.fillText(typing ? 'escribiendo…' : screen.subtitle || '', s * 0.19, head * 0.74);
+  if (screen.unread) {
+    const target = Number((screen.unread.match(/\d+/u) || ['0'])[0]);
+    const prefix = screen.unread.replace(/\d+.*/u, '');
+    const value = Math.max(1, Math.round(lerp(1, target, easeInOut(window01(t, dur * 0.1, dur * 0.75)))));
+    const r = s * 0.06;
+    const bump = 1 + 0.12 * Math.sin(window01(t % 0.6, 0, 0.25) * Math.PI);
+    circle(ctx, w - s * 0.1, head * 0.55, r * bump, '#ef4444');
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    fitFont(ctx, `${prefix}${value}`, 800, r * 0.85, r * 1.7);
+    ctx.fillText(`${prefix}${value}`, w - s * 0.1, head * 0.57);
+    ctx.textAlign = 'left';
+  }
+  const maxText = w * 0.66;
+  const gap = s * 0.03;
+  const blocks = screen.messages.map((message, i) => {
+    const lines = bubbleLines(ctx, message, maxText, s);
+    const height = s * 0.075 + lines.length * s * 0.062 + s * 0.03;
+    return { message, lines, height, at: times[i], mine: i % 3 === 0 };
+  });
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, head, w, h - head);
+  ctx.clip();
+  let bottom = h - s * 0.05;
+  for (let i = blocks.length - 1; i >= 0; i -= 1) {
+    const block = blocks[i];
+    const shown = window01(t, block.at, 0.28);
+    if (shown <= 0) continue;
+    const rise = easeOut(shown);
+    const width = Math.max(...block.lines.map((line) => ctx.measureText(line).width), s * 0.3) + s * 0.08;
+    const x = block.mine ? w - width - s * 0.05 : s * 0.05;
+    const y = bottom - block.height * rise;
+    ctx.save();
+    ctx.globalAlpha = rise;
+    ctx.translate(x + width / 2, y + block.height / 2);
+    ctx.scale(lerp(0.85, 1, easeOutBack(shown)), lerp(0.85, 1, easeOutBack(shown)));
+    roundRect(ctx, -width / 2, -block.height / 2, width, block.height, s * 0.03, block.mine ? '#d9fdd3' : '#ffffff');
+    ctx.fillStyle = block.mine ? '#15803d' : ACCENT;
+    ctx.font = font(800, s * 0.04);
+    ctx.fillText(block.message.name, -width / 2 + s * 0.04, -block.height / 2 + s * 0.05);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = font(600, s * 0.05);
+    block.lines.forEach((line, j) => ctx.fillText(line, -width / 2 + s * 0.04, -block.height / 2 + s * 0.11 + j * s * 0.062));
+    ctx.restore();
+    bottom = y - gap;
+  }
+  ctx.restore();
+}
+
+function dustSpecks(ctx, w, h) {
+  let seed = 7;
+  const next = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (let i = 0; i < 260; i += 1) {
+    ctx.fillStyle = `rgba(200,200,190,${(0.08 + next() * 0.22).toFixed(3)})`;
+    ctx.fillRect(next() * w, next() * h, 1 + next() * 3, 1 + next() * 3);
+  }
+}
+
+function paintOff(ctx, w, h) {
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#16181d');
+  bg.addColorStop(1, '#08090b');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  const sheen = ctx.createLinearGradient(0, 0, w, h);
+  sheen.addColorStop(0.25, 'rgba(255,255,255,0)');
+  sheen.addColorStop(0.4, 'rgba(255,255,255,0.06)');
+  sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, w, h);
+  dustSpecks(ctx, w, h);
+}
+
+export function withPower(painter, at) {
+  if (at === null || at === undefined) return painter;
+  return (ctx, w, h, t) => {
+    if (t < at) {
+      paintOff(ctx, w, h);
+      return;
+    }
+    painter(ctx, w, h, t);
+    const p = window01(t, at, 0.45);
+    if (p >= 1) return;
+    const open = easeOut(p);
+    const band = (h * (1 - open)) / 2;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, w, band);
+    ctx.fillRect(0, h - band, w, band);
+    ctx.fillStyle = `rgba(255,255,255,${(0.9 * (1 - p)).toFixed(3)})`;
+    ctx.fillRect(0, band - h * 0.006, w, h * 0.012);
+    ctx.fillRect(0, h - band - h * 0.006, w, h * 0.012);
+  };
+}
+
 export function screenPainter(screen, dur, world = { publishAt: null }) {
   if (!screen) return () => undefined;
   if (screen.kind === 'menu') {
@@ -623,6 +806,9 @@ export function screenPainter(screen, dur, world = { publishAt: null }) {
     return Object.assign((ctx, w, h, t) => paintPromo(ctx, w, h, screen, t, appearAt), { switches: appearAt > 0 ? [0, appearAt] : [] });
   }
   if (screen.kind === 'ai-promo') return Object.assign((ctx, w, h, t) => paintAiPromo(ctx, w, h, screen, t, dur), { switches: [0, aiTimeline(dur).publish] });
+  if (screen.kind === 'publish') return Object.assign((ctx, w, h, t) => paintPublish(ctx, w, h, screen, t, dur), { switches: [0, publishTimeline(dur).publish] });
+  if (screen.kind === 'chat') return (ctx, w, h, t) => paintChat(ctx, w, h, screen, t, dur);
+  if (screen.kind === 'off') return (ctx, w, h) => paintOff(ctx, w, h);
   if (screen.kind === 'list') return (ctx, w, h, t) => paintList(ctx, w, h, screen, t, dur);
   return (ctx, w, h, t) => paintChalk(ctx, w, h, screen, t, dur);
 }
