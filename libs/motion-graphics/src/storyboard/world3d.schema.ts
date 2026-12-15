@@ -77,6 +77,7 @@ const ChatScreen = z.strictObject({
   subtitle: Text.describe('Line under the name, for example 30 participantes').optional(),
   messages: z.array(z.strictObject({ name: Text, text: Text })).min(2).max(6).describe('Messages that pile up faster and faster'),
   unread: Text.describe('Unread counter that climbs on the corner, for example ×29').optional(),
+  large: z.boolean().describe('Bigger bubbles for a short conversation the viewer has to read, for example the message to one client').optional(),
 });
 const PublishScreen = z.strictObject({
   kind: z.literal('publish'),
@@ -118,7 +119,27 @@ const BeforeAfterScreen = z.strictObject({
   afterLabel: Text.optional(),
 });
 const StaleScreen = z.strictObject({ kind: z.literal('stale'), text: Text.describe('Faded words on an outdated screen, for example Contenido viejo').optional() });
-export const World3dScreenSchema = z.discriminatedUnion('kind', [MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen]);
+const FichaEye = z.strictObject({
+  eye: Text.describe('Eye of the row, for example OD or OI'),
+  sph: Text.describe('Sphere as written, for example -1,25'),
+  cyl: Text.describe('Cylinder as written, for example -0,50'),
+  axis: Text.describe('Axis as written, for example 90°'),
+});
+const FichaScreen = z.strictObject({
+  kind: z.literal('ficha'),
+  title: Text.describe('Name of the client, typed at the start, for example Laura Gómez'),
+  heading: Text.describe('App section on top, for example Fichas or Órdenes de servicio; Fichas when omitted').optional(),
+  grid: Text.describe('Word over the eye column of the grid, for example Lejos or Cerca; Lejos when omitted').optional(),
+  subtitle: Text.describe('Line under the app name, for example Ficha nueva').optional(),
+  rows: z.array(FichaEye).min(1).max(2).describe('Prescription grid: each cell fills in one after another'),
+  add: Text.describe('Near addition shown as a pill under the grid, for example +2,00').optional(),
+  fields: z.array(z.strictObject({ label: Text, value: Text })).min(1).max(3).describe('Cards that appear after the grid, for example Armazón, Cristal, Historial').optional(),
+  status: z.strictObject({ from: Text, to: Text }).describe('Status pill that changes near the end, for example En taller to Listo para retirar').optional(),
+  button: Text.describe('Green WhatsApp button pressed at the end, for example Avisar por WhatsApp; with shot hand-off the camera then travels to the phone of the scene, whose chat starts after the press').optional(),
+  done: Text.describe('Confirmation after the press, for example Mensaje enviado').optional(),
+  filled: z.boolean().describe('The ficha is already complete when the scene starts: only the status and the button play').optional(),
+});
+export const World3dScreenSchema = z.discriminatedUnion('kind', [MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen, FichaScreen]);
 
 const PosterSchema = z.strictObject({
   title: Text.describe('Red band on top of each card, for example Oferta').optional(),

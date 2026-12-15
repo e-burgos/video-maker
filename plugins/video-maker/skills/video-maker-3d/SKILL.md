@@ -67,6 +67,14 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   - `list`: a `title` and items that turn green one by one; `total` adds a pill counting up to
     «30/30 en línea» and `footer` a band that rises when every row is green.
   - `chalk` (only on a chalkboard): hand-written `rows`, `erase: true`, `rewrite` after erasing.
+  - `ficha` (tablet or laptop): a client record for opticians or clinics. The client `title` is typed,
+    the prescription `rows` (`eye`, `sph`, `cyl`, `axis`, up to 2) fill cell by cell, `add` is a pill and
+    up to 3 `fields` (frame, lens, doctor) slide in. `heading` names the app section (Fichas, Órdenes de
+    servicio) and `grid` the word over the eyes (Lejos, Cerca). With `filled: true`, a `status` pill
+    (`from` → `to`) and a WhatsApp `button`, plus a second `phone` with a `chat` and `shot: "hand-off"`,
+    the camera travels to the phone and the chat starts after the press. Use a tablet: on a laptop the
+    hero shot crowds the title.
+  - `chat` takes `large: true` for a short conversation the viewer has to read (the message to one client).
   - `stale` (faded old content) and `off` (a black screen).
 - `stations` (2 to 4, instead of `objects`): a tour of separate places (branches, the window, the
   checkout) with a `label` under each tv. Each tv goes from `before` to `screen` with a green check;
@@ -89,6 +97,11 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   `chat` with the same question many times, one `publish` with `hand-off` to the wall, `stations`
   that all switch, a `list` with `total` and `footer` for central control, and the `map`.
 - Keep scene titles to two short lines; a long `list` title collides with its counter pill.
+- **Client record**: the pain in a `chat` (the client sees blurry) and a `poster` with the prescription
+  rewritten, then a `ficha` that fills in, the order `ficha` that turns ready with a WhatsApp button
+  (`hand-off` to the phone), the message in a `large` chat and a `list` with the client history.
+- Titles over light sets keep their accent legible on their own; brands without a highlight get a light
+  accent gradient in 3D titles.
 
 Titles in a 3D video always enter flat and stay still: the studio picks calm entrances (mask, line
 or word) and soft exits by itself, and the world camera is the only thing that moves. Do not set

@@ -2,6 +2,7 @@ import { ACCENT, HIGHLIGHT, clamp01, clockText, easeInOut, easeOut, easeOutBack,
 import { drawFood, foodFor } from './world3d-food.js';
 import { changeMoment, paintBeforeAfter, paintPriceEdit, paintPrices, paintStale, priceEditTimeline } from './world3d-prices.js';
 import { circle, fitFont, roundRect, shine, sparkle, spotlight, starburst, texture, withAlpha, wrapText } from './world3d-draw.js';
+import { fichaTimeline, paintFicha } from './world3d-ficha.js';
 
 
 function paintMenuPage(ctx, w, h, page, t) {
@@ -658,9 +659,9 @@ function paintPublish(ctx, w, h, screen, t, dur) {
   ctx.textAlign = 'left';
 }
 
-function chatTimes(count, dur) {
-  const span = dur * 0.78;
-  return Array.from({ length: count }, (_, i) => dur * 0.06 + span * Math.pow(i / count, 0.62));
+function chatTimes(count, dur, start = 0) {
+  const span = (dur - start) * 0.78;
+  return Array.from({ length: count }, (_, i) => start + (dur - start) * 0.06 + span * Math.pow(i / count, 0.62));
 }
 
 function bubbleLines(ctx, message, maxWidth, s) {
@@ -668,8 +669,8 @@ function bubbleLines(ctx, message, maxWidth, s) {
   return wrapText(ctx, message.text, maxWidth);
 }
 
-function paintChat(ctx, w, h, screen, t, dur) {
-  const s = Math.min(w, h);
+function paintChat(ctx, w, h, screen, t, dur, start = 0) {
+  const s = Math.min(w, h) * (screen.large ? 1.4 : 1);
   ctx.fillStyle = '#ece5dd';
   ctx.fillRect(0, 0, w, h);
   const head = h * 0.11;
@@ -679,7 +680,7 @@ function paintChat(ctx, w, h, screen, t, dur) {
   ctx.fillStyle = '#ffffff';
   fitFont(ctx, screen.title, 800, s * 0.058, w * 0.55);
   ctx.fillText(screen.title, s * 0.19, head * 0.42);
-  const times = chatTimes(screen.messages.length, dur);
+  const times = chatTimes(screen.messages.length, dur, start);
   const typing = times.some((at) => t > at - 0.35 && t < at);
   ctx.fillStyle = typing ? '#86efac' : '#cbd5e1';
   ctx.font = font(500, s * 0.038);
@@ -795,7 +796,11 @@ export function screenPainter(screen, dur, world = { publishAt: null }) {
   }
   if (screen.kind === 'ai-promo') return Object.assign((ctx, w, h, t) => paintAiPromo(ctx, w, h, screen, t, dur), { switches: [0, aiTimeline(dur).publish] });
   if (screen.kind === 'publish') return Object.assign((ctx, w, h, t) => paintPublish(ctx, w, h, screen, t, dur), { switches: [0, publishTimeline(dur).publish] });
-  if (screen.kind === 'chat') return (ctx, w, h, t) => paintChat(ctx, w, h, screen, t, dur);
+  if (screen.kind === 'chat') return (ctx, w, h, t) => paintChat(ctx, w, h, screen, t, dur, world.publishAt ?? 0);
+  if (screen.kind === 'ficha') {
+    const tl = fichaTimeline(screen, dur);
+    return Object.assign((ctx, w, h, t) => paintFicha(ctx, w, h, screen, t, dur), { switches: screen.button ? [0, tl.publish] : [] });
+  }
   if (screen.kind === 'off') return (ctx, w, h) => paintOff(ctx, w, h);
   if (screen.kind === 'prices') {
     const at = changeMoment(screen, world, dur);

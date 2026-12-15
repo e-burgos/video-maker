@@ -1,6 +1,7 @@
 import * as THREE from './three.module.min.js';
 import { ACCENT, clamp01, easeInOut, easeOutBack, lerp, window01 } from './world3d-kit.js';
 import { aiTimeline, publishTimeline, screenPainter, withPower } from './world3d-screens.js';
+import { fichaTimeline } from './world3d-ficha.js';
 import { loadPeople, placeRealPeople } from './world3d-people.js';
 import { paintPublishedCheck, paintReprintCard, priceEditTimeline } from './world3d-prices.js';
 
@@ -1197,10 +1198,12 @@ function poseHero(main, t) {
   main.group.position.y = main.baseY + 0.3 + 0.02 * Math.sin(t * 1.6) + (1 - clamp01(t / 0.8)) * -0.25;
 }
 
-function publishMoment(screens, dur) {
+function publishMoment(screens, dur, specs = []) {
   if (screens.includes('ai-promo')) return aiTimeline(dur).publish;
   if (screens.includes('price-edit')) return priceEditTimeline(dur).publish;
   if (screens.includes('publish')) return publishTimeline(dur).publish;
+  const ficha = specs.find((screen) => screen && screen.kind === 'ficha' && screen.button);
+  if (ficha) return fichaTimeline(ficha, dur).publish;
   return null;
 }
 
@@ -1255,7 +1258,7 @@ function buildWorld(spec, dur) {
   scene.environment = environmentFor(layout.env);
   scene.environmentIntensity = 0.55;
   const screens = spec.objects.map((o) => o.screen && o.screen.kind);
-  const publishAt = publishMoment(screens, dur);
+  const publishAt = publishMoment(screens, dur, spec.objects.map((o) => o.screen));
   currentWorld = { publishAt };
   const objects = placeObjects(scene, spec.objects, dur, layout);
   const main = objects[0];

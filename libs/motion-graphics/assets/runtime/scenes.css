@@ -693,3 +693,4 @@ body { margin: 0; background: var(--mg-bg); color: var(--mg-text); font-family: 
 .w3d-frame::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 36%; background: linear-gradient(180deg, rgba(6, 9, 16, 0.72) 0%, rgba(6, 9, 16, 0.45) 55%, rgba(6, 9, 16, 0) 100%); pointer-events: none; z-index: 0; }
 .w3d-copy { position: relative; z-index: 1; max-width: 88%; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55); }
 .fmt-9x16 .w3d-copy { margin-top: 10px; }
+.w3d-copy .mg-grad, .w3d-copy .mg-grad .mg-split-char, .w3d-copy .mg-grad .mg-split-word { background: var(--mg-highlight-text, linear-gradient(100deg, var(--mg-flash) 0%, var(--mg-accent) 100%)); -webkit-background-clip: text; background-clip: text; color: transparent; }

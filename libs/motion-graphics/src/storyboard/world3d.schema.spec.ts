@@ -85,6 +85,20 @@ describe('world3d scenes', () => {
     expect(parsed.scenes).toHaveLength(4);
   });
 
+  it('accept the optician record: the ficha that fills in and the WhatsApp notice that travels to the phone', () => {
+    const rows = [{ eye: 'OD', sph: '-1,25', cyl: '-0,50', axis: '90°' }, { eye: 'OI', sph: '-1,00', cyl: '-0,25', axis: '85°' }];
+    const record = { id: 'ficha', kind: 'world3d', vo: 'Cargás su receta.', props: { title: 'Su ficha', set: 'store', shot: 'hero-object', objects: [{ kind: 'laptop', screen: { kind: 'ficha', title: 'Laura Gómez', rows, add: '+2,00', fields: [{ label: 'Armazón', value: 'Acetato carey' }] } }] } };
+    const notice = { id: 'aviso', kind: 'world3d', vo: 'Le avisás por WhatsApp.', props: { title: 'Listo', set: 'store', shot: 'hand-off', objects: [{ kind: 'laptop', screen: { kind: 'ficha', title: 'Laura Gómez', rows, filled: true, status: { from: 'En taller', to: 'Listo para retirar' }, button: 'Avisar por WhatsApp' } }, { kind: 'phone', screen: { kind: 'chat', title: 'Óptica Visión', large: true, messages: [{ name: 'Óptica Visión', text: 'Tus anteojos ya están listos' }, { name: 'Laura', text: 'Paso a la tarde' }] } }] } };
+    const parsed = parseMotionStoryboard(storyboard([record, notice]));
+    expect(parsed.scenes).toHaveLength(2);
+  });
+
+  it('reject a ficha with three eyes in the prescription', () => {
+    const eye = { eye: 'OD', sph: '-1,25', cyl: '-0,50', axis: '90°' };
+    const wrong = { id: 'ficha', kind: 'world3d', vo: 'Su ficha.', props: { title: 'Su ficha', set: 'store', shot: 'hero-object', objects: [{ kind: 'laptop', screen: { kind: 'ficha', title: 'Laura', rows: [eye, eye, eye] } }] } };
+    expect(() => parseMotionStoryboard(storyboard([wrong, menuScene]))).toThrow();
+  });
+
   it('reject a world3d scene with both objects and stations', () => {
     const mixed = { ...menuScene, props: { ...menuScene.props, stations: [{ set: 'checkout', label: 'Caja', screen: { kind: 'stale' } }, { set: 'branch', label: 'Sucursal 2', screen: { kind: 'stale' } }] } };
     expect(() => parseMotionStoryboard(storyboard([mixed, menuScene]))).toThrow();
