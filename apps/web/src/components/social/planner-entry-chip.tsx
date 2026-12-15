@@ -23,6 +23,9 @@ const NETWORK_LABEL = {
   instagram: 'planner.network.instagram',
   facebook: 'planner.network.facebook',
   linkedin: 'planner.network.linkedin',
+  whatsapp: 'planner.network.whatsapp',
+  'google-business': 'planner.network.google-business',
+  youtube: 'planner.network.youtube',
 } as const satisfies Record<SocialScheduleItem['network'], TranslationKey>;
 
 export function entryTitle(entry: CalendarEntry, fallback: string): string {

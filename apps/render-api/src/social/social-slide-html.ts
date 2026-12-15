@@ -61,7 +61,7 @@ html,body{width:${format.widthPx}px;background:transparent}
 body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .piece{position:relative;width:${format.widthPx}px;height:${format.heightPx}px;overflow:hidden;background:var(--bg);color:var(--fg);
   font-family:'${style.bodyFamily}',system-ui,sans-serif;--scale:1;
-  padding:${PAD_PX + format.safeTopPx}px ${PAD_PX}px ${PAD_PX + format.safeBottomPx}px;display:flex;flex-direction:column;
+  padding:${PAD_PX + format.safeTopPx}px ${PAD_PX + format.safeSidePx}px ${PAD_PX + format.safeBottomPx}px;display:flex;flex-direction:column;
   ${pageCount > 1 ? 'break-after:page;' : ''}}
 .piece::before{content:'';position:absolute;inset:auto -20% -35% auto;width:70%;height:55%;border-radius:50%;
   background:radial-gradient(circle,var(--accent2) 0%,transparent 70%);opacity:.28;pointer-events:none}

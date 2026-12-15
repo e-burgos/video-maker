@@ -25,7 +25,7 @@ export interface SocialToolDefinition {
   readonly output: z.ZodTypeAny | undefined;
 }
 
-const SocialNetworkSchema = z.enum(['instagram', 'facebook', 'linkedin']);
+const SocialNetworkSchema = z.enum(['instagram', 'facebook', 'linkedin', 'whatsapp', 'google-business', 'youtube']);
 const IdSchema = z.string().trim().min(1);
 const BrandIdSchema = IdSchema.describe('Brand id from list_brands (one brand per project or product line)');
 const IsoDateSchema = z.string().min(1).describe('ISO 8601 date-time with offset, for example 2027-01-05T19:00:00-03:00');
@@ -85,7 +85,7 @@ export const SOCIAL_TOOLS: Readonly<Record<SocialToolName, SocialToolDefinition>
       network: SocialNetworkSchema,
       label: z.string().min(1).max(80),
       handle: z.string().min(1).max(120).nullable().optional(),
-      method: z.enum(['business-suite', 'linkedin-page', 'linkedin-profile']),
+      method: z.enum(['business-suite', 'linkedin-page', 'linkedin-profile', 'whatsapp-business', 'google-business-profile', 'youtube-channel']),
       account: z.record(z.string(), z.string()).optional(),
     }),
     output: AnyObject,

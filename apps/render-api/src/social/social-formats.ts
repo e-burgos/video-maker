@@ -4,6 +4,10 @@ import { PipelineStageError } from '../errors/pipeline-stage-error';
 
 export type SocialOutput = 'jpg' | 'pdf';
 
+export const SOCIAL_FORMAT_PURPOSES = ['post', 'story', 'profile', 'cover', 'thumbnail'] as const;
+
+export type SocialFormatPurpose = (typeof SOCIAL_FORMAT_PURPOSES)[number];
+
 export interface SocialFormat {
   readonly id: string;
   readonly network: SocialNetwork;
@@ -15,6 +19,8 @@ export interface SocialFormat {
   readonly output: SocialOutput;
   readonly safeTopPx: number;
   readonly safeBottomPx: number;
+  readonly safeSidePx: number;
+  readonly purpose: SocialFormatPurpose;
   readonly captionMaxChars: number;
   readonly maxHashtags: number;
   readonly maxFileBytes: number | null;
@@ -24,7 +30,9 @@ export interface SocialFormat {
 const STORY_SAFE_PX = 250;
 const LINKEDIN_IMAGE_MAX_BYTES = 300 * 1024;
 
-export const SOCIAL_FORMATS: readonly SocialFormat[] = [
+type FormatEntry = Omit<SocialFormat, 'safeSidePx' | 'purpose'> & Partial<Pick<SocialFormat, 'safeSidePx' | 'purpose'>>;
+
+const POST_FORMATS: readonly FormatEntry[] = [
   {
     id: 'instagram-feed',
     network: 'instagram',
@@ -154,6 +162,43 @@ export const SOCIAL_FORMATS: readonly SocialFormat[] = [
     guidance: 'Uploaded as a document; 6–8 pages read best; the document needs a title.',
   },
 ];
+
+function single(entry: Pick<SocialFormat, 'id' | 'network' | 'label' | 'widthPx' | 'heightPx' | 'purpose' | 'guidance'> & Partial<SocialFormat>): FormatEntry {
+  return {
+    minSlides: 1,
+    maxSlides: 1,
+    output: 'jpg',
+    safeTopPx: 0,
+    safeBottomPx: 0,
+    captionMaxChars: 0,
+    maxHashtags: 0,
+    maxFileBytes: null,
+    ...entry,
+  };
+}
+
+const IDENTITY_FORMATS: readonly FormatEntry[] = [
+  single({ id: 'instagram-profile', network: 'instagram', label: 'Instagram · foto de perfil', widthPx: 1080, heightPx: 1080, purpose: 'profile', safeSidePx: 160, guidance: 'Shown as a circle: keep the logo inside the central circle.' }),
+  single({ id: 'instagram-reel-cover', network: 'instagram', label: 'Instagram · portada de reel 9:16', widthPx: 1080, heightPx: 1920, purpose: 'thumbnail', safeTopPx: 285, safeBottomPx: 285, guidance: 'The grid crops it to 4:5 in the middle: the title goes in the central 1080×1350.' }),
+  single({ id: 'facebook-profile', network: 'facebook', label: 'Facebook · foto de perfil', widthPx: 1080, heightPx: 1080, purpose: 'profile', safeSidePx: 160, guidance: 'Shown as a circle: keep the logo inside the central circle.' }),
+  single({ id: 'facebook-cover', network: 'facebook', label: 'Facebook · portada de página', widthPx: 1640, heightPx: 624, purpose: 'cover', safeSidePx: 180, guidance: 'Phones show only the central 1280 px; the profile photo covers the bottom left on desktop.' }),
+  single({ id: 'linkedin-profile', network: 'linkedin', label: 'LinkedIn · logo de página', widthPx: 400, heightPx: 400, purpose: 'profile', guidance: 'Square logo on a solid background.' }),
+  single({ id: 'linkedin-cover', network: 'linkedin', label: 'LinkedIn · portada de página', widthPx: 1128, heightPx: 191, purpose: 'cover', safeSidePx: 120, guidance: 'Very thin strip: one short line; the logo covers the bottom left.' }),
+  single({ id: 'linkedin-banner', network: 'linkedin', label: 'LinkedIn · banner de perfil personal', widthPx: 1584, heightPx: 396, purpose: 'cover', safeSidePx: 120, guidance: 'The profile photo covers the left third: text goes right of center.' }),
+  single({ id: 'whatsapp-status', network: 'whatsapp', label: 'WhatsApp · estado 9:16', widthPx: 1080, heightPx: 1920, purpose: 'story', safeTopPx: STORY_SAFE_PX, safeBottomPx: STORY_SAFE_PX, captionMaxChars: 700, guidance: 'Short text that reads in 5 seconds; the caption shows under the image.' }),
+  single({ id: 'whatsapp-profile', network: 'whatsapp', label: 'WhatsApp · foto de perfil', widthPx: 640, heightPx: 640, purpose: 'profile', safeSidePx: 96, guidance: 'Shown as a small circle: logo or isotype only.' }),
+  single({ id: 'google-business-post', network: 'google-business', label: 'Google Business · publicación 4:3', widthPx: 1200, heightPx: 900, purpose: 'post', captionMaxChars: 1500, guidance: 'The first 100 characters show in search; add a button (call, more info) when scheduling.' }),
+  single({ id: 'google-business-cover', network: 'google-business', label: 'Google Business · portada 16:9', widthPx: 1920, heightPx: 1080, purpose: 'cover', safeSidePx: 240, guidance: 'Google crops it differently on maps and search: keep the subject centered.' }),
+  single({ id: 'youtube-thumbnail', network: 'youtube', label: 'YouTube · miniatura 16:9', widthPx: 1280, heightPx: 720, purpose: 'thumbnail', maxFileBytes: 2 * 1024 * 1024, guidance: 'Readable at 160 px wide: 3–5 big words; the duration covers the bottom right.' }),
+  single({ id: 'youtube-banner', network: 'youtube', label: 'YouTube · banner del canal', widthPx: 2560, heightPx: 1440, purpose: 'cover', safeTopPx: 509, safeBottomPx: 508, safeSidePx: 507, guidance: 'Every device shows only the central 1546×423: all text goes there.' }),
+  single({ id: 'youtube-community', network: 'youtube', label: 'YouTube · publicación de comunidad', widthPx: 1080, heightPx: 1080, purpose: 'post', maxSlides: 5, captionMaxChars: 5000, maxHashtags: 3, guidance: 'Square images, up to 5; ask a question to invite comments.' }),
+];
+
+export const SOCIAL_FORMATS: readonly SocialFormat[] = [...POST_FORMATS, ...IDENTITY_FORMATS].map((format) => ({
+  safeSidePx: 0,
+  purpose: format.id.endsWith('-story') ? 'story' : 'post',
+  ...format,
+}));
 
 export function findSocialFormat(id: string): SocialFormat | null {
   return SOCIAL_FORMATS.find((format) => format.id === id) ?? null;

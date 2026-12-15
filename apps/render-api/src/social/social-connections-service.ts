@@ -10,6 +10,9 @@ const METHODS_BY_NETWORK: Readonly<Record<SocialNetwork, readonly SocialConnecti
   instagram: ['business-suite'],
   facebook: ['business-suite'],
   linkedin: ['linkedin-page', 'linkedin-profile'],
+  whatsapp: ['whatsapp-business'],
+  'google-business': ['google-business-profile'],
+  youtube: ['youtube-channel'],
 };
 
 const Account = z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/u), z.string().trim().max(300));
@@ -59,7 +62,7 @@ export function connectionOpenUrl(connection: Pick<SocialConnectionRecord, 'meth
     const asset = account.assetId === undefined || account.assetId === '' ? '' : `&asset_id=${encodeURIComponent(account.assetId)}`;
     return `https://business.facebook.com/latest/content_calendar?business_id=${encodeURIComponent(business)}${asset}`;
   }
-  return account.pageUrl ?? account.profileUrl ?? null;
+  return account.pageUrl ?? account.profileUrl ?? account.channelUrl ?? null;
 }
 
 function toView(deps: RenderApiDependencies, connection: SocialConnectionRecord): SocialConnectionView {

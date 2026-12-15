@@ -1,10 +1,14 @@
-export const SOCIAL_NETWORKS = ['instagram', 'facebook', 'linkedin'] as const;
+export const SOCIAL_NETWORKS = ['instagram', 'facebook', 'linkedin', 'whatsapp', 'google-business', 'youtube'] as const;
 
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
 
-export const SOCIAL_CONNECTION_METHODS = ['business-suite', 'linkedin-page', 'linkedin-profile'] as const;
+export const SOCIAL_CONNECTION_METHODS = ['business-suite', 'linkedin-page', 'linkedin-profile', 'whatsapp-business', 'google-business-profile', 'youtube-channel'] as const;
 
 export type SocialConnectionMethod = (typeof SOCIAL_CONNECTION_METHODS)[number];
+
+export const SOCIAL_FORMAT_PURPOSES = ['post', 'story', 'profile', 'cover', 'thumbnail'] as const;
+
+export type SocialFormatPurpose = (typeof SOCIAL_FORMAT_PURPOSES)[number];
 
 export const SOCIAL_PIECE_STATUSES = ['draft', 'in-review', 'approved'] as const;
 
@@ -26,6 +30,7 @@ export type SocialFormat = {
   captionMaxChars: number;
   maxHashtags: number;
   guidance: string;
+  purpose: SocialFormatPurpose;
 };
 
 export type SocialPieceContent = {

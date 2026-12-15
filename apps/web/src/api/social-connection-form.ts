@@ -8,18 +8,24 @@ export type ConnectionDraft = {
   account: Readonly<Record<string, string>>;
 };
 
-export type AccountField = 'businessId' | 'assetId' | 'pageUrl' | 'profileUrl';
+export type AccountField = 'businessId' | 'assetId' | 'pageUrl' | 'profileUrl' | 'channelUrl';
 
 export const METHODS_BY_NETWORK: Readonly<Record<SocialNetwork, readonly SocialConnectionMethod[]>> = {
   instagram: ['business-suite'],
   facebook: ['business-suite'],
   linkedin: ['linkedin-page', 'linkedin-profile'],
+  whatsapp: ['whatsapp-business'],
+  'google-business': ['google-business-profile'],
+  youtube: ['youtube-channel'],
 };
 
 export const ACCOUNT_FIELDS_BY_METHOD: Readonly<Record<SocialConnectionMethod, readonly AccountField[]>> = {
   'business-suite': ['businessId', 'assetId'],
   'linkedin-page': ['pageUrl'],
   'linkedin-profile': ['profileUrl'],
+  'whatsapp-business': ['profileUrl'],
+  'google-business-profile': ['profileUrl'],
+  'youtube-channel': ['channelUrl'],
 };
 
 export function emptyConnectionDraft(network: SocialNetwork = 'instagram'): ConnectionDraft {

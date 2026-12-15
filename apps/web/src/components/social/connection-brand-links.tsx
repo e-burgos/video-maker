@@ -17,6 +17,9 @@ const NETWORK_LABEL = {
   instagram: 'planner.network.instagram',
   facebook: 'planner.network.facebook',
   linkedin: 'planner.network.linkedin',
+  whatsapp: 'planner.network.whatsapp',
+  'google-business': 'planner.network.google-business',
+  youtube: 'planner.network.youtube',
 } as const;
 
 function linkedConnection(connections: readonly SocialConnection[], brand: string, network: SocialNetwork): string {

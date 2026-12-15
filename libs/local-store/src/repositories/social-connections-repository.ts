@@ -4,11 +4,11 @@ import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import { brandSocialLinks, socialConnections } from '../schema/studio-schema';
 import type * as schema from '../schema/studio-schema';
 
-export const SOCIAL_NETWORKS = ['instagram', 'facebook', 'linkedin'] as const;
+export const SOCIAL_NETWORKS = ['instagram', 'facebook', 'linkedin', 'whatsapp', 'google-business', 'youtube'] as const;
 
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
 
-export const SOCIAL_CONNECTION_METHODS = ['business-suite', 'linkedin-page', 'linkedin-profile'] as const;
+export const SOCIAL_CONNECTION_METHODS = ['business-suite', 'linkedin-page', 'linkedin-profile', 'whatsapp-business', 'google-business-profile', 'youtube-channel'] as const;
 
 export type SocialConnectionMethod = (typeof SOCIAL_CONNECTION_METHODS)[number];
 

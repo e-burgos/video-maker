@@ -18,6 +18,7 @@ export const FORMAT: SocialFormat = {
   maxSlides: 10,
   output: 'jpg',
   captionMaxChars: 2200,
+  purpose: 'post',
   maxHashtags: 30,
   guidance: '',
 };

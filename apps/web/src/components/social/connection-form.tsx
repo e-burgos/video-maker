@@ -21,12 +21,18 @@ const NETWORK_LABEL: Readonly<Record<SocialNetwork, TranslationKey>> = {
   instagram: 'planner.network.instagram',
   facebook: 'planner.network.facebook',
   linkedin: 'planner.network.linkedin',
+  whatsapp: 'planner.network.whatsapp',
+  'google-business': 'planner.network.google-business',
+  youtube: 'planner.network.youtube',
 };
 
 export const METHOD_LABEL: Readonly<Record<SocialConnectionMethod, TranslationKey>> = {
   'business-suite': 'connections.method.business-suite',
   'linkedin-page': 'connections.method.linkedin-page',
   'linkedin-profile': 'connections.method.linkedin-profile',
+  'whatsapp-business': 'connections.method.whatsapp-business',
+  'google-business-profile': 'connections.method.google-business-profile',
+  'youtube-channel': 'connections.method.youtube-channel',
 };
 
 const ACCOUNT_FIELD_LABEL: Readonly<Record<AccountField, TranslationKey>> = {
@@ -34,6 +40,7 @@ const ACCOUNT_FIELD_LABEL: Readonly<Record<AccountField, TranslationKey>> = {
   assetId: 'connections.form.assetId',
   pageUrl: 'connections.form.pageUrl',
   profileUrl: 'connections.form.profileUrl',
+  channelUrl: 'connections.form.channelUrl',
 };
 
 export type ConnectionFormProps = {

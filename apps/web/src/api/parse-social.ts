@@ -1,6 +1,7 @@
 import { responseShapeUnexpected } from './render-api-error';
 import {
   SOCIAL_CONNECTION_METHODS,
+  SOCIAL_FORMAT_PURPOSES,
   SOCIAL_NETWORKS,
   SOCIAL_PIECE_STATUSES,
   SOCIAL_SCHEDULE_STATUSES,
@@ -96,6 +97,7 @@ export function parseSocialFormat(value: unknown): SocialFormat {
     captionMaxChars: source['captionMaxChars'] as number,
     maxHashtags: source['maxHashtags'] as number,
     guidance: typeof source['guidance'] === 'string' ? source['guidance'] : '',
+    purpose: oneOf(SOCIAL_FORMAT_PURPOSES, source['purpose']) ? source['purpose'] : 'post',
   };
 }
 
