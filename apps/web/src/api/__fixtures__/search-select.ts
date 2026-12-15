@@ -9,5 +9,5 @@ export async function pickSearchOption(testId: string, optionName: string | RegE
 }
 
 export function searchValue(testId: string): string {
-  return (screen.getByTestId(testId) as HTMLInputElement).value;
+  return (screen.getByTestId(testId) as HTMLInputElement).placeholder;
 }

@@ -43,14 +43,14 @@ export function SearchSelect({
       aria-label={ariaLabel}
       label={label}
       options={options.map((option) => ({ ...option }))}
-      initialValue={selected?.name ?? ''}
+      initialValue=""
       onOptionSelect={(option) => {
         const picked = pickedOption(option);
         if (picked !== undefined) {
           onChange(String(picked.value));
         }
       }}
-      placeholder={placeholder}
+      placeholder={selected?.name ?? placeholder}
       noMatchesMessage={noMatchesMessage}
       size={size}
     />

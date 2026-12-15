@@ -1,4 +1,3 @@
-import { SegmentedControl } from '@e-burgos/tucu-ui';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useRenderApi } from '../api/render-api-context';
@@ -14,7 +13,6 @@ import {
 } from '../api/social-view';
 import type { CalendarView } from '../api/social-view';
 import { ErrorNotice } from '../components/error-notice';
-import { ConnectionsPanel } from '../components/social/connections-panel';
 import { PlannerCalendar } from '../components/social/planner-calendar';
 import { PlannerFieldModal } from '../components/social/planner-field-modal';
 import { PlannerHandoffModal } from '../components/social/planner-handoff-modal';
@@ -29,39 +27,29 @@ import { useAsyncResource } from '../hooks/use-async-resource';
 import { useSocialBrand } from '../hooks/use-social-brand';
 import { useLanguage, useT } from '../i18n/language-context';
 
-type PlannerTab = 'calendar' | 'connections';
-
 type PlannerStep = { kind: 'reschedule' | 'publish' | 'cancel' | 'remove' | 'handoff'; item: SocialScheduleItem };
 
 type EntryKey = { kind: CalendarEntry['kind']; id: string };
 
-function PlannerTabs({ tab, onChange }: { tab: PlannerTab; onChange: (tab: PlannerTab) => void }) {
-  const t = useT();
-  return (
-    <div className="glass-thin max-w-full self-start rounded-[12px] p-[3px]">
-      <SegmentedControl
-        size="sm"
-        semantics="tabs"
-        idBase="planner-tabs"
-        aria-label={t('connections.title')}
-        options={[
-          { value: 'calendar', label: t('social.tab.planner'), 'data-testid': 'planner-tab-calendar' },
-          { value: 'connections', label: t('connections.title'), 'data-testid': 'planner-tab-connections' },
-        ]}
-        value={tab}
-        onChange={(next) => onChange(next as PlannerTab)}
-      />
-    </div>
-  );
-}
+const ALL_BRANDS = '__all__';
 
-export function SocialPlannerPage({ brandIds }: { brandIds?: readonly string[] } = {}) {
+export type SocialPlannerPageProps = {
+  brandIds?: readonly string[];
+};
+
+export function SocialPlannerPage({ brandIds }: SocialPlannerPageProps = {}) {
   const client = useRenderApi();
   const t = useT();
   const { language } = useLanguage();
   const selection = useSocialBrand(brandIds);
-  const { brand } = selection;
-  const [tab, setTab] = useState<PlannerTab>('calendar');
+  const [chosenBrand, setChosenBrand] = useState<string | null>(null);
+  const allowed = useMemo(() => selection.brands.map((entry) => entry.id), [selection.brands]);
+  const brandFilter = chosenBrand !== null && (chosenBrand === ALL_BRANDS || allowed.includes(chosenBrand))
+    ? chosenBrand
+    : allowed.length === 1
+      ? (allowed[0] as string)
+      : ALL_BRANDS;
+  const brand = allowed.length === 0 ? null : brandFilter;
   const [view, setView] = useState<CalendarView>('week');
   const [anchor, setAnchor] = useState(() => todayKey());
   const [openKey, setOpenKey] = useState<EntryKey | null>(null);
@@ -69,8 +57,15 @@ export function SocialPlannerPage({ brandIds }: { brandIds?: readonly string[] }
 
   const range = useMemo(() => calendarRange(view, anchor), [view, anchor]);
   const loadCalendar = useCallback(
-    () => (brand === null ? Promise.resolve<CalendarEntry[]>([]) : client.listSocialCalendar({ brand, from: range.from, to: range.to })),
-    [client, brand, range.from, range.to],
+    async () => {
+      if (brand === null) {
+        return [];
+      }
+      const query = brand === ALL_BRANDS ? { from: range.from, to: range.to } : { brand, from: range.from, to: range.to };
+      const loaded = await client.listSocialCalendar(query);
+      return loaded.filter((entry) => (brand === ALL_BRANDS ? allowed.includes(entry.brand) : entry.brand === brand));
+    },
+    [client, brand, allowed, range.from, range.to],
   );
   const calendar = useAsyncResource<CalendarEntry[]>(loadCalendar, `social-calendar-${brand ?? 'none'}-${range.from}-${range.to}`);
 
@@ -120,13 +115,13 @@ export function SocialPlannerPage({ brandIds }: { brandIds?: readonly string[] }
       {selection.resource.data !== null && selection.brands.length > 0 && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <PlannerTabs tab={tab} onChange={setTab} />
-            {tab === 'calendar' && <SocialBrandSelect brands={selection.brands} value={brand} onChange={selection.select} />}
+            <span />
+            {allowed.length > 1 && (
+              <SocialBrandSelect brands={selection.brands} value={brandFilter} onChange={setChosenBrand} allLabel={t('planner.allBrands')} allValue={ALL_BRANDS} />
+            )}
           </div>
 
-          {tab === 'connections' && <ConnectionsPanel brands={selection.brands} />}
-
-          {tab === 'calendar' && brand !== null && (
+          {brand !== null && (
             <>
               <PlannerToolbar
                 view={view}

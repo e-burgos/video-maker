@@ -7,9 +7,11 @@ export type SocialBrandSelectProps = {
   brands: readonly BrandSummary[];
   value: string | null;
   onChange: (brand: string) => void;
+  allLabel?: string;
+  allValue?: string;
 };
 
-export function SocialBrandSelect({ brands, value, onChange }: SocialBrandSelectProps) {
+export function SocialBrandSelect({ brands, value, onChange, allLabel, allValue }: SocialBrandSelectProps) {
   const t = useT();
 
   return (
@@ -19,7 +21,10 @@ export function SocialBrandSelect({ brands, value, onChange }: SocialBrandSelect
         <SearchSelect
           testId="social-brand-select"
           ariaLabel={t('social.brand.label')}
-          options={brands.map((brand) => ({ value: brand.id, name: brand.name }))}
+          options={[
+            ...(allLabel === undefined || allValue === undefined ? [] : [{ value: allValue, name: allLabel }]),
+            ...brands.map((brand) => ({ value: brand.id, name: brand.name })),
+          ]}
           value={value}
           onChange={onChange}
           placeholder={t('social.brand.search')}

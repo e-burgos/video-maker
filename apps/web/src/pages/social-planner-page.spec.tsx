@@ -8,9 +8,10 @@ import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
 import type { RenderApiClient } from '../api/render-api-client';
 import type { CalendarEntry } from '../api/social-types';
+import { SocialAccountsSection } from '../components/settings/social-accounts-section';
 import { SocialPlannerPage } from './social-planner-page';
 
-function renderPage(entries: CalendarEntry[], overrides: Partial<RenderApiClient> = {}) {
+function renderPage(entries: CalendarEntry[], overrides: Partial<RenderApiClient> = {}, page: 'planner' | 'accounts' = 'planner') {
   const client: Partial<RenderApiClient> = {
     listBrands: vi.fn().mockResolvedValue([socialBrand()]),
     listSocialCalendar: vi.fn().mockResolvedValue(entries),
@@ -26,7 +27,7 @@ function renderPage(entries: CalendarEntry[], overrides: Partial<RenderApiClient
   render(
     <RenderApiProvider client={client as RenderApiClient}>
       <MemoryRouter>
-        <SocialPlannerPage />
+        {page === 'planner' ? <SocialPlannerPage /> : <SocialAccountsSection />}
       </MemoryRouter>
     </RenderApiProvider>,
   );
@@ -198,9 +199,7 @@ describe('SocialPlannerPage actions', () => {
 
 describe('SocialPlannerPage connections', () => {
   async function openConnections() {
-    const client = renderPage([]);
-    await screen.findByTestId('planner-empty');
-    fireEvent.click(screen.getByTestId('planner-tab-connections'));
+    const client = renderPage([], {}, 'accounts');
     await screen.findByTestId('connections-panel');
     return client;
   }

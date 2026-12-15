@@ -445,7 +445,7 @@ describe('YouTubePublishDialog', () => {
       expect.objectContaining({ slug: 'demo', file: 'out/short.mp4', title: 'Queued title', playlistIds: ['PL1'] }),
     );
     expect(screen.queryByTestId('youtube-queued-already-published')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Go to the publish queue' }).getAttribute('href')).toBe('/publish-queue');
+    expect(screen.getByRole('link', { name: 'Go to the publish queue' }).getAttribute('href')).toBe('/agenda?tab=youtube');
   });
 
   it('warns with the link when the queued file is already published', async () => {

@@ -27,7 +27,7 @@ describe('ShellSidebar', () => {
     const nav = screen.getByRole('navigation', { name: 'Main navigation' });
 
     const hrefs = within(nav).getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/', '/producer', '/brands', '/publish-queue', '/social', '/social/planner', '/settings', '/learn', '/about']);
+    expect(hrefs).toEqual(['/', '/producer', '/brands', '/agenda', '/settings', '/learn', '/about']);
     expect(within(nav).getByText('Produce')).toBeTruthy();
     expect(within(nav).getByText('Output')).toBeTruthy();
     expect(within(nav).getByText('System')).toBeTruthy();

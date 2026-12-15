@@ -49,17 +49,11 @@ const MotionPage = lazy(async () => ({
   default: (await import('../pages/motion-page')).MotionPage,
 }));
 
-const PublishQueuePage = lazy(async () => ({
-  default: (await import('../pages/publish-queue-page')).PublishQueuePage,
+
+const AgendaPage = lazy(async () => ({
+  default: (await import('../pages/agenda-page')).AgendaPage,
 }));
 
-const SocialPage = lazy(async () => ({
-  default: (await import('../pages/social-page')).SocialPage,
-}));
-
-const SocialPlannerPage = lazy(async () => ({
-  default: (await import('../pages/social-planner-page')).SocialPlannerPage,
-}));
 
 const SettingsPage = lazy(async () => ({
   default: (await import('../pages/settings-page')).SettingsPage,
@@ -108,6 +102,14 @@ export function App() {
                   </Suspense>
                 }
               />
+              <Route
+                path="/agenda"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="planner.loading" />}>
+                    <AgendaPage />
+                  </Suspense>
+                }
+              />
               <Route path="/guide" element={<GuideRouteRedirect />} />
               <Route
                 path="/learn"
@@ -141,30 +143,9 @@ export function App() {
                   </Suspense>
                 }
               />
-              <Route
-                path="/publish-queue"
-                element={
-                  <Suspense fallback={<RouteFallback messageKey="publishQueue.loading" />}>
-                    <PublishQueuePage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/social"
-                element={
-                  <Suspense fallback={<RouteFallback messageKey="social.loading" />}>
-                    <SocialPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/social/planner"
-                element={
-                  <Suspense fallback={<RouteFallback messageKey="planner.loading" />}>
-                    <SocialPlannerPage />
-                  </Suspense>
-                }
-              />
+              <Route path="/publish-queue" element={<Navigate to="/agenda?tab=youtube" replace />} />
+              <Route path="/social" element={<Navigate to="/" replace />} />
+              <Route path="/social/planner" element={<Navigate to="/agenda" replace />} />
               <Route
                 path="/settings"
                 element={

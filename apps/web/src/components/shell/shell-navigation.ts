@@ -31,9 +31,7 @@ export const SIDEBAR_SECTIONS: readonly SidebarSection[] = [
     id: 'output',
     labelKey: 'nav.section.output',
     items: [
-      { to: '/publish-queue', testId: 'publish-queue-nav', labelKey: 'nav.publishQueue', icon: 'Send' },
-      { to: '/social', testId: 'social-nav', labelKey: 'nav.social', icon: 'Share2', end: true },
-      { to: '/social/planner', testId: 'social-planner-nav', labelKey: 'nav.socialPlanner', icon: 'CalendarDays' },
+      { to: '/agenda', testId: 'agenda-nav', labelKey: 'nav.agenda', icon: 'CalendarDays' },
     ],
   },
   {
@@ -83,6 +81,7 @@ export type ToolbarHeading = { titleKey: TranslationKey; subtitleKey: Translatio
 
 const TOP_LEVEL_HEADINGS: readonly { prefix: string; heading: ToolbarHeading }[] = [
   { prefix: '/producer', heading: { titleKey: 'toolbar.title.producer', subtitleKey: 'toolbar.subtitle.producerPicker' } },
+  { prefix: '/agenda', heading: { titleKey: 'nav.agenda', subtitleKey: 'toolbar.subtitle.agenda' } },
   { prefix: '/brands', heading: { titleKey: 'toolbar.title.brands', subtitleKey: 'toolbar.subtitle.brands' } },
   { prefix: '/publish-queue', heading: { titleKey: 'toolbar.title.publishQueue', subtitleKey: 'toolbar.subtitle.publishQueue' } },
   { prefix: '/social/planner', heading: { titleKey: 'toolbar.title.socialPlanner', subtitleKey: 'toolbar.subtitle.socialPlanner' } },

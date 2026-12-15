@@ -458,7 +458,7 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
               )}
             </p>
           )}
-          <Link to="/publish-queue" className={LINK_CLASS}>
+          <Link to="/agenda?tab=youtube" className={LINK_CLASS}>
             {t('youtube.publish.goToQueue')}
           </Link>
         </div>
