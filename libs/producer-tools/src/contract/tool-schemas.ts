@@ -1045,7 +1045,7 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
   },
   generate_generative_shot: {
     description:
-      'Generate ONE video shot with Gemini and save it in the project raw b-roll, where the montage takes it. It spends real money: call it ONLY after quote_generative_shots and after the user said yes to that cost in the chat, quoting that message verbatim in `userConfirmation` and the quoted price in `approvedUsd`; the studio checks the quote against the recent chat and the daily budget. It takes from one to several minutes. Generate the shots one by one and tell the user each time how much was spent.',
+      'Generate ONE video shot with Gemini and save it in the project raw b-roll, where the montage takes it. It spends real money: call it ONLY after quote_generative_shots and after the user answered yes to that cost in a later message; copy that last user message whole and verbatim in `userConfirmation` and the quoted price in `approvedUsd`. The studio rejects a fragment, a message older than the quote, shots beyond what was quoted and anything over the daily budget; never quote again in the same turn as the yes. It takes from one to several minutes. Generate the shots one by one and tell the user each time how much was spent.',
     input: GenerateGenerativeShotInputSchema,
     output: GenerateGenerativeShotOutputSchema,
   },

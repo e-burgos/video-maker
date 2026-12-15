@@ -87,6 +87,7 @@ const MESSAGE_BY_CODE: Readonly<Record<RenderApiErrorCode, string>> = {
   GEMINI_NOT_CONFIGURED: 'Gemini has no API key stored and no signed-in subscription console.',
   GEMINI_KEY_INVALID: 'Gemini rejected the API key.',
   GEMINI_BUDGET_EXCEEDED: 'The generation would go over the daily Gemini budget set in Settings.',
+  GEMINI_COST_NOT_CONFIRMED: 'The user has not approved this cost in the chat after the last quote.',
   GEMINI_GENERATION_FAILED: 'Gemini did not return the requested image or video.',
   VOICE_SCENE_IDS_INVALID: 'The sceneIds parameter is not a non-empty array of scene ids.',
   VOICE_OVERWRITE_INVALID: 'The overwrite flag is not a boolean.',

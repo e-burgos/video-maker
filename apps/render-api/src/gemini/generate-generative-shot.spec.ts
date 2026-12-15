@@ -23,15 +23,16 @@ async function failureOf(promise: Promise<unknown>) {
   );
 }
 
-function depsWithChat(userText: string): RenderApiDependencies {
+function say(deps: RenderApiDependencies, id: string, text: string, createdAt: string): void {
+  deps.localStore.producer.appendMessage('demo', { id, role: 'user', text, createdAt });
+}
+
+async function depsWithChat(userText: string, shots = [{ seconds: 5, resolution: '720p' }]): Promise<RenderApiDependencies> {
   const deps = createFakeRenderApiDependencies(createCallLog());
   deps.localStore.projects.insert('demo', null, 'generative');
-  deps.localStore.producer.appendMessage('demo', {
-    id: 'm1',
-    role: 'user',
-    text: userText,
-    createdAt: '2026-12-15T20:00:00.000Z',
-  });
+  say(deps, 'm0', 'Cotizame la toma de la óptica, no generes nada', '2026-09-07T20:00:00.000Z');
+  await quoteGenerativeShots(deps, 'demo', parseShotQuoteInput({ shots }));
+  say(deps, 'm1', userText, '2026-12-15T20:00:00.000Z');
   return deps;
 }
 
@@ -94,7 +95,7 @@ describe('generateGenerativeShot from the studio panel', () => {
 
 describe('generateGenerativeShot', () => {
   it('refuses a confirmation the user never wrote in the chat', async () => {
-    const deps = depsWithChat('Mostrame primero cuánto sale');
+    const deps = await depsWithChat('Mostrame primero cuánto sale');
 
     const failure = await failureOf(
       generateGenerativeShot(deps, PROJECT, 'demo', {
@@ -107,8 +108,45 @@ describe('generateGenerativeShot', () => {
     expect(failure?.resource).toBe('userConfirmation');
   });
 
+  it('refuses a fragment of an older message, such as the one that asked for the quote', async () => {
+    const deps = createFakeRenderApiDependencies(createCallLog());
+    deps.localStore.projects.insert('demo', null, 'generative');
+    say(deps, 'm0', 'Cotizame dos tomas de 3 s, NO generes ninguna toma', '2026-12-15T19:00:00.000Z');
+    await quoteGenerativeShots(deps, 'demo', parseShotQuoteInput({ shots: [{ seconds: 5, resolution: '720p' }] }));
+
+    const failure = await failureOf(generateGenerativeShot(deps, PROJECT, 'demo', { ...SHOT, approvedUsd: 0.35, userConfirmation: 'de' }));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('refuses a single word cut out of the yes', async () => {
+    const deps = await depsWithChat(CONFIRMATION);
+
+    const failure = await failureOf(generateGenerativeShot(deps, PROJECT, 'demo', { ...SHOT, approvedUsd: 0.35, userConfirmation: 'dale' }));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('refuses when there is no quote to approve', async () => {
+    const deps = createFakeRenderApiDependencies(createCallLog());
+    deps.localStore.projects.insert('demo', null, 'generative');
+    say(deps, 'm1', CONFIRMATION, '2026-12-15T20:00:00.000Z');
+
+    const failure = await failureOf(generateGenerativeShot(deps, PROJECT, 'demo', { ...SHOT, approvedUsd: 0.35, userConfirmation: CONFIRMATION }));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('refuses a shot that the quote the user approved does not cover', async () => {
+    const deps = await depsWithChat(CONFIRMATION, [{ seconds: 3, resolution: '360p' }]);
+
+    const failure = await failureOf(generateGenerativeShot(deps, PROJECT, 'demo', { ...SHOT, approvedUsd: 0.35, userConfirmation: CONFIRMATION }));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
   it('refuses when the approved amount does not cover the estimate', async () => {
-    const deps = depsWithChat(CONFIRMATION);
+    const deps = await depsWithChat(CONFIRMATION);
 
     const failure = await failureOf(
       generateGenerativeShot(deps, PROJECT, 'demo', {
@@ -122,7 +160,7 @@ describe('generateGenerativeShot', () => {
   });
 
   it('refuses when the shot would go over the daily budget', async () => {
-    const deps = depsWithChat(CONFIRMATION);
+    const deps = await depsWithChat(CONFIRMATION);
     recordGeminiSpend(deps, 4.9);
 
     const failure = await failureOf(
@@ -137,7 +175,7 @@ describe('generateGenerativeShot', () => {
   });
 
   it('asks for the API key before spending anything', async () => {
-    const deps = depsWithChat(`  ${CONFIRMATION.toUpperCase()}  `);
+    const deps = await depsWithChat(`  ${CONFIRMATION.toUpperCase()}  `);
 
     const failure = await failureOf(
       generateGenerativeShot(deps, PROJECT, 'demo', {
@@ -158,6 +196,7 @@ describe('quoteGenerativeShots', () => {
 
     const quote = await quoteGenerativeShots(
       deps,
+      'demo',
       parseShotQuoteInput({
         shots: [
           { seconds: 5, resolution: '720p' },

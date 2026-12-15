@@ -39,7 +39,6 @@ export interface ShotQuote {
 }
 
 const MAX_QUOTED_SHOTS = 20;
-const RECENT_USER_MESSAGES = 6;
 
 export interface GenerativeShotResult {
   readonly file: string;
@@ -113,7 +112,7 @@ export function parseShotQuoteInput(value: unknown): readonly ShotQuoteLine[] {
   return shots.map(parseQuoteLine);
 }
 
-export async function quoteGenerativeShots(deps: RenderApiDependencies, lines: readonly ShotQuoteLine[]): Promise<ShotQuote> {
+export async function quoteGenerativeShots(deps: RenderApiDependencies, slug: string, lines: readonly ShotQuoteLine[]): Promise<ShotQuote> {
   const config = readGeminiConfig(deps);
   const shots = lines.map((line) => ({
     ...line,
@@ -122,6 +121,8 @@ export async function quoteGenerativeShots(deps: RenderApiDependencies, lines: r
   const totalUsd = shots.reduce((sum, shot) => sum + shot.usd, 0);
   const spentTodayUsd = readGeminiSpendToday(deps);
   const key = await deps.secretStore.get(GEMINI_SECRET_NAME);
+  const record: StoredQuote = { quotedAt: deps.clock.nowIso(), totalUsd, usedUsd: 0 };
+  deps.localStore.settings.set(quoteKey(slug), record);
   return {
     model: config.videoModel,
     configured: key !== null && key !== '',
@@ -133,23 +134,58 @@ export async function quoteGenerativeShots(deps: RenderApiDependencies, lines: r
   };
 }
 
-function normalized(text: string): string {
-  return text.toLocaleLowerCase('es').replace(/\s+/gu, ' ').trim();
+interface StoredQuote {
+  readonly quotedAt: string;
+  readonly totalUsd: number;
+  readonly usedUsd: number;
 }
 
-function requireUserConfirmation(deps: RenderApiDependencies, slug: string, quote: string): void {
-  const recent = deps.localStore.producer
+const CONFIRMATION_COVERAGE = 0.8;
+
+function quoteKey(slug: string): string {
+  return `gemini.shotQuote.${slug}`;
+}
+
+function readQuote(deps: RenderApiDependencies, slug: string): StoredQuote | null {
+  const stored = deps.localStore.settings.get(quoteKey(slug)) as Partial<StoredQuote> | null | undefined;
+  return stored !== null && stored !== undefined && typeof stored.quotedAt === 'string' && typeof stored.totalUsd === 'number' && typeof stored.usedUsd === 'number'
+    ? { quotedAt: stored.quotedAt, totalUsd: stored.totalUsd, usedUsd: stored.usedUsd }
+    : null;
+}
+
+function bare(text: string): string {
+  return text
+    .toLocaleLowerCase('es')
+    .replace(/[^\p{L}\p{N}$.,]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function notConfirmed(hint: string): PipelineStageError {
+  return new PipelineStageError({ code: 'GEMINI_COST_NOT_CONFIRMED', stage: null, resource: 'userConfirmation', hint });
+}
+
+function requireUserConfirmation(deps: RenderApiDependencies, slug: string, quote: string, costUsd: number): StoredQuote {
+  const stored = readQuote(deps, slug);
+  if (stored === null) {
+    throw notConfirmed('no hay cotización de tomas para este proyecto: cotizá con quote_generative_shots y esperá el sí del usuario');
+  }
+  const lastUser = deps.localStore.producer
     .getConversation(slug)
     .filter((message) => message.role === 'user')
-    .slice(-RECENT_USER_MESSAGES);
-  if (!recent.some((message) => normalized(message.text).includes(normalized(quote)))) {
-    throw new PipelineStageError({
-      code: 'GEMINI_BUDGET_EXCEEDED',
-      stage: null,
-      resource: 'userConfirmation',
-      hint: 'la confirmación no coincide con ningún mensaje reciente del usuario en el chat: mostrale el costo y esperá su sí antes de generar',
-    });
+    .at(-1);
+  if (lastUser === undefined || lastUser.createdAt <= stored.quotedAt) {
+    throw notConfirmed('el usuario no escribió nada después de la última cotización: mostrale el costo y esperá su sí');
   }
+  const said = bare(lastUser.text);
+  const cited = bare(quote);
+  if (cited === '' || !said.includes(cited) || cited.length < said.length * CONFIRMATION_COVERAGE) {
+    throw notConfirmed('userConfirmation tiene que ser el último mensaje del usuario, textual y completo, escrito después de la cotización');
+  }
+  if (stored.usedUsd + costUsd > stored.totalUsd + 1e-9) {
+    throw notConfirmed(`esta toma pasa lo cotizado (USD ${stored.totalUsd.toFixed(2)}): cotizá de nuevo y pedí otro sí`);
+  }
+  return stored;
 }
 
 async function* singleChunk(bytes: Uint8Array): AsyncIterable<Uint8Array> {
@@ -172,9 +208,7 @@ export async function generateGenerativeShot(
       hint: 'el modelo de video elegido no tiene precio conocido: elegí otro en Configuración › Gemini',
     });
   }
-  if (input.userConfirmation !== null) {
-    requireUserConfirmation(deps, slug, input.userConfirmation);
-  }
+  const approvedQuote = input.userConfirmation === null ? null : requireUserConfirmation(deps, slug, input.userConfirmation, costUsd);
   if (input.approvedUsd + 1e-9 < costUsd) {
     throw new PipelineStageError({
       code: 'GEMINI_BUDGET_EXCEEDED',
@@ -212,6 +246,9 @@ export async function generateGenerativeShot(
   };
   const video = await generateGeminiVideoViaApi(deps.fetchRemote, key, request);
   recordGeminiSpend(deps, costUsd);
+  if (approvedQuote !== null) {
+    deps.localStore.settings.set(quoteKey(slug), { ...approvedQuote, usedUsd: approvedQuote.usedUsd + costUsd });
+  }
 
   const directory = join(project.root, 'raw', rawDirectoryForRole('broll'));
   const fileName = `gemini-${deps.clock.nowIso().replace(/[:.]/gu, '-')}.mp4`;

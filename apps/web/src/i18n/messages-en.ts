@@ -904,6 +904,7 @@ export const MESSAGES_EN = {
   'error.VOICE_ENGINE_QUOTA_EXCEEDED': 'Your ElevenLabs account ran out of credits. Wait for them to renew, change plan, or use a Piper voice.',
   'error.GEMINI_NOT_CONFIGURED': 'Gemini is not configured. Add an API key or choose the subscription in Settings › Gemini.',
   'error.GEMINI_KEY_INVALID': 'Google rejected the Gemini key. Check it in Google AI Studio and save it again in Settings › Gemini.',
+  'error.GEMINI_COST_NOT_CONFIRMED': 'Your yes to the cost is missing: ask the producer to quote the shots and answer yes after seeing the amount.',
   'error.GEMINI_BUDGET_EXCEEDED': 'The generation goes over the daily Gemini budget. Raise it in Settings › Gemini or wait until tomorrow.',
   'error.GEMINI_GENERATION_FAILED': 'Gemini did not return the image or video. Try again or adjust the request.',
   'voicePicker.elevenlabsBadge': 'ElevenLabs · uses credits',

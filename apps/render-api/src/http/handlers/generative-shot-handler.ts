@@ -38,7 +38,8 @@ export async function handleQuoteGenerativeShots(
   params: RouteParams,
   request: HttpRequestLine,
 ): Promise<HttpResponse> {
-  await resolveExistingProject(deps, store, params.slug ?? '');
+  const slug = params.slug ?? '';
+  await resolveExistingProject(deps, store, slug);
   const body = await readJsonBody(request.body.stream(), MAX_JSON_BODY_BYTES);
   if (body.kind !== 'parsed') {
     throw new PipelineStageError({
@@ -47,7 +48,7 @@ export async function handleQuoteGenerativeShots(
       expected: 'a JSON object',
     });
   }
-  const quote = await quoteGenerativeShots(deps, parseShotQuoteInput(body.value));
+  const quote = await quoteGenerativeShots(deps, slug, parseShotQuoteInput(body.value));
   return {
     status: 200,
     headers: { 'content-type': JSON_CONTENT_TYPE },

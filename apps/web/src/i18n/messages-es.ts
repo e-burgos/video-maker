@@ -904,6 +904,7 @@ export const MESSAGES_ES: Messages = {
   'error.VOICE_ENGINE_QUOTA_EXCEEDED': 'Se agotaron los créditos de tu cuenta de ElevenLabs. Esperá a que se renueven o cambiá de plan, o usá una voz de Piper.',
   'error.GEMINI_NOT_CONFIGURED': 'Gemini no está configurado. Cargá la clave de API o elegí la suscripción en Configuración › Gemini.',
   'error.GEMINI_KEY_INVALID': 'Google rechazó la clave de Gemini. Revisala en Google AI Studio y cargala de nuevo en Configuración › Gemini.',
+  'error.GEMINI_COST_NOT_CONFIRMED': 'Falta tu sí al costo: pedile al productor que cotice las tomas y respondé que sí después de ver el monto.',
   'error.GEMINI_BUDGET_EXCEEDED': 'La generación supera el tope diario de gasto de Gemini. Subilo en Configuración › Gemini o esperá a mañana.',
   'error.GEMINI_GENERATION_FAILED': 'Gemini no devolvió la imagen o el video. Probá de nuevo o ajustá el pedido.',
   'voicePicker.elevenlabsBadge': 'ElevenLabs · usa créditos',
