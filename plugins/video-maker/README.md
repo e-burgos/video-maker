@@ -30,6 +30,7 @@ Restart Claude Code if it asks, then ask for a video in plain words.
 | --- | --- |
 | `video-maker` skill | entry point: finds the studio, reads the project, picks the kind of video, agrees it with you in one round, produces and reviews it |
 | `video-maker-brand` skill | derives the brand (name, spoken name, palette with measured contrast, logo with transparency, fonts, voice, music) from the repo, or reuses an existing one |
+| `video-maker-social` skill | designs Instagram, Facebook and LinkedIn pieces with the brand, plans them per brand next to its YouTube videos, and loads the approved plan into Meta Business Suite and the LinkedIn scheduler from Chrome (never publishes by itself) |
 | `video-maker-motion-brief` skill | animated videos: script, described images, storyboard review, render and visual review |
 | `video-maker-3d` skill | Video 3D: real three.js worlds (set, light, camera, objects with live screens and people) with flat titles, voice and music |
 | `video-maker-screen-capture` skill | records any web UI with Playwright (`scripts/record.mjs` + a `flow.mjs` per video) into a silent 1080p30 recording and a timed script |
