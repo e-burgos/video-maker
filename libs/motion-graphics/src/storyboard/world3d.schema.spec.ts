@@ -75,6 +75,16 @@ describe('world3d scenes', () => {
     expect(parsed.scenes).toHaveLength(4);
   });
 
+  it('accept the chain pieces: branches out of control, a large wall, the monitor with permissions and the map', () => {
+    const cells = Array.from({ length: 8 }, (_, i) => ({ kind: 'promo', headline: `Promo ${i + 1}` }));
+    const chaos = { id: 'locales', kind: 'world3d', vo: '¿Sabés qué muestra cada local?', props: { title: 'Cada local', set: 'branch', shot: 'dolly-in', stations: [{ set: 'checkout', label: 'Sucursal Centro', before: { kind: 'promo', headline: '-20%', detail: 'Promo vencida' } }, { set: 'branch', label: 'Sucursal Rosario', sign: 'Rosario', before: { kind: 'stale', text: 'Sin señal' } }] } };
+    const wall = { id: 'versiones', kind: 'world3d', vo: 'Treinta versiones de tu marca.', props: { title: '30 versiones', set: 'office', shot: 'dolly-in', objects: [{ kind: 'screen-wall', screen: { kind: 'promo', headline: '2x1' }, cells }] } };
+    const monitor = { id: 'control', kind: 'world3d', vo: 'Control central.', props: { title: 'Control central', set: 'office', shot: 'hero-object', objects: [{ kind: 'tablet', screen: { kind: 'list', title: 'Monitoreo', total: 30, footer: 'Cada franquiciado ve solo su local', items: [{ text: 'Sucursal Centro' }, { text: 'Sucursal Rosario' }] } }] } };
+    const map = { id: 'mapa', kind: 'world3d', vo: 'Tu marca, igual en todo el país.', props: { title: 'Todo el país', set: 'office', shot: 'orbit', objects: [{ kind: 'map', map: { pins: 30, label: 'locales' } }] } };
+    const parsed = parseMotionStoryboard(storyboard([chaos, wall, monitor, map]));
+    expect(parsed.scenes).toHaveLength(4);
+  });
+
   it('reject a world3d scene with both objects and stations', () => {
     const mixed = { ...menuScene, props: { ...menuScene.props, stations: [{ set: 'checkout', label: 'Caja', screen: { kind: 'stale' } }, { set: 'branch', label: 'Sucursal 2', screen: { kind: 'stale' } }] } };
     expect(() => parseMotionStoryboard(storyboard([mixed, menuScene]))).toThrow();

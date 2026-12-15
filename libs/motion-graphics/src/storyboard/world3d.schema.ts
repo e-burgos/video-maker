@@ -5,7 +5,7 @@ const Text = z.string().trim().min(1);
 export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio', 'butcher', 'window', 'checkout', 'branch'] as const;
 export const WORLD3D_SHOTS = ['dolly-in', 'orbit', 'over-shoulder', 'hero-object', 'crane-down', 'hand-off', 'plug-in'] as const;
 export const WORLD3D_POWER = ['off', 'turn-on'] as const;
-export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster'] as const;
+export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map'] as const;
 export const WORLD3D_ACTIONS = ['wait', 'look-phone', 'turn', 'celebrate'] as const;
 export const WORLD3D_FOODS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta', 'icecream'] as const;
 export const WORLD3D_TONES = ['gold', 'brown', 'purple', 'green', 'blue', 'red', 'brand'] as const;
@@ -59,6 +59,8 @@ const ListScreen = z.strictObject({
   kind: z.literal('list'),
   title: Text,
   items: z.array(z.strictObject({ text: Text, status: z.enum(['ok', 'off', 'pending']).optional() })).min(1).max(6),
+  total: z.number().int().min(2).max(500).describe('Screens in the whole network: a pill on the header counts up to total/total en línea as the rows turn green').optional(),
+  footer: Text.describe('Blue band that rises at the bottom once every row is green, for example Cada franquiciado ve solo su local').optional(),
 });
 
 const ChalkScreen = z.strictObject({
@@ -125,13 +127,19 @@ const PosterSchema = z.strictObject({
   stamp: Text.describe('Word of the red seal before its number, for example Reimpresión').optional(),
 });
 
+const MapSchema = z.strictObject({
+  pins: z.number().int().min(5).max(40).describe('Branch pins on the map, they turn green one by one').optional(),
+  label: Text.describe('Word of the counter under the map, for example locales: it reads 30/30 locales with a check').optional(),
+});
+
 export const World3dObjectSchema = z.strictObject({
-  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting)'),
+  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter)'),
   screen: World3dScreenSchema.describe('What its screen shows; a chalkboard only takes chalk').optional(),
   power: z.enum(WORLD3D_POWER).describe('off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on').optional(),
-  cells: z.array(World3dScreenSchema).min(2).max(6).describe('Only on a screen-wall: what each of its six screens shows on its own (a promo each, or off), so they look different; when a phone or laptop of the scene publishes, every screen switches to the wall\'s `screen`').optional(),
+  cells: z.array(World3dScreenSchema).min(2).max(20).describe('Only on a screen-wall: what each of its screens shows on its own (a promo each, or off), so they look different; up to 6 builds a 3 x 2 wall, more builds a large 4 x 5 wall of twenty smaller screens; when a phone or laptop of the scene publishes, every screen switches to the wall\'s `screen`').optional(),
   flip: World3dScreenSchema.describe('Only on a chalkboard: the board turns around and its back is a tv showing this screen, for example prices with the same lines').optional(),
   poster: PosterSchema.describe('Only on a poster: the reprinted price cards').optional(),
+  map: MapSchema.describe('Only on a map: how many pins and the counter word').optional(),
   plug: z.boolean().describe('Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in').optional(),
 });
 
@@ -145,7 +153,7 @@ export const World3dStationSchema = z.strictObject({
   label: Text.describe('Name of that screen or branch shown under the tv and on its check, for example Vidriera or Sucursal 2'),
   sign: Text.describe('Only on set branch: the big sign on its wall, for example Sucursal 2').optional(),
   before: World3dScreenSchema.describe('What the tv shows before the update; defaults to a faded old screen').optional(),
-  screen: World3dScreenSchema.describe('What the tv shows after the update'),
+  screen: World3dScreenSchema.describe('What the tv shows after the update; omit it and the tv keeps showing `before`, with no update, to show a branch out of control').optional(),
 });
 
 export const world3dFields = {

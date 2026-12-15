@@ -701,22 +701,38 @@ function buildPoster(o, dur) {
 
 const CELL_STAGGER = 0.12;
 const CELL_DELAY = 1.0;
+const LARGE_STAGGER = 0.04;
+const LARGE_DELAY = 0.7;
 
-function cellScreen(o, index, dur, powerAt) {
-  const own = o.cells[index % o.cells.length];
+function wallGrid(o) {
+  const large = Boolean(o.cells && o.cells.length > 6);
+  return large
+    ? { large, cols: 4, rows: 5, w: 0.62, h: 0.35, gapX: 0.66, gapY: 0.39, px: [512, 288] }
+    : { large, cols: 3, rows: 2, w: 0.96, h: 0.54, gapX: 1.08, gapY: 0.66, px: [640, 360] };
+}
+
+function cellSwitchAt(grid, index, count) {
   const publishAt = currentWorld.publishAt;
-  const switchAt = publishAt === null ? null : publishAt + CELL_DELAY + index * CELL_STAGGER;
-  if (switchAt === null) return liveScreen(640, 360, 0.96, 0.54, own, dur, powerAt);
+  if (publishAt === null) return null;
+  if (!grid.large) return publishAt + CELL_DELAY + index * CELL_STAGGER;
+  return publishAt + LARGE_DELAY + ((index * 7) % count) * LARGE_STAGGER;
+}
+
+function cellScreen(o, grid, index, dur, powerAt) {
+  const own = o.cells[index % o.cells.length];
+  const [pw, ph] = grid.px;
+  const switchAt = cellSwitchAt(grid, index, grid.cols * grid.rows);
+  if (switchAt === null) return liveScreen(pw, ph, grid.w, grid.h, own, dur, powerAt);
   const saved = currentWorld;
   currentWorld = { ...saved, publishAt: switchAt };
   const after = screenPainter(o.screen, dur, currentWorld);
   currentWorld = saved;
   const ownPainter = screenPainter(own, dur, saved);
-  const surface = canvasTexture(640, 360);
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.54), new THREE.MeshBasicMaterial({ map: surface.texture, toneMapped: false }));
+  const surface = canvasTexture(pw, ph);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(grid.w, grid.h), new THREE.MeshBasicMaterial({ map: surface.texture, toneMapped: false }));
   const paint = (t) => {
-    if (t < switchAt) ownPainter(surface.ctx, 640, 360, t);
-    else after(surface.ctx, 640, 360, t);
+    if (t < switchAt) ownPainter(surface.ctx, pw, ph, t);
+    else after(surface.ctx, pw, ph, t);
     surface.texture.needsUpdate = true;
   };
   return { mesh, paint, switches: [0, switchAt] };
@@ -724,23 +740,160 @@ function cellScreen(o, index, dur, powerAt) {
 
 function buildScreenWall(o, dur, powerAt) {
   const group = new THREE.Group();
-  const shared = o.cells ? null : liveScreen(1280, 720, 0.96, 0.54, o.screen, dur, powerAt);
-  const cells = o.cells ? Array.from({ length: 6 }, (_, i) => cellScreen(o, i, dur, powerAt)) : [];
+  const grid = wallGrid(o);
+  const count = grid.cols * grid.rows;
+  const shared = o.cells ? null : liveScreen(1280, 720, grid.w, grid.h, o.screen, dur, powerAt);
+  const cells = o.cells ? Array.from({ length: count }, (_, i) => cellScreen(o, grid, i, dur, powerAt)) : [];
   const live = shared || cells[0];
   const paints = shared ? [shared.paint] : cells.map((cell) => cell.paint);
-  for (let r = 0; r < 2; r += 1) {
-    for (let c = 0; c < 3; c += 1) {
+  for (let r = 0; r < grid.rows; r += 1) {
+    for (let c = 0; c < grid.cols; c += 1) {
       const cell = new THREE.Group();
-      cell.add(slab(1.02, 0.6, 0.05, 0.02, 0.008, mat('#0d0d10', 0.3, 0.7)));
-      const source = shared || cells[r * 3 + c];
+      cell.add(slab(grid.w + 0.06, grid.h + 0.06, 0.05, 0.02, 0.008, mat('#0d0d10', 0.3, 0.7)));
+      const source = shared || cells[r * grid.cols + c];
       const face = new THREE.Mesh(source.mesh.geometry, source.mesh.material);
       face.position.z = 0.035;
       cell.add(face);
-      cell.position.set((c - 1) * 1.08, (0.5 - r) * 0.66, 0);
+      cell.position.set((c - (grid.cols - 1) / 2) * grid.gapX, ((grid.rows - 1) / 2 - r) * grid.gapY, 0);
       group.add(cell);
     }
   }
   return { group, paints, switches: live.switches, glow: true };
+}
+
+const ARGENTINA = [[0.28, 0], [0.55, 0], [0.62, 0.05], [0.78, 0.04], [0.95, 0.11], [0.9, 0.19], [0.79, 0.2], [0.73, 0.29], [0.76, 0.35], [0.83, 0.41], [0.71, 0.47], [0.61, 0.5], [0.58, 0.58], [0.5, 0.62], [0.53, 0.69], [0.45, 0.74], [0.47, 0.82], [0.41, 0.89], [0.46, 0.97], [0.33, 1], [0.28, 0.92], [0.3, 0.8], [0.25, 0.7], [0.27, 0.55], [0.22, 0.45], [0.25, 0.3], [0.22, 0.15], [0.26, 0.05]];
+const MAP_W = 1.6;
+const MAP_H = 2.2;
+const mapPoint = ([x, y]) => new THREE.Vector2((x - 0.58) * 1.25, (0.5 - y) * 1.9);
+
+function insidePolygon(x, y, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const [xi, yi] = polygon[i];
+    const [xj, yj] = polygon[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function pinSpots(count) {
+  const spots = [];
+  let seed = 7;
+  const next = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  while (spots.length < count) {
+    const x = 0.2 + next() * 0.75;
+    const y = Math.pow(next(), 1.4) * 0.92;
+    if (insidePolygon(x, y, ARGENTINA)) spots.push([x, y]);
+  }
+  return spots;
+}
+
+function mapBoard() {
+  const surface = canvasTexture(640, 880);
+  const { ctx } = surface;
+  ctx.fillStyle = '#0b1530';
+  ctx.fillRect(0, 0, 640, 880);
+  ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+  ctx.lineWidth = 2;
+  for (let x = 0; x <= 640; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 880);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= 880; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(640, y);
+    ctx.stroke();
+  }
+  surface.texture.needsUpdate = true;
+  const board = new THREE.Group();
+  board.add(slab(MAP_W, MAP_H, 0.06, 0.05, 0.012, mat('#1e293b', 0.5, 0.3)));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(MAP_W - 0.04, MAP_H - 0.04), new THREE.MeshStandardMaterial({ map: surface.texture, roughness: 0.8 }));
+  face.position.z = 0.043;
+  board.add(face);
+  return board;
+}
+
+function landmass() {
+  const shape = new THREE.Shape(ARGENTINA.map(mapPoint));
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 });
+  const mesh = shadowed(new THREE.Mesh(geometry, mat('#1d4ed8', 0.55, 0.15)));
+  mesh.position.z = 0.04;
+  return mesh;
+}
+
+function buildPin(spot) {
+  const pin = new THREE.Group();
+  const material = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.4, emissive: '#000000' });
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.13, 8), mat('#e2e8f0', 0.4, 0.6));
+  stick.rotation.x = Math.PI / 2;
+  stick.position.z = 0.065;
+  const head = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), material));
+  head.position.z = 0.14;
+  pin.add(stick, head);
+  const point = mapPoint(spot);
+  pin.position.set(point.x, point.y, 0.1);
+  return { pin, head, material };
+}
+
+function counterPill() {
+  const surface = canvasTexture(640, 140);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.25), new THREE.MeshBasicMaterial({ map: surface.texture, transparent: true, toneMapped: false }));
+  mesh.position.set(0, -MAP_H / 2 + 0.25, 0.24);
+  const paint = (text, done) => {
+    const { ctx } = surface;
+    ctx.clearRect(0, 0, 640, 140);
+    ctx.fillStyle = done ? '#16a34a' : '#0f172a';
+    ctx.beginPath();
+    ctx.roundRect(6, 6, 628, 128, 64);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 72px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(done ? `${text} ✓` : text, 320, 74);
+    surface.texture.needsUpdate = true;
+  };
+  return { mesh, paint };
+}
+
+function pinTimes(count, dur) {
+  const start = dur * 0.15;
+  const spread = dur * 0.5;
+  return Array.from({ length: count }, (_, i) => start + (((i * 11) % count) / Math.max(1, count - 1)) * spread);
+}
+
+function buildMap(o, dur) {
+  const count = (o.map && o.map.pins) || 30;
+  const label = (o.map && o.map.label) || 'locales';
+  const group = new THREE.Group();
+  group.add(mapBoard(), landmass());
+  const pins = pinSpots(count).map(buildPin);
+  pins.forEach(({ pin }) => group.add(pin));
+  const pill = counterPill();
+  group.add(pill.mesh);
+  const times = pinTimes(count, dur);
+  const fullAt = Math.max(...times);
+  const green = new THREE.Color('#22c55e');
+  const grey = new THREE.Color('#94a3b8');
+  const paint = (t) => {
+    let lit = 0;
+    pins.forEach(({ head, material }, i) => {
+      const since = t - times[i];
+      const on = since >= 0;
+      lit += on ? 1 : 0;
+      material.color.copy(on ? green : grey);
+      material.emissive.set(on ? '#15803d' : '#000000');
+      head.scale.setScalar(on && since < 0.3 ? 1 + Math.sin((since / 0.3) * Math.PI) * 0.6 : 1);
+    });
+    pill.paint(`${lit}/${count} ${label}`, lit === count);
+  };
+  return { group, paints: [paint], switches: [0, fullAt], glow: true };
 }
 
 function buildPhone(screen, dur, wide) {
@@ -785,12 +938,13 @@ const OBJECT_BUILDERS = {
   chalkboard: (o, dur) => buildChalkboard(o, dur),
   poster: (o, dur) => buildPoster(o, dur),
   'screen-wall': (o, dur, layout, powerAt) => buildScreenWall(o, dur, powerAt),
+  map: (o, dur) => buildMap(o, dur),
   phone: (o, dur) => buildPhone(o.screen, dur, false),
   tablet: (o, dur) => buildPhone(o.screen, dur, true),
   laptop: (o, dur) => buildLaptop(o.screen, dur),
 };
 
-const WALL_KINDS = new Set(['tv', 'chalkboard', 'screen-wall', 'poster']);
+const WALL_KINDS = new Set(['tv', 'chalkboard', 'screen-wall', 'poster', 'map']);
 const WALL_SLOTS = [new THREE.Vector3(-0.25, 2.05, -2.86), new THREE.Vector3(-1.9, 1.95, -2.86), new THREE.Vector3(1.4, 2.05, -2.86)];
 
 function powerFor(spec, dur) {
@@ -1046,6 +1200,12 @@ function publishMoment(screens, dur) {
 
 const STATION_SWITCH = 0.32;
 
+function stationTv(station, switchAt) {
+  if (!station.screen) return { tv: { kind: 'tv', screen: station.before || { kind: 'stale' }, label: station.label }, switchFor: new Map() };
+  const tv = { kind: 'tv', screen: station.screen, before: station.before, label: station.label };
+  return { tv, switchFor: new Map([[tv, switchAt]]) };
+}
+
 function stationWorld(station, index, segment, dur) {
   const scene = new THREE.Scene();
   currentWorld = { publishAt: null, sign: station.sign };
@@ -1053,15 +1213,15 @@ function stationWorld(station, index, segment, dur) {
   scene.environment = environmentFor(layout.env);
   scene.environmentIntensity = 0.55;
   const start = index * segment;
-  const tv = { kind: 'tv', screen: station.screen, before: station.before, label: station.label };
-  currentWorld = { publishAt: null, switchFor: new Map([[tv, start + segment * STATION_SWITCH]]) };
+  const { tv, switchFor } = stationTv(station, start + segment * STATION_SWITCH);
+  currentWorld = { publishAt: null, switchFor };
   const [main] = placeObjects(scene, [tv], dur, layout);
   if (!layout.standTv) main.group.position.set(0, 2.0, -2.86);
   currentWorld = { publishAt: null };
   const glow = new THREE.PointLight('#ffd9b0', 3, 5, 1.5);
   glow.position.copy(main.group.position).add(new THREE.Vector3(0, -0.15, 0.7));
   scene.add(glow);
-  return { scene, main, start, glow };
+  return { scene, main, start, glow, switches: switchFor.size > 0 };
 }
 
 function buildTour(spec, dur) {
@@ -1074,7 +1234,8 @@ function buildTour(spec, dur) {
     world.main.paints.forEach((paint) => paint(t));
     const local = t - world.start;
     const flash = local - segment * STATION_SWITCH;
-    world.glow.intensity = 2.6 + (flash >= 0 && flash < 0.6 ? 4 * Math.sin((flash / 0.6) * Math.PI) : 0);
+    const flashing = world.switches && flash >= 0 && flash < 0.6;
+    world.glow.intensity = 2.6 + (flashing ? 4 * Math.sin((flash / 0.6) * Math.PI) : 0);
     aimCamera(camera, shotPose(index % 2 ? 'orbit' : 'dolly-in', world.main, local, segment, null));
     renderer.render(world.scene, camera);
   };

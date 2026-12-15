@@ -446,6 +446,38 @@ function paintSchedule(ctx, w, h, screen, t, dur) {
   }
 }
 
+const listTurnAt = (i, dur) => dur * 0.15 + i * 0.35;
+
+function listOnline(screen, t, dur) {
+  return screen.items.filter((item, i) => item.status === 'ok' || (item.status !== 'off' && window01(t, listTurnAt(i, dur), 0.2) >= 1)).length;
+}
+
+function paintListCounter(ctx, w, screen, t, dur, pad, size) {
+  const online = Math.round((listOnline(screen, t, dur) / screen.items.length) * screen.total);
+  const text = `${online}/${screen.total} en línea`;
+  ctx.font = font(700, size * 0.5);
+  const pillW = ctx.measureText(text).width + size * 0.6;
+  roundRect(ctx, w - pad - pillW, pad + size * 0.1, pillW, size * 0.8, size * 0.4, online === screen.total ? '#16a34a' : '#334155');
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, w - pad - pillW / 2, pad + size / 2);
+  ctx.textAlign = 'left';
+}
+
+function paintListFooter(ctx, w, h, screen, t, dur, pad, size) {
+  const shown = window01(t, listTurnAt(screen.items.length, dur), 0.3);
+  if (shown <= 0) return;
+  const bandH = size * 1.2;
+  ctx.save();
+  ctx.globalAlpha = shown;
+  roundRect(ctx, pad, h - pad - bandH + (1 - shown) * size, w - pad * 2, bandH, size * 0.3, '#0ea5e9');
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  fitFont(ctx, screen.footer, 800, size * 0.62, w - pad * 3);
+  ctx.fillText(screen.footer, w / 2, h - pad - bandH / 2 + (1 - shown) * size);
+  ctx.restore();
+}
+
 function paintList(ctx, w, h, screen, t, dur) {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, w, h);
@@ -455,10 +487,12 @@ function paintList(ctx, w, h, screen, t, dur) {
   ctx.font = font(800, size);
   ctx.textBaseline = 'middle';
   ctx.fillText(screen.title, pad, pad + size / 2);
-  const rowH = (h - pad * 2 - size * 1.4) / screen.items.length;
+  if (screen.total) paintListCounter(ctx, w, screen, t, dur, pad, size);
+  const footerH = screen.footer ? size * 1.5 : 0;
+  const rowH = (h - pad * 2 - size * 1.4 - footerH) / screen.items.length;
   screen.items.forEach((item, i) => {
     const y = pad + size * 1.4 + rowH * (i + 0.5);
-    const turned = window01(t, dur * 0.15 + i * 0.35, 0.2) >= 1;
+    const turned = window01(t, listTurnAt(i, dur), 0.2) >= 1;
     const status = item.status === 'off' ? 'off' : turned || item.status === 'ok' ? 'ok' : 'pending';
     ctx.fillStyle = status === 'ok' ? '#22c55e' : status === 'off' ? '#ef4444' : '#64748b';
     ctx.beginPath();
@@ -468,6 +502,7 @@ function paintList(ctx, w, h, screen, t, dur) {
     ctx.font = font(600, size * 0.6);
     ctx.fillText(item.text, pad + size * 0.7, y);
   });
+  if (screen.footer) paintListFooter(ctx, w, h, screen, t, dur, pad, size);
 }
 
 function chalkLines(ctx, w, h, screen, t, dur) {
