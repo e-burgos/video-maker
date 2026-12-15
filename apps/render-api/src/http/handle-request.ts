@@ -6,6 +6,28 @@ import { httpStatusFor } from '../errors/http-status-for';
 import { PipelineStageError } from '../errors/pipeline-stage-error';
 import { toErrorPayload } from '../errors/to-error-payload';
 import { handleGetArtifact } from './handlers/artifact-handler';
+import {
+  handleApproveSocialPiece,
+  handleConfirmScheduleItem,
+  handleCreateScheduleItem,
+  handleCreateSocialConnection,
+  handleCreateSocialPiece,
+  handleDeleteScheduleItem,
+  handleDeleteSocialConnection,
+  handleDeleteSocialPiece,
+  handleGetScheduleHandoff,
+  handleGetSocialCalendar,
+  handleGetSocialPiece,
+  handleGetSocialPieceFile,
+  handleListSocialConnections,
+  handleListSocialFormats,
+  handleListSocialPieces,
+  handlePatchSocialPiece,
+  handlePutBrandSocialLink,
+  handleRenderSocialPiece,
+  handleUpdateScheduleItem,
+  handleUpdateSocialConnection,
+} from './handlers/social-handler';
 import { handleGetGenerated } from './handlers/generated-handler';
 import { handleDeleteAsset, handleListAssets, handleUploadAsset } from './handlers/assets-handler';
 import { handleCopyAsset } from './handlers/asset-copy-handler';
@@ -446,6 +468,46 @@ async function dispatchRoute(
         return await handlePutCategoryPlaylists(deps, request, runtime);
       case 'integrations.youtube.categoryPlaylists.order':
         return await handleOrderCategoriesByPlaylists(deps, runtime);
+      case 'social.formats.list':
+        return handleListSocialFormats();
+      case 'social.connections.list':
+        return handleListSocialConnections(deps);
+      case 'social.connections.create':
+        return await handleCreateSocialConnection(deps, request);
+      case 'social.connections.update':
+        return await handleUpdateSocialConnection(deps, params, request);
+      case 'social.connections.delete':
+        return handleDeleteSocialConnection(deps, params);
+      case 'social.brands.links.put':
+        return await handlePutBrandSocialLink(deps, params, request);
+      case 'social.pieces.list':
+        return handleListSocialPieces(deps, request);
+      case 'social.pieces.create':
+        return await handleCreateSocialPiece(deps, store, request);
+      case 'social.pieces.detail':
+        return handleGetSocialPiece(deps, params);
+      case 'social.pieces.patch':
+        return await handlePatchSocialPiece(deps, params, request);
+      case 'social.pieces.delete':
+        return await handleDeleteSocialPiece(deps, store, params);
+      case 'social.pieces.render':
+        return await handleRenderSocialPiece(deps, store, params);
+      case 'social.pieces.approve':
+        return await handleApproveSocialPiece(deps, params, request);
+      case 'social.pieces.files.get':
+        return await handleGetSocialPieceFile(deps, store, params);
+      case 'social.schedule.list':
+        return handleGetSocialCalendar(deps, request);
+      case 'social.schedule.create':
+        return await handleCreateScheduleItem(deps, request);
+      case 'social.schedule.update':
+        return await handleUpdateScheduleItem(deps, params, request);
+      case 'social.schedule.delete':
+        return handleDeleteScheduleItem(deps, params);
+      case 'social.schedule.handoff':
+        return handleGetScheduleHandoff(deps, store, params);
+      case 'social.schedule.confirm':
+        return await handleConfirmScheduleItem(deps, params, request);
       case 'publishQueue.get':
         return await handleGetPublishQueue(deps, runtime);
       case 'publishQueue.items.create':
