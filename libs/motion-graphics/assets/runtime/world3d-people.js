@@ -89,7 +89,22 @@ function spawn(kit, scene, index, position, look, role, change) {
     action.play();
     return { action, from, to, duration: clip.duration, loops: name !== 'wave' };
   });
-  return { model, mixer, actions, role, phoneLight, phase: index * 1.7 + 0.4, baseYaw: model.rotation.y, head: model.getObjectByName('Bip01_Head'), neck: model.getObjectByName('Bip01_Neck') };
+  return { model, mixer, actions, role, phoneLight, phase: index * 1.7 + 0.4, baseYaw: model.rotation.y, head: model.getObjectByName('Bip01_Head'), neck: model.getObjectByName('Bip01_Neck'), bones: [model.getObjectByName('Bip01_Neck'), model.getObjectByName('Bip01_Head')], animated: [], aimed: null };
+}
+
+function restoreAnimated(person) {
+  person.bones.forEach((bone, i) => {
+    if (!bone) return;
+    const untouched = person.aimed && person.aimed[i] && bone.quaternion.equals(person.aimed[i]);
+    if (untouched) bone.quaternion.copy(person.animated[i]);
+    person.animated[i] = bone.quaternion.clone();
+  });
+}
+
+function gazeTarget(person, look, t) {
+  const drift = Math.sin(t * 0.55 + person.phase) * 0.22 + Math.sin(t * 0.23 + person.phase * 2.1) * 0.12;
+  const rise = Math.sin(t * 0.37 + person.phase * 1.3) * 0.08;
+  return look.clone().add(new THREE.Vector3(drift, rise, 0));
 }
 
 function pose(person, t, look, change, dur) {
@@ -103,8 +118,10 @@ function pose(person, t, look, change, dur) {
   const turn = person.role === 'turn' ? 0.9 * easeInOut(window01(t, dur * 0.18, 0.5)) * (1 - easeInOut(window01(t, dur * 0.45, 0.5))) : 0;
   person.model.rotation.y = person.baseYaw + turn;
   person.mixer.update(0);
-  const lookUp = person.role === 'phone' ? easeInOut(window01(t, change + 0.25, 0.6)) : 1;
-  aimHead(person, look, lerp(0, 0.9, lookUp));
+  restoreAnimated(person);
+  const lookUp = person.role === 'phone' ? easeInOut(window01(t, change + 0.2, 1.1)) : 1;
+  aimHead(person, gazeTarget(person, look, t), lerp(0, 0.75, lookUp));
+  person.aimed = person.bones.map((bone) => bone && bone.quaternion.clone());
   if (person.phoneLight) person.phoneLight.intensity = 0.9 * (1 - lookUp) + 0.2;
 }
 
