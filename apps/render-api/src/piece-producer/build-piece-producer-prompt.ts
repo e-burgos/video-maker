@@ -15,8 +15,8 @@ export interface PieceProducerPromptContext {
 const GEMINI_IMAGE_GUIDE = `
 
 Realistic images (you run on Gemini with its image generator):
-- When a slide needs a photo or a realistic scene, generate it with your image generator at the aspect ratio of the format, with the brand colors in the light and props, and without text unless the user asks for a headline inside the photo.
-- Then use the absolute path of the generated file as an image slide ({"kind":"image","path":"/absolute/path.png"}) in create_social_piece, next to template slides for the texts. Never run shell commands, never edit files: only generate images and call the studio tools.
+- When a slide needs a photo or a realistic scene, generate it with your image generator at the aspect ratio of the format, with the brand colors in the light and props. Never draw words, titles or logos inside the photo: the generated image carries no text at all.
+- Then use the absolute path of the generated file as an image slide in create_social_piece. Its words go over the photo through the slide fields, which the studio sets with the brand font, a dark gradient, the logo and the slide counter: {"kind":"image","path":"/absolute/path.png","eyebrow":"Paso 3","title":"Avisás por WhatsApp","body":"Una línea corta"}. Leave the lower part of the photo calm so the text reads well. Never run shell commands, never edit files: only generate images and call the studio tools.
 - Before generating, tell the user what image you will create; each image spends quota of their Google plan.`;
 
 function formatLine(format: SocialFormat): string {

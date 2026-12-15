@@ -1,3 +1,4 @@
+import { readableAgyText } from '../gemini/readable-agy-text';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path/posix';
@@ -57,7 +58,7 @@ function textOf(content: unknown): string {
 
 function toolEvent(update: JsonRecord): ProducerEvent | null {
   const title = typeof update['title'] === 'string' ? update['title'] : null;
-  return title === null ? null : { type: 'tool', name: title, summary: String(update['kind'] ?? '') };
+  return title === null ? null : { type: 'tool', name: readableAgyText(title), summary: String(update['kind'] ?? '') };
 }
 
 function studioMcpServer(input: StartGeminiPieceTurnInput): JsonRecord {
@@ -122,7 +123,7 @@ export async function startGeminiPieceTurn(
       const said = narration.trim();
       narration = '';
       answer = '';
-      registry.appendEvents(turnId, [...(said === '' ? [] : [{ type: 'text' as const, text: said }]), ...(event === null ? [] : [event])]);
+      registry.appendEvents(turnId, [...(said === '' ? [] : [{ type: 'text' as const, text: readableAgyText(said) }]), ...(event === null ? [] : [event])]);
     }
   }
 
@@ -169,7 +170,7 @@ export async function startGeminiPieceTurn(
       if (answer.trim() === '') {
         throw new PipelineStageError({ code: 'GEMINI_GENERATION_FAILED', stage: null, resource: input.model, hint: 'Gemini terminó el turno sin responder; probá de nuevo o con otro modelo' });
       }
-      const parsed = parseProducerAnswer(answer.trim());
+      const parsed = parseProducerAnswer(readableAgyText(answer.trim()));
       const message: ProducerMessage = {
         id: deps.randomId(),
         role: 'assistant',

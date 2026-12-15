@@ -4,7 +4,7 @@ import { GEMINI_IMAGE_MODELS, GEMINI_VIDEO_MODELS, findGeminiImageModel, findGem
 import { verifyGeminiKey } from '../../gemini/gemini-api';
 import { GEMINI_IMAGE_ENGINES, GEMINI_SECRET_NAME, readGeminiConfig, readGeminiSpendToday, writeGeminiConfig } from '../../gemini/gemini-settings';
 import type { GeminiConfig, GeminiImageEngine } from '../../gemini/gemini-settings';
-import { probeGeminiSubscription } from '../../gemini/gemini-subscription';
+import { cachedGeminiSubscription } from '../../gemini/gemini-subscription';
 import { JSON_CONTENT_TYPE } from '../http-message';
 import type { HttpRequestLine, HttpResponse } from '../http-message';
 import { readJsonObjectBody } from '../read-json-object-body';
@@ -31,7 +31,7 @@ async function buildGeminiSettingsBody(deps: RenderApiDependencies): Promise<unk
     keyConfigured: storedKey !== null,
     keyHint: storedKey === null ? null : keyHintOf(storedKey),
     spentTodayUsd: readGeminiSpendToday(deps),
-    subscription: await probeGeminiSubscription(deps, config.agyPath),
+    subscription: await cachedGeminiSubscription(deps, config.agyPath),
     imageModels: GEMINI_IMAGE_MODELS,
     videoModels: GEMINI_VIDEO_MODELS,
   };

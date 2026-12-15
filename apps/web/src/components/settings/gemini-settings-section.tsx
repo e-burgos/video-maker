@@ -46,7 +46,7 @@ function SubscriptionPanel({ settings, onSave }: { settings: GeminiSettings; onS
           <input value={path} onChange={(event) => setPath(event.target.value)} className={`${FIELD_CLASS} font-data w-full`} />
         </label>
         <button type="button" className={SECONDARY_BUTTON_SMALL_CLASS} disabled={path === settings.agyPath} onClick={() => onSave({ agyPath: path })}>
-          {t('settings.key.save')}
+          {t('gemini.save')}
         </button>
       </div>
     </SettingsPanel>
@@ -99,7 +99,7 @@ function EnginesPanel({ settings, onSave }: { settings: GeminiSettings; onSave: 
           <input data-testid="gemini-budget" type="number" min={0} step={0.5} value={budget} onChange={(event) => setBudget(event.target.value)} className={`${FIELD_CLASS} font-data w-32`} />
         </label>
         <button type="button" className={SECONDARY_BUTTON_SMALL_CLASS} disabled={Number(budget) === settings.dailyBudgetUsd || Number.isNaN(Number(budget))} onClick={() => onSave({ dailyBudgetUsd: Number(budget) })}>
-          {t('settings.key.save')}
+          {t('gemini.save')}
         </button>
         <span data-testid="gemini-spent-today" className={HINT_TEXT_CLASS}>
           {t('gemini.budget.spent', { spent: formatUsd(settings.spentTodayUsd), budget: formatUsd(settings.dailyBudgetUsd) })}

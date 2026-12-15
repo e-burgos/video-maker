@@ -52,6 +52,9 @@ const ImageSlideSchema = z.strictObject({
   kind: z.literal('image'),
   path: z.string().min(1).describe('Absolute path of a finished design (PNG, JPG or WebP) on this machine, ideally at the format size; it is uploaded and shown full bleed, without the brand footer'),
   fit: z.enum(['cover', 'contain']).optional().describe('cover (default) fills the frame cropping the excess; contain shows it whole'),
+  eyebrow: z.string().nullable().optional().describe('Short label over the photo, like "Paso 3"'),
+  title: z.string().nullable().optional().describe('Headline set over the photo with the brand font, a dark gradient, the logo and the slide counter; put the hook here instead of drawing it inside the photo'),
+  body: z.string().nullable().optional().describe('One short line under the title'),
 });
 
 const SlideSchema = z.union([TemplateSlideSchema, HtmlSlideSchema, ImageSlideSchema]);

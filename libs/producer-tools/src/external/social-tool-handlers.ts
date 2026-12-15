@@ -61,7 +61,7 @@ async function renderedPiece(client: StudioApiClient, pieceId: string): Promise<
   return { data: piece, images };
 }
 
-function isLocalImageSlide(value: unknown): value is { readonly kind: 'image'; readonly path: string; readonly fit?: string } {
+function isLocalImageSlide(value: unknown): value is { readonly kind: 'image'; readonly path: string } {
   const slide = asRecord(value);
   return slide.kind === 'image' && typeof slide.path === 'string';
 }
@@ -71,7 +71,7 @@ async function uploadedSlide(client: StudioApiClient, slide: unknown): Promise<u
     return slide;
   }
   const { source } = asRecord(await client.uploadSocialImage({ filePath: slide.path }));
-  return { kind: 'image', source, ...(slide.fit === undefined ? {} : { fit: slide.fit }) };
+  return { ...Object.fromEntries(Object.entries(slide).filter(([key]) => key !== 'path')), source };
 }
 
 async function uploadedSlides(client: StudioApiClient, slides: unknown): Promise<unknown> {

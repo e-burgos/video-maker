@@ -32,6 +32,9 @@ export const ImageSlideSchema = z.strictObject({
   kind: z.literal('image'),
   source: z.string().regex(/^[a-z0-9-]+\.(png|jpe?g|webp)$/u, 'the source returned by the image upload'),
   fit: z.enum(SOCIAL_IMAGE_FITS).default('cover'),
+  eyebrow: Text.max(60).nullable().default(null),
+  title: Text.max(140).nullable().default(null),
+  body: Text.max(300).nullable().default(null),
 });
 
 export const SocialSlideSchema = z.discriminatedUnion('kind', [TemplateSlideSchema, HtmlSlideSchema, ImageSlideSchema]);
@@ -98,7 +101,7 @@ function slideTexts(slide: SocialSlide): readonly string[] {
     return [slide.html.replace(/<[^>]*>/gu, ' ')];
   }
   if (slide.kind === 'image') {
-    return [];
+    return [slide.eyebrow ?? '', slide.title ?? '', slide.body ?? ''];
   }
   return [slide.eyebrow ?? '', slide.title, slide.body ?? '', ...slide.items, slide.footer ?? ''];
 }

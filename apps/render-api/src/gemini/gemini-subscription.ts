@@ -47,8 +47,10 @@ export async function probeGeminiSubscription(deps: RenderApiDependencies, cliPa
     return offline;
   }
   const runner = await deps.createCommandRunner();
-  const version = await runner.run(cliPath, ['--version'], { timeoutMs: AGY_PROBE_TIMEOUT_MS }).catch(() => null);
-  const usage = await runner.run(cliPath, ['usage'], { timeoutMs: AGY_PROBE_TIMEOUT_MS }).catch(() => null);
+  const [version, usage] = await Promise.all([
+    runner.run(cliPath, ['--version'], { timeoutMs: AGY_PROBE_TIMEOUT_MS }).catch(() => null),
+    runner.run(cliPath, ['usage'], { timeoutMs: AGY_PROBE_TIMEOUT_MS }).catch(() => null),
+  ]);
   const quota = usage !== null && usage.exitCode === 0 ? parseAgyUsage(usage.stdout) : [];
   return {
     cliPath,
@@ -57,6 +59,33 @@ export async function probeGeminiSubscription(deps: RenderApiDependencies, cliPa
     signedIn: quota.length > 0,
     quota,
   };
+}
+
+const SUBSCRIPTION_FRESH_MS = 60_000;
+let cachedSubscription: { readonly at: number; readonly status: GeminiSubscriptionStatus } | null = null;
+let refreshingSubscription: Promise<GeminiSubscriptionStatus> | null = null;
+
+function refreshGeminiSubscription(deps: RenderApiDependencies, cliPath: string): Promise<GeminiSubscriptionStatus> {
+  refreshingSubscription ??= probeGeminiSubscription(deps, cliPath)
+    .then((status) => {
+      cachedSubscription = { at: Date.now(), status };
+      return status;
+    })
+    .finally(() => {
+      refreshingSubscription = null;
+    });
+  return refreshingSubscription;
+}
+
+export async function cachedGeminiSubscription(deps: RenderApiDependencies, cliPath: string): Promise<GeminiSubscriptionStatus> {
+  const cached = cachedSubscription?.status.cliPath === cliPath ? cachedSubscription : null;
+  if (cached === null) {
+    return refreshGeminiSubscription(deps, cliPath);
+  }
+  if (Date.now() - cached.at > SUBSCRIPTION_FRESH_MS) {
+    void refreshGeminiSubscription(deps, cliPath).catch(() => undefined);
+  }
+  return cached.status;
 }
 
 export interface GeminiChatModel {

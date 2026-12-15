@@ -93,6 +93,15 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .layout-image .full{position:absolute;inset:0;width:100%;height:100%}
 .fit-cover{object-fit:cover}
 .fit-contain{object-fit:contain}
+.layout-photo{background:#000;color:#fff}
+.layout-photo::before{display:none}
+.layout-photo .full{position:absolute;inset:0;width:100%;height:100%}
+.layout-photo .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 38%,rgba(0,0,0,0) 68%)}
+.layout-photo .content{justify-content:flex-end;gap:calc(28px*var(--scale))}
+.layout-photo .title{font-size:calc(84px*var(--scale));color:#fff}
+.layout-photo .body{color:#fff}
+.layout-photo .foot{color:#fff}
+.layout-photo .foot img{filter:none}
 `;
 }
 
@@ -112,6 +121,22 @@ function imageSlideMarkup(slide: ImageSlide, imagesRoot: string, label: string):
   return `<section class="piece layout-image"><img class="full fit-${slide.fit}" src="${fileUrl(`${imagesRoot}/${slide.source}`)}" alt="${escapeHtml(label)}"></section>`;
 }
 
+function photoTextMarkup(slide: ImageSlide): string {
+  const eyebrow = slide.eyebrow === null ? '' : `<div class="eyebrow">${escapeHtml(slide.eyebrow)}</div>`;
+  const title = slide.title === null ? '' : `<h1 class="title">${escapeHtml(slide.title).replace(/\*([^*]+)\*/gu, '<em>$1</em>')}</h1>`;
+  const body = slide.body === null ? '' : `<p class="body">${escapeHtml(slide.body)}</p>`;
+  return `<div class="content">${eyebrow}${title}${body}</div>`;
+}
+
+function hasPhotoText(slide: ImageSlide): boolean {
+  return slide.eyebrow !== null || slide.title !== null || slide.body !== null;
+}
+
+function photoSlideMarkup(slide: ImageSlide, style: SocialBrandStyle, imagesRoot: string, index: number, count: number): string {
+  const image = `<img class="full fit-${slide.fit}" src="${fileUrl(`${imagesRoot}/${slide.source}`)}" alt="${escapeHtml(style.name)}">`;
+  return `<section class="piece layout-photo theme-dark" style="${themeVariables(style, 'dark')}">${image}<div class="shade"></div>${photoTextMarkup(slide)}${footerMarkup(style, index, count)}</section>`;
+}
+
 function htmlSlideMarkup(slide: HtmlSlide): string {
   return `<style>${slide.css}</style><div class="custom">${slide.html}</div>`;
 }
@@ -123,7 +148,7 @@ function footerMarkup(style: SocialBrandStyle, index: number, count: number): st
 
 function slideMarkup(slide: SocialSlide, style: SocialBrandStyle, index: number, count: number, imagesRoot: string): string {
   if (slide.kind === 'image') {
-    return imageSlideMarkup(slide, imagesRoot, style.name);
+    return hasPhotoText(slide) ? photoSlideMarkup(slide, style, imagesRoot, index, count) : imageSlideMarkup(slide, imagesRoot, style.name);
   }
   const theme = slide.kind === 'template' ? slide.theme : 'dark';
   const layoutClass = slide.kind === 'template' ? `layout-${slide.layout}` : 'layout-html';

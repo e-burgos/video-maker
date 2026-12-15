@@ -1,3 +1,4 @@
+import { pickSearchOption } from '../api/__fixtures__/search-select';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -179,6 +180,7 @@ describe('BrandEditorPage', () => {
     const client = renderEditor({ addBrandGoogleFont });
     await openSection('typography');
 
+    await pickSearchOption('brand-google-font-pick', /Otra familia|Another Google Fonts family/u);
     fireEvent.change(screen.getByTestId('brand-google-font-family'), { target: { value: 'poppins' } });
     fireEvent.click(screen.getByTestId('brand-google-font-add'));
 
@@ -193,6 +195,7 @@ describe('BrandEditorPage', () => {
     renderEditor({ addBrandGoogleFont });
     await openSection('typography');
 
+    await pickSearchOption('brand-google-font-pick', /Otra familia|Another Google Fonts family/u);
     fireEvent.change(screen.getByTestId('brand-google-font-family'), { target: { value: 'Nope' } });
     fireEvent.click(screen.getByTestId('brand-google-font-add'));
 

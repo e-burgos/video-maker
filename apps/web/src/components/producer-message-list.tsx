@@ -203,7 +203,7 @@ export function ProducerMessageList({
               type="button"
               disabled={quickRepliesDisabled}
               onClick={() => onPickReply(reply)}
-              className="focus-cl glass-thin rounded-full px-3 py-1.5 text-xs font-medium text-[var(--cl-ink)] hover:border-[var(--cl-ink-3)] disabled:opacity-40"
+              className="focus-cl glass-thin max-w-full whitespace-normal break-words rounded-[14px] px-3 py-1.5 text-left text-xs font-medium text-[var(--cl-ink)] hover:border-[var(--cl-ink-3)] disabled:opacity-40"
             >
               {reply}
             </button>
