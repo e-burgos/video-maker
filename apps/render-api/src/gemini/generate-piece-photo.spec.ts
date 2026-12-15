@@ -5,7 +5,7 @@ import { createFakeRenderApiDependencies } from '../__fixtures__/fake-render-api
 import type { StoreConfig } from '../config/store-config';
 import { toErrorPayload } from '../errors/to-error-payload';
 import { appendPieceProducerMessage } from '../piece-producer/piece-producer-store';
-import { generatePiecePhoto, parsePiecePhotoInput } from './generate-piece-photo';
+import { generatePiecePhoto, parsePiecePhotoInput, showsAmountOf } from './generate-piece-photo';
 
 const STORE = { mediaRoot: '/media' } as StoreConfig;
 const YES = 'Sí, generá las 2 fotos por USD 0,07';
@@ -18,8 +18,9 @@ async function failureOf(promise: Promise<unknown>) {
   );
 }
 
-async function depsWithLastMessage(text: string | null) {
+async function depsWithLastMessage(text: string | null, shown = 'Genero 1 foto. Total: US$ 0,034. ¿Le doy?') {
   const deps = createFakeRenderApiDependencies(createCallLog());
+  await appendPieceProducerMessage(deps, STORE, 'pruebas', { id: 'm0', role: 'assistant', text: shown, createdAt: '2026-12-15T19:59:00.000Z' });
   if (text !== null) {
     await appendPieceProducerMessage(deps, STORE, 'pruebas', { id: 'm1', role: 'user', text, createdAt: '2026-12-15T20:00:00.000Z' });
   }
@@ -48,6 +49,20 @@ describe('generatePiecePhoto', () => {
     const failure = await failureOf(generatePiecePhoto(deps, STORE, parsePiecePhotoInput({ ...PHOTO, userConfirmation: 'Sí' })));
 
     expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('refuses a yes to an answer that never showed the price', async () => {
+    const deps = await depsWithLastMessage('Sí, dale con esa idea', '¿Te gusta la idea de la barista?');
+
+    const failure = await failureOf(generatePiecePhoto(deps, STORE, parsePiecePhotoInput({ ...PHOTO, userConfirmation: 'Sí, dale con esa idea' })));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('reads the amounts the producer showed, with comma or dot', () => {
+    expect(showsAmountOf('Total: US$ 0,068', 0.034)).toBe(true);
+    expect(showsAmountOf('cuesta USD 0.034', 0.0336)).toBe(true);
+    expect(showsAmountOf('son 3 fotos', 0.034)).toBe(false);
   });
 
   it('asks for the API key once the yes is the whole last message', async () => {

@@ -3,7 +3,7 @@ import type { StoreConfig } from '../../config/store-config';
 import { listBrands } from '../../brands/brand-library';
 import type { RenderApiDependencies } from '../../deps/render-api-dependencies';
 import { PipelineStageError } from '../../errors/pipeline-stage-error';
-import { buildPieceProducerPrompt } from '../../piece-producer/build-piece-producer-prompt';
+import { buildPieceProducerPrompt, pieceTurnReminder } from '../../piece-producer/build-piece-producer-prompt';
 import { pieceProducerTurnKey, readPieceProducerDocument } from '../../piece-producer/piece-producer-store';
 import { startPieceProducerTurn } from '../../piece-producer/run-piece-producer-turn';
 import { startGeminiPieceTurn } from '../../piece-producer/run-gemini-piece-turn';
@@ -95,10 +95,11 @@ export async function handleCreatePieceProducerMessage(
   const geminiModel = typeof value.model === 'string' && value.model.startsWith('gemini-') ? value.model : null;
   const gemini = readGeminiConfig(deps);
   const photosByApi = gemini.imageEngine === 'api' ? { model: gemini.imageModel, usdPerPhoto: estimateGeminiImageUsd(gemini.imageModel, '1K', 1) } : null;
-  const systemPrompt = buildPieceProducerPrompt({ folderName: folder.name, folderId, brands, formats: SOCIAL_FORMATS, engine: geminiModel === null ? 'claude' : 'gemini', photosByApi });
+  const promptContext = { folderName: folder.name, folderId, brands, formats: SOCIAL_FORMATS, engine: geminiModel === null ? ('claude' as const) : ('gemini' as const), photosByApi };
+  const systemPrompt = buildPieceProducerPrompt(promptContext);
 
   if (geminiModel !== null) {
-    const startedGemini = await startGeminiPieceTurn(deps, store, runtime.producerTurns, { folderId, text, model: geminiModel, systemPrompt, config: runtime.producer });
+    const startedGemini = await startGeminiPieceTurn(deps, store, runtime.producerTurns, { folderId, text, model: geminiModel, systemPrompt, turnReminder: pieceTurnReminder(promptContext), config: runtime.producer });
     void startedGemini.completed;
     return jsonResponse(202, { slug: folderId, turnId: startedGemini.turnId, startedAt: startedGemini.startedAt, status: 'running' });
   }

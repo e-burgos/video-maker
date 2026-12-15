@@ -70,15 +70,23 @@ function budgetError(resource: string, hint: string): PipelineStageError {
   return new PipelineStageError({ code: 'GEMINI_BUDGET_EXCEEDED', stage: null, resource, hint });
 }
 
-async function requirePhotoConfirmation(deps: RenderApiDependencies, store: StoreConfig, input: PiecePhotoInput): Promise<void> {
+const AMOUNT_PATTERN = /(?:US\$|USD|U\$S)\s*(\d+(?:[.,]\d+)?)/giu;
+
+export function showsAmountOf(text: string, costUsd: number): boolean {
+  return [...text.matchAll(AMOUNT_PATTERN)].some((match) => Number((match[1] ?? '').replace(',', '.')) + 1e-9 >= costUsd);
+}
+
+async function requirePhotoConfirmation(deps: RenderApiDependencies, store: StoreConfig, input: PiecePhotoInput, costUsd: number): Promise<void> {
   const { messages } = await readPieceProducerDocument(deps, store, input.folderId);
-  const lastUser = messages.filter((message) => message.role === 'user').at(-1);
-  if (lastUser === undefined || !quotesWholeMessage(lastUser.text, input.userConfirmation)) {
+  const lastUserIndex = messages.map((message) => message.role).lastIndexOf('user');
+  const lastUser = lastUserIndex < 0 ? undefined : messages[lastUserIndex];
+  const shownBefore = messages.slice(0, Math.max(lastUserIndex, 0)).filter((message) => message.role === 'assistant').at(-1);
+  if (lastUser === undefined || !quotesWholeMessage(lastUser.text, input.userConfirmation) || shownBefore === undefined || !showsAmountOf(shownBefore.text, costUsd)) {
     throw new PipelineStageError({
       code: 'GEMINI_COST_NOT_CONFIRMED',
       stage: null,
       resource: 'userConfirmation',
-      hint: 'decile al usuario cuántas fotos vas a generar y cuánto cuestan, esperá su sí y copiá ese último mensaje entero en userConfirmation',
+      hint: 'en tu respuesta anterior al sí tiene que figurar el total en US$; decile cuántas fotos vas a generar y cuánto cuestan, esperá su sí y copiá ese último mensaje entero en userConfirmation',
     });
   }
 }
@@ -93,7 +101,7 @@ export async function generatePiecePhoto(deps: RenderApiDependencies, store: Sto
   if (costUsd <= 0) {
     throw budgetError('imageModel', 'el modelo de imágenes elegido no tiene precio conocido: elegí otro en Configuración › Gemini');
   }
-  await requirePhotoConfirmation(deps, store, input);
+  await requirePhotoConfirmation(deps, store, input, costUsd);
   if (input.approvedUsd + 1e-9 < costUsd) {
     throw new PipelineStageError({ code: 'GEMINI_BUDGET_EXCEEDED', stage: null, resource: 'approvedUsd', expected: `approval of USD ${costUsd.toFixed(3)}` });
   }
