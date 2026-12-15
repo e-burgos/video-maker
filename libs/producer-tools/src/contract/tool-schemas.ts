@@ -86,7 +86,7 @@ export const RenderApiJobErrorSchema = z.looseObject({
 const MONTAGE_PRESET_NAMES = ['software-demo', 'hardware', 'recipe', 'educational'] as const;
 const MontagePresetNameSchema = z.enum(MONTAGE_PRESET_NAMES);
 
-const OUTPUT_PRESETS = ['reels-9x16', 'tiktok-9x16', 'shorts-9x16', 'youtube-16x9'] as const;
+const OUTPUT_PRESETS = ['reels-9x16', 'tiktok-9x16', 'shorts-9x16', 'youtube-16x9', 'story-9x16', 'linkedin-1x1', 'linkedin-4x5'] as const;
 const OutputPresetSchema = z.enum(OUTPUT_PRESETS);
 
 const MONTAGE_LOGO_MODES = ['auto', 'off'] as const;

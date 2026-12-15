@@ -6,12 +6,12 @@ import { OutputPresetSelector } from './output-preset-selector';
 import { MESSAGES_EN } from '../i18n/messages-en';
 
 describe('OutputPresetSelector', () => {
-  it('offers exactly the four OutputPresetSchema literals, no more and no fewer', () => {
+  it('offers exactly the seven OutputPresetSchema literals, no more and no fewer', () => {
     render(<OutputPresetSelector preset="reels-9x16" dispatch={vi.fn()} />);
 
     const options = optionNames(screen.getByLabelText('Output preset — saved with the timeline'));
 
-    expect(options.map((name) => name.split(' · ').pop())).toEqual(['reels-9x16', 'tiktok-9x16', 'shorts-9x16', 'youtube-16x9']);
+    expect(options.map((name) => name.split(' · ').pop())).toEqual(['reels-9x16', 'tiktok-9x16', 'shorts-9x16', 'youtube-16x9', 'story-9x16', 'linkedin-1x1', 'linkedin-4x5']);
   });
 
   it('offers no free-form fields for width, height or fps', () => {
@@ -57,6 +57,9 @@ describe('OutputPresetSelector', () => {
       `${MESSAGES_EN['outputPreset.tiktok-9x16.label']} · tiktok-9x16`,
       `${MESSAGES_EN['outputPreset.shorts-9x16.label']} · shorts-9x16`,
       `${MESSAGES_EN['outputPreset.youtube-16x9.label']} · youtube-16x9`,
+      `${MESSAGES_EN['outputPreset.story-9x16.label']} · story-9x16`,
+      `${MESSAGES_EN['outputPreset.linkedin-1x1.label']} · linkedin-1x1`,
+      `${MESSAGES_EN['outputPreset.linkedin-4x5.label']} · linkedin-4x5`,
     ]);
   });
 });

@@ -7,6 +7,9 @@ export const OutputPresetSchema = z.enum([
   'tiktok-9x16',
   'shorts-9x16',
   'youtube-16x9',
+  'story-9x16',
+  'linkedin-1x1',
+  'linkedin-4x5',
 ]);
 
 export const OUTPUT_PRESETS = OutputPresetSchema.options;

@@ -6,6 +6,9 @@ export const OUTPUT_PRESETS = [
   'tiktok-9x16',
   'shorts-9x16',
   'youtube-16x9',
+  'story-9x16',
+  'linkedin-1x1',
+  'linkedin-4x5',
 ] as const satisfies readonly OutputPreset[];
 
 export type OutputPresetDetail = {
