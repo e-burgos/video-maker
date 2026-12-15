@@ -2,6 +2,7 @@ import * as THREE from './three.module.min.js';
 import { ACCENT, clamp01, easeInOut, easeOutBack, lerp, window01 } from './world3d-kit.js';
 import { aiTimeline, publishTimeline, screenPainter, withPower } from './world3d-screens.js';
 import { loadPeople, placeRealPeople } from './world3d-people.js';
+import { paintPublishedCheck, paintReprintCard, priceEditTimeline } from './world3d-prices.js';
 
 const canvas = document.getElementById('w3d-canvas');
 const dataNode = document.getElementById('w3d-data');
@@ -268,7 +269,192 @@ function buildStudio(scene) {
   return { env: { room: '#0f172a', top: '#ffffff', side: ACCENT }, counterTop: new THREE.Vector3(0, 1.45, -1.6), standTv: true };
 }
 
-const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio };
+function tileTexture(base, grout, repeatX, repeatY) {
+  const { canvas: c, ctx, texture } = canvasTexture(256, 256);
+  ctx.fillStyle = grout;
+  ctx.fillRect(0, 0, c.width, c.height);
+  for (let r = 0; r < 4; r += 1) {
+    for (let k = 0; k < 2; k += 1) {
+      ctx.fillStyle = base;
+      ctx.fillRect(k * 128 + 3, r * 64 + 3, 122, 58);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(k * 128 + 6, r * 64 + 6, 116, 8);
+    }
+  }
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeatX, repeatY);
+  return texture;
+}
+
+function tiledWall(group, z, width, color) {
+  const upper = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(width, 5.8), new THREE.MeshStandardMaterial({ map: tileTexture('#f4f4f2', '#c9ccd0', width / 1.2, 5.8 / 0.6), roughness: 0.35 })), false, true);
+  upper.position.set(0, 4.1, z);
+  const band = shadowed(new THREE.Mesh(new THREE.BoxGeometry(width, 1.2, 0.05), mat(color, 0.5)), false, true);
+  band.position.set(0, 0.6, z + 0.02);
+  group.add(upper, band);
+}
+
+function vitrine(group, x, z) {
+  const base = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 0.8), mat('#7f1d1d', 0.5)));
+  base.position.set(x, 0.45, z);
+  const top = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.05, 0.85), mat('#d4d4d8', 0.25, 0.85)));
+  top.position.set(x, 0.92, z);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 0.7), new THREE.MeshPhysicalMaterial({ color: '#e0f2fe', roughness: 0.05, transparent: true, opacity: 0.22 }));
+  glass.position.set(x, 1.16, z);
+  group.add(base, top, glass);
+  [-0.85, -0.3, 0.25, 0.8].forEach((dx, i) => {
+    const tray = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.03, 0.45), mat('#f8fafc', 0.4)));
+    tray.position.set(x + dx, 0.97, z);
+    const cut = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 12), mat(i % 2 ? '#b91c1c' : '#c2410c', 0.55)));
+    cut.scale.set(1.2, 0.35, 0.9);
+    cut.position.set(x + dx, 1.02, z);
+    group.add(tray, cut);
+  });
+  const light = new THREE.PointLight('#fff7ed', 2.4, 2, 1.5);
+  light.position.set(x, 1.3, z);
+  group.add(light);
+}
+
+function buildButcher(scene) {
+  scene.background = new THREE.Color('#0e1116');
+  scene.fog = new THREE.Fog('#0e1116', 9, 18);
+  floor(scene, (ctx, w, h) => {
+    ctx.fillStyle = '#7c2d12';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.lineWidth = 4;
+    for (let i = 0; i <= 4; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(i * 128, 0);
+      ctx.lineTo(i * 128, h);
+      ctx.moveTo(0, i * 128);
+      ctx.lineTo(w, i * 128);
+      ctx.stroke();
+    }
+  });
+  const room = new THREE.Group();
+  tiledWall(room, -3, 16, '#991b1b');
+  scene.add(room);
+  wall(scene, '#e7e5e4', new THREE.Vector3(-3.6, 3.5, 0), Math.PI / 2);
+  vitrine(scene, 2.6, -1.6);
+  [-1.4, 0.2, 1.8].forEach((x) => pendant(scene, x, -0.6));
+  keyLight(scene, 60);
+  return { env: { room: '#e7e5e4', top: '#fff7ed', side: '#fde68a' }, counterTop: new THREE.Vector3(2.4, 1.2, -1.7) };
+}
+
+function streetTexture() {
+  const { ctx, texture } = canvasTexture(1024, 512);
+  const sky = ctx.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0, '#1e3a5f');
+  sky.addColorStop(1, '#f59e0b');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1024, 512);
+  [[40, 180, 140], [210, 120, 120], [360, 220, 160], [560, 150, 130], [720, 200, 150], [900, 130, 110]].forEach(([x, h, w]) => {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(x, 512 - h - 120, w, h + 120);
+    ctx.fillStyle = 'rgba(253,224,71,0.75)';
+    for (let k = 0; k < 6; k += 1) ctx.fillRect(x + 14 + (k % 3) * 40, 512 - h - 100 + Math.floor(k / 3) * 50, 18, 24);
+  });
+  return texture;
+}
+
+function shopWindow(scene) {
+  const street = new THREE.Mesh(new THREE.PlaneGeometry(16, 7), new THREE.MeshBasicMaterial({ map: streetTexture(), toneMapped: false }));
+  street.position.set(0, 3.2, -4.2);
+  scene.add(street);
+  [-3, -1, 1, 3].forEach((x) => {
+    const mullion = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.12, 7, 0.12), mat('#18181b', 0.4, 0.7)));
+    mullion.position.set(x, 3.5, -3);
+    scene.add(mullion);
+  });
+  const sill = shadowed(new THREE.Mesh(new THREE.BoxGeometry(16, 0.6, 0.5), mat('#27272a', 0.5, 0.3)));
+  sill.position.set(0, 0.3, -2.9);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(16, 7), new THREE.MeshPhysicalMaterial({ color: '#dbeafe', roughness: 0.02, transparent: true, opacity: 0.12 }));
+  glass.position.set(0, 3.5, -3.02);
+  scene.add(sill, glass);
+}
+
+function wallSign(scene, text, color) {
+  const { ctx, texture } = canvasTexture(1024, 256);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(8, 8, 1008, 240, 40);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 140px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text.toUpperCase(), 512, 136);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
+  sign.position.set(0, 2.85, -2.95);
+  scene.add(sign);
+  const light = new THREE.PointLight(color, 4, 3, 1.5);
+  light.position.set(0, 2.85, -2.4);
+  scene.add(light);
+}
+
+function plainFloor(scene, base, line) {
+  floor(scene, (ctx, w, h) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 3;
+    for (let i = 0; i <= 8; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, i * 64);
+      ctx.lineTo(w, i * 64);
+      ctx.stroke();
+    }
+  });
+}
+
+function buildWindow(scene) {
+  scene.background = new THREE.Color('#0b1220');
+  plainFloor(scene, '#a16207', 'rgba(0,0,0,0.18)');
+  shopWindow(scene);
+  wall(scene, '#f5f5f4', new THREE.Vector3(-3.6, 3.5, 0), Math.PI / 2);
+  pendant(scene, -1.2, -0.8);
+  pendant(scene, 1.2, -0.8);
+  keyLight(scene, 50);
+  return { env: { room: '#e7e5e4', top: '#fde68a', side: '#93c5fd' }, counterTop: new THREE.Vector3(1.6, 1.05, -1.6), standTv: true };
+}
+
+function register(scene, x, z) {
+  const body = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.4), mat('#111827', 0.4, 0.4)));
+  body.position.set(x, 1.13, z);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), new THREE.MeshBasicMaterial({ color: '#38bdf8' }));
+  screen.position.set(x, 1.38, z - 0.08);
+  screen.rotation.x = -0.3;
+  scene.add(body, screen);
+}
+
+function buildCheckout(scene) {
+  scene.background = new THREE.Color('#10131a');
+  scene.fog = new THREE.Fog('#10131a', 9, 18);
+  plainFloor(scene, '#e5e7eb', 'rgba(0,0,0,0.1)');
+  wall(scene, '#fde7c8', new THREE.Vector3(0, 3.5, -3), 0);
+  wall(scene, '#f8fafc', new THREE.Vector3(-3.6, 3.5, 0), Math.PI / 2);
+  counter(scene, 0.2, -1.4, '#0f766e', '#f8fafc');
+  register(scene, 0.75, -1.4);
+  [-1.4, 1.4].forEach((x) => pendant(scene, x, -0.4));
+  keyLight(scene, 55);
+  return { env: { room: '#fde7c8', top: '#ffffff', side: '#99f6e4' }, counterTop: new THREE.Vector3(0.1, 1.05, -1.45) };
+}
+
+function buildBranch(scene) {
+  scene.background = new THREE.Color('#0c0f17');
+  scene.fog = new THREE.Fog('#0c0f17', 9, 18);
+  plainFloor(scene, '#334155', 'rgba(255,255,255,0.06)');
+  wall(scene, '#e0e7ff', new THREE.Vector3(0, 3.5, -3), 0);
+  wall(scene, '#c7d2fe', new THREE.Vector3(-3.6, 3.5, 0), Math.PI / 2);
+  wallSign(scene, currentWorld.sign || 'Sucursal 2', ACCENT);
+  counter(scene, 2.25, -1.9, '#312e81', '#f8fafc');
+  [-1.2, 1.2].forEach((x) => pendant(scene, x, -0.5));
+  keyLight(scene, 55);
+  return { env: { room: '#e0e7ff', top: '#ffffff', side: '#a5b4fc' }, counterTop: new THREE.Vector3(2.15, 1.05, -1.85) };
+}
+
+const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio, butcher: buildButcher, window: buildWindow, checkout: buildCheckout, branch: buildBranch };
 
 
 let currentWorld = { publishAt: null };
@@ -371,12 +557,50 @@ function addPlug(group, dur) {
   };
 }
 
+function stationScreen(o, dur, switchAt) {
+  const before = screenPainter(o.before || { kind: 'stale' }, dur, currentWorld);
+  const saved = currentWorld;
+  currentWorld = { ...saved, publishAt: switchAt };
+  const after = screenPainter(o.screen, dur, currentWorld);
+  currentWorld = saved;
+  const surface = canvasTexture(1280, 720);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.08), new THREE.MeshBasicMaterial({ map: surface.texture, toneMapped: false }));
+  const paint = (t) => {
+    if (t < switchAt) before(surface.ctx, 1280, 720, t);
+    else {
+      after(surface.ctx, 1280, 720, t);
+      if (o.label) paintPublishedCheck(surface.ctx, 1280, 720, o.label, t - switchAt);
+    }
+    surface.texture.needsUpdate = true;
+  };
+  return { mesh, paint, switches: [0, switchAt] };
+}
+
+function hangingLabel(text) {
+  const surface = canvasTexture(512, 128);
+  surface.ctx.fillStyle = '#0f172a';
+  surface.ctx.beginPath();
+  surface.ctx.roundRect(4, 4, 504, 120, 28);
+  surface.ctx.fill();
+  surface.ctx.fillStyle = '#ffffff';
+  surface.ctx.font = '800 64px sans-serif';
+  surface.ctx.textAlign = 'center';
+  surface.ctx.textBaseline = 'middle';
+  surface.ctx.fillText(text, 256, 68);
+  surface.texture.needsUpdate = true;
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.225), new THREE.MeshBasicMaterial({ map: surface.texture, transparent: true, toneMapped: false }));
+  plate.position.set(0, -0.78, 0.03);
+  return plate;
+}
+
 function buildTv(o, dur, onStand, powerAt) {
   const screen = o.screen;
   const group = new THREE.Group();
   group.add(slab(2.02, 1.18, 0.06, 0.03, 0.012, new THREE.MeshPhysicalMaterial({ color: '#0d0d10', roughness: 0.3, metalness: 0.7, clearcoat: 0.6 })));
-  const live = liveScreen(1280, 720, 1.92, 1.08, screen, dur, powerAt);
+  const switchAt = currentWorld.switchFor ? currentWorld.switchFor.get(o) : undefined;
+  const live = switchAt === undefined ? liveScreen(1280, 720, 1.92, 1.08, screen, dur, powerAt) : stationScreen(o, dur, switchAt);
   live.mesh.position.z = 0.043;
+  if (o.label) group.add(hangingLabel(o.label));
   group.add(live.mesh);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.08), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, transparent: true, opacity: 0.07, clearcoat: 1 }));
   glass.position.z = 0.046;
@@ -397,13 +621,82 @@ function buildTv(o, dur, onStand, powerAt) {
   return { group, paints, switches: live.switches, glow: true };
 }
 
-function buildChalkboard(screen, dur) {
-  const group = new THREE.Group();
-  group.add(slab(2.1, 1.45, 0.08, 0.02, 0.01, mat('#7c4a24', 0.6)));
+function flipTimeline(dur) {
+  const at = Math.max(0.8, dur * 0.38);
+  return { at, done: at + 0.85 };
+}
+
+function flipBack(group, screen, dur) {
+  const back = new THREE.Group();
+  back.add(slab(2.02, 1.18, 0.06, 0.03, 0.012, new THREE.MeshPhysicalMaterial({ color: '#0d0d10', roughness: 0.3, metalness: 0.7, clearcoat: 0.6 })));
+  const live = liveScreen(1280, 720, 1.92, 1.08, screen, dur);
+  live.mesh.position.z = 0.043;
+  back.add(live.mesh);
+  back.rotation.y = Math.PI;
+  back.position.z = -0.1;
+  group.add(back);
+  return live.paint;
+}
+
+function buildChalkboard(o, dur) {
+  const screen = o.screen;
+  const board = new THREE.Group();
+  board.add(slab(2.1, 1.45, 0.08, 0.02, 0.01, mat('#7c4a24', 0.6)));
   const live = liveScreen(1024, 700, 1.9, 1.25, screen && screen.kind === 'chalk' ? screen : { kind: 'chalk', rows: [{ text: 'Menú del día' }], erase: true }, dur);
   live.mesh.position.z = 0.058;
-  group.add(live.mesh);
-  return { group, paints: [live.paint], switches: [] };
+  board.add(live.mesh);
+  const group = new THREE.Group();
+  group.add(board);
+  if (!o.flip) return { group, paints: [live.paint], switches: [] };
+  const backPaint = flipBack(board, o.flip, dur);
+  const tl = flipTimeline(dur);
+  const turn = (t) => {
+    const p = easeInOut(window01(t, tl.at, tl.done - tl.at));
+    board.rotation.y = Math.PI * p;
+    board.position.z = 1.15 * Math.sin(p * Math.PI);
+  };
+  return { group, paints: [live.paint, backPaint, turn], switches: [0, tl.done], glow: true };
+}
+
+function reprintTimes(count, dur) {
+  const first = 0.3;
+  const gap = Math.max(0.35, (dur * 0.78 - first) / count);
+  return Array.from({ length: count }, (_, i) => first + i * gap);
+}
+
+function reprintCard(screen, index) {
+  const surface = canvasTexture(720, 940);
+  paintReprintCard(surface.ctx, 720, 940, screen, index);
+  surface.texture.needsUpdate = true;
+  const card = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.2), new THREE.MeshStandardMaterial({ map: surface.texture, roughness: 0.92 })));
+  const tape = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.08), new THREE.MeshStandardMaterial({ color: '#fef3c7', roughness: 0.6, transparent: true, opacity: 0.85 }));
+  tape.position.set(0, 0.6, 0.002);
+  tape.rotation.z = 0.08;
+  card.add(tape);
+  return card;
+}
+
+function buildPoster(o, dur) {
+  const screen = o.poster;
+  const group = new THREE.Group();
+  const count = screen.prices.length - 1;
+  const times = reprintTimes(count, dur);
+  const cards = Array.from({ length: count }, (_, i) => {
+    const card = reprintCard(screen, i);
+    card.userData.rest = { z: 0.01 + i * 0.006, rz: (i % 2 ? 1 : -1) * (0.03 + i * 0.015), x: (i % 2 ? 0.04 : -0.03) };
+    group.add(card);
+    return card;
+  });
+  const animate = (t) => cards.forEach((card, i) => {
+    const p = window01(t, times[i], 0.28);
+    const rest = card.userData.rest;
+    card.visible = t >= times[i];
+    const ease = easeOutBack(p);
+    card.scale.setScalar(lerp(1.35, 1, ease));
+    card.position.set(rest.x, 0, lerp(rest.z + 0.45, rest.z, easeInOut(p)));
+    card.rotation.z = lerp(rest.rz * 4, rest.rz, ease);
+  });
+  return { group, paints: [animate], switches: [0, times[times.length - 1]] };
 }
 
 const CELL_STAGGER = 0.12;
@@ -489,14 +782,15 @@ function buildLaptop(screen, dur) {
 
 const OBJECT_BUILDERS = {
   tv: (o, dur, layout, powerAt) => buildTv(o, dur, layout.standTv || o.plug, powerAt),
-  chalkboard: (o, dur) => buildChalkboard(o.screen, dur),
+  chalkboard: (o, dur) => buildChalkboard(o, dur),
+  poster: (o, dur) => buildPoster(o, dur),
   'screen-wall': (o, dur, layout, powerAt) => buildScreenWall(o, dur, powerAt),
   phone: (o, dur) => buildPhone(o.screen, dur, false),
   tablet: (o, dur) => buildPhone(o.screen, dur, true),
   laptop: (o, dur) => buildLaptop(o.screen, dur),
 };
 
-const WALL_KINDS = new Set(['tv', 'chalkboard', 'screen-wall']);
+const WALL_KINDS = new Set(['tv', 'chalkboard', 'screen-wall', 'poster']);
 const WALL_SLOTS = [new THREE.Vector3(-0.25, 2.05, -2.86), new THREE.Vector3(-1.9, 1.95, -2.86), new THREE.Vector3(1.4, 2.05, -2.86)];
 
 function powerFor(spec, dur) {
@@ -743,14 +1037,58 @@ function poseHero(main, t) {
   main.group.position.y = main.baseY + 0.3 + 0.02 * Math.sin(t * 1.6) + (1 - clamp01(t / 0.8)) * -0.25;
 }
 
+function publishMoment(screens, dur) {
+  if (screens.includes('ai-promo')) return aiTimeline(dur).publish;
+  if (screens.includes('price-edit')) return priceEditTimeline(dur).publish;
+  if (screens.includes('publish')) return publishTimeline(dur).publish;
+  return null;
+}
+
+const STATION_SWITCH = 0.32;
+
+function stationWorld(station, index, segment, dur) {
+  const scene = new THREE.Scene();
+  currentWorld = { publishAt: null, sign: station.sign };
+  const layout = (SETS[station.set] || buildStore)(scene);
+  scene.environment = environmentFor(layout.env);
+  scene.environmentIntensity = 0.55;
+  const start = index * segment;
+  const tv = { kind: 'tv', screen: station.screen, before: station.before, label: station.label };
+  currentWorld = { publishAt: null, switchFor: new Map([[tv, start + segment * STATION_SWITCH]]) };
+  const [main] = placeObjects(scene, [tv], dur, layout);
+  if (!layout.standTv) main.group.position.set(0, 2.0, -2.86);
+  currentWorld = { publishAt: null };
+  const glow = new THREE.PointLight('#ffd9b0', 3, 5, 1.5);
+  glow.position.copy(main.group.position).add(new THREE.Vector3(0, -0.15, 0.7));
+  scene.add(glow);
+  return { scene, main, start, glow };
+}
+
+function buildTour(spec, dur) {
+  const segment = dur / spec.stations.length;
+  const worlds = spec.stations.map((station, i) => stationWorld(station, i, segment, dur));
+  const camera = new THREE.PerspectiveCamera(PORTRAIT ? 50 : 34, WIDTH / HEIGHT, 0.05, 60);
+  return (t) => {
+    const index = Math.min(worlds.length - 1, Math.floor(t / segment));
+    const world = worlds[index];
+    world.main.paints.forEach((paint) => paint(t));
+    const local = t - world.start;
+    const flash = local - segment * STATION_SWITCH;
+    world.glow.intensity = 2.6 + (flash >= 0 && flash < 0.6 ? 4 * Math.sin((flash / 0.6) * Math.PI) : 0);
+    aimCamera(camera, shotPose(index % 2 ? 'orbit' : 'dolly-in', world.main, local, segment, null));
+    renderer.render(world.scene, camera);
+  };
+}
+
 function buildWorld(spec, dur) {
+  if (spec.stations) return buildTour(spec, dur);
   const scene = new THREE.Scene();
   const builder = SETS[spec.set] || buildCafe;
   const layout = builder(scene);
   scene.environment = environmentFor(layout.env);
   scene.environmentIntensity = 0.55;
   const screens = spec.objects.map((o) => o.screen && o.screen.kind);
-  const publishAt = screens.includes('ai-promo') ? aiTimeline(dur).publish : screens.includes('publish') ? publishTimeline(dur).publish : null;
+  const publishAt = publishMoment(screens, dur);
   currentWorld = { publishAt };
   const objects = placeObjects(scene, spec.objects, dur, layout);
   const main = objects[0];

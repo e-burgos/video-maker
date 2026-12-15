@@ -1,92 +1,8 @@
 import { ACCENT, HIGHLIGHT, clamp01, clockText, easeInOut, easeOut, easeOutBack, font, hoursOf, lerp, tone, window01 } from './world3d-kit.js';
 import { drawFood, foodFor } from './world3d-food.js';
+import { changeMoment, paintBeforeAfter, paintPriceEdit, paintPrices, paintStale, priceEditTimeline } from './world3d-prices.js';
+import { circle, fitFont, roundRect, shine, sparkle, spotlight, starburst, texture, withAlpha, wrapText } from './world3d-draw.js';
 
-const roundRect = (ctx, x, y, w, h, r, fill) => {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.fill();
-};
-
-function fitFont(ctx, text, weight, size, maxWidth) {
-  let current = size;
-  ctx.font = font(weight, current);
-  while (current > 10 && ctx.measureText(text).width > maxWidth) {
-    current *= 0.93;
-    ctx.font = font(weight, current);
-  }
-  return current;
-}
-
-function wrapText(ctx, text, maxWidth) {
-  return String(text).split(' ').reduce((lines, word) => {
-    const last = lines[lines.length - 1];
-    if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= maxWidth) lines[lines.length - 1] = `${last} ${word}`;
-    else lines.push(word);
-    return lines;
-  }, []);
-}
-
-function starburst(ctx, x, y, r, rotation, fill) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rotation);
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  const points = 16;
-  for (let k = 0; k < points * 2; k += 1) {
-    const rr = k % 2 === 0 ? r : r * 0.82;
-    const a = (k * Math.PI) / points;
-    ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-function sparkle(ctx, x, y, r, fill) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.moveTo(x, y - r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.quadraticCurveTo(x, y, x, y + r);
-  ctx.quadraticCurveTo(x, y, x - r, y);
-  ctx.quadraticCurveTo(x, y, x, y - r);
-  ctx.fill();
-}
-
-function shine(ctx, w, h, t, period = 2.6) {
-  const p = (t % period) / period;
-  const x = lerp(-0.4, 1.4, p) * w;
-  const g = ctx.createLinearGradient(x - w * 0.15, 0, x + w * 0.15, h * 0.3);
-  g.addColorStop(0, 'rgba(255,255,255,0)');
-  g.addColorStop(0.5, 'rgba(255,255,255,0.16)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-}
-
-function texture(ctx, w, h, alpha) {
-  ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-  for (let i = 0; i < 260; i += 1) ctx.fillRect((i * 97.3) % w, (i * 53.7) % h, 2, 2);
-}
-
-function spotlight(ctx, x, y, r, color) {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, color);
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
-}
-
-function withAlpha(hex, alpha) {
-  const probe = document.createElement('canvas').getContext('2d');
-  probe.fillStyle = hex;
-  const value = probe.fillStyle;
-  if (!value.startsWith('#')) return value;
-  const n = parseInt(value.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
-}
 
 function paintMenuPage(ctx, w, h, page, t) {
   const color = tone(page.tone, '#c9a24a');
@@ -155,12 +71,6 @@ function paintMenuPage(ctx, w, h, page, t) {
   });
 }
 
-function circle(ctx, x, y, r, fill) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
 
 function paintMenu(ctx, w, h, screen, t, plan) {
   const pages = screen.pages;
@@ -560,22 +470,18 @@ function paintList(ctx, w, h, screen, t, dur) {
   });
 }
 
-function paintChalk(ctx, w, h, screen, t, dur) {
-  const grad = ctx.createRadialGradient(w * 0.4, h * 0.35, 10, w * 0.5, h * 0.5, w * 0.8);
-  grad.addColorStop(0, '#2f4f3e');
-  grad.addColorStop(1, '#1f3529');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
+function chalkLines(ctx, w, h, screen, t, dur) {
+  const top = screen.title ? h * 0.24 : w * 0.08;
   const pad = w * 0.08;
-  const rowH = (h - pad * 2) / screen.rows.length;
+  const rowH = (h - top - pad) / screen.rows.length;
   screen.rows.forEach((row, i) => {
     const erased = screen.erase ? window01(t, dur * 0.2 + i * 0.25, 0.4) : 0;
     ctx.save();
     ctx.globalAlpha = 0.9 - erased * 0.85;
     ctx.fillStyle = '#fff';
-    ctx.font = `italic ${font(500, rowH * 0.42)}`;
+    ctx.font = `italic ${font(500, Math.min(rowH * 0.42, h * 0.1))}`;
     ctx.textBaseline = 'middle';
-    ctx.translate(0, pad + rowH * (i + 0.5));
+    ctx.translate(0, top + rowH * (i + 0.5));
     ctx.rotate(-0.02);
     ctx.fillText(row.text, pad, 0);
     if (row.detail) {
@@ -585,30 +491,77 @@ function paintChalk(ctx, w, h, screen, t, dur) {
     }
     ctx.restore();
   });
-  if (screen.erase) {
-    const p = window01(t, dur * 0.15, dur * 0.5);
-    if (p > 0 && p < 1) {
-      const path = [[0.15, 0.2], [0.75, 0.25], [0.2, 0.45], [0.7, 0.55], [0.25, 0.75]];
-      const seg = Math.min(path.length - 2, Math.floor(p * (path.length - 1)));
-      const local = p * (path.length - 1) - seg;
-      const [ax, ay] = path[seg];
-      const [bx, by] = path[seg + 1];
-      const x = lerp(ax, bx, local) * w;
-      const y = lerp(ay, by, local) * h;
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.beginPath();
-      ctx.ellipse(x + w * 0.09, y + h * 0.05, w * 0.16, h * 0.07, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#a16207';
-      ctx.beginPath();
-      ctx.roundRect(x, y, w * 0.18, h * 0.05, 10);
-      ctx.fill();
-      ctx.fillStyle = '#e5e7eb';
-      ctx.beginPath();
-      ctx.roundRect(x, y + h * 0.05, w * 0.18, h * 0.045, 8);
-      ctx.fill();
-    }
+}
+
+function chalkTitle(ctx, w, h, screen, t, dur) {
+  if (!screen.title) return;
+  ctx.save();
+  ctx.globalAlpha = 0.92 - (screen.erase ? window01(t, dur * 0.18, 0.4) * 0.85 : 0);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = font(700, h * 0.1);
+  ctx.fillText(screen.title.toUpperCase(), w / 2, h * 0.12);
+  ctx.fillRect(w * 0.35, h * 0.19, w * 0.3, h * 0.008);
+  ctx.restore();
+}
+
+function chalkRewrite(ctx, w, h, screen, t, dur) {
+  if (!screen.rewrite) return;
+  const p = window01(t, dur * 0.62, 0.6);
+  if (p <= 0) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w * (0.25 + 0.6 * p), h);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = font(800, h * 0.3);
+  ctx.fillText(screen.rewrite, w / 2, h * 0.55);
+  ctx.restore();
+}
+
+function chalkDust(ctx, w, h, x, y, t) {
+  for (let i = 0; i < 14; i += 1) {
+    const a = i * 2.4 + t * 3;
+    const r = (0.04 + (i % 5) * 0.02) * w;
+    ctx.fillStyle = `rgba(255,255,255,${(0.14 + (i % 3) * 0.06).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.6, w * (0.006 + (i % 4) * 0.004), 0, Math.PI * 2);
+    ctx.fill();
   }
+}
+
+function chalkEraser(ctx, w, h, t, dur) {
+  const p = window01(t, dur * 0.15, dur * 0.45);
+  if (p <= 0 || p >= 1) return;
+  const path = [[0.15, 0.2], [0.75, 0.25], [0.2, 0.45], [0.7, 0.55], [0.25, 0.75]];
+  const seg = Math.min(path.length - 2, Math.floor(p * (path.length - 1)));
+  const local = p * (path.length - 1) - seg;
+  const x = lerp(path[seg][0], path[seg + 1][0], local) * w;
+  const y = lerp(path[seg][1], path[seg + 1][1], local) * h;
+  chalkDust(ctx, w, h, x + w * 0.09, y + h * 0.05, t);
+  ctx.fillStyle = '#a16207';
+  ctx.beginPath();
+  ctx.roundRect(x, y, w * 0.18, h * 0.05, 10);
+  ctx.fill();
+  ctx.fillStyle = '#e5e7eb';
+  ctx.beginPath();
+  ctx.roundRect(x, y + h * 0.05, w * 0.18, h * 0.045, 8);
+  ctx.fill();
+}
+
+function paintChalk(ctx, w, h, screen, t, dur) {
+  const grad = ctx.createRadialGradient(w * 0.4, h * 0.35, 10, w * 0.5, h * 0.5, w * 0.8);
+  grad.addColorStop(0, '#2f4f3e');
+  grad.addColorStop(1, '#1f3529');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  chalkTitle(ctx, w, h, screen, t, dur);
+  chalkLines(ctx, w, h, screen, t, dur);
+  if (screen.erase) chalkEraser(ctx, w, h, t, dur);
+  chalkRewrite(ctx, w, h, screen, t, dur);
 }
 
 export function publishTimeline(dur) {
@@ -809,6 +762,13 @@ export function screenPainter(screen, dur, world = { publishAt: null }) {
   if (screen.kind === 'publish') return Object.assign((ctx, w, h, t) => paintPublish(ctx, w, h, screen, t, dur), { switches: [0, publishTimeline(dur).publish] });
   if (screen.kind === 'chat') return (ctx, w, h, t) => paintChat(ctx, w, h, screen, t, dur);
   if (screen.kind === 'off') return (ctx, w, h) => paintOff(ctx, w, h);
+  if (screen.kind === 'prices') {
+    const at = changeMoment(screen, world, dur);
+    return Object.assign((ctx, w, h, t) => paintPrices(ctx, w, h, screen, t, at), { switches: at === null ? [] : [0, at] });
+  }
+  if (screen.kind === 'price-edit') return Object.assign((ctx, w, h, t) => paintPriceEdit(ctx, w, h, screen, t, dur), { switches: [0, priceEditTimeline(dur).publish] });
+  if (screen.kind === 'before-after') return (ctx, w, h, t) => paintBeforeAfter(ctx, w, h, screen, t, dur);
+  if (screen.kind === 'stale') return (ctx, w, h) => paintStale(ctx, w, h, screen);
   if (screen.kind === 'list') return (ctx, w, h, t) => paintList(ctx, w, h, screen, t, dur);
   return (ctx, w, h, t) => paintChalk(ctx, w, h, screen, t, dur);
 }

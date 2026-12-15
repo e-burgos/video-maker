@@ -64,4 +64,19 @@ describe('world3d scenes', () => {
     const wrongIcon = { ...menuScene, props: { ...menuScene.props, objects: [{ kind: 'tv', screen: { kind: 'menu', pages: [{ name: 'Desayuno', rows: [{ text: 'Mate', icon: 'mate' }] }] } }] } };
     expect(() => parseMotionStoryboard(storyboard([wrongIcon, menuScene]))).toThrow();
   });
+
+  it('accept the butcher pain, the board that flips into a tv, the price edited from the phone and a tour of branches', () => {
+    const rows = [{ text: 'Asado', detail: '$12.900' }, { text: 'Vacío', detail: '$14.500' }];
+    const board = { id: 'pizarra', kind: 'world3d', vo: 'Chau pizarra.', props: { title: 'Chau pizarra', set: 'butcher', shot: 'dolly-in', objects: [{ kind: 'chalkboard', screen: { kind: 'chalk', title: 'Precios', rows, rewrite: '¿?' }, flip: { kind: 'prices', title: 'Nuestros precios', rows } }] } };
+    const poster = { id: 'cartel', kind: 'world3d', vo: 'Cada aumento, un cartel nuevo.', props: { title: 'Cartel nuevo', set: 'store', shot: 'dolly-in', objects: [{ kind: 'poster', poster: { item: 'Queso cremoso x kg', prices: ['$8.990', '$9.750', '$10.400'] } }] } };
+    const edit = { id: 'celular', kind: 'world3d', vo: 'Lo cambiás desde el celular.', props: { title: 'Desde el celular', set: 'butcher', shot: 'hand-off', objects: [{ kind: 'phone', screen: { kind: 'price-edit', rows, change: { row: 0, to: '$13.500' } } }, { kind: 'tv', screen: { kind: 'prices', rows, change: { row: 0, to: '$13.500' } } }] } };
+    const tour = { id: 'sucursales', kind: 'world3d', vo: 'Todas tus pantallas, bajo control.', props: { title: 'Bajo control', set: 'window', shot: 'dolly-in', stations: [{ set: 'window', label: 'Vidriera', screen: { kind: 'promo', headline: 'Menú del día' } }, { set: 'branch', label: 'Sucursal 2', sign: 'Sucursal 2', before: { kind: 'stale' }, screen: { kind: 'promo', headline: 'Nuevos precios' } }] } };
+    const parsed = parseMotionStoryboard(storyboard([board, poster, edit, tour]));
+    expect(parsed.scenes).toHaveLength(4);
+  });
+
+  it('reject a world3d scene with both objects and stations', () => {
+    const mixed = { ...menuScene, props: { ...menuScene.props, stations: [{ set: 'checkout', label: 'Caja', screen: { kind: 'stale' } }, { set: 'branch', label: 'Sucursal 2', screen: { kind: 'stale' } }] } };
+    expect(() => parseMotionStoryboard(storyboard([mixed, menuScene]))).toThrow();
+  });
 });

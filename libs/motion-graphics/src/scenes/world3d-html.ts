@@ -15,7 +15,7 @@ export function world3dScenes(storyboard: MotionStoryboard): ReadonlyArray<{ id:
 export function world3dLayer(storyboard: MotionStoryboard, width: number, height: number): string {
   const scenes = world3dScenes(storyboard);
   if (scenes.length === 0) return '';
-  const data = JSON.stringify({ scenes: scenes.map(({ id, props }) => ({ id, set: props.set, shot: props.shot, objects: props.objects, people: props.people ?? null })) }).replace(/</gu, '\\u003c');
+  const data = JSON.stringify({ scenes: scenes.map(({ id, props }) => ({ id, set: props.set, shot: props.shot, objects: props.objects ?? null, stations: props.stations ?? null, people: props.people ?? null })) }).replace(/</gu, '\\u003c');
   return `<canvas id="w3d-canvas" class="w3d-canvas" width="${String(width)}" height="${String(height)}"></canvas>
       <script type="application/json" id="${WORLD3D_DATA_ID}">${data}</script>`;
 }

@@ -8,10 +8,11 @@ const FOOD_WORDS = [
   ['juice', ['jugo', 'licuado', 'limonada', 'exprimido', 'smoothie', 'gaseosa', 'agua']],
   ['pizza', ['pizza', 'empanada', 'fugazzeta']],
   ['burger', ['hamburguesa', 'burger', 'lomo', 'lomito']],
+  ['icecream', ['helado', 'helados', 'cucurucho', 'paleta']],
   ['pasta', ['pasta', 'fideos', 'ravioles', 'noquis', 'sorrentinos', 'menu ejecutivo', 'menu del dia', 'plato del dia']],
 ];
 
-export const FOOD_KINDS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta'];
+export const FOOD_KINDS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta', 'icecream'];
 
 const plain = (text) => ` ${String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/gu, '')} `;
 
@@ -317,7 +318,30 @@ function pasta(ctx, s, t) {
   steam(ctx, s, t, 0, -0.05);
 }
 
-const DRAWERS = { coffee, croissant, toast, salad, milanesa, cake, juice, pizza, burger, pasta };
+function icecream(ctx, s) {
+  ctx.fillStyle = '#d99a4e';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.17, -s * 0.02);
+  ctx.lineTo(s * 0.17, -s * 0.02);
+  ctx.lineTo(0, s * 0.42);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120,60,20,0.45)';
+  ctx.lineWidth = s * 0.012;
+  [-0.1, 0, 0.1].forEach((k) => {
+    ctx.beginPath();
+    ctx.moveTo(k * s - s * 0.08, -s * 0.02);
+    ctx.lineTo(k * s + s * 0.1, s * 0.25);
+    ctx.stroke();
+  });
+  circle(ctx, 0, -s * 0.08, s * 0.17, '#f9a8d4');
+  circle(ctx, -s * 0.06, -s * 0.24, s * 0.14, '#fde68a');
+  circle(ctx, s * 0.07, -s * 0.33, s * 0.12, '#7c4a2a');
+  circle(ctx, -s * 0.1, -s * 0.12, s * 0.035, 'rgba(255,255,255,0.6)');
+  circle(ctx, s * 0.06, -s * 0.47, s * 0.035, '#d81b3c');
+}
+
+const DRAWERS = { coffee, croissant, toast, salad, milanesa, cake, juice, pizza, burger, pasta, icecream };
 
 export function drawFood(ctx, kind, x, y, size, t = 0) {
   const draw = DRAWERS[kind];
