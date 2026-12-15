@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { producerBlockers } from '../api/producer-capability';
 import { useRenderApi } from '../api/render-api-context';
@@ -67,8 +67,16 @@ export function usePieceProducer(folderId: string, onTurnSettled?: (count: numbe
     }
   }, [settledTurnId, reloadConversation]);
 
-  const models = conversation.data?.models.allowed ?? [];
-  const selectedModel = model ?? conversation.data?.session?.model ?? conversation.data?.models.default ?? '';
+  const models = useMemo(
+    () => [
+      ...(conversation.data?.models.allowed ?? []).map((option) => ({ ...option, engine: 'claude' as const })),
+      ...(conversation.data?.gemini?.models ?? []).map((option) => ({ ...option, engine: 'gemini' as const })),
+    ],
+    [conversation.data],
+  );
+  const lastAnswerModel = [...(conversation.data?.messages ?? [])].reverse().find((message) => message.role === 'assistant' && message.model !== undefined)?.model;
+  const rememberedModel = models.some((option) => option.id === lastAnswerModel) ? lastAnswerModel : undefined;
+  const selectedModel = model ?? rememberedModel ?? conversation.data?.session?.model ?? conversation.data?.models.default ?? '';
   const running = poll.polling;
 
   async function send(text: string) {

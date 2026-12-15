@@ -677,6 +677,9 @@ export const MESSAGES_ES: Messages = {
   'producer.blocker.healthUnknown': 'No se conoce la salud del servicio de render, así que no se puede alcanzar al productor.',
   'producer.blocker.unavailable': 'El servicio de render no tiene disponible Claude Code en esta máquina, así que el productor no puede correr.',
   'producer.blocker.goToSettings': 'Abrir configuración',
+  'producer.withGemini': 'con Gemini (tu suscripción de Google)',
+  'producer.group.claude': 'Claude',
+  'producer.group.gemini': 'Gemini · imágenes realistas',
   'producer.withEngine': 'con {engine}',
   'producer.turnCost': '≈ US$ {amount}',
 
@@ -1773,7 +1776,7 @@ export const MESSAGES_ES: Messages = {
   'social.loading': 'Cargando las piezas para redes…',
   'social.brand.label': 'Marca',
   'social.brand.none': 'Todavía no hay marcas. Creá una en «Marcas» primero.',
-  'social.empty': 'Esta marca todavía no tiene piezas. Pedíselas a Claude por el chat (por ejemplo «armá un carrusel de Instagram para esta marca») y aparecen acá.',
+  'social.empty': 'Esta marca todavía no tiene piezas. Pedíselas al productor por el chat (por ejemplo «armá un carrusel de Instagram para esta marca») y aparecen acá.',
   'social.status.draft': 'Borrador',
   'social.status.in-review': 'Para revisar',
   'social.status.approved': 'Aprobada',

@@ -740,6 +740,7 @@ export type ProducerModelOption = {
   id: string;
   label: string;
   description: string;
+  engine?: 'claude' | 'gemini';
 };
 
 export type ProducerModelCatalog = {
@@ -801,6 +802,7 @@ export type ProducerConversation = {
   session: ProducerSession | null;
   activeTurn: ProducerTurn | null;
   models: ProducerModelCatalog;
+  gemini?: { models: ProducerModelOption[] };
 };
 
 export type ProducerTurnAccepted = {

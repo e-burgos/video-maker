@@ -7,9 +7,10 @@ import type { ProducerMessage, ProducerSession } from '../producer/producer-docu
 export interface PieceProducerDocument {
   readonly messages: readonly ProducerMessage[];
   readonly session: ProducerSession | null;
+  readonly geminiSession: ProducerSession | null;
 }
 
-const EMPTY_DOCUMENT: PieceProducerDocument = { messages: [], session: null };
+const EMPTY_DOCUMENT: PieceProducerDocument = { messages: [], session: null, geminiSession: null };
 
 export function pieceProducerDirectory(store: StoreConfig): string {
   return join(store.mediaRoot, 'social', 'producer');
@@ -33,7 +34,7 @@ export async function readPieceProducerDocument(
     return EMPTY_DOCUMENT;
   }
   const parsed = JSON.parse(await deps.storage.readTextFile(path)) as Partial<PieceProducerDocument>;
-  return { messages: Array.isArray(parsed.messages) ? parsed.messages : [], session: parsed.session ?? null };
+  return { messages: Array.isArray(parsed.messages) ? parsed.messages : [], session: parsed.session ?? null, geminiSession: parsed.geminiSession ?? null };
 }
 
 async function writePieceProducerDocument(
@@ -64,4 +65,14 @@ export async function writePieceProducerSession(
 ): Promise<void> {
   const current = await readPieceProducerDocument(deps, store, folderId);
   await writePieceProducerDocument(deps, store, folderId, { ...current, session });
+}
+
+export async function writePieceProducerGeminiSession(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  folderId: string,
+  geminiSession: ProducerSession,
+): Promise<void> {
+  const current = await readPieceProducerDocument(deps, store, folderId);
+  await writePieceProducerDocument(deps, store, folderId, { ...current, geminiSession });
 }

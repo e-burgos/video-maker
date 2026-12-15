@@ -58,3 +58,43 @@ export async function probeGeminiSubscription(deps: RenderApiDependencies, cliPa
     quota,
   };
 }
+
+export interface GeminiChatModel {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+}
+
+const MODEL_CACHE_MS = 10 * 60_000;
+let cachedModels: { readonly at: number; readonly path: string; readonly models: readonly GeminiChatModel[] } | null = null;
+
+const CHAT_MODEL_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  'gemini-4-neon-medium': 'Rápido, para ir y venir con las piezas',
+  'gemini-4-neon-high': 'Rápido y prolijo, el recomendado',
+  'gemini-4-carbon-high': 'Equilibrado, piensa más cada pieza',
+  'gemini-4-hydrogen-high': 'El más potente y lento',
+};
+
+export function parseAgyModels(stdout: string): GeminiChatModel[] {
+  return stdout
+    .split('\n')
+    .map((line) => line.split('\t').map((cell) => cell.trim()))
+    .filter(([id = '']) => id in CHAT_MODEL_DESCRIPTIONS)
+    .map(([id = '', label = '']) => ({ id, label: label === '' ? id : label, description: CHAT_MODEL_DESCRIPTIONS[id] ?? '' }));
+}
+
+export async function listGeminiChatModels(deps: RenderApiDependencies, cliPath: string): Promise<readonly GeminiChatModel[]> {
+  if (cachedModels !== null && cachedModels.path === cliPath && Date.now() - cachedModels.at < MODEL_CACHE_MS) {
+    return cachedModels.models;
+  }
+  if (!(await isExecutable(cliPath))) {
+    return [];
+  }
+  const runner = await deps.createCommandRunner();
+  const result = await runner.run(cliPath, ['models'], { timeoutMs: AGY_PROBE_TIMEOUT_MS }).catch(() => null);
+  const models = result !== null && result.exitCode === 0 ? parseAgyModels(result.stdout) : [];
+  if (models.length > 0) {
+    cachedModels = { at: Date.now(), path: cliPath, models };
+  }
+  return models;
+}

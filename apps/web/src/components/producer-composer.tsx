@@ -1,3 +1,4 @@
+import { Select } from '@e-burgos/tucu-ui';
 import type { ReactNode, Ref } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -7,7 +8,7 @@ import { blockerId } from '../api/blockers';
 import { translateProducerModel } from '../api/producer-model-i18n';
 import { producerEngineActiveLabel } from '../api/producer-engine-i18n';
 import { useT } from '../i18n/language-context';
-import { FIELD_SMALL_CLASS, PRIMARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
+import { PRIMARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
 
 export type ProducerComposerProps = {
   value: string;
@@ -74,24 +75,27 @@ export function ProducerComposer({
       />
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <label htmlFor="producer-model" className="sr-only">
-          {t('producer.modelLabel')}
-        </label>
-        <select
-          id="producer-model"
-          data-testid="producer-model-picker"
-          value={model}
-          disabled={blocked || pending || busy}
-          title={chosen?.description ?? ''}
-          onChange={(event) => onModelChange(event.target.value)}
-          className={`${FIELD_SMALL_CLASS} font-semibold disabled:opacity-40`}
-        >
-          {translatedModels.map((option) => (
-            <option key={option.id} value={option.id} title={option.description}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="w-56 shrink-0">
+          <Select
+            id="producer-model"
+            data-testid="producer-model-picker"
+            aria-label={t('producer.modelLabel')}
+            label={t('producer.modelLabel')}
+            hideLabel
+            size="sm"
+            menuWidth="content"
+            wrapDescription
+            value={model}
+            disabled={blocked || pending || busy}
+            onSelect={onModelChange}
+            options={translatedModels.map((option) => ({
+              value: option.id,
+              name: option.label,
+              description: option.description,
+              ...(option.engine === undefined ? {} : { group: t(`producer.group.${option.engine}`) }),
+            }))}
+          />
+        </div>
         <p className="min-w-0 flex-1 text-xs text-[var(--cl-ink-3)]">{t('producer.sendHint')}</p>
         {attachment}
         <button type="button" disabled={disabled} onClick={onSend} className={PRIMARY_BUTTON_SMALL_CLASS}>
@@ -102,7 +106,7 @@ export function ProducerComposer({
       {chosen !== null && (
         <p data-testid="producer-model-help" className="text-[11px] text-[var(--cl-ink-3)]">
           {chosen.label} — {chosen.description}
-          {activeEngine !== null && ` · ${producerEngineActiveLabel(t, activeEngine)}`}
+          {chosen.engine === 'gemini' ? ` · ${t('producer.withGemini')}` : activeEngine !== null && ` · ${producerEngineActiveLabel(t, activeEngine)}`}
         </p>
       )}
 

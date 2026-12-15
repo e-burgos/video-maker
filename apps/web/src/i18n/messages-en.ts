@@ -676,6 +676,9 @@ export const MESSAGES_EN = {
   'producer.blocker.healthUnknown': 'The render service health is unknown, so the producer cannot be reached.',
   'producer.blocker.unavailable': 'Claude Code is not available to the render service on this machine, so the producer cannot run.',
   'producer.blocker.goToSettings': 'Open settings',
+  'producer.withGemini': 'with Gemini (your Google plan)',
+  'producer.group.claude': 'Claude',
+  'producer.group.gemini': 'Gemini · realistic images',
   'producer.withEngine': 'with {engine}',
   'producer.turnCost': '≈ US$ {amount}',
 
@@ -1777,7 +1780,7 @@ export const MESSAGES_EN = {
   'social.loading': 'Loading social pieces…',
   'social.brand.label': 'Brand',
   'social.brand.none': 'There are no brands yet. Create one in "Brands" first.',
-  'social.empty': 'This brand has no pieces yet. Ask Claude in the chat to create them (for example "make an Instagram carousel for this brand") and they will show up here.',
+  'social.empty': 'This brand has no pieces yet. Ask the producer in the chat to create them (for example "make an Instagram carousel for this brand") and they will show up here.',
   'social.status.draft': 'Draft',
   'social.status.in-review': 'In review',
   'social.status.approved': 'Approved',

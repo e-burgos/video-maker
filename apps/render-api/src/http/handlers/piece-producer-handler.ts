@@ -6,6 +6,9 @@ import { PipelineStageError } from '../../errors/pipeline-stage-error';
 import { buildPieceProducerPrompt } from '../../piece-producer/build-piece-producer-prompt';
 import { pieceProducerTurnKey, readPieceProducerDocument } from '../../piece-producer/piece-producer-store';
 import { startPieceProducerTurn } from '../../piece-producer/run-piece-producer-turn';
+import { startGeminiPieceTurn } from '../../piece-producer/run-gemini-piece-turn';
+import { readGeminiConfig } from '../../gemini/gemini-settings';
+import { listGeminiChatModels } from '../../gemini/gemini-subscription';
 import type { ProducerTurnRecord } from '../../producer/producer-turn-registry';
 import { assertProducerMessageText } from '../../producer/run-producer-turn';
 import { SOCIAL_FORMATS } from '../../social/social-formats';
@@ -67,7 +70,9 @@ export async function handleGetPieceProducer(
     messages: document.messages,
     session: document.session,
     activeTurn: runtime.producerTurns.activeFor(pieceProducerTurnKey(folderId)),
+    geminiSession: document.geminiSession,
     models: { default: runtime.producer.model, allowed: runtime.producer.models.map(describeProducerModel) },
+    gemini: { models: await listGeminiChatModels(deps, readGeminiConfig(deps).agyPath) },
   });
 }
 
@@ -86,7 +91,14 @@ export async function handleCreatePieceProducerMessage(
   const brands = (await listBrands(deps, store))
     .filter((brand) => linked.has(brand.id))
     .map((brand) => ({ id: brand.id, name: brand.name }));
-  const systemPrompt = buildPieceProducerPrompt({ folderName: folder.name, brands, formats: SOCIAL_FORMATS });
+  const geminiModel = typeof value.model === 'string' && value.model.startsWith('gemini-') ? value.model : null;
+  const systemPrompt = buildPieceProducerPrompt({ folderName: folder.name, brands, formats: SOCIAL_FORMATS, engine: geminiModel === null ? 'claude' : 'gemini' });
+
+  if (geminiModel !== null) {
+    const startedGemini = await startGeminiPieceTurn(deps, store, runtime.producerTurns, { folderId, text, model: geminiModel, systemPrompt, config: runtime.producer });
+    void startedGemini.completed;
+    return jsonResponse(202, { slug: folderId, turnId: startedGemini.turnId, startedAt: startedGemini.startedAt, status: 'running' });
+  }
 
   const started = await startPieceProducerTurn(deps, store, runtime.producerTurns, {
     folderId,

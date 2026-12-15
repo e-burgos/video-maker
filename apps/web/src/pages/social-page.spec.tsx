@@ -40,7 +40,7 @@ describe('SocialPage', () => {
 
     await waitFor(() => expect(screen.getByTestId('social-empty')).toBeTruthy());
     expect(client.listSocialPieces).toHaveBeenCalledWith('acme');
-    expect(screen.getByTestId('social-empty').textContent).toContain('Ask Claude in the chat');
+    expect(screen.getByTestId('social-empty').textContent).toContain('Ask the producer in the chat');
   });
 
   it('lists the pieces with thumbnail, format, status and warnings', async () => {

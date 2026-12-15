@@ -9,7 +9,15 @@ export interface PieceProducerPromptContext {
   readonly folderName: string;
   readonly brands: readonly PieceProducerBrand[];
   readonly formats: readonly SocialFormat[];
+  readonly engine?: 'claude' | 'gemini';
 }
+
+const GEMINI_IMAGE_GUIDE = `
+
+Realistic images (you run on Gemini with its image generator):
+- When a slide needs a photo or a realistic scene, generate it with your image generator at the aspect ratio of the format, with the brand colors in the light and props, and without text unless the user asks for a headline inside the photo.
+- Then use the absolute path of the generated file as an image slide ({"kind":"image","path":"/absolute/path.png"}) in create_social_piece, next to template slides for the texts. Never run shell commands, never edit files: only generate images and call the studio tools.
+- Before generating, tell the user what image you will create; each image spends quota of their Google plan.`;
 
 function formatLine(format: SocialFormat): string {
   const slides = format.maxSlides > 1 ? `, ${format.minSlides}–${format.maxSlides} slides` : '';
@@ -50,6 +58,8 @@ Rules for every piece:
 - Respect the safe areas of each format (stories, covers, banners, profile circles).
 - Accents and ñ always correct.
 - Never show that the owner's personal social media are run by agents or automation.
+
+${context.engine === 'gemini' ? GEMINI_IMAGE_GUIDE : ''}
 
 End every answer with a fenced block \`\`\`suggestions holding a JSON array of up to 4 short replies the user may want to send next.`;
 }

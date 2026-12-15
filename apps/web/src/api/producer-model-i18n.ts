@@ -15,7 +15,7 @@ export function translateProducerModel(t: TranslateFn, option: ProducerModelOpti
     return option;
   }
   return {
-    id: option.id,
+    ...option,
     label: t(`producer.model.${option.id}.label` as TranslationKey),
     description: t(`producer.model.${option.id}.description` as TranslationKey),
   };
