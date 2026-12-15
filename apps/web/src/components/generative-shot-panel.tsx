@@ -59,7 +59,7 @@ export function GenerativeShotPanel({ slug, onGenerated }: GenerativeShotPanelPr
         <p className="text-xs text-[var(--cl-ink-3)]">{t('generativeShot.intro')}</p>
       </header>
 
-      <label className="block space-y-1">
+      <label className="flex flex-col gap-1">
         <span className={FIELD_LABEL_CLASS}>{t('generativeShot.prompt')}</span>
         <textarea
           data-testid="generative-shot-prompt"
@@ -68,7 +68,7 @@ export function GenerativeShotPanel({ slug, onGenerated }: GenerativeShotPanelPr
           disabled={pending}
           placeholder={t('generativeShot.promptPlaceholder')}
           onChange={(event) => setPrompt(event.target.value)}
-          className={TEXTAREA_CLASS}
+          className={`${TEXTAREA_CLASS} w-full`}
         />
       </label>
 
