@@ -565,8 +565,8 @@ function shotPose(shot, main, t, dur, crowdCenter) {
   } else if ((shot === 'hero-object' || shot === 'hand-off') && !main.device) {
     position.set(lerp(focus.x + 0.5, focus.x + 0.1, p), lerp(focus.y - 0.05, focus.y - 0.12, p), lerp(focus.z + DISTANCE * 0.75, focus.z + DISTANCE * 0.5, p));
   } else if (shot === 'hero-object' || shot === 'hand-off') {
-    position.set(lerp(focus.x + 0.22, focus.x + 0.05, p), lerp(focus.y + 0.1, focus.y + 0.06, p), lerp(focus.z + 1.45, focus.z + 1.22, p));
-    look.copy(focus).add(new THREE.Vector3(0, 0.16, 0));
+    position.set(lerp(focus.x + 0.22, focus.x + 0.05, p), lerp(focus.y + 0.1, focus.y + 0.06, p), lerp(focus.z + 1.9, focus.z + 1.7, p));
+    look.copy(focus).add(new THREE.Vector3(0, -0.04, 0));
   } else {
     position.set(lerp(focus.x + 0.5, focus.x + 0.05, p), lerp(focus.y + EYE_LIFT, focus.y + EYE_LIFT * 0.6, p), lerp(focus.z + DISTANCE * 1.3, focus.z + DISTANCE * 0.85, p));
   }

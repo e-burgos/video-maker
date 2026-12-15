@@ -8614,6 +8614,52 @@
           }
         ]
       }
+    },
+    {
+      "author": "e-burgos",
+      "spec_id": null,
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-14",
+      "resolved_at": "2026-12-14",
+      "validated_at": null,
+      "status": "implemented",
+      "cycle": null,
+      "id": "FIX-e-burgos-123",
+      "fix_document": "sdd/fixes/fix-e-burgos-123.md",
+      "estimation_hours": 1,
+      "title": "Video 3D: el celular entra completo en las tomas de objeto héroe",
+      "description": "En las tomas hero-object y hand-off el celular quedaba cortado abajo; la cámara se aleja un poco y el encuadre lo sube para que entre entero debajo del título.",
+      "justification": "Pedido del dev (2026-12-14) al ver la v2 del Reel 3 en Video 3D.",
+      "related_modules": [
+        "motion-graphics",
+        "render-api"
+      ],
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/world3d.js"
+      ],
+      "test_reference": "libs/motion-graphics/src/auto/build-auto-storyboard-request.spec.ts",
+      "usage": {
+        "provider_model": "claude/opus",
+        "effort": "low",
+        "tokens_in": 40000,
+        "tokens_out": 3000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-14",
+        "by_agent": [
+          {
+            "provider_model": "claude/opus",
+            "effort": "low",
+            "tokens_in": 40000,
+            "tokens_out": 3000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-14",
+            "agent": "implementor-back"
+          }
+        ]
+      }
     }
   ]
 }
