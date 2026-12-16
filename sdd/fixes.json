@@ -9797,8 +9797,33 @@
         "studio-capabilities",
         "plugin"
       ],
-      "affected_files": [],
-      "test_reference": ""
+      "affected_files": [
+        ".claude-plugin/marketplace.json",
+        "apps/render-api/src/gemini/generate-generative-shot.spec.ts",
+        "apps/render-api/src/gemini/generate-generative-shot.ts",
+        "apps/render-api/src/http/handlers/capabilities-handler.ts",
+        "apps/render-api/src/http/handlers/capability-extras.spec.ts",
+        "apps/render-api/src/http/handlers/capability-extras.ts",
+        "libs/producer-tools/npm/README.md",
+        "libs/producer-tools/npm/package.json",
+        "libs/producer-tools/src/contract/tool-schemas.ts",
+        "libs/producer-tools/src/external/external-tool-definitions.ts",
+        "libs/producer-tools/src/external/external-tool-registrations.ts",
+        "libs/producer-tools/src/external/studio-guide-resource.ts",
+        "libs/producer-tools/src/external/studio-guide.generated.ts",
+        "libs/producer-tools/src/external/studio-guide.spec.ts",
+        "libs/producer-tools/src/external/studio-guide.ts",
+        "libs/producer-tools/src/handlers/studio-tool-handlers.spec.ts",
+        "libs/producer-tools/src/mcp/main.ts",
+        "libs/producer-tools/src/mcp/studio-mcp-server.ts",
+        "plugins/video-maker/.claude-plugin/plugin.json",
+        "plugins/video-maker/README.md",
+        "plugins/video-maker/skills/video-maker/SKILL.md",
+        "plugins/video-maker/skills/video-maker/references/studio-guide.md",
+        "tools/plugin-references/src/generate.ts",
+        "tools/plugin-references/src/studio-guide.ts"
+      ],
+      "test_reference": "libs/producer-tools/src/external/studio-guide.spec.ts, libs/producer-tools/src/handlers/studio-tool-handlers.spec.ts (reframe), apps/render-api/src/http/handlers/capability-extras.spec.ts, apps/render-api/src/gemini/generate-generative-shot.spec.ts (redondeo), tools/plugin-references drift. Prueba real 2026-12-16 con un cliente MCP por stdio contra el paquete local 0.2.0 y el studio: 61 herramientas, recurso video-maker://studio-guide, todas las lecturas y la cotización de tomas sin gasto."
     }
   ]
 }

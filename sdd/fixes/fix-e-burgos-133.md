@@ -14,3 +14,13 @@ redes. Se implementa y se prueba en local; publicar en npm queda para cuando el 
 2. `get_capabilities`: suma formatos de redes, modelos y precios de Gemini y reglas por modo.
 3. Tomas generativas expuestas con cotización y sí al monto, igual que las fotos.
 4. Skill de entrada y README del plugin y del paquete al día; paquete y plugin en 0.2.0.
+
+## Hallazgos de la prueba local (2026-12-16)
+
+- `get_project_overview` fallaba en todo video con un job `reframe` reciente, también en el productor interno: corregido.
+- La cotización de tomas devolvía totales con error de coma flotante: ahora redondea.
+- `generate_piece_photo` del MCP valida el sí contra el chat del studio, que un cliente externo no escribe: desde afuera no puede funcionar. Exponer `generate_generative_shot` tiene el mismo problema. Queda pendiente de la decisión del dev sobre cómo se aprueba un gasto desde un cliente externo.
+
+## Prueba
+
+Servidor `video-maker-dev` (alcance local) apuntando a `dist/packages/video-maker-mcp`. Nada publicado en npm.
