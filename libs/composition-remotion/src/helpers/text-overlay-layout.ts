@@ -10,10 +10,17 @@ export interface TextOverlayLayout {
 
 const MARGIN_RATIO = 0.02;
 const CAPTION_RESERVE_RATIO = { landscape: 0.2, portrait: 0.14 } as const;
-const MAX_WIDTH_RATIO: Readonly<Record<TextOverlayKind, number>> = {
-  'lower-third': 0.36,
-  'chapter-title': 0.42,
-  'kinetic-text': 0.6,
+const MAX_WIDTH_RATIO: Readonly<Record<'landscape' | 'portrait', Readonly<Record<TextOverlayKind, number>>>> = {
+  landscape: {
+    'lower-third': 0.36,
+    'chapter-title': 0.42,
+    'kinetic-text': 0.6,
+  },
+  portrait: {
+    'lower-third': 0.72,
+    'chapter-title': 0.8,
+    'kinetic-text': 0.6,
+  },
 };
 
 function horizontalAlign(placement: TextOverlayPlacement): TextOverlayLayout['align'] {
@@ -48,7 +55,7 @@ export function textOverlayLayout(input: {
   const vertical: CSSProperties = placement.startsWith('top')
     ? { top: safeZone.top + margin }
     : { bottom: safeZone.bottom + margin + captionReserve };
-  const maxWidth = Math.round(format.width * MAX_WIDTH_RATIO[kind]);
+  const maxWidth = Math.round(format.width * MAX_WIDTH_RATIO[portrait ? 'portrait' : 'landscape'][kind]);
   const horizontal: CSSProperties =
     align === 'left'
       ? { left: safeZone.left + margin }

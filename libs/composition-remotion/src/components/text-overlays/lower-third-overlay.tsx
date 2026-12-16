@@ -21,6 +21,17 @@ const UNDERLINE_OFFSET = 8;
 const BAR_FRAMES = 10;
 const PLATE_WIPE_FRAMES = 14;
 const PLATE_ALPHA = 0.9;
+const MAX_TEXT_LINES = 2;
+
+function wrapToLines(lines: number): CSSProperties {
+  return {
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: lines,
+    overflow: 'hidden',
+    overflowWrap: 'break-word',
+  };
+}
 
 function textStyles(props: TextOverlayPieceProps): { name: CSSProperties; role: CSSProperties } {
   const { theme, layout } = props;
@@ -32,9 +43,7 @@ function textStyles(props: TextOverlayPieceProps): { name: CSSProperties; role: 
       lineHeight: 1.15,
       color: theme.textColor,
       textAlign: layout.align,
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
+      ...wrapToLines(MAX_TEXT_LINES),
       maxWidth: '100%',
     },
     role: {
@@ -44,9 +53,7 @@ function textStyles(props: TextOverlayPieceProps): { name: CSSProperties; role: 
       lineHeight: 1.25,
       color: withAlpha(theme.textColor, 0.82),
       textAlign: layout.align,
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
+      ...wrapToLines(MAX_TEXT_LINES),
       maxWidth: '100%',
     },
   };
