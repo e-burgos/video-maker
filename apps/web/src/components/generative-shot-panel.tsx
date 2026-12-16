@@ -19,9 +19,13 @@ type GenerativeShotPanelProps = {
   slug: string;
   onGenerated: (result: GenerativeShotResult) => void;
   chatRunning?: boolean;
+  compact?: boolean;
 };
 
-export function GenerativeShotPanel({ slug, onGenerated, chatRunning = false }: GenerativeShotPanelProps) {
+const PANEL_CLASS = 'glass-sub space-y-3 rounded-[14px] p-4';
+const COMPACT_PANEL_CLASS = 'glass shrink-0 space-y-2.5 rounded-[20px] p-4';
+
+export function GenerativeShotPanel({ slug, onGenerated, chatRunning = false, compact = false }: GenerativeShotPanelProps) {
   const t = useT();
   const { language } = useLanguage();
   const usd = (value: number) => `US$ ${formatProducerCostAmount(value, language)}`;
@@ -60,17 +64,24 @@ export function GenerativeShotPanel({ slug, onGenerated, chatRunning = false }: 
   }
 
   return (
-    <section data-testid="generative-shot-panel" className="glass-sub space-y-3 rounded-[14px] p-4">
+    <section
+      data-testid="generative-shot-panel"
+      data-compact={compact ? 'true' : undefined}
+      className={compact ? COMPACT_PANEL_CLASS : PANEL_CLASS}
+    >
       <header className="space-y-1">
-        <h2 className="text-sm font-semibold text-[var(--cl-ink)]">{t('generativeShot.title')}</h2>
-        <p className="text-xs text-[var(--cl-ink-3)]">{t('generativeShot.intro')}</p>
+        <h2 className="text-sm font-semibold text-[var(--cl-ink)]" title={compact ? t('generativeShot.intro') : undefined}>
+          {t('generativeShot.title')}
+        </h2>
+        {!compact && <p className="text-xs text-[var(--cl-ink-3)]">{t('generativeShot.intro')}</p>}
       </header>
 
       <label className="flex flex-col gap-1">
-        <span className={FIELD_LABEL_CLASS}>{t('generativeShot.prompt')}</span>
+        {!compact && <span className={FIELD_LABEL_CLASS}>{t('generativeShot.prompt')}</span>}
         <textarea
           data-testid="generative-shot-prompt"
-          rows={3}
+          aria-label={t('generativeShot.prompt')}
+          rows={compact ? 2 : 3}
           value={prompt}
           disabled={pending}
           placeholder={t('generativeShot.promptPlaceholder')}
@@ -79,7 +90,7 @@ export function GenerativeShotPanel({ slug, onGenerated, chatRunning = false }: 
         />
       </label>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className={compact ? 'grid grid-cols-3 gap-2' : 'grid gap-3 sm:grid-cols-3'}>
         <Select
           data-testid="generative-shot-aspect"
           label={t('generativeShot.aspect')}
@@ -130,7 +141,7 @@ export function GenerativeShotPanel({ slug, onGenerated, chatRunning = false }: 
           {t('generativeShot.saved', { file: last.file, cost: usd(last.costUsd) })}
         </p>
       )}
-      <p className="text-xs text-[var(--cl-ink-3)]">{t('generativeShot.flowHint')}</p>
+      {!compact && <p className="text-xs text-[var(--cl-ink-3)]">{t('generativeShot.flowHint')}</p>}
       {generate.error !== null && <ErrorNotice error={generate.error} />}
     </section>
   );

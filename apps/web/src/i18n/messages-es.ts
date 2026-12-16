@@ -612,6 +612,9 @@ export const MESSAGES_ES: Messages = {
   'producer.recipe.tutorial-vertical.label': 'Tutorial vertical',
   'producer.recipe.tutorial-vertical.description':
     'La misma receta Tutorial en vertical 9:16, para Shorts, Reels y TikTok: necesita una grabación ya vertical, y el logo va arriba a la izquierda para no chocar con los botones de la app.',
+  'producer.recipe.ad-spot.label': 'Spot publicitario',
+  'producer.recipe.ad-spot.description':
+    'Spot vertical 9:16 de unos 35 s con tomas de Gemini: arranca por el dolor del cliente, un beneficio por toma con su sonido ambiente, voz sincronizada, tarjetas abajo a la izquierda y cierre con el clip de oferta de la marca.',
   'producer.startersHeading': 'Empezá con alguna de estas',
   'producer.startersHint': 'La sugerencia cae en el cuadro de abajo para que la termines con tus palabras.',
   'producer.starter.platform': 'Contame qué video querés y para qué plataforma',

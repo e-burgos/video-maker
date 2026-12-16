@@ -170,7 +170,8 @@ export function DeliverablesTable({ slug, files }: DeliverablesTableProps) {
       {playing !== null && (
         <DeliverablePlayerModal
           slug={slug}
-          file={playing}
+          path={playing.path}
+          review={!playing.sample}
           onClose={() => setPlaying(null)}
         />
       )}

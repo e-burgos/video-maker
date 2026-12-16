@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { DragEvent } from 'react';
 
+import { useRenderApi } from '../api/render-api-context';
 import { useInboxUploads } from '../hooks/use-inbox-uploads';
 import type { UseProducerConversationResult } from '../hooks/use-producer-conversation';
 import { useStickToBottom } from '../hooks/use-stick-to-bottom';
@@ -19,7 +20,7 @@ import { LoadingState } from './ui/status-states';
 export type ProducerConversationPanelProps = {
   producer: UseProducerConversationResult;
   pinned?: boolean;
-  mode?: 'footage' | 'motion';
+  mode?: 'footage' | 'motion' | 'generative';
   is3d?: boolean;
 };
 
@@ -54,6 +55,7 @@ export function ProducerConversationPanel({ producer, pinned = false, mode = 'fo
 
   const messages = conversation.data?.messages ?? [];
   const inbox = useInboxUploads(slug);
+  const client = useRenderApi();
   const pendingAssets = inbox.pending.data?.assets ?? [];
   const visibleUploads = inbox.uploads.filter((entry) => entry.status !== 'done');
 
@@ -151,6 +153,7 @@ export function ProducerConversationPanel({ producer, pinned = false, mode = 'fo
               hasTimedScript={hasTimedScript}
               compact={pendingAssets.length > 0}
               mode={mode}
+              onPieceType={(pieceType) => void client.putProjectPieceType(slug, pieceType).catch(() => null)}
               hasVideo={(producer.generated.data?.files ?? []).some((file) => file.path.startsWith('out/') && file.path.endsWith('.mp4') && !file.sample)}
             />
           )}

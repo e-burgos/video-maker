@@ -611,6 +611,9 @@ export const MESSAGES_EN = {
   'producer.recipe.tutorial-vertical.label': 'Vertical tutorial',
   'producer.recipe.tutorial-vertical.description':
     'The same Tutorial recipe in vertical 9:16, for Shorts, Reels and TikTok: it needs a recording that is already vertical, and the logo sits at the top left so it never collides with the buttons of the app.',
+  'producer.recipe.ad-spot.label': 'Ad spot',
+  'producer.recipe.ad-spot.description':
+    'A 9:16 spot of about 35 s made with Gemini shots: opens on the customer pain, one benefit per shot with its ambient sound, synchronized voice, lower-left cards and a close on the brand offer clip.',
   'producer.startersHeading': 'Start with one of these',
   'producer.startersHint': 'A starter lands in the box below so you can finish it in your own words.',
   'producer.starter.platform': 'Tell me what video you want and for which platform',

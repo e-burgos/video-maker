@@ -1,32 +1,31 @@
+import type { ReactNode } from 'react';
+
 import { artifactUrl } from '../../../api/artifact-url';
 import { assetFileName } from '../../../api/asset-path';
-import type { GeneratedFile } from '../../../api/render-api-types';
 import { useT } from '../../../i18n/language-context';
 import { Modal } from '../../modal';
 import { RenderReviewPanel } from '../../render-review-panel';
-import {
-  OPAQUE_MEDIA_FRAME_CLASS,
-  SECONDARY_BUTTON_SMALL_CLASS,
-} from '../../ui/cl-controls';
+import { OPAQUE_MEDIA_FRAME_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from '../../ui/cl-controls';
+
+export type VideoSize = { width: number; height: number };
 
 export type DeliverablePlayerModalProps = {
   slug: string;
-  file: GeneratedFile;
+  path: string;
+  review: boolean;
   onClose: () => void;
+  onVideoSize?: (size: VideoSize) => void;
+  children?: ReactNode;
 };
 
-export function DeliverablePlayerModal({
-  slug,
-  file,
-  onClose,
-}: DeliverablePlayerModalProps) {
+export function DeliverablePlayerModal({ slug, path, review, onClose, onVideoSize, children }: DeliverablePlayerModalProps) {
   const t = useT();
-  const url = artifactUrl(slug, file.path);
+  const url = artifactUrl(slug, path);
 
   return (
     <Modal
       testId="deliverable-player-modal"
-      title={t('videoPlayer.title', { name: assetFileName(file.path) })}
+      title={t('videoPlayer.title', { name: assetFileName(path) })}
       wide
       onClose={onClose}
       footer={
@@ -53,9 +52,13 @@ export function DeliverablePlayerModal({
             autoPlay
             src={url}
             className="max-h-[65vh] w-full bg-[#0b0d14]"
+            onLoadedMetadata={(event) =>
+              onVideoSize?.({ width: event.currentTarget.videoWidth, height: event.currentTarget.videoHeight })
+            }
           />
         </div>
-        {!file.sample && <RenderReviewPanel slug={slug} file={file.path} />}
+        {review && <RenderReviewPanel slug={slug} file={path} />}
+        {children}
       </div>
     </Modal>
   );

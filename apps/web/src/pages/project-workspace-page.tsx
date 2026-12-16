@@ -73,6 +73,11 @@ export function ProjectWorkspacePage() {
       onGenerated={producer.generated.reload}
       primaryRole={primaryAssetRole(project.data === null ? 'footage' : projectModeOf(project.data))}
       reviewPending={warnings !== null && hasMaterialWarnings(warnings)}
+      header={
+        isGenerative && isWide ? (
+          <GenerativeShotPanel slug={slug} onGenerated={() => producer.assets.reload()} chatRunning={producer.running} compact />
+        ) : null
+      }
     />
   );
 
@@ -87,7 +92,9 @@ export function ProjectWorkspacePage() {
 
       {approval.error !== null && <ErrorNotice error={approval.error} />}
 
-      {isGenerative && <GenerativeShotPanel slug={slug} onGenerated={() => producer.assets.reload()} chatRunning={producer.running} />}
+      {isGenerative && !isWide && (
+        <GenerativeShotPanel slug={slug} onGenerated={() => producer.assets.reload()} chatRunning={producer.running} />
+      )}
 
       {isMotion ? (
         <div className={isWide ? 'min-h-0 flex-1' : ''}>
@@ -95,12 +102,12 @@ export function ProjectWorkspacePage() {
         </div>
       ) : isWide ? (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2.2fr)] gap-3">
-          <ProducerConversationPanel producer={producer} pinned />
+          <ProducerConversationPanel producer={producer} pinned mode={isGenerative ? 'generative' : 'footage'} />
           <div className="h-full min-h-0">{sidePanel}</div>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <ProducerConversationPanel producer={producer} />
+          <ProducerConversationPanel producer={producer} mode={isGenerative ? 'generative' : 'footage'} />
           <button
             type="button"
             aria-expanded={drawerOpen}

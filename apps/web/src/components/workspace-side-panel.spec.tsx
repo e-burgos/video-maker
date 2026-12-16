@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -168,9 +168,9 @@ describe('WorkspaceSidePanel', () => {
       ),
     });
 
-    const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(2);
-    expect(screen.getAllByText('Download')[0]?.getAttribute('href')).toContain('job-new.mp4');
+    const rows = screen.getAllByTestId('workspace-delivery');
+    expect(rows.map((row) => row.getAttribute('data-path'))).toEqual(['out/job-new.mp4', 'out/job-old.mp4']);
+    expect(screen.getAllByLabelText(/^Download /u)[0]?.getAttribute('href')).toContain('job-new.mp4');
   });
 
   it('shows an empty state in deliveries when nothing succeeded yet', () => {
@@ -198,7 +198,22 @@ describe('WorkspaceSidePanel', () => {
     );
   });
 
-  it('lists files without a known job in deliveries, with a review panel only for them', async () => {
+  it('shows a render in progress as a row without actions (FIX-e-burgos-141)', () => {
+    renderPanel({
+      activeTab: 'deliveries',
+      jobs: readyResource(
+        jobListing([
+          { ...succeededJob('render', 'job-live', '2026-09-11T10:00:00.000Z'), state: 'running', finishedAt: null },
+          succeededJob('render', 'job-old', '2026-09-10T10:00:00.000Z'),
+        ]),
+      ),
+    });
+
+    expect(screen.getByTestId('workspace-delivery-rendering')).toBeTruthy();
+    expect(screen.getAllByTestId('workspace-delivery-play')).toHaveLength(1);
+  });
+
+  it('opens a file without a known job in a modal with its review (FIX-e-burgos-141)', async () => {
     renderPanel({
       activeTab: 'deliveries',
       jobs: readyResource(jobListing([succeededJob('render', 'job-1', '2026-09-10T10:00:00.000Z')])),
@@ -212,9 +227,13 @@ describe('WorkspaceSidePanel', () => {
       },
     });
 
-    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText('Download')[0]?.getAttribute('href')).toContain('otra-instancia.mp4');
-    await waitFor(() => expect(screen.getAllByTestId('render-review')).toHaveLength(1));
-    expect(screen.getByTestId('render-review').getAttribute('data-file')).toBe('out/otra-instancia.mp4');
+    expect(screen.getAllByTestId('workspace-delivery')).toHaveLength(2);
+    expect(screen.queryByTestId('render-review')).toBeNull();
+
+    fireEvent.click(screen.getAllByTestId('workspace-delivery-play')[0] as HTMLElement);
+
+    const modal = await screen.findByTestId('deliverable-player-modal');
+    expect(within(modal).getByTestId('generated-deliverable-video').getAttribute('src')).toContain('otra-instancia.mp4');
+    await waitFor(() => expect(within(modal).getByTestId('render-review').getAttribute('data-file')).toBe('out/otra-instancia.mp4'));
   });
 });

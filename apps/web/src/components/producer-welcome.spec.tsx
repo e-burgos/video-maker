@@ -241,3 +241,29 @@ describe('ProducerWelcome recipes (FIX-e-burgos-015-005)', () => {
     });
   });
 });
+
+describe('ProducerWelcome en un video generativo (FIX-e-burgos-141)', () => {
+  it('ofrece la receta Spot publicitario, no las de material crudo, y marca el tipo de pieza', async () => {
+    const onDraft = vi.fn();
+    const onPieceType = vi.fn();
+    render(
+      <MemoryRouter>
+        <ProducerWelcome
+          slug="spot"
+          assets={listing(['broll'])}
+          onDraft={onDraft}
+          mode="generative"
+          onPieceType={onPieceType}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Tutorial' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ad spot' }));
+
+    await waitFor(() => {
+      expect(onDraft).toHaveBeenCalledWith(PRODUCER_RECIPE_PROMPTS['ad-spot'].en);
+    });
+    expect(onPieceType).toHaveBeenCalledWith('ad-spot');
+  });
+});

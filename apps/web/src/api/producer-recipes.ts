@@ -1,8 +1,10 @@
+import type { PieceType } from './piece-type';
+import type { ProjectMode } from './render-api-types';
 import type { Language } from '../i18n/language';
 import type { TranslationKey } from '../i18n/messages-en';
 import type { GeneratedListing } from './render-api-types';
 
-export const PRODUCER_RECIPE_IDS = ['tutorial', 'tutorial-vertical', 'product-ad'] as const;
+export const PRODUCER_RECIPE_IDS = ['tutorial', 'tutorial-vertical', 'product-ad', 'ad-spot'] as const;
 
 export type ProducerRecipeId = (typeof PRODUCER_RECIPE_IDS)[number];
 
@@ -10,6 +12,7 @@ export type ProducerRecipe = {
   id: ProducerRecipeId;
   labelKey: TranslationKey;
   descriptionKey: TranslationKey;
+  pieceType?: PieceType;
 };
 
 export const PRODUCER_RECIPES: readonly ProducerRecipe[] = [
@@ -29,6 +32,19 @@ export const PRODUCER_RECIPES: readonly ProducerRecipe[] = [
     descriptionKey: 'producer.recipe.product-ad.description',
   },
 ];
+
+export const GENERATIVE_RECIPES: readonly ProducerRecipe[] = [
+  {
+    id: 'ad-spot',
+    labelKey: 'producer.recipe.ad-spot.label',
+    descriptionKey: 'producer.recipe.ad-spot.description',
+    pieceType: 'ad-spot',
+  },
+];
+
+export function recipesForMode(mode: ProjectMode): readonly ProducerRecipe[] {
+  return mode === 'generative' ? GENERATIVE_RECIPES : PRODUCER_RECIPES;
+}
 
 export const RECIPE_PROMPT_HOLE = /\[[^[\]]+\]/u;
 

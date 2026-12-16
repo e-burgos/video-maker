@@ -1,4 +1,5 @@
 import { SegmentedControl, segmentedControlPanelId, segmentedControlTabId } from '@e-burgos/tucu-ui';
+import type { ReactNode } from 'react';
 
 import type { WorkspaceTabId } from '../api/workspace-panel';
 import type { AsyncResource } from '../hooks/use-async-resource';
@@ -18,6 +19,7 @@ export type WorkspaceSidePanelProps = {
   onGenerated?: () => void;
   primaryRole?: AssetRole;
   reviewPending?: boolean;
+  header?: ReactNode;
 };
 
 const TABS_ID_BASE = 'workspace';
@@ -32,6 +34,7 @@ export function WorkspaceSidePanel({
   onGenerated,
   primaryRole = 'aroll',
   reviewPending = false,
+  header = null,
 }: WorkspaceSidePanelProps) {
   const t = useT();
   const options = [
@@ -40,10 +43,20 @@ export function WorkspaceSidePanel({
   ];
 
   return (
-    <div data-testid="workspace-side-panel" className="flex h-full min-h-0 flex-col gap-3">
+    <div
+      data-testid="workspace-side-panel"
+      className={header === null ? 'flex h-full min-h-0 flex-col gap-3' : 'flex h-full min-h-0 flex-col gap-3 overflow-y-auto pr-1'}
+    >
+      {header}
       <WorkspacePreview slug={slug} jobs={jobs} generated={generated} />
 
-      <section className="glass flex min-h-0 flex-1 flex-col gap-3 rounded-[20px] p-4">
+      <section
+        className={
+          header === null
+            ? 'glass flex min-h-0 flex-1 flex-col gap-3 rounded-[20px] p-4'
+            : 'glass flex min-h-[28rem] shrink-0 flex-col gap-3 rounded-[20px] p-4'
+        }
+      >
         <div className="glass-thin self-start rounded-[10px] p-[3px]">
           <SegmentedControl
             semantics="tabs"

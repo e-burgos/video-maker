@@ -65,3 +65,19 @@ describe('GenerativeShotPanel', () => {
     expect((await screen.findByTestId('generative-shot-blocked')).textContent).toContain('daily cap');
   });
 });
+
+describe('GenerativeShotPanel compacto (FIX-e-burgos-141)', () => {
+  it('en la columna derecha esconde la explicación pero conserva el precio y el botón', async () => {
+    render(
+      <RenderApiProvider client={{ getGeminiSettings: vi.fn().mockResolvedValue(settings()) } as unknown as RenderApiClient}>
+        <GenerativeShotPanel slug="reel" onGenerated={vi.fn()} compact />
+      </RenderApiProvider>,
+    );
+
+    const panel = await screen.findByTestId('generative-shot-panel');
+    expect(panel.getAttribute('data-compact')).toBe('true');
+    expect((screen.getByTestId('generative-shot-prompt') as HTMLTextAreaElement).rows).toBe(2);
+    expect(await screen.findByTestId('generative-shot-budget')).toBeTruthy();
+    expect(screen.getByTestId('generative-shot-generate')).toBeTruthy();
+  });
+});

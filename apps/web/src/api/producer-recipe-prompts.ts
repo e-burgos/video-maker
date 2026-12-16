@@ -70,10 +70,36 @@ export const PRODUCT_AD_RECIPE_PROMPT: ProducerRecipePrompts = {
     'producí y renderizá.',
 };
 
+export const AD_SPOT_RECIPE_PROMPT: ProducerRecipePrompts = {
+  en:
+    'I want a vertical ad spot, 9:16 for Reels, Shorts and TikTok, about 35 seconds, made with ' +
+    'Gemini shots. Ad spot recipe: open on the concrete pain of the customer in the first shot, then ' +
+    'show the product solving it, one benefit per shot, and close with the animated offer clip of the ' +
+    'brand (logo, offer and contact) with the last line of the voice over it. 6 to 8 realistic shots ' +
+    'of 4 to 5 seconds, each one with its own ambient sound; people only in the opening shots, no ' +
+    'text or logos inside the shots. Narration with a generated voice (Daniela, Rioplatense Spanish) ' +
+    'synchronized shot by shot, short lower-third cards at the bottom left instead of captions, and a ' +
+    'continuous free music bed with its credit. Quote the shots before generating them and wait for ' +
+    'my yes to the cost. Message: [tell me in one line what the product is, who it is for and what ' +
+    'pain it solves]. Once we agree on the script, produce it and render it.',
+  es:
+    'Quiero un spot publicitario vertical, 9:16 para Reels, Shorts y TikTok, de unos 35 segundos, ' +
+    'hecho con tomas de Gemini. Receta Spot publicitario: arrancá por el dolor concreto del cliente en ' +
+    'la primera toma, después mostrá el producto resolviéndolo, un beneficio por toma, y cerrá con el ' +
+    'clip animado de oferta de la marca (logo, oferta y contacto) con la última frase de la voz ' +
+    'encima. De 6 a 8 tomas realistas de 4 a 5 segundos, cada una con su sonido ambiente; personas ' +
+    'solo en las tomas del inicio, sin textos ni logos dentro de las tomas. Narración con voz generada ' +
+    '(Daniela, español rioplatense) sincronizada toma por toma, tarjetas cortas abajo a la izquierda ' +
+    'en lugar de subtítulos, y una cama de música libre continua con su crédito. Cotizá las tomas ' +
+    'antes de generarlas y esperá mi sí al costo. Mensaje: [contame en una línea qué producto es, ' +
+    'para quién y qué dolor resuelve]. Cuando confirmemos el guion, producí y renderizá.',
+};
+
 export const PRODUCER_RECIPE_PROMPTS = {
   tutorial: TUTORIAL_RECIPE_PROMPT,
   'tutorial-vertical': TUTORIAL_VERTICAL_RECIPE_PROMPT,
   'product-ad': PRODUCT_AD_RECIPE_PROMPT,
+  'ad-spot': AD_SPOT_RECIPE_PROMPT,
 } as const;
 
 export const RECIPE_SCRIPT_SENTENCES: Readonly<Record<Language, Readonly<Record<'present' | 'missing', string>>>> = {
