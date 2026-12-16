@@ -1259,6 +1259,16 @@ export const MESSAGES_EN = {
   'guide.howDoesThisWork': 'How does this work?',
 
 
+  'deliverables.file': 'File',
+  'deliverables.rendered': 'Rendered',
+  'deliverables.size': 'Size',
+  'deliverables.downloadAria': 'Download {name}',
+  'deliverables.empty': 'No deliverables yet',
+  'deliverables.emptyDescription': 'Render the video to see it here.',
+  'library.tabs.aria': 'Library sections',
+  'library.tab.material': 'Material',
+  'library.tab.montage': 'Montage',
+  'library.tab.generated': 'Generated',
   'generated.heading': 'Generated',
   'generated.description': 'What the engine produced for this project. These files live outside raw/, so they are not part of the material you uploaded.',
   'generated.loading': 'Loading generated files…',

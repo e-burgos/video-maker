@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RenderApiProvider } from '../api/render-api-context';
@@ -96,16 +96,45 @@ describe('GeneratedFilesPanel (FIX-006-001)', () => {
     expect((await screen.findByTestId('generated-script')).textContent).toContain(
       'work/producer/script.txt',
     );
-    expect((await screen.findByTestId('generated-deliverable-video')).getAttribute('src')).toBe(
+    expect((await screen.findByTestId('deliverables-table')).textContent).toContain('display-ads.mp4');
+    expect(screen.queryByTestId('generated-deliverable-video')).toBeNull();
+  });
+
+  it('abre el entregable en un modal con el video y su revisión', async () => {
+    renderPanel({});
+
+    fireEvent.click(await screen.findByTestId('deliverable-play'));
+
+    const modal = await screen.findByTestId('deliverable-player-modal');
+    expect(within(modal).getByTestId('generated-deliverable-video').getAttribute('src')).toBe(
       '/api/projects/display-ads/files/out/display-ads.mp4',
+    );
+    expect((await within(modal).findByTestId('render-review')).getAttribute('data-file')).toBe(
+      'out/display-ads.mp4',
     );
   });
 
-  it('muestra el panel de revisión de cada entregable', async () => {
+  it('abre el modal tocando la fila y lo cierra', async () => {
     renderPanel({});
 
-    const panel = await screen.findByTestId('render-review');
-    expect(panel.getAttribute('data-file')).toBe('out/display-ads.mp4');
+    fireEvent.click(await screen.findByText('display-ads.mp4'));
+    expect(await screen.findByTestId('deliverable-player-modal')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('deliverable-player-close'));
+    await waitFor(() => expect(screen.queryByTestId('deliverable-player-modal')).toBeNull());
+  });
+
+  it('lista los entregables del más nuevo al más viejo', async () => {
+    renderPanel({
+      generated: {
+        ...GENERATED,
+        files: [...GENERATED.files, { path: 'out/job-0010.mp4', sizeBytes: 2_000_000, modifiedAtMs: 9, sample: false }],
+      },
+    });
+
+    await screen.findByTestId('deliverables-table');
+    const rows = await screen.findAllByTestId('deliverable-row');
+    expect(rows.map((row) => row.getAttribute('data-path'))).toEqual(['out/job-0010.mp4', 'out/display-ads.mp4']);
   });
 
   it('dice que no hay nada generado cuando el motor no produjo nada', async () => {
@@ -191,12 +220,15 @@ describe('GeneratedFilesPanel (FIX-006-001)', () => {
       },
     });
 
-    const videos = await screen.findAllByTestId('generated-deliverable-video');
-    expect(videos.map((video) => video.getAttribute('src'))).toContain(
+    await screen.findAllByTestId('deliverable-row');
+    expect(screen.getAllByText('Sample')).toHaveLength(1);
+
+    fireEvent.click(screen.getByText('job-0009.sample.mp4'));
+    const modal = await screen.findByTestId('deliverable-player-modal');
+    expect(within(modal).getByTestId('generated-deliverable-video').getAttribute('src')).toBe(
       '/api/projects/display-ads/files/out/job-0009.sample.mp4',
     );
-    expect(screen.getAllByText('Sample')).toHaveLength(1);
-    expect(screen.getAllByTestId('render-review').length).toBe(1);
+    expect(within(modal).queryByTestId('render-review')).toBeNull();
   });
 
   it('trata como muestra un archivo de nombre normal cuando el render lo marca', async () => {
@@ -210,8 +242,7 @@ describe('GeneratedFilesPanel (FIX-006-001)', () => {
       },
     });
 
-    await screen.findAllByTestId('generated-deliverable-video');
+    await screen.findAllByTestId('deliverable-row');
     expect(screen.getAllByText('Sample')).toHaveLength(1);
-    expect(screen.getAllByTestId('render-review').length).toBe(1);
   });
 });
