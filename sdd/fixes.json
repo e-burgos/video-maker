@@ -10222,16 +10222,45 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-16",
-      "resolved_at": null,
+      "resolved_at": "2026-12-16",
       "title": "Video 3D: pantallas de programación (código, terminal, agente, diff, CI) y sets de desarrollo",
       "estimation_hours": 1,
       "description": "Video 3D: pantallas de programación (código, terminal, agente, diff, CI) y sets de desarrollo",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
-      "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/world3d-code.js",
+        "libs/motion-graphics/assets/runtime/world3d-dev-sets.js",
+        "libs/motion-graphics/assets/runtime/world3d-devflow.js",
+        "libs/motion-graphics/assets/runtime/world3d-kit.js",
+        "libs/motion-graphics/assets/runtime/world3d-screens.js",
+        "libs/motion-graphics/assets/runtime/world3d.js",
+        "libs/motion-graphics/src/auto/build-auto-storyboard-request.ts",
+        "libs/motion-graphics/src/auto/scene-guide.ts",
+        "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts",
+        "libs/motion-graphics/src/storyboard/world3d.schema.ts",
+        "plugins/video-maker/skills/video-maker-3d/SKILL.md",
+        "plugins/video-maker/skills/video-maker/references/motion-storyboard.md",
+        "plugins/video-maker/skills/video-maker/references/schemas/motion-storyboard.schema.json",
+        ".claude-plugin/marketplace.json",
+        "libs/producer-tools/npm/package.json",
+        "plugins/video-maker/.claude-plugin/plugin.json"
+      ],
+      "test_reference": "pnpm nx test motion-graphics y samples renderizados",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 357000,
+        "tokens_out": 63000,
+        "tokens_total": 420000,
+        "duration_minutes": 75,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-16"
+      }
     }
   ]
 }
