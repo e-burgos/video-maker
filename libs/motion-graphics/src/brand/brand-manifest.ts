@@ -75,6 +75,14 @@ const BrandManifestShape = z.strictObject({
   musicFrom: z.string().regex(/^[a-z][a-z0-9-]*$/u).describe('Brand whose music bank this brand also uses; only a sub-brand of the same owner, never the bank of an unrelated company').optional(),
   voice: z.strictObject({ id: Text, lengthScale: z.number().min(0.7).max(1.4) }),
   publish: BrandPublishSchema.describe('Where the brand videos are published').optional(),
+  social: z
+    .strictObject({
+      closingOffer: Text.max(80)
+        .describe('Offer the social pieces may name only in the closing slide and at the end of the caption, never a price or a discount amount (for example "Primer mes gratis")')
+        .optional(),
+    })
+    .describe('Rules for the social pieces of the brand')
+    .optional(),
 });
 
 export const BrandManifestSchema = BrandManifestShape.superRefine((brand, ctx) => {

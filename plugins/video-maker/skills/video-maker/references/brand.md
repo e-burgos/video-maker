@@ -71,3 +71,5 @@ Machine-readable schema: `schemas/brand.schema.json`.
 | `publish.youtube.channel` | string | yes |  |  |  | YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…) |
 | `publish.youtube.descriptionFooter` | string (maxLength 1000) | no |  |  |  | Text appended once to every YouTube description of the brand (signature, landing links) |
 | `publish.youtube.tags` | string (maxLength 40)[] (maxItems 10) | no |  |  |  | Tags added first to every YouTube draft of the brand |
+| `social` | object | no |  |  |  | Rules for the social pieces of the brand |
+| `social.closingOffer` | string (maxLength 80) | no |  |  |  | Offer the social pieces may name only in the closing slide and at the end of the caption, never a price or a discount amount (for example "Primer mes gratis") |

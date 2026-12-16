@@ -9,7 +9,8 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
   "projectModes": [
     "footage",
     "motion",
-    "3d"
+    "3d",
+    "generative"
   ],
   "assetRoles": [
     "aroll",
@@ -31,7 +32,10 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
     "reels-9x16",
     "tiktok-9x16",
     "shorts-9x16",
-    "youtube-16x9"
+    "youtube-16x9",
+    "story-9x16",
+    "linkedin-1x1",
+    "linkedin-4x5"
   ],
   "jobKinds": [
     "render",

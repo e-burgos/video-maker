@@ -21,6 +21,7 @@ export interface BrandListItem {
   readonly logo: string | null;
   readonly palette: BrandPalette | null;
   readonly updatedAt: string | null;
+  readonly closingOffer: string | null;
 }
 
 export interface BrandFiles {
@@ -223,6 +224,7 @@ export async function listBrands(deps: RenderApiDependencies, store: StoreConfig
       logo: manifest.logo,
       palette: manifest.palette ?? null,
       updatedAt: manifestStat === null ? null : new Date(manifestStat.modifiedAtMs).toISOString(),
+      closingOffer: manifest.social?.closingOffer ?? null,
     });
   }
   return items.sort((left, right) =>

@@ -23,4 +23,12 @@ describe('buildPieceProducerPrompt', () => {
 
     expect(prompt).toContain('has no linked brand yet');
   });
+
+  it('allows the closing offer of a brand only on the call to action', () => {
+    const prompt = buildPieceProducerPrompt({ folderName: 'Display Ads', brands: [{ id: 'display-ads', name: 'Display Ads', closingOffer: 'Primer mes gratis' }], formats: [] });
+
+    expect(prompt).toContain('display-ads — Display Ads (closing offer allowed: «Primer mes gratis»)');
+    expect(prompt).toContain('only on the call-to-action slide and at the end of the caption');
+  });
 });
+

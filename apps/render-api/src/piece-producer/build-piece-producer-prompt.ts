@@ -3,6 +3,7 @@ import type { SocialFormat } from '../social/social-formats';
 export interface PieceProducerBrand {
   readonly id: string;
   readonly name: string;
+  readonly closingOffer?: string | null;
 }
 
 export interface PieceProducerPromptContext {
@@ -52,7 +53,7 @@ function brandLines(brands: readonly PieceProducerBrand[]): string {
   if (brands.length === 0) {
     return '- (this project has no linked brand yet: ask the user to link one in the project Brand tab before creating pieces)';
   }
-  return brands.map((brand) => `- ${brand.id} — ${brand.name}`).join('\n');
+  return brands.map((brand) => `- ${brand.id} — ${brand.name}${brand.closingOffer ? ` (closing offer allowed: «${brand.closingOffer}»)` : ''}`).join('\n');
 }
 
 export function buildPieceProducerPrompt(context: PieceProducerPromptContext): string {
@@ -76,7 +77,7 @@ How you work:
 
 Rules for every piece:
 - Every piece starts from the concrete pain of the audience, then shows the easy way out.
-- Zero prices, zero free trials, zero discount amounts, in images and captions.
+- Zero prices, zero free trials, zero discount amounts, in images and captions. The only exception is the closing offer listed next to a brand: name it as written, only on the call-to-action slide and at the end of the caption, never with a price.
 - One idea per slide, big type, few words. The last slide of a carousel is the call to action.
 - Respect the safe areas of each format (stories, covers, banners, profile circles).
 - Accents and ñ always correct.

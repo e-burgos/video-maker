@@ -9,7 +9,7 @@ Machine-readable schema: `schemas/timeline.schema.json`.
 | `schemaVersion` | const 1 | yes | `1` |  |  |  |
 | `id` | string | yes |  |  |  |  |
 | `format` | object | yes |  |  |  |  |
-| `format.preset` | enum | yes | `reels-9x16`, `tiktok-9x16`, `shorts-9x16`, `youtube-16x9` |  |  |  |
+| `format.preset` | enum | yes | `reels-9x16`, `tiktok-9x16`, `shorts-9x16`, `youtube-16x9`, `story-9x16`, `linkedin-1x1`, `linkedin-4x5` |  |  |  |
 | `format.width` | integer (min 240) | yes |  |  |  |  |
 | `format.height` | integer (min 240) | yes |  |  |  |  |
 | `format.fps` | enum | yes | `24`, `25`, `30`, `50`, `60` |  |  |  |

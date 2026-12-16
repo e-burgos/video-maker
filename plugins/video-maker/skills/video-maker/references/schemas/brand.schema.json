@@ -427,6 +427,19 @@
       },
       "additionalProperties": false,
       "description": "Where the brand videos are published"
+    },
+    "social": {
+      "type": "object",
+      "properties": {
+        "closingOffer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Offer the social pieces may name only in the closing slide and at the end of the caption, never a price or a discount amount (for example \"Primer mes gratis\")"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Rules for the social pieces of the brand"
     }
   },
   "required": [
