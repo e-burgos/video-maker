@@ -23,6 +23,7 @@ import type {
   SocialConnections,
   SocialFormat,
   SocialHandoff,
+  SocialNetwork,
   SocialPiece,
   SocialPieceText,
   SocialScheduleItem,
@@ -218,6 +219,7 @@ export type RenderApiClient = {
   getProject: (slug: string) => Promise<ProjectDetail>;
   putProjectBrand: (slug: string, brand: string | null) => Promise<ProjectDetail>;
   putProjectPieceType: (slug: string, pieceType: PieceType | null) => Promise<ProjectDetail>;
+  putProjectNetworks: (slug: string, networks: readonly SocialNetwork[]) => Promise<ProjectDetail>;
   getOrganization: () => Promise<VideoOrganization>;
   createFolder: (name: string) => Promise<VideoFolder>;
   renameFolder: (folderId: string, name: string) => Promise<VideoFolder>;
@@ -527,6 +529,20 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
           method: 'PUT',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ pieceType }),
+        },
+        'a project detail',
+        (value) => isRecord(value) && typeof value['slug'] === 'string',
+      );
+      return body as ProjectDetail;
+    },
+
+    async putProjectNetworks(slug: string, networks: readonly SocialNetwork[]): Promise<ProjectDetail> {
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/networks`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ networks }),
         },
         'a project detail',
         (value) => isRecord(value) && typeof value['slug'] === 'string',

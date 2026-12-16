@@ -48,6 +48,10 @@ Talk to the user in their language. Show pieces as images, never as JSON.
 2. `list_social_schedule` to show the plan of a brand by week or month, together with its YouTube
    publications. Move or cancel with `update_social_schedule_item`.
 3. The user sees and edits the same plan in the studio (Social and Planner pages).
+4. A video made for a network other than YouTube (a 9:16 reel for Instagram and Facebook, for example)
+   gets its target networks with `place_project` (`networks`) as soon as it is made, even before it is
+   scheduled. It then shows up as a card next to the pieces in the folder Redes tab, and both Redes and
+   Videos filter it by network. Networks where the video is in the schedule count on their own.
 
 ## 4. Load the plan into the networks (Chrome)
 

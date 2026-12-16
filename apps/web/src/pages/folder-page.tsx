@@ -10,6 +10,9 @@ import {
   videoRowsOf,
   videosOfFolder,
 } from '../api/video-table-rows';
+import { countByNetwork, matchesNetwork } from '../api/network-filter';
+import type { SocialNetwork } from '../api/social-types';
+import { useFolderVideoNetworks } from '../hooks/use-folder-video-networks';
 import { useReloadWhenVisible } from '../hooks/use-reload-when-visible';
 import { useUpdatedAtBySlug } from '../hooks/use-updated-at-by-slug';
 import { useVideoLibrary } from '../hooks/use-video-library';
@@ -22,6 +25,7 @@ import { EmptyState } from '../components/ui/status-states';
 import { CreateVideoModal } from '../components/videos/create-video-modal';
 import { FolderActionsMenu } from '../components/videos/folder-actions-menu';
 import { FolderCategoryChips } from '../components/videos/folder-category-chips';
+import { NetworkFilter } from '../components/social/network-filter';
 import { VideosSkeleton } from '../components/videos/videos-skeleton';
 import { VideosTable } from '../components/videos/videos-table';
 import { ProjectBrandsPanel } from '../components/project/project-brands-panel';
@@ -43,6 +47,7 @@ function FolderContent({ folder, folderId, library, onChanged, onFolderDeleted }
   const t = useT();
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [network, setNetwork] = useState<SocialNetwork | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const tab: ProjectTab = folder === null ? 'videos' : toProjectTab(searchParams.get('tab'));
   const selectTab = useCallback(
@@ -63,16 +68,25 @@ function FolderContent({ folder, folderId, library, onChanged, onFolderDeleted }
   );
 
   const categoryId = folder?.categories.some((category) => category.id === chosenCategory) ? chosenCategory : null;
-  const rows = useMemo(
+  const videoNetworks = useFolderVideoNetworks(folder === null ? null : folder.id);
+  const { networksOf } = videoNetworks;
+  const categoryRows = useMemo(
     () => filterFolderRows(allRows, { categoryId, showArchived }),
     [allRows, categoryId, showArchived],
   );
+  const networkCounts = useMemo(() => countByNetwork(categoryRows.map(networksOf)), [categoryRows, networksOf]);
+  const rows = useMemo(
+    () => categoryRows.filter((row) => matchesNetwork(networksOf(row), network)),
+    [categoryRows, networksOf, network],
+  );
   const liveCount = allRows.filter((row) => !row.placement.archived).length;
   const archivedCount = allRows.length - liveCount;
+  const reloadNetworks = videoNetworks.reload;
   const reloadAll = useCallback(() => {
     onChanged();
     reloadUpdatedAt();
-  }, [onChanged, reloadUpdatedAt]);
+    reloadNetworks();
+  }, [onChanged, reloadUpdatedAt, reloadNetworks]);
   useReloadWhenVisible(reloadAll);
 
   return (
@@ -102,18 +116,27 @@ function FolderContent({ folder, folderId, library, onChanged, onFolderDeleted }
 
       {folder !== null && tab === 'overview' && <ProjectOverview folderId={folder.id} onTab={selectTab} />}
       {folder !== null && tab === 'brand' && <ProjectBrandsPanel folder={folder} onChanged={reloadAll} />}
-      {folder !== null && tab === 'social' && <SocialPage brandIds={brandIds} />}
+      {folder !== null && tab === 'social' && <SocialPage brandIds={brandIds} folderId={folder.id} />}
       {folder !== null && tab === 'planner' && <SocialPlannerPage brandIds={brandIds} folders={[folder]} folderId={folder.id} />}
 
       {tab === 'videos' && folder !== null && (
-        <FolderCategoryChips
-          folder={folder}
-          totalVideos={liveCount}
-          countByCategory={categoryCounts(allRows)}
-          selected={categoryId}
-          onSelect={setChosenCategory}
-          onChanged={reloadAll}
-        />
+        <div className="flex flex-wrap items-end gap-3">
+          <FolderCategoryChips
+            folder={folder}
+            totalVideos={liveCount}
+            countByCategory={categoryCounts(allRows)}
+            selected={categoryId}
+            onSelect={setChosenCategory}
+            onChanged={reloadAll}
+          />
+          <NetworkFilter
+            idBase="videos-network-filter"
+            counts={networkCounts}
+            total={categoryRows.length}
+            value={network}
+            onChange={setNetwork}
+          />
+        </div>
       )}
 
       {tab === 'videos' && archivedCount > 0 && (

@@ -35,6 +35,7 @@ describe('createProjectsRepository', () => {
       brand: null,
       title: null,
       pieceType: null,
+      targetNetworks: [],
     });
     expect(repository.exists('my-video')).toBe(true);
     expect(repository.exists('missing')).toBe(false);
@@ -149,5 +150,17 @@ describe('createProjectsRepository', () => {
     expect(repository.get('spot-one')?.pieceType).toBe('ad-spot');
     repository.setPieceType('spot-one', null);
     expect(repository.get('spot-one')?.pieceType).toBeNull();
+  });
+
+  it('guarda las redes de destino de un video y las devuelve vacías por defecto', () => {
+    const repository = createProjectsRepository(db);
+    repository.insert('reel-one', null, 'motion');
+
+    expect(repository.get('reel-one')?.targetNetworks).toEqual([]);
+    repository.setTargetNetworks('reel-one', ['instagram', 'facebook']);
+    expect(repository.get('reel-one')?.targetNetworks).toEqual(['instagram', 'facebook']);
+    expect(repository.list().find((record) => record.slug === 'reel-one')?.targetNetworks).toEqual(['instagram', 'facebook']);
+    repository.setTargetNetworks('reel-one', []);
+    expect(repository.get('reel-one')?.targetNetworks).toEqual([]);
   });
 });

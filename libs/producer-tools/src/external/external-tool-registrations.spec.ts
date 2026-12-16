@@ -133,6 +133,29 @@ describe('external tool registrations', () => {
     expect(requests).toEqual([]);
   });
 
+  it('places a video and stores its target networks when place_project gets them (FIX-e-burgos-143)', async () => {
+    const requests: RecordedRequest[] = [];
+    const client = await connect(
+      recordingFetch(requests, ({ url }) => {
+        if (url.endsWith('/projects/reel/placement')) return { status: 200, body: { slug: 'reel', folderId: 'eb' } };
+        if (url.endsWith('/projects/reel/networks')) return { status: 200, body: { slug: 'reel', targetNetworks: ['instagram', 'facebook'] } };
+        return { status: 404, body: { error: { code: 'UNKNOWN', message: 'nope' } } };
+      }),
+    );
+
+    const result = await client.callTool({
+      name: 'place_project',
+      arguments: { slug: 'reel', folder: 'Esteban Burgos', category: 'Reels', networks: ['instagram', 'facebook'] },
+    });
+
+    expect(result.structuredContent).toEqual({ slug: 'reel', folderId: 'eb', targetNetworks: ['instagram', 'facebook'] });
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'PUT http://127.0.0.1:4520/projects/reel/placement',
+      'PUT http://127.0.0.1:4520/projects/reel/networks',
+    ]);
+    expect(JSON.parse(String(requests[1]?.body))).toEqual({ networks: ['instagram', 'facebook'] });
+  });
+
   it('routes a project tool to the slug it was given', async () => {
     const requests: RecordedRequest[] = [];
     const client = await connect(

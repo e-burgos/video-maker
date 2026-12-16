@@ -37,6 +37,7 @@ export const ProjectSlugSchema = z
   .describe('The video project this call applies to (the slug from list_projects or create_project)');
 
 const BrandIdSchema = z.string().min(1).describe('The brand id');
+const TargetNetworkSchema = z.enum(['instagram', 'facebook', 'linkedin', 'whatsapp', 'google-business', 'youtube']);
 const PlacementReferenceSchema = z.string().trim().min(1).max(60);
 const LocalFilePathSchema = z.string().min(1).describe('Absolute path of a file on this machine (for example in the repository you are working in)');
 const FileNameSchema = z.string().min(1).regex(/^[^/\\]+$/u, 'a plain file name without folders').optional();
@@ -94,11 +95,16 @@ export const EXTERNAL_ONLY_TOOLS: Readonly<Record<ExternalOnlyToolName, External
     output: AnyObject,
   },
   place_project: {
-    description: 'Move an existing video to a folder and category (by id or name; missing ones are created). Use it to file videos that were left without a folder.',
+    description:
+      'Move an existing video to a folder and category (by id or name; missing ones are created). Use it to file videos that were left without a folder. Pass `networks` with the social networks the video is meant for (for example a 9:16 reel for instagram and facebook): a video aimed at any network other than youtube then shows up as a card in the folder Redes tab and is filtered by network there and in Videos. Networks where the video is already in the social schedule count on their own.',
     input: z.strictObject({
       slug: ProjectSlugSchema,
       folder: PlacementReferenceSchema.describe('Folder by id or name'),
       category: PlacementReferenceSchema.describe('Category inside the folder by id or name'),
+      networks: z
+        .array(TargetNetworkSchema)
+        .optional()
+        .describe('Target social networks of the video; replaces the stored list. Omit to keep it as is'),
     }),
     output: AnyObject,
   },

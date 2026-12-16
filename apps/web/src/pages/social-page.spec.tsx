@@ -7,10 +7,29 @@ import { scheduleItem, socialBrand, socialConnection, socialPiece } from '../api
 import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
 import type { RenderApiClient } from '../api/render-api-client';
-import type { SocialPiece } from '../api/social-types';
+import type { PublishableVideo, SocialPiece } from '../api/social-types';
+
+function publishableVideo(overrides: Partial<PublishableVideo> = {}): PublishableVideo {
+  return {
+    slug: 'reel-3d',
+    title: 'Así se programa hoy',
+    brand: 'acme',
+    file: 'out/video.mp4',
+    width: 1080,
+    height: 1920,
+    durationSec: 24.4,
+    renderedAt: '2026-12-16T10:00:00.000Z',
+    networks: ['instagram', 'facebook', 'youtube'],
+    placements: [],
+    mode: '3d',
+    targetNetworks: ['instagram', 'facebook'],
+    scheduleStatus: 'unscheduled',
+    ...overrides,
+  };
+}
 import { SocialPage } from './social-page';
 
-function renderPage(pieces: SocialPiece[], overrides: Partial<RenderApiClient> = {}) {
+function renderPage(pieces: SocialPiece[], overrides: Partial<RenderApiClient> = {}, folderId?: string) {
   const client: Partial<RenderApiClient> = {
     listBrands: vi.fn().mockResolvedValue([socialBrand(), socialBrand({ id: 'beta', name: 'Beta' })]),
     listSocialPieces: vi.fn().mockResolvedValue(pieces),
@@ -22,7 +41,7 @@ function renderPage(pieces: SocialPiece[], overrides: Partial<RenderApiClient> =
   render(
     <RenderApiProvider client={client as RenderApiClient}>
       <MemoryRouter>
-        <SocialPage />
+        <SocialPage folderId={folderId} />
       </MemoryRouter>
     </RenderApiProvider>,
   );
@@ -199,5 +218,35 @@ describe('SocialPage', () => {
     renderPage([], { listBrands: vi.fn().mockResolvedValue([]) });
 
     expect(await screen.findByText('There are no brands yet. Create one in "Brands" first.')).toBeTruthy();
+  });
+
+  it('shows the social videos of the folder as cards and filters cards by network (FIX-e-burgos-143)', async () => {
+    const client = renderPage(
+      [socialPiece(), socialPiece({ id: 'li', title: 'LinkedIn post', format: { ...socialPiece().format, network: 'linkedin' } })],
+      {
+        listPublishableVideos: vi.fn().mockResolvedValue([
+          publishableVideo(),
+          publishableVideo({ slug: 'solo-youtube', targetNetworks: ['youtube'] }),
+          publishableVideo({ slug: 'otra-marca', brand: 'beta' }),
+        ]),
+      },
+      'esteban-burgos',
+    );
+
+    const videoCard = await screen.findByTestId('social-video-card');
+    expect(client.listPublishableVideos).toHaveBeenCalledWith('esteban-burgos');
+    expect(screen.getAllByTestId('social-video-card')).toHaveLength(1);
+    expect(videoCard.textContent).toContain('Instagram · Facebook · 9:16 · 24 s');
+    expect(videoCard.textContent).toContain('Not scheduled');
+    await waitFor(() => expect(screen.getByTestId('network-filter-all').textContent).toContain('3'));
+
+    fireEvent.click(screen.getByTestId('network-filter-linkedin'));
+    await waitFor(() => expect(screen.queryByTestId('social-video-card')).toBeNull());
+    expect(screen.getAllByTestId('social-piece-card')).toHaveLength(1);
+    expect(screen.getByText('LinkedIn post')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('network-filter-facebook'));
+    await waitFor(() => expect(screen.getByTestId('social-video-card')).toBeTruthy());
+    expect(screen.queryAllByTestId('social-piece-card')).toHaveLength(0);
   });
 });

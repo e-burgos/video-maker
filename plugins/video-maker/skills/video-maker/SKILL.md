@@ -111,7 +111,9 @@ user if it does not. Then summarize the plan in three lines in their words and w
 3. Create the project with `create_project`: a kebab-case slug made of the product and the topic
    (`acme-invoices-promo`), the mode from §3, the brand id, a human title, and the `folder` and `category`
    from step 2. `list_projects` first: never reuse a slug that belongs to another video. If a video of this
-   product shows up without a folder in `list_projects`, file it with `place_project`.
+   product shows up without a folder in `list_projects`, file it with `place_project`. A video meant for
+   Instagram, Facebook, LinkedIn or WhatsApp also gets `networks` in `place_project`, so the folder shows
+   it in Redes and filters it by network.
 4. Route to the sub-skill. It returns when the material, brief or storyboard is ready.
 
 ## 6. Produce

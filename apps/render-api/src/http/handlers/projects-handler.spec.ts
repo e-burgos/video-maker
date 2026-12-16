@@ -13,6 +13,7 @@ import {
   handleGetProject,
   handleListProjects,
   handlePutProjectBrand,
+  handlePutProjectNetworks,
   handlePutProjectPieceType,
   handlePutProjectPlacement,
 } from './projects-handler';
@@ -42,8 +43,8 @@ async function caughtErrorPayload(promise: Promise<unknown>): Promise<ReturnType
   );
 }
 
-const PROJECT_SUMMARY_KEYS = ['brand', 'category', 'folder', 'lastPublication', 'layout', 'mode', 'pieceType', 'slug', 'title'];
-const PROJECT_DETAIL_KEYS = ['assetCounts', 'assetSource', 'brand', 'brandMissing', 'captionTheme', 'layout', 'mode', 'pieceType', 'slug', 'title'];
+const PROJECT_SUMMARY_KEYS = ['brand', 'category', 'folder', 'lastPublication', 'layout', 'mode', 'pieceType', 'slug', 'targetNetworks', 'title'];
+const PROJECT_DETAIL_KEYS = ['assetCounts', 'assetSource', 'brand', 'brandMissing', 'captionTheme', 'layout', 'mode', 'pieceType', 'slug', 'targetNetworks', 'title'];
 const PLACEMENT_BODY_KEYS = ['placement', 'slug'];
 const PLACEMENT_KEYS = ['archived', 'categoryId', 'folderId'];
 const DELETE_BODY_KEYS = ['deleted', 'slug'];
@@ -115,6 +116,8 @@ describe('handleListProjects', () => {
         brand: null,
         title: null,
         pieceType: null,
+      targetNetworks: [],
+        targetNetworks: [],
         layout: { raw: true, catalog: true, timeline: false, edl: false, out: true },
         lastPublication: { platform: 'youtube', url: 'https://youtu.be/abc', status: 'published' },
         folder: null,
@@ -126,6 +129,8 @@ describe('handleListProjects', () => {
         brand: null,
         title: null,
         pieceType: null,
+      targetNetworks: [],
+        targetNetworks: [],
         lastPublication: null,
         folder: null,
         category: null,
@@ -156,6 +161,8 @@ describe('handleListProjects', () => {
         brand: null,
         title: null,
         pieceType: null,
+      targetNetworks: [],
+        targetNetworks: [],
         lastPublication: null,
         folder: null,
         category: null,
@@ -198,6 +205,7 @@ describe('handleCreateProject', () => {
       brand: null,
       title: null,
       pieceType: null,
+      targetNetworks: [],
       brandMissing: false,
       captionTheme: null,
       layout: { raw: false, catalog: false, timeline: false, edl: false, out: false },
@@ -749,6 +757,33 @@ describe('project brand', () => {
       requestLine({ method: 'PUT', path: '/projects/spot/piece-type', body: jsonBody({ pieceType: null }) }),
     );
     expect(cleared.body).toMatchObject({ pieceType: null });
+  });
+
+  it('guarda las redes de destino con PUT, sin repetidas, y las devuelve en el detalle (FIX-e-burgos-143)', async () => {
+    const { deps } = brandedFixture('reel');
+
+    const set = await handlePutProjectNetworks(
+      deps,
+      STORE,
+      { slug: 'reel' },
+      requestLine({ method: 'PUT', path: '/projects/reel/networks', body: jsonBody({ networks: ['instagram', 'facebook', 'instagram'] }) }),
+    );
+    expect(set.status).toBe(200);
+    expect(set.body).toMatchObject({ slug: 'reel', targetNetworks: ['instagram', 'facebook'] });
+    expect(deps.localStore.projects.get('reel')?.targetNetworks).toEqual(['instagram', 'facebook']);
+  });
+
+  it('rechaza una red de destino desconocida', async () => {
+    const { deps } = brandedFixture('reel');
+
+    await expect(
+      handlePutProjectNetworks(
+        deps,
+        STORE,
+        { slug: 'reel' },
+        requestLine({ method: 'PUT', path: '/projects/reel/networks', body: jsonBody({ networks: ['myspace'] }) }),
+      ),
+    ).rejects.toMatchObject({ code: 'REQUEST_BODY_INVALID_JSON' });
   });
 
   it('rechaza un tipo de pieza desconocido', async () => {

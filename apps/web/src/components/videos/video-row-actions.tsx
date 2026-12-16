@@ -10,11 +10,12 @@ import { useT } from '../../i18n/language-context';
 import { ArchiveVideoModal } from '../archive-video-modal';
 import { AssignVideoModal } from '../assign-video-modal';
 import { DeleteVideoModal } from '../delete-video-modal';
+import { VideoNetworksModal } from '../video-networks-modal';
 import { SECONDARY_BUTTON_SMALL_CLASS } from '../ui/cl-controls';
 import { OverflowMenu } from '../ui/overflow-menu';
 import { VideoPlayerModal } from './video-player-modal';
 
-type OpenModal = 'none' | 'play' | 'assign' | 'archive' | 'delete';
+type OpenModal = 'none' | 'play' | 'assign' | 'networks' | 'archive' | 'delete';
 
 export type VideoRowActionsProps = {
   video: ProjectSummary;
@@ -60,6 +61,7 @@ export function VideoRowActions({ video, placement, folders, onChanged }: VideoR
         items={[
           { id: 'open', label: t('videoCard.open'), testId: 'video-card-menu-open-video', onSelect: () => navigate(projectHref(video)) },
           { id: 'assign', label: t('videoMenu.assign'), testId: 'video-card-menu-assign', onSelect: () => setModal('assign') },
+          { id: 'networks', label: t('videoMenu.networks'), testId: 'video-card-menu-networks', onSelect: () => setModal('networks') },
           {
             id: 'archive',
             label: placement.archived ? t('videoMenu.restore') : t('videoMenu.archive'),
@@ -73,6 +75,9 @@ export function VideoRowActions({ video, placement, folders, onChanged }: VideoR
       {modal === 'play' && <VideoPlayerModal slug={video.slug} name={projectDisplayName(video)} onClose={close} />}
       {modal === 'assign' && (
         <AssignVideoModal slug={video.slug} placement={placement} folders={folders} onClose={close} onAssigned={afterChange} />
+      )}
+      {modal === 'networks' && (
+        <VideoNetworksModal slug={video.slug} networks={video.targetNetworks ?? []} onClose={close} onSaved={afterChange} />
       )}
       {modal === 'archive' && (
         <ArchiveVideoModal slug={video.slug} placement={placement} onClose={close} onArchived={afterChange} />

@@ -1,4 +1,5 @@
 import type { PieceType } from './piece-type';
+import type { SocialNetwork } from './social-types';
 import type { CaptionTheme, OutputPreset, Timeline } from '@video-maker/timeline-core';
 
 import type { MotionJob, MotionStage } from './motion-types';
@@ -152,6 +153,7 @@ export type ProjectSummary = {
   brand?: string | null;
   title?: string | null;
   pieceType?: PieceType | null;
+  targetNetworks?: readonly SocialNetwork[];
   lastPublication?: LastPublication | null;
 };
 

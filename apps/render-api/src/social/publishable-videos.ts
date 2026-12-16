@@ -1,5 +1,5 @@
 import { resolveMediaProject } from '@video-maker/auto-montage';
-import type { SocialNetwork } from '@video-maker/local-store';
+import type { ProjectMode, SocialNetwork, SocialScheduleRecord } from '@video-maker/local-store';
 import { join } from 'node:path/posix';
 
 import type { StoreConfig } from '../config/store-config';
@@ -13,6 +13,7 @@ import type { VideoPlacementOption } from './video-placements';
 export interface PublishableVideo {
   readonly slug: string;
   readonly title: string;
+  readonly mode: ProjectMode;
   readonly brand: string | null;
   readonly file: string;
   readonly width: number;
@@ -21,6 +22,39 @@ export interface PublishableVideo {
   readonly renderedAt: string;
   readonly networks: readonly SocialNetwork[];
   readonly placements: readonly VideoPlacementOption[];
+  readonly targetNetworks: readonly SocialNetwork[];
+  readonly scheduleStatus: VideoScheduleStatus;
+}
+
+export type VideoScheduleStatus = 'published' | 'scheduled' | 'unscheduled';
+
+export interface VideoDestination {
+  readonly targetNetworks: readonly SocialNetwork[];
+  readonly scheduleStatus: VideoScheduleStatus;
+}
+
+export function videoDestination(
+  declared: readonly SocialNetwork[],
+  scheduleItems: readonly SocialScheduleRecord[],
+  publishedOnYoutube: boolean,
+): VideoDestination {
+  const live = scheduleItems.filter((item) => item.status !== 'cancelled');
+  const networks = new Set<SocialNetwork>([...declared, ...live.map((item) => item.network)]);
+  if (publishedOnYoutube) {
+    networks.add('youtube');
+  }
+  const scheduleStatus: VideoScheduleStatus = live.some((item) => item.status === 'published')
+    ? 'published'
+    : live.length > 0
+      ? 'scheduled'
+      : 'unscheduled';
+  return { targetNetworks: [...networks], scheduleStatus };
+}
+
+function youtubePublished(deps: RenderApiDependencies, slug: string): boolean {
+  return deps.localStore.publications
+    .listByProject(slug)
+    .some((publication) => publication.platform === 'youtube' && publication.status !== 'failed');
 }
 
 export type SampleClassifierFor = (slug: string) => SampleFileClassifier;
@@ -55,6 +89,11 @@ async function videosOfProject(
   if (record === null) {
     return [];
   }
+  const destination = videoDestination(
+    record.targetNetworks,
+    deps.localStore.socialSchedule.list().filter((item) => item.videoSlug === slug),
+    youtubePublished(deps, slug),
+  );
   const files = await listPublishFiles(
     deps,
     resolveMediaProject(join(store.mediaRoot, slug)),
@@ -69,6 +108,7 @@ async function videosOfProject(
     return {
       slug,
       title: record.title ?? slug,
+      mode: record.mode,
       brand: record.brand ?? folderBrand,
       file: file.path,
       width: file.width,
@@ -77,6 +117,7 @@ async function videosOfProject(
       renderedAt: file.modifiedAt,
       networks: networksOf(placements),
       placements,
+      ...destination,
     };
   });
 }

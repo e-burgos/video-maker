@@ -233,6 +233,10 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 14,
     statements: [`ALTER TABLE projects ADD COLUMN piece_type TEXT`],
   },
+  {
+    version: 15,
+    statements: [`ALTER TABLE projects ADD COLUMN target_networks TEXT`],
+  },
 ];
 
 export function currentUserVersion(sqlite: Database.Database): number {

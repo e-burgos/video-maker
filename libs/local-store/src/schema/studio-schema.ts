@@ -2,6 +2,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqli
 
 import type { PieceType } from './piece-type';
 import type { ProjectMode } from './project-mode';
+import type { SocialNetwork } from '../repositories/social-connections-repository';
 
 export const projects = sqliteTable('projects', {
   slug: text('slug').primaryKey(),
@@ -12,6 +13,7 @@ export const projects = sqliteTable('projects', {
   brand: text('brand'),
   title: text('title'),
   pieceType: text('piece_type').$type<PieceType>(),
+  targetNetworks: text('target_networks', { mode: 'json' }).$type<readonly SocialNetwork[]>(),
 });
 
 export const folders = sqliteTable('folders', {

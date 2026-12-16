@@ -1,4 +1,5 @@
 import { responseShapeUnexpected } from './render-api-error';
+import type { ProjectMode } from './render-api-types';
 import {
   SOCIAL_CONNECTION_METHODS,
   SOCIAL_FORMAT_PURPOSES,
@@ -6,6 +7,7 @@ import {
   VIDEO_PLACEMENTS,
   SOCIAL_PIECE_STATUSES,
   SOCIAL_SCHEDULE_STATUSES,
+  VIDEO_SCHEDULE_STATUSES,
 } from './social-types';
 import type {
   PublishableVideo,
@@ -23,8 +25,11 @@ import type {
   SocialPieceStatus,
   SocialScheduleItem,
   SocialScheduleStatus,
+  VideoScheduleStatus,
   YoutubeScheduleEntry,
 } from './social-types';
+
+const PROJECT_MODES: readonly ProjectMode[] = ['footage', 'motion', '3d', 'generative'];
 
 type JsonObject = Record<string, unknown>;
 
@@ -336,7 +341,20 @@ function parsePublishableVideo(value: unknown): PublishableVideo {
     renderedAt: typeof source['renderedAt'] === 'string' ? source['renderedAt'] : null,
     networks: networks.filter((network): network is SocialNetwork => (SOCIAL_NETWORKS as readonly string[]).includes(network)),
     placements: Array.isArray(source['placements']) ? source['placements'].flatMap(parsePlacementOption) : [],
+    mode: PROJECT_MODES.find((mode) => mode === source['mode']) ?? null,
+    targetNetworks: knownNetworks(source['targetNetworks']),
+    scheduleStatus: parseVideoScheduleStatus(source['scheduleStatus']),
   };
+}
+
+function knownNetworks(value: unknown): SocialNetwork[] {
+  return isStringArray(value)
+    ? value.filter((network): network is SocialNetwork => (SOCIAL_NETWORKS as readonly string[]).includes(network))
+    : [];
+}
+
+function parseVideoScheduleStatus(value: unknown): VideoScheduleStatus {
+  return VIDEO_SCHEDULE_STATUSES.find((status) => status === value) ?? 'unscheduled';
 }
 
 export function parsePublishableVideos(value: unknown): PublishableVideo[] {

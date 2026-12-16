@@ -85,6 +85,7 @@ import {
   handleGetProject,
   handleListProjects,
   handlePutProjectBrand,
+  handlePutProjectNetworks,
   handlePutProjectPieceType,
   handlePutProjectPlacement,
 } from './handlers/projects-handler';
@@ -323,6 +324,8 @@ async function dispatchRoute(
         return await handlePutProjectBrand(deps, store, params, request, runtime.uploadSerializer);
       case 'projects.pieceType.put':
         return await handlePutProjectPieceType(deps, store, params, request);
+      case 'projects.networks.put':
+        return await handlePutProjectNetworks(deps, store, params, request);
       case 'brands.list':
         return await handleListBrands(deps, store);
       case 'brands.create':

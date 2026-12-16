@@ -53,6 +53,7 @@ function renderPage(path: string, client: Partial<RenderApiClient> = {}, organiz
     listBrands: vi.fn().mockResolvedValue([]),
     listGenerated: vi.fn().mockResolvedValue({ slug: 'x', roots: [], files: [] }),
     listAssets: vi.fn().mockResolvedValue({ slug: 'x', source: 'catalog', assets: [], probeFailures: [] }),
+    listPublishableVideos: vi.fn().mockResolvedValue([]),
     ...client,
   };
   const entry = path.includes('?') || path.endsWith('/unassigned') ? path : `${path}?tab=videos`;
@@ -128,6 +129,33 @@ describe('FolderPage', () => {
     fireEvent.change(screen.getByTestId('category-searcher'), { target: { value: '' } });
     fireEvent.focus(screen.getByTestId('category-searcher'));
     fireEvent.click(await screen.findByRole('option', { name: /All categories/ }));
+    await waitFor(() => expect(visibleSlugs()).toEqual(['editar-campana', 'linea-de-tiempo']));
+  });
+
+  it('filters the videos by network, from the declared networks and the schedule (FIX-e-burgos-143)', async () => {
+    renderPage('/folders/display-ads', {
+      listProjects: vi.fn().mockResolvedValue([
+        project('editar-campana', { out: true }, { mode: 'motion', targetNetworks: ['instagram', 'facebook'] }),
+        project('linea-de-tiempo', { catalog: true, timeline: true }),
+        project('guardado-viejo'),
+      ]),
+      listPublishableVideos: vi.fn().mockResolvedValue([
+        { slug: 'linea-de-tiempo', title: 'Línea', brand: null, file: 'out/video.mp4', width: 1080, height: 1920, durationSec: 30, renderedAt: null, networks: [], placements: [], mode: 'footage', targetNetworks: ['linkedin'], scheduleStatus: 'scheduled' },
+      ]),
+    });
+    await ready();
+
+    await waitFor(() => expect(screen.getByTestId('network-filter-linkedin')).toBeTruthy());
+    expect(screen.getByTestId('network-filter-all').textContent).toContain('2');
+    expect(screen.getByTestId('network-filter-instagram').textContent).toContain('1');
+
+    fireEvent.click(screen.getByTestId('network-filter-instagram'));
+    await waitFor(() => expect(visibleSlugs()).toEqual(['editar-campana']));
+
+    fireEvent.click(screen.getByTestId('network-filter-linkedin'));
+    await waitFor(() => expect(visibleSlugs()).toEqual(['linea-de-tiempo']));
+
+    fireEvent.click(screen.getByTestId('network-filter-all'));
     await waitFor(() => expect(visibleSlugs()).toEqual(['editar-campana', 'linea-de-tiempo']));
   });
 

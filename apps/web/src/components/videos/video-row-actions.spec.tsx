@@ -109,13 +109,14 @@ describe('VideoRowActions', () => {
     expect(screen.getByTestId('video-card-menu')).toBeTruthy();
   });
 
-  it('offers open, assign, archive and delete, and nothing else', () => {
+  it('offers open, assign, target networks, archive and delete, and nothing else', () => {
     renderCard({});
     openMenu();
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'Open',
       'Assign to a folder',
+      'Target networks',
       'Archive',
       'Delete permanently',
     ]);

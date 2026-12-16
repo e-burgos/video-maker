@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { ErrorNotice } from '../components/error-notice';
 import { SocialApproveModal } from '../components/social/social-approve-modal';
@@ -6,9 +7,13 @@ import { SocialBrandSelect } from '../components/social/social-brand-select';
 import { SocialConfirmModal } from '../components/social/social-confirm-modal';
 import { SocialPieceCard } from '../components/social/social-piece-card';
 import { SocialPieceViewer } from '../components/social/social-piece-viewer';
+import { NetworkFilter } from '../components/social/network-filter';
+import { SocialVideoCard } from '../components/social/social-video-card';
+import { countByNetwork, matchesNetwork, socialNetworksOf, socialVideoCards } from '../api/network-filter';
+import { projectHref } from '../api/project-mode';
 import { EmptyState, LoadingState } from '../components/ui/status-states';
 import { useRenderApi } from '../api/render-api-context';
-import type { SocialPiece, SocialPieceText } from '../api/social-types';
+import type { PublishableVideo, SocialNetwork, SocialPiece, SocialPieceText } from '../api/social-types';
 import { useApiAction } from '../hooks/use-api-action';
 import { useAsyncResource } from '../hooks/use-async-resource';
 import { useSocialBrand } from '../hooks/use-social-brand';
@@ -16,9 +21,17 @@ import { useT } from '../i18n/language-context';
 
 type PendingStep = 'approve' | 'delete' | null;
 
-export function SocialPage({ brandIds, refreshSignal = 0 }: { brandIds?: readonly string[]; refreshSignal?: number } = {}) {
+export type SocialPageProps = {
+  brandIds?: readonly string[];
+  refreshSignal?: number;
+  folderId?: string;
+};
+
+export function SocialPage({ brandIds, refreshSignal = 0, folderId }: SocialPageProps = {}) {
   const client = useRenderApi();
   const t = useT();
+  const navigate = useNavigate();
+  const [network, setNetwork] = useState<SocialNetwork | null>(null);
   const selection = useSocialBrand(brandIds);
   const { brand } = selection;
   const loadPieces = useCallback(
@@ -26,6 +39,11 @@ export function SocialPage({ brandIds, refreshSignal = 0 }: { brandIds?: readonl
     [client, brand],
   );
   const pieces = useAsyncResource<SocialPiece[]>(loadPieces, `social-pieces-${brand ?? 'none'}`);
+  const loadVideos = useCallback(
+    () => (folderId === undefined ? Promise.resolve<PublishableVideo[]>([]) : client.listPublishableVideos(folderId)),
+    [client, folderId],
+  );
+  const videos = useAsyncResource<PublishableVideo[]>(loadVideos, `social-videos-${folderId ?? 'none'}`);
   const reloadPieces = pieces.reload;
   useEffect(() => {
     if (refreshSignal > 0) {
@@ -41,6 +59,13 @@ export function SocialPage({ brandIds, refreshSignal = 0 }: { brandIds?: readonl
   const saveText = useApiAction((id: string, text: SocialPieceText) => client.saveSocialPieceText(id, text));
 
   const list = pieces.data ?? [];
+  const videoCards = useMemo(() => socialVideoCards(videos.data ?? [], brand), [videos.data, brand]);
+  const networkCounts = useMemo(
+    () => countByNetwork([...list.map((piece) => [piece.format.network]), ...videoCards.map(socialNetworksOf)]),
+    [list, videoCards],
+  );
+  const shownPieces = list.filter((piece) => matchesNetwork([piece.format.network], network));
+  const shownVideos = videoCards.filter((video) => matchesNetwork(socialNetworksOf(video), network));
   const open = list.find((piece) => piece.id === openId) ?? null;
   const busy = saveText.status === 'pending' || render.status === 'pending' || approve.status === 'pending' || remove.status === 'pending';
   const actionError = saveText.error ?? render.error ?? approve.error ?? remove.error;
@@ -89,21 +114,39 @@ export function SocialPage({ brandIds, refreshSignal = 0 }: { brandIds?: readonl
 
       {brand !== null && (
         <>
-          <SocialBrandSelect brands={selection.brands} value={brand} onChange={selection.select} />
+          <div className="flex flex-wrap items-center gap-3">
+            <SocialBrandSelect brands={selection.brands} value={brand} onChange={selection.select} />
+            <NetworkFilter
+              idBase="social-network-filter"
+              counts={networkCounts}
+              total={list.length + videoCards.length}
+              value={network}
+              onChange={setNetwork}
+            />
+          </div>
 
           {pieces.status === 'loading' && pieces.data === null && <LoadingState message={t('social.loading')} />}
           {pieces.status === 'error' && pieces.error !== null && <ErrorNotice error={pieces.error} onRetry={pieces.reload} />}
           {actionError !== null && <ErrorNotice error={actionError} />}
 
-          {pieces.data !== null && list.length === 0 && (
+          {pieces.data !== null && list.length === 0 && videoCards.length === 0 && (
             <div data-testid="social-empty">
               <EmptyState message={t('social.empty')} />
             </div>
           )}
 
-          {list.length > 0 && (
+          {list.length + videoCards.length > 0 && shownPieces.length + shownVideos.length === 0 && (
+            <p data-testid="social-network-empty" className="text-sm text-[var(--cl-ink-2)]">
+              {t('networkFilter.empty')}
+            </p>
+          )}
+
+          {shownPieces.length + shownVideos.length > 0 && (
             <div data-testid="social-piece-grid" className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
-              {list.map((piece) => (
+              {shownVideos.map((video) => (
+                <SocialVideoCard key={video.slug} video={video} onOpen={(selected) => void navigate(projectHref({ slug: selected.slug, mode: selected.mode ?? 'footage' }))} />
+              ))}
+              {shownPieces.map((piece) => (
                 <SocialPieceCard key={piece.id} piece={piece} onOpen={(selected) => setOpenId(selected.id)} />
               ))}
             </div>

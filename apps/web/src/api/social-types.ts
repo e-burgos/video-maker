@@ -1,3 +1,5 @@
+import type { ProjectMode } from './render-api-types';
+
 export const SOCIAL_NETWORKS = ['instagram', 'facebook', 'linkedin', 'whatsapp', 'google-business', 'youtube'] as const;
 
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
@@ -198,4 +200,11 @@ export type PublishableVideo = {
   renderedAt: string | null;
   networks: SocialNetwork[];
   placements: VideoPlacementOption[];
+  mode: ProjectMode | null;
+  targetNetworks: SocialNetwork[];
+  scheduleStatus: VideoScheduleStatus;
 };
+
+export const VIDEO_SCHEDULE_STATUSES = ['published', 'scheduled', 'unscheduled'] as const;
+
+export type VideoScheduleStatus = (typeof VIDEO_SCHEDULE_STATUSES)[number];
