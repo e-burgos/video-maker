@@ -23,6 +23,9 @@ describe('STUDIO_TOOL_ERROR_CODES', () => {
         'MATERIAL_NOT_REVIEWED',
         'MATERIAL_NOT_VIEWED',
         'VISUAL_REVIEW_NOT_VIEWED',
+        'GEMINI_COST_NOT_CONFIRMED',
+        'GEMINI_BUDGET_EXCEEDED',
+        'GEMINI_NOT_CONFIGURED',
       ].sort(),
     );
   });

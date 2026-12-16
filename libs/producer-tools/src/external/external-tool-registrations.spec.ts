@@ -90,6 +90,16 @@ describe('external tool registrations', () => {
     expect(JSON.parse(String(requests[0]?.body))).toEqual({ ...shot, approvedIn: 'external' });
   });
 
+  it('reports a refused Gemini cost with its own code instead of a studio outage', async () => {
+    const answer = { status: 422, body: { error: { code: 'GEMINI_COST_NOT_CONFIRMED', stage: null, resource: 'userConfirmation', hint: 'no hay una cotización' } } };
+    const client = await connect(recordingFetch([], () => answer));
+
+    const result = await client.callTool({ name: 'generate_generative_shot', arguments: { slug: 'demo', prompt: 'Una óptica luminosa de noche', aspectRatio: '9:16', resolution: '720p', seconds: 8, approvedUsd: 0.56, userConfirmation: 'Sí, dale' } });
+
+    expect(result.isError).toBe(true);
+    expect((result.content as { text: string }[])[0]?.text).toContain('GEMINI_COST_NOT_CONFIRMED');
+  });
+
   it('keeps generative shots away from the studio own piece producer', async () => {
     const client = await connect(recordingFetch([], () => ({ status: 200, body: {} })), undefined, 'opus');
 

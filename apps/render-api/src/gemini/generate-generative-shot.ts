@@ -187,8 +187,8 @@ export function quotesWholeMessage(message: string, quote: string): boolean {
   return cited !== '' && said.includes(cited) && cited.length >= said.length * CONFIRMATION_COVERAGE;
 }
 
-function notConfirmed(hint: string): PipelineStageError {
-  return new PipelineStageError({ code: 'GEMINI_COST_NOT_CONFIRMED', stage: null, resource: 'userConfirmation', hint });
+function notConfirmed(hint: string, resource = 'userConfirmation'): PipelineStageError {
+  return new PipelineStageError({ code: 'GEMINI_COST_NOT_CONFIRMED', stage: null, resource, hint });
 }
 
 function requireUserConfirmation(deps: RenderApiDependencies, slug: string, quote: string, costUsd: number): StoredQuote {
@@ -257,12 +257,7 @@ export async function generateGenerativeShot(
   }
   const approvedQuote = approvedQuoteFor(deps, slug, input, costUsd);
   if (input.approvedUsd + 1e-9 < costUsd) {
-    throw new PipelineStageError({
-      code: 'GEMINI_BUDGET_EXCEEDED',
-      stage: null,
-      resource: 'approvedUsd',
-      expected: `approval of USD ${costUsd.toFixed(2)}`,
-    });
+    throw notConfirmed(`esta toma cuesta USD ${costUsd.toFixed(3)} y approvedUsd dice USD ${input.approvedUsd}: mandá el precio que dio la cotización y que el usuario aprobó`, 'approvedUsd');
   }
   const spentToday = readGeminiSpendToday(deps);
   if (spentToday + costUsd > config.dailyBudgetUsd) {

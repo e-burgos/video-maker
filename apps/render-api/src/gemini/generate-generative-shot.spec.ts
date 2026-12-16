@@ -157,7 +157,7 @@ describe('generateGenerativeShot', () => {
       }),
     );
 
-    expect(failure?.code).toBe('GEMINI_BUDGET_EXCEEDED');
+    expect(failure).toMatchObject({ code: 'GEMINI_COST_NOT_CONFIRMED', resource: 'approvedUsd' });
   });
 
   it('refuses when the shot would go over the daily budget', async () => {

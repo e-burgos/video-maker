@@ -117,7 +117,7 @@ export async function generatePiecePhoto(deps: RenderApiDependencies, store: Sto
   }
   await requirePhotoConfirmation(deps, store, input, costUsd);
   if (input.approvedUsd + 1e-9 < costUsd) {
-    throw new PipelineStageError({ code: 'GEMINI_BUDGET_EXCEEDED', stage: null, resource: 'approvedUsd', expected: `approval of USD ${costUsd.toFixed(3)}` });
+    throw new PipelineStageError({ code: 'GEMINI_COST_NOT_CONFIRMED', stage: null, resource: 'approvedUsd', hint: `la foto cuesta USD ${costUsd.toFixed(3)} y approvedUsd dice USD ${input.approvedUsd}: mandá el precio que le mostraste al usuario y que aprobó` });
   }
   const spentToday = readGeminiSpendToday(deps);
   if (spentToday + costUsd > config.dailyBudgetUsd) {

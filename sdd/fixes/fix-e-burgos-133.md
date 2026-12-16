@@ -32,3 +32,10 @@ Servidor `video-maker-dev` (alcance local) apuntando a `dist/packages/video-make
 - Fotos externas: sí que afirme, `approvedUsd` al menos el costo y el tope diario.
 - `generate_generative_shot` queda expuesta solo para clientes externos (62 herramientas).
 - La prueba contra el studio real quedó bloqueada por el clasificador de permisos; cubierta por tests unitarios.
+
+## Prueba real de rechazos (2026-12-16, con OK del dev)
+
+Cinco pedidos de gasto sin aprobación válida por el MCP local contra el studio: los cinco rechazados, gasto del día
+US$ 0 antes y después. La prueba mostró que el MCP traducía los errores de Gemini a `STUDIO_UNAVAILABLE` (y
+invalidaba la conexión): ahora `GEMINI_COST_NOT_CONFIRMED`, `GEMINI_BUDGET_EXCEEDED` y `GEMINI_NOT_CONFIGURED`
+pasan tal cual. Un `approvedUsd` menor al costo ya no dice «pasa el tope diario»: responde `GEMINI_COST_NOT_CONFIRMED`.
