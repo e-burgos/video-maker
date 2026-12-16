@@ -36,10 +36,11 @@ function studioFetch(requests: RecordedRequest[]): typeof fetch {
   }) as unknown as typeof fetch;
 }
 
-async function connect(requests: RecordedRequest[]) {
+async function connect(requests: RecordedRequest[], model?: string) {
   const registrations = createExternalToolRegistrations({
     connection: { endpoint: async () => ({ apiUrl: API, source: 'dev' as const }), invalidate: () => undefined },
     fetchImpl: studioFetch(requests),
+    ...(model === undefined ? {} : { model }),
   });
   const server = createMcpServerFromRegistrations(registrations);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -49,6 +50,18 @@ async function connect(requests: RecordedRequest[]) {
 }
 
 describe('social tools', () => {
+  it('marks a piece photo as approved in the studio chat or outside it by who launched the server', async () => {
+    const photo = { folderId: 'f1', prompt: 'Una vidriera de óptica de noche', aspectRatio: '4:5', size: '1K', approvedUsd: 0.034, userConfirmation: 'Sí, generala por US$ 0,034' };
+    const fromOutside: RecordedRequest[] = [];
+    const fromStudio: RecordedRequest[] = [];
+
+    await (await connect(fromOutside)).callTool({ name: 'generate_piece_photo', arguments: photo });
+    await (await connect(fromStudio, 'opus')).callTool({ name: 'generate_piece_photo', arguments: photo });
+
+    expect(fromOutside[0]?.body).toMatchObject({ approvedIn: 'external' });
+    expect(fromStudio[0]?.body).toMatchObject({ approvedIn: 'chat' });
+  });
+
   it('returns the rendered slides as images the model can see', async () => {
     const requests: RecordedRequest[] = [];
     const client = await connect(requests);

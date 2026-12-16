@@ -42,10 +42,11 @@ function recordingFetch(
   }) as unknown as typeof fetch;
 }
 
-async function connect(fetchImpl: typeof fetch, connection?: StudioConnection) {
+async function connect(fetchImpl: typeof fetch, connection?: StudioConnection, model?: string) {
   const registrations = createExternalToolRegistrations({
     connection: connection ?? { endpoint: async () => ENDPOINT, invalidate: () => undefined },
     fetchImpl,
+    ...(model === undefined ? {} : { model }),
   });
   const server = createMcpServerFromRegistrations(registrations);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -75,7 +76,26 @@ describe('external tool registrations', () => {
     expect(names).not.toContain('draft_publication');
     expect(names.filter((name) => /delete|remove/u.test(name))).toEqual([]);
     expect(names).toContain('start_job');
-    expect(names.length).toBe(STUDIO_TOOL_NAMES.length - 3 + EXTERNAL_ONLY_TOOL_NAMES.length + SOCIAL_TOOL_NAMES.length);
+    expect(names.length).toBe(STUDIO_TOOL_NAMES.length - 2 + EXTERNAL_ONLY_TOOL_NAMES.length + SOCIAL_TOOL_NAMES.length);
+  });
+
+  it('sends a generative shot from an outside client marked as approved outside the studio chat', async () => {
+    const requests: RecordedRequest[] = [];
+    const client = await connect(recordingFetch(requests, () => ({ status: 201, body: { path: 'raw/broll/gemini-1.mp4', model: 'm', costUsd: 0.56, spentTodayUsd: 0.56, dailyBudgetUsd: 5 } })));
+    const shot = { prompt: 'Una óptica luminosa vista desde la vereda', aspectRatio: '9:16', resolution: '720p', seconds: 8, approvedUsd: 0.56, userConfirmation: 'Sí, dale con los US$ 0,56' };
+
+    await client.callTool({ name: 'generate_generative_shot', arguments: { slug: 'demo', ...shot } });
+
+    expect(requests.map((request) => `${request.method} ${request.url.slice(ENDPOINT.apiUrl.length)}`)).toEqual(['POST /projects/demo/generative-shots']);
+    expect(JSON.parse(String(requests[0]?.body))).toEqual({ ...shot, approvedIn: 'external' });
+  });
+
+  it('keeps generative shots away from the studio own piece producer', async () => {
+    const client = await connect(recordingFetch([], () => ({ status: 200, body: {} })), undefined, 'opus');
+
+    const names = (await client.listTools()).tools.map((tool) => tool.name);
+
+    expect(names).not.toContain('generate_generative_shot');
   });
 
   it('requires a slug on project tools and leaves the global ones without it', async () => {

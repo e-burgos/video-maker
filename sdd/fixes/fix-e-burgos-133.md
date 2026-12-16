@@ -24,3 +24,11 @@ redes. Se implementa y se prueba en local; publicar en npm queda para cuando el 
 ## Prueba
 
 Servidor `video-maker-dev` (alcance local) apuntando a `dist/packages/video-maker-mcp`. Nada publicado en npm.
+
+## Aprobación de gastos desde un cliente externo (decisión del dev: «Cotización + sí citado»)
+
+- Sin `--model` el MCP manda fotos y tomas con `approvedIn: external`; lanzado por el studio sigue en `chat`.
+- Tomas externas: cotización del proyecto de la última hora, sí que afirme, dentro de lo cotizado y del tope diario.
+- Fotos externas: sí que afirme, `approvedUsd` al menos el costo y el tope diario.
+- `generate_generative_shot` queda expuesta solo para clientes externos (62 herramientas).
+- La prueba contra el studio real quedó bloqueada por el clasificador de permisos; cubierta por tests unitarios.

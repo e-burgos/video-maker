@@ -96,7 +96,9 @@ async function withUploadedImages(client: StudioApiClient, body: Body): Promise<
   };
 }
 
-export function createSocialToolHandlers(clientFor: () => Promise<StudioApiClient>): Readonly<Record<SocialToolName, StudioToolHandler>> {
+export type CostApprovalChannel = 'chat' | 'external';
+
+export function createSocialToolHandlers(clientFor: () => Promise<StudioApiClient>, approvalChannel: CostApprovalChannel = 'chat'): Readonly<Record<SocialToolName, StudioToolHandler>> {
   const input = (name: SocialToolName, raw: unknown): Body => parseWith(SOCIAL_TOOLS[name].input, raw);
   const data = async (request: (client: StudioApiClient) => Promise<unknown>): Promise<StudioToolHandlerResult> => ({ data: asRecord(await request(await clientFor())) });
 
@@ -122,7 +124,7 @@ export function createSocialToolHandlers(clientFor: () => Promise<StudioApiClien
       return data((client) => client.getJson(`/social/pieces${queryString(body)}`));
     },
     generate_piece_photo: async (raw) => {
-      const body = input('generate_piece_photo', raw);
+      const body = { ...input('generate_piece_photo', raw), approvedIn: approvalChannel };
       return data((client) => client.sendJson('POST', '/social/images/generate', body, PHOTO_TIMEOUT_MS));
     },
     create_social_piece: async (raw) => {

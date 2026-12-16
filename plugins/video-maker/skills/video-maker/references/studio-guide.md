@@ -129,7 +129,9 @@ vertical (`shorts-9x16`) y aviso de producto (guion de 4 a 8 líneas, fotos a A-
    cotización, si el sí es anterior a ella, si no se cita el mensaje entero, si el mensaje no afirma o solo pide
    cotizar, o si lo pedido supera lo cotizado. `GEMINI_BUDGET_EXCEEDED` si pasa el tope del día.
 4. `generate_generative_shot` genera de a una y dice cuánto gastó. Desde el panel del studio el botón muestra el
-   costo y aprueba sin cita.
+   costo y aprueba sin cita. Desde un cliente externo (Claude Desktop, otra sesión de Claude Code) el MCP marca el
+   pedido como `approvedIn: external`: el servidor no puede leer ese chat, así que exige una cotización del proyecto
+   de la última hora, un sí que afirme (no un pedido de cotizar) y que lo pedido no pase lo cotizado ni el tope.
 5. Revisa cada toma con `extract_frames` y pregunta antes de pagar para rehacer.
 6. Arma el video como footage: voz, timeline, marca, render y revisión.
 
@@ -192,11 +194,12 @@ caption), `facebook-feed`, `facebook-carousel`, `facebook-story`, `linkedin-imag
 
 - Servidor: `libs/producer-tools/src/mcp/main.ts`, paquete npm `@e-burgos/video-maker-mcp` (bin
   `video-maker-mcp`). Encuentra el studio por `--api-url`, `VIDEO_MAKER_API_URL` o el archivo de descubrimiento.
-- En el repo expone 61 herramientas: 13 propias (`studio_status`, `get_capabilities`, proyectos, carpetas,
-  subidas, marcas), 15 de redes y 33 del productor. Quedan afuera `queue_publication` y
-  `generate_generative_shot`.
+- En el repo expone 62 herramientas: 14 propias (`describe_studio`, `studio_status`, `get_capabilities`,
+  proyectos, carpetas, subidas, marcas), 15 de redes, 32 del productor y `generate_generative_shot` con la
+  aprobación externa. Quedan afuera `queue_publication` y `draft_publication`. Recurso:
+  `video-maker://studio-guide`.
+- Gastos desde afuera: fotos y tomas viajan con `approvedIn: external` solo cuando el MCP no lo lanzó el studio
+  (sin `--model`); el productor de piezas del studio sigue validando contra su chat.
 - Plugin: skills `video-maker`, `video-maker-brand`, `video-maker-motion-brief`, `video-maker-3d`,
   `video-maker-screen-capture`, `video-maker-raw-material` y `video-maker-social`.
-- Brechas conocidas: el paquete publicado en npm (0.1.0) es anterior al código; no hay herramienta ni recurso
-  que describa el studio; `get_capabilities` no cubre redes ni Gemini; la skill de entrada no explica el modo
-  generativo; los README del plugin y del paquete están atrasados.
+- Versión del repo: 0.2.0. El paquete publicado en npm sigue en 0.1.0 hasta que el dev lo publique.

@@ -124,9 +124,13 @@ user if it does not. Then summarize the plan in three lines in their words and w
 (today about USD 0.07 per second at 720p; `get_capabilities` → `gemini` has the live prices, the daily
 budget and whether the key is set). Split the script into shots, describe each one in a paragraph
 (subject, camera, light, never text or logos), then `quote_generative_shots` with every shot: it spends
-nothing. Show the user the list, the total and what is left of today's budget, and ask them to generate
-the shots from the project's panel in the studio, where the button shows the cost. Once the shots are in
-`raw/broll`, look at them with `extract_frames` and continue with the footage steps below.
+nothing. Show the user the list, every price, the total in US$ and what is left of today's budget, and
+wait for their yes to that amount in a new message. Then call `generate_generative_shot` once per shot
+with the shot price in `approvedUsd` and their answer copied verbatim in `userConfirmation`; the quote
+lasts one hour and covers only what it listed. Never take a yes to the idea as a yes to the cost. Tell
+them after each shot how much was spent. They can also generate from the project's panel in the studio.
+Once the shots are in `raw/broll`, look at them with `extract_frames` and continue with the footage steps
+below.
 
 **Footage** (a recording or the user's material already uploaded with `upload_asset`):
 

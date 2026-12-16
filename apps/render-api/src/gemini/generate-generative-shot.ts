@@ -21,6 +21,13 @@ export interface GenerativeShotInput {
   readonly seconds: number;
   readonly approvedUsd: number;
   readonly userConfirmation: string | null;
+  readonly approvedIn?: GeminiApprovalChannel;
+}
+
+export type GeminiApprovalChannel = 'chat' | 'studio' | 'external';
+
+export function approvalChannelOf(value: unknown): GeminiApprovalChannel {
+  return value === 'studio' || value === 'external' ? value : 'chat';
 }
 
 export interface ShotQuoteLine {
@@ -78,7 +85,8 @@ export function parseGenerativeShotInput(value: unknown): GenerativeShotInput {
     throw invalid('approvedUsd', 'the estimated cost the user approved, in USD');
   }
   const userConfirmation = typeof record['userConfirmation'] === 'string' ? record['userConfirmation'].trim() : '';
-  const approvedInStudio = record['approvedIn'] === 'studio';
+  const approvedIn = approvalChannelOf(record['approvedIn']);
+  const approvedInStudio = approvedIn === 'studio';
   if (!approvedInStudio && userConfirmation === '') {
     throw invalid('userConfirmation', 'the verbatim user chat message that approves this cost');
   }
@@ -89,6 +97,7 @@ export function parseGenerativeShotInput(value: unknown): GenerativeShotInput {
     seconds,
     approvedUsd,
     userConfirmation: approvedInStudio ? null : userConfirmation,
+    approvedIn,
   };
 }
 
@@ -203,6 +212,29 @@ function requireUserConfirmation(deps: RenderApiDependencies, slug: string, quot
   return stored;
 }
 
+const EXTERNAL_QUOTE_MAX_AGE_MS = 60 * 60 * 1000;
+
+function requireExternalConfirmation(deps: RenderApiDependencies, slug: string, confirmation: string, costUsd: number): StoredQuote {
+  const stored = readQuote(deps, slug);
+  if (stored === null || Date.parse(deps.clock.nowIso()) - Date.parse(stored.quotedAt) > EXTERNAL_QUOTE_MAX_AGE_MS) {
+    throw notConfirmed('no hay una cotización de la última hora para este proyecto: cotizá con quote_generative_shots, mostrale el total al usuario y esperá su sí');
+  }
+  if (!approvesCost(confirmation)) {
+    throw notConfirmed('userConfirmation tiene que ser el sí textual del usuario al monto cotizado; si pidió solo cotizar o todavía no aceptó, no generes');
+  }
+  if (stored.usedUsd + costUsd > stored.totalUsd + 1e-9) {
+    throw notConfirmed(`esta toma pasa lo cotizado (USD ${stored.totalUsd.toFixed(2)}): cotizá de nuevo y pedí otro sí`);
+  }
+  return stored;
+}
+
+function approvedQuoteFor(deps: RenderApiDependencies, slug: string, input: GenerativeShotInput, costUsd: number): StoredQuote | null {
+  if (input.approvedIn === 'studio' || input.userConfirmation === null) return null;
+  return input.approvedIn === 'external'
+    ? requireExternalConfirmation(deps, slug, input.userConfirmation, costUsd)
+    : requireUserConfirmation(deps, slug, input.userConfirmation, costUsd);
+}
+
 async function* singleChunk(bytes: Uint8Array): AsyncIterable<Uint8Array> {
   yield bytes;
 }
@@ -223,7 +255,7 @@ export async function generateGenerativeShot(
       hint: 'el modelo de video elegido no tiene precio conocido: elegí otro en Configuración › Gemini',
     });
   }
-  const approvedQuote = input.userConfirmation === null ? null : requireUserConfirmation(deps, slug, input.userConfirmation, costUsd);
+  const approvedQuote = approvedQuoteFor(deps, slug, input, costUsd);
   if (input.approvedUsd + 1e-9 < costUsd) {
     throw new PipelineStageError({
       code: 'GEMINI_BUDGET_EXCEEDED',

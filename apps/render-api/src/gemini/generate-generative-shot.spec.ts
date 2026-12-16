@@ -48,6 +48,7 @@ describe('parseGenerativeShotInput', () => {
       ...SHOT,
       approvedUsd: 0.35,
       userConfirmation: CONFIRMATION,
+      approvedIn: 'chat',
     });
   });
 
@@ -233,5 +234,55 @@ describe('quoteGenerativeShots', () => {
     const quote = await quoteGenerativeShots(deps, 'demo', parseShotQuoteInput({ shots: [{ seconds: 8, resolution: '720p' }, { seconds: 6, resolution: '360p' }] }));
 
     expect(quote.totalUsd).toBe(0.698);
+  });
+});
+
+describe('generateGenerativeShot from an outside client', () => {
+  async function quoted(seconds = 5) {
+    const deps = createFakeRenderApiDependencies(createCallLog());
+    deps.localStore.projects.insert('demo', null, 'generative');
+    await quoteGenerativeShots(deps, 'demo', parseShotQuoteInput({ shots: [{ seconds, resolution: '720p' }] }));
+    return deps;
+  }
+
+  it('takes the quoted yes to the amount without a studio chat and stops at the missing API key', async () => {
+    const deps = await quoted();
+
+    const failure = await failureOf(generateGenerativeShot(deps, PROJECT, 'demo', parseGenerativeShotInput({ ...SHOT, approvedUsd: 0.35, userConfirmation: 'Sí, dale con los US$ 0,35', approvedIn: 'external' })));
+
+    expect(failure?.code).toBe('GEMINI_NOT_CONFIGURED');
+  });
+
+  it('refuses without a quote', async () => {
+    const deps = createFakeRenderApiDependencies(createCallLog());
+
+    const failure = await failureOf(generateGenerativeShot(deps, PROJECT, 'demo', parseGenerativeShotInput({ ...SHOT, approvedUsd: 0.35, userConfirmation: 'Sí, dale', approvedIn: 'external' })));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('refuses words that only ask for the price', async () => {
+    const deps = await quoted();
+
+    const failure = await failureOf(generateGenerativeShot(deps, PROJECT, 'demo', parseGenerativeShotInput({ ...SHOT, approvedUsd: 0.35, userConfirmation: 'Cotizame, no generes nada', approvedIn: 'external' })));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('refuses a shot longer than what was quoted', async () => {
+    const deps = await quoted(3);
+
+    const failure = await failureOf(generateGenerativeShot(deps, PROJECT, 'demo', parseGenerativeShotInput({ ...SHOT, seconds: 10, approvedUsd: 0.7, userConfirmation: 'Sí, dale', approvedIn: 'external' })));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('refuses a quote older than one hour', async () => {
+    const deps = await quoted();
+    const later = { ...deps, clock: { nowIso: () => new Date(Date.parse(deps.clock.nowIso()) + 2 * 60 * 60 * 1000).toISOString() } };
+
+    const failure = await failureOf(generateGenerativeShot(later, PROJECT, 'demo', parseGenerativeShotInput({ ...SHOT, approvedUsd: 0.35, userConfirmation: 'Sí, dale', approvedIn: 'external' })));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
   });
 });

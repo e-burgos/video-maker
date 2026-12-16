@@ -138,6 +138,32 @@ function createExternalOnlyHandlers(
   };
 }
 
+const EXTERNAL_SHOT_TIMEOUT_MS = 16 * 60_000;
+
+const EXTERNAL_SHOT_DESCRIPTION =
+  'Generate ONE realistic video shot with Gemini and save it in the project raw b-roll. It spends real money from the user Gemini key. ' +
+  'Call it only after quote_generative_shots in this project (the quote lasts one hour), after showing the user every shot with its price and the total in US$, ' +
+  'and after the user answered yes to that amount in a later message. Copy that answer verbatim in `userConfirmation` and the shot price in `approvedUsd`. ' +
+  'The studio rejects a missing or older quote, an answer that does not approve, shots beyond the quoted total and anything over the daily budget. ' +
+  'Generate the shots one by one and tell the user each time how much was spent.';
+
+function externalShotRegistration(clientFor: () => Promise<StudioApiClient>): McpToolRegistration {
+  const definition = STUDIO_TOOLS.generate_generative_shot;
+  const baseInput = definition.input as z.ZodObject;
+  return {
+    name: 'generate_generative_shot',
+    description: `${EXTERNAL_SHOT_DESCRIPTION} Pass \`slug\`: the project this applies to.`,
+    input: z.object({ slug: ProjectSlugSchema, ...baseInput.shape }),
+    output: definition.output,
+    handler: async (raw) => {
+      const slug = parseWith<string>(ProjectSlugSchema, asRecord(raw)['slug']);
+      const shot = parseWith<Record<string, unknown>>(baseInput, omitKeys(asRecord(raw), ['slug']));
+      const client = await clientFor();
+      return { data: asRecord(await client.sendJson('POST', `/projects/${encodeURIComponent(slug)}/generative-shots`, { ...shot, approvedIn: 'external' }, EXTERNAL_SHOT_TIMEOUT_MS)) };
+    },
+  };
+}
+
 export function createExternalToolRegistrations(options: ExternalRegistrationsOptions): readonly McpToolRegistration[] {
   const { connection } = options;
   const projectHandlersBySlug = new Map<string, Readonly<Record<StudioToolName, StudioToolHandler>>>();
@@ -198,7 +224,8 @@ export function createExternalToolRegistrations(options: ExternalRegistrationsOp
     handler: guarded(externalOnlyHandlers[name]),
   }));
 
-  const socialHandlers = createSocialToolHandlers(async () => (await studioFor()).client);
+  const approvalChannel = options.model === undefined ? 'external' : 'chat';
+  const socialHandlers = createSocialToolHandlers(async () => (await studioFor()).client, approvalChannel);
   const social: McpToolRegistration[] = SOCIAL_TOOL_NAMES.map((name) => ({
     name,
     description: SOCIAL_TOOLS[name].description,
@@ -235,5 +262,8 @@ export function createExternalToolRegistrations(options: ExternalRegistrationsOp
     };
   });
 
-  return [...externalOnly, ...social, ...reused];
+  const shot = externalShotRegistration(async () => (await studioFor()).client);
+  const shots: McpToolRegistration[] = approvalChannel === 'external' ? [{ ...shot, handler: guarded(shot.handler) }] : [];
+
+  return [...externalOnly, ...social, ...reused, ...shots];
 }

@@ -8,7 +8,8 @@ import { generateGeminiImageViaApi } from './gemini-api';
 import { estimateGeminiImageUsd, GEMINI_IMAGE_ASPECT_RATIOS, GEMINI_IMAGE_SIZES } from './gemini-catalog';
 import type { GeminiImageAspectRatio, GeminiImageSize } from './gemini-catalog';
 import { GEMINI_SECRET_NAME, readGeminiConfig, readGeminiSpendToday, recordGeminiSpend } from './gemini-settings';
-import { approvesCost, quotesWholeMessage } from './generate-generative-shot';
+import { approvalChannelOf, approvesCost, quotesWholeMessage } from './generate-generative-shot';
+import type { GeminiApprovalChannel } from './generate-generative-shot';
 
 const MAX_PHOTO_BYTES = 64 * 1024 * 1024;
 const GENERATED_DIRECTORY = 'generated';
@@ -20,6 +21,7 @@ export interface PiecePhotoInput {
   readonly size: GeminiImageSize;
   readonly approvedUsd: number;
   readonly userConfirmation: string;
+  readonly approvedIn?: GeminiApprovalChannel;
 }
 
 export interface PiecePhotoResult {
@@ -63,6 +65,7 @@ export function parsePiecePhotoInput(value: unknown): PiecePhotoInput {
     size: size as GeminiImageSize,
     approvedUsd,
     userConfirmation: text(record, 'userConfirmation'),
+    approvedIn: approvalChannelOf(record['approvedIn']) === 'external' ? 'external' : 'chat',
   };
 }
 
@@ -77,6 +80,17 @@ export function showsAmountOf(text: string, costUsd: number): boolean {
 }
 
 async function requirePhotoConfirmation(deps: RenderApiDependencies, store: StoreConfig, input: PiecePhotoInput, costUsd: number): Promise<void> {
+  if (input.approvedIn === 'external') {
+    if (!approvesCost(input.userConfirmation)) {
+      throw new PipelineStageError({
+        code: 'GEMINI_COST_NOT_CONFIRMED',
+        stage: null,
+        resource: 'userConfirmation',
+        hint: 'userConfirmation tiene que ser el sí textual del usuario al total en US$ que le mostraste; si todavía no aceptó, no generes',
+      });
+    }
+    return;
+  }
   const { messages } = await readPieceProducerDocument(deps, store, input.folderId);
   const lastUserIndex = messages.map((message) => message.role).lastIndexOf('user');
   const lastUser = lastUserIndex < 0 ? undefined : messages[lastUserIndex];

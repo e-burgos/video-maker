@@ -82,3 +82,21 @@ describe('generatePiecePhoto', () => {
     expect(failure?.code).toBe('GEMINI_NOT_CONFIGURED');
   });
 });
+
+describe('generatePiecePhoto from an outside client', () => {
+  it('takes the quoted yes without a pieces chat and stops at the missing API key', async () => {
+    const deps = createFakeRenderApiDependencies(createCallLog());
+
+    const failure = await failureOf(generatePiecePhoto(deps, STORE, parsePiecePhotoInput({ ...PHOTO, userConfirmation: YES, approvedIn: 'external' })));
+
+    expect(failure?.code).toBe('GEMINI_NOT_CONFIGURED');
+  });
+
+  it('refuses words that do not approve the cost', async () => {
+    const deps = createFakeRenderApiDependencies(createCallLog());
+
+    const failure = await failureOf(generatePiecePhoto(deps, STORE, parsePiecePhotoInput({ ...PHOTO, userConfirmation: 'Cotizame primero, no generes nada', approvedIn: 'external' })));
+
+    expect(failure?.code).toBe('GEMINI_COST_NOT_CONFIRMED');
+  });
+});
