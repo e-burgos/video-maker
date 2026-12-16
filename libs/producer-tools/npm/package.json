@@ -1,6 +1,6 @@
 {
   "name": "@e-burgos/video-maker-mcp",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "MCP server that lets any Claude Code project drive a local Video Maker studio: create projects and brands, upload material, write briefs and storyboards, run jobs and review renders.",
   "license": "MIT",
   "type": "commonjs",
