@@ -9864,6 +9864,40 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-16"
       }
+    },
+    {
+      "id": "FIX-e-burgos-135",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-135.md",
+      "type": "BUGFIX",
+      "severity": "high",
+      "created_at": "2026-12-16",
+      "resolved_at": "2026-12-16",
+      "title": "El sonido de los clips de video no silenciados entra en la mezcla",
+      "estimation_hours": 1,
+      "description": "El mezclador de ffmpeg solo sumaba voz, música y efectos: un clip de video con muted false sonaba mudo en el render. Ahora los clips de aroll y broll con muted false y audio propio entran al amix en su tiempo, corridos por el bumper de entrada.",
+      "justification": "Pedido del dev (2026-12-16) en el reel vidriera-digital: no se escuchaba nada del audio de las tomas de Gemini.",
+      "related_modules": [],
+      "affected_files": [
+        "libs/media-local/src/mix/build-audio-mix-graph.spec.ts",
+        "libs/media-local/src/mix/build-audio-mix-graph.ts"
+      ],
+      "test_reference": null,
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-back",
+        "tokens_in": 42500,
+        "tokens_out": 7500,
+        "tokens_total": 50000,
+        "duration_minutes": 20,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-16"
+      }
     }
   ]
 }
