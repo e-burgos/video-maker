@@ -40,6 +40,21 @@ export const TRANSLATED_STUDIO_TOOLS = [
   'read_motion_storyboard',
   'write_motion_storyboard',
   'set_voice_direction',
+  'list_social_formats',
+  'list_social_connections',
+  'create_social_connection',
+  'link_brand_social',
+  'list_social_pieces',
+  'generate_piece_photo',
+  'create_social_piece',
+  'patch_social_piece',
+  'render_social_piece',
+  'approve_social_piece',
+  'schedule_social_item',
+  'list_social_schedule',
+  'update_social_schedule_item',
+  'get_social_handoff',
+  'confirm_social_scheduled',
 ] as const;
 
 const TRANSLATED_EVENT_STATUSES = ['started', 'tool-failed'] as const;
