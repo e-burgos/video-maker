@@ -112,13 +112,17 @@ export function parseShotQuoteInput(value: unknown): readonly ShotQuoteLine[] {
   return shots.map(parseQuoteLine);
 }
 
+function roundUsd(usd: number): number {
+  return Math.round(usd * 10_000) / 10_000;
+}
+
 export async function quoteGenerativeShots(deps: RenderApiDependencies, slug: string, lines: readonly ShotQuoteLine[]): Promise<ShotQuote> {
   const config = readGeminiConfig(deps);
   const shots = lines.map((line) => ({
     ...line,
-    usd: estimateGeminiVideoUsd(config.videoModel, line.resolution, line.seconds),
+    usd: roundUsd(estimateGeminiVideoUsd(config.videoModel, line.resolution, line.seconds)),
   }));
-  const totalUsd = shots.reduce((sum, shot) => sum + shot.usd, 0);
+  const totalUsd = roundUsd(shots.reduce((sum, shot) => sum + shot.usd, 0));
   const spentTodayUsd = readGeminiSpendToday(deps);
   const key = await deps.secretStore.get(GEMINI_SECRET_NAME);
   const record: StoredQuote = { quotedAt: deps.clock.nowIso(), totalUsd, usedUsd: 0 };
@@ -130,7 +134,7 @@ export async function quoteGenerativeShots(deps: RenderApiDependencies, slug: st
     totalUsd,
     spentTodayUsd,
     dailyBudgetUsd: config.dailyBudgetUsd,
-    remainingTodayUsd: Math.max(0, config.dailyBudgetUsd - spentTodayUsd),
+    remainingTodayUsd: roundUsd(Math.max(0, config.dailyBudgetUsd - spentTodayUsd)),
   };
 }
 

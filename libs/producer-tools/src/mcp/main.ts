@@ -3,6 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { createHttpRenderApiClient } from '../client/http-render-api-client';
 import { createExternalToolRegistrations } from '../external/external-tool-registrations';
 import { createStudioConnection } from '../external/studio-connection';
+import { STUDIO_GUIDE_RESOURCE } from '../external/studio-guide-resource';
 import { createStudioToolHandlers } from '../handlers/studio-tool-handlers';
 import { STUDIO_MCP_USAGE, isHelpRequest, parseStudioMcpCliArgs } from './studio-mcp-cli-args';
 import { STUDIO_API_TOKEN_ENV_VAR } from './studio-mcp-launch';
@@ -23,7 +24,7 @@ export async function main(): Promise<void> {
       connection,
       ...(args.model === null ? {} : { model: args.model }),
     });
-    await createMcpServerFromRegistrations(registrations).connect(new StdioServerTransport());
+    await createMcpServerFromRegistrations(registrations, [STUDIO_GUIDE_RESOURCE]).connect(new StdioServerTransport());
     return;
   }
 

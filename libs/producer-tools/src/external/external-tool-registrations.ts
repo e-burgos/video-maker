@@ -23,6 +23,8 @@ import type { StudioConnection } from './studio-connection';
 import { studioCatalogGap } from './studio-catalog-gap';
 import type { StudioEndpoint } from './studio-endpoint';
 import { SOCIAL_TOOLS, SOCIAL_TOOL_NAMES } from './social-tool-definitions';
+import { STUDIO_GUIDE_SECTIONS, studioGuide } from './studio-guide';
+import type { StudioGuideSection } from './studio-guide';
 import { createSocialToolHandlers } from './social-tool-handlers';
 
 export interface ExternalRegistrationsOptions {
@@ -53,6 +55,10 @@ function createExternalOnlyHandlers(
   const input = <T>(name: ExternalOnlyToolName, raw: unknown): T => parseWith<T>(EXTERNAL_ONLY_TOOLS[name].input, raw);
 
   return {
+    describe_studio: async (raw) => {
+      const { section } = input<{ section?: StudioGuideSection }>('describe_studio', raw);
+      return { data: { guide: studioGuide(section), sections: [...STUDIO_GUIDE_SECTIONS] } };
+    },
     studio_status: async (raw) => {
       input('studio_status', raw);
       const { client, endpoint } = await studioFor();

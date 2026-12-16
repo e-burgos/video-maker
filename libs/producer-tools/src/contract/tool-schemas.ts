@@ -53,7 +53,7 @@ export const STUDIO_JOB_KINDS = ['render', 'montage', 'storyboard', 'voice', 'ph
 export type StudioJobKind = (typeof STUDIO_JOB_KINDS)[number];
 export const StudioJobKindSchema = z.enum(STUDIO_JOB_KINDS);
 
-export const STUDIO_BACKGROUND_JOB_KINDS = ['publish', 'review'] as const;
+export const STUDIO_BACKGROUND_JOB_KINDS = ['publish', 'review', 'reframe'] as const;
 export const StudioListedJobKindSchema = z.enum([...STUDIO_JOB_KINDS, ...STUDIO_BACKGROUND_JOB_KINDS]);
 
 export const STUDIO_JOB_STATUSES = [

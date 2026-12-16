@@ -102,6 +102,26 @@ describe('createStudioToolHandlers', () => {
     expect(result.data).toMatchObject({ mode: '3d' });
   });
 
+  it('get_project_overview lists a recent reframe job', async () => {
+    const { handlers } = handlersWith({
+      getProjectDetail: async () => ({
+        slug: 'cafe',
+        mode: 'motion',
+        layout: { raw: true, catalog: false, timeline: false, edl: false, out: true },
+        assetSource: 'raw-scan',
+        assetCounts: {},
+      }),
+      listProjectAssets: async () => [],
+      listPendingAssets: async () => [],
+      listRecentJobs: async () => [{ id: 'job-1', kind: 'reframe', state: 'succeeded' }] as never,
+      readProducerScriptState: async () => 'none',
+    });
+
+    const result = await handlers.get_project_overview({});
+
+    expect(result.data).toMatchObject({ recentJobs: [{ jobId: 'job-1', kind: 'reframe', status: 'succeeded' }] });
+  });
+
   it('get_project_overview reports the motion mode the server answers', async () => {
     const { handlers } = handlersWith({
       getProjectDetail: async () => ({

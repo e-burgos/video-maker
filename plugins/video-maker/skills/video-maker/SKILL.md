@@ -40,6 +40,10 @@ Call `studio_status` first.
     and `VIDEO_MAKER_API_TOKEN` (set them before starting Claude Code).
   Then wait and call `studio_status` again. Do not try to start anything yourself.
 
+When the user asks how the studio works (models, modes, social pieces, networks, prices) or before planning
+something you have not done there yet, call `describe_studio` (one chapter with `section`) and answer from
+it; the same guide is in `references/studio-guide.md` and as the MCP resource `video-maker://studio-guide`.
+
 Then call `get_capabilities` once and keep it: formats, modes, presets, scene kinds, title styles,
 bumpers, on-screen text kinds, sound effects and voices that **this** studio supports. The generated
 snapshot of the same catalog is in `references/capabilities.md`; the live answer wins when they differ.
@@ -70,6 +74,8 @@ Detailed checklist and search patterns: `guides/reading-the-project.md`.
 | a video of a project **without a UI** (API, library, CLI, service, infrastructure) | motion | `video-maker-motion-brief` |
 | a **high-impact 3D** reel or promo where the product lives on screens in a place (a cafe menu on the TV, a store screen wall, an app on a phone on the counter) | 3d (real 3D world) | `video-maker-3d` |
 | a video from **their own clips, photos or voice-over** | footage | `video-maker-raw-material` |
+| **realistic footage nobody filmed** (people, places, products in use) made with AI | generative (Gemini shots, paid per second) | §6 Generative |
+| **social pieces** (posts, carousels, stories, LinkedIn documents) instead of a video | not a video project | `video-maker-social` |
 | both a promo and a tutorial of the same thing | two projects, one per mode | both, one after the other |
 
 If the request fits two rows, offer the two options in one sentence each and let the user pick. A motion
@@ -113,6 +119,14 @@ user if it does not. Then summarize the plan in three lines in their words and w
 **Motion** — follow `video-maker-motion-brief` until the storyboard is approved by the user.
 
 **3D** — follow `video-maker-3d` (it builds on the motion brief) until the storyboard is approved by the user.
+
+**Generative** — Gemini makes realistic shots of 3 to 15 s with the user's API key; they cost money
+(today about USD 0.07 per second at 720p; `get_capabilities` → `gemini` has the live prices, the daily
+budget and whether the key is set). Split the script into shots, describe each one in a paragraph
+(subject, camera, light, never text or logos), then `quote_generative_shots` with every shot: it spends
+nothing. Show the user the list, the total and what is left of today's budget, and ask them to generate
+the shots from the project's panel in the studio, where the button shows the cost. Once the shots are in
+`raw/broll`, look at them with `extract_frames` and continue with the footage steps below.
 
 **Footage** (a recording or the user's material already uploaded with `upload_asset`):
 

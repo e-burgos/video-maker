@@ -2,9 +2,11 @@ import { ASSET_ROLES, BRAND_FILE_KINDS } from '@video-maker/studio-capabilities/
 import { z } from 'zod';
 
 import type { StudioToolName } from '../contract/tool-names';
+import { STUDIO_GUIDE_SECTIONS } from './studio-guide';
 import { ProjectModeSchema } from '../contract/tool-schemas';
 
 export const EXTERNAL_ONLY_TOOL_NAMES = [
+  'describe_studio',
   'studio_status',
   'get_capabilities',
   'list_projects',
@@ -48,6 +50,14 @@ export interface ExternalToolDefinition {
 }
 
 export const EXTERNAL_ONLY_TOOLS: Readonly<Record<ExternalOnlyToolName, ExternalToolDefinition>> = {
+  describe_studio: {
+    description:
+      'Explain how the Video Maker studio works end to end, in Spanish: architecture and how it runs, the AI models and engines of each part (video producer, piece producer, Gemini photos and video shots, voices) with prices, the four video modes and how a video is made, the social formats and how a piece is made, how pieces and videos reach each network (only YouTube publishes by itself; the rest is a manual handoff) and what this MCP offers. Read it before answering any question about the studio or planning work in it; pass `section` to read one chapter: overview, models, videos, pieces, networks or mcp. Needs no running studio.',
+    input: z.strictObject({
+      section: z.enum(STUDIO_GUIDE_SECTIONS).describe('One chapter of the guide; omit it for the whole guide').optional(),
+    }),
+    output: z.looseObject({ guide: z.string(), sections: z.array(z.string()) }),
+  },
   studio_status: {
     description:
       'Say which Video Maker studio this session is connected to (apiUrl, where it was found: desktop app, dev studio or environment), its version and whether its engine, binaries and producer are healthy. `outdated` lists the animations and scene kinds this MCP knows but the studio lacks (the app needs an update); when it is not null, do not use them. Call it first; if it fails, ask the user to open the Video Maker app.',
@@ -56,7 +66,7 @@ export const EXTERNAL_ONLY_TOOLS: Readonly<Record<ExternalOnlyToolName, External
   },
   get_capabilities: {
     description:
-      'List what the studio engine can do today: output formats, project modes, montage presets and transitions, motion scene kinds, exits and title styles, bumper backgrounds and reveals, text overlay kinds and variants, the sound effects bank, voices, job kinds and asset roles. Read it before writing a brief or storyboard instead of assuming.',
+      'List what the studio engine can do today: output formats, project modes and the rules of each (projectModeRules), montage presets and transitions, motion scene kinds, exits and title styles, bumper backgrounds and reveals, text overlay kinds and variants, the sound effects bank, voices, job kinds, asset roles, the social formats (social.formats) and Gemini: whether the key is set, the image and video models with their USD prices, the shot limits, the daily budget and what was spent today (gemini). Read it before writing a brief, a storyboard or a piece instead of assuming; for how the studio works as a whole, call describe_studio.',
     input: z.strictObject({}),
     output: AnyObject,
   },

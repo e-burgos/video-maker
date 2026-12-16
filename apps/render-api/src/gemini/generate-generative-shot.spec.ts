@@ -225,3 +225,13 @@ describe('approvesCost', () => {
     expect(approvesCost('Cotizame dos tomas de 3 s')).toBe(false);
   });
 });
+
+describe('quoteGenerativeShots', () => {
+  it('rounds the prices to cents of a cent', async () => {
+    const deps = createFakeRenderApiDependencies(createCallLog());
+
+    const quote = await quoteGenerativeShots(deps, 'demo', parseShotQuoteInput({ shots: [{ seconds: 8, resolution: '720p' }, { seconds: 6, resolution: '360p' }] }));
+
+    expect(quote.totalUsd).toBe(0.698);
+  });
+});

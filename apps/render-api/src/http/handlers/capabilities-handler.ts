@@ -6,6 +6,7 @@ import type { RenderApiDependencies } from '../../deps/render-api-dependencies';
 import { loadSfxBank } from '../../sfx/load-sfx-bank';
 import { JSON_CONTENT_TYPE } from '../http-message';
 import type { HttpResponse } from '../http-message';
+import { describeCapabilityExtras } from './capability-extras';
 import { handleListVoices } from './voices-handler';
 import type { VoicesBody } from './voices-handler';
 
@@ -36,10 +37,10 @@ async function loadSfxBankOrNull(store: StoreConfig) {
 }
 
 export async function handleGetCapabilities(deps: RenderApiDependencies, store: StoreConfig): Promise<HttpResponse> {
-  const [voices, sfxBank] = await Promise.all([listVoicesOrNone(deps), loadSfxBankOrNull(store)]);
+  const [voices, sfxBank, extras] = await Promise.all([listVoicesOrNone(deps), loadSfxBankOrNull(store), describeCapabilityExtras(deps)]);
   return {
     status: 200,
     headers: { 'content-type': JSON_CONTENT_TYPE },
-    body: describeVideoMakerCapabilities({ voices, sfxBank }),
+    body: { ...describeVideoMakerCapabilities({ voices, sfxBank }), ...extras },
   };
 }
