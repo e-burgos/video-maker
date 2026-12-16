@@ -169,6 +169,14 @@ export function createFakeRenderApiDependencies(
       return { outputPath: input.outPath, filterComplex: '[0:a]anull[mixed]' };
     },
 
+    measureVideoSoundLufs: async (absolutePath) => {
+      callLog.record('measureVideoSoundLufs', { absolutePath });
+      if (overrides?.measureVideoSoundLufs) {
+        return overrides.measureVideoSoundLufs(absolutePath);
+      }
+      return undefined;
+    },
+
     muxAudioIntoVideo: async (input) => {
       callLog.record('muxAudioIntoVideo', input);
       if (overrides?.muxAudioIntoVideo) {

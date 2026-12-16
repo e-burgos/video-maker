@@ -15,7 +15,7 @@ function musicVolume(clip: AudioSequenceProps, automation: readonly GainKeyframe
     return clip.volume;
   }
   return (frameInClip: number) =>
-    volumeAtFrame(automation, frameInClip + clip.from, clip.normalizationGainDb);
+    volumeAtFrame(automation, frameInClip + clip.from, clip.normalizationGainDb + clip.levelDb);
 }
 
 export const AudioTrack: FC<AudioTrackProps> = ({ voice, music, automation }) => (

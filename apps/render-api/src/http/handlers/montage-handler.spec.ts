@@ -72,6 +72,27 @@ describe('handlePutTimeline', () => {
     expect(capturedContents).toBe(referenceContents[0]);
   });
 
+  it('mide una sola vez los videos que suenan, guarda la medición y devuelve el timeline guardado', async () => {
+    const callLog = createCallLog();
+    const storage = createFakeObjectStorage(callLog, { directories: [`${STORE.mediaRoot}/smoke-ingest`] });
+    const deps = createFakeRenderApiDependencies(callLog, {
+      storage,
+      measureVideoSoundLufs: async () => -31.5,
+    });
+    const base = buildMinimalTimeline();
+    const timeline = {
+      ...base,
+      tracks: { ...base.tracks, aroll: base.tracks.aroll.map((clip) => ({ ...clip, muted: false })) },
+    };
+    const request = requestLine({ method: 'PUT', path: '/projects/smoke-ingest/timeline', body: jsonBody(timeline) });
+
+    const response = await handlePutTimeline(deps, STORE, { slug: 'smoke-ingest' }, request);
+
+    const saved = (response.body as { timeline: { audioMix: { videos?: { measuredLufs?: Record<string, number> } } } }).timeline;
+    expect(saved.audioMix.videos?.measuredLufs).toEqual({ 'minimal-aroll': -31.5 });
+    expect(callLog.entries().filter((entry) => entry.port === 'measureVideoSoundLufs')).toHaveLength(1);
+  });
+
   it('answers 422 TIMELINE_INVALID and writes nothing when the body does not validate', async () => {
     const callLog = createCallLog();
     const storage = createFakeObjectStorage(callLog, { directories: [`${STORE.mediaRoot}/smoke-ingest`] });

@@ -244,4 +244,33 @@ describe('buildAudioMixGraph', () => {
     expect(ambient?.filters).toEqual(['atrim=start=0.5:end=2.5', 'asetpts=PTS-STARTPTS', 'adelay=1000:all=1']);
     expect(graph.chains.at(-1)?.inputLabels).toContain('ambient0');
   });
+
+  it('normaliza cada clip de video a la meta y aplica los niveles de los tres canales', () => {
+    const base = buildTimeline(EDL_WITH_DUCKING, [VOICE_ASSET, MEASURED_MUSIC_ASSET], MUSIC_WITH_FADES);
+    const videoAsset: MediaAsset = {
+      id: 'shot-1',
+      kind: 'video',
+      path: '/assets/shot.mp4',
+      durationMs: 4000,
+      fps: 30,
+      width: 720,
+      height: 1280,
+      hasAudio: true,
+      probedAt: PROBED_AT,
+    };
+    const clip = { id: 'c1', assetId: 'shot-1', from: 0, durationFrames: 60, trimStartMs: 0, muted: false, transform: { scale: 1, translateX: 0, translateY: 0 } };
+    const timeline = {
+      ...base,
+      assets: [...base.assets, videoAsset],
+      tracks: { ...base.tracks, broll: [clip] },
+      audioMix: { ...base.audioMix, levels: { voiceDb: -3, musicDb: -6, videosDb: 2 } },
+    };
+
+    const graph = buildAudioMixGraph({ timeline, videoSoundLufsByAssetId: new Map([['shot-1', -30]]) });
+
+    expect(graph.chains[0]?.filters.at(-1)).toBe('volume=-3dB');
+    expect(graph.chains[1]?.filters).toContain('volume=-6dB');
+    const ambient = graph.chains.find((chain) => chain.outputLabels.includes('ambient0'));
+    expect(ambient?.filters.at(-1)).toBe('volume=8dB');
+  });
 });

@@ -60,7 +60,8 @@ const TOOL_DESCRIPTIONS: Readonly<Record<StudioToolName, string>> = {
   patch_timeline:
     'replace only the logo, bumpers, audioMix, captionStyle, safeZone, music and/or textOverlays sections of the ' +
     'already saved timeline, leaving captions and voice untouched. Use this for a logo, an intro/outro plate, the ' +
-    'music level, the caption style or on-screen titles — never put_timeline, which forces you to re-send every caption word.',
+    'music level, the caption style or on-screen titles — never put_timeline, which forces you to re-send every caption word. ' +
+    'The level of each audio channel (voice, music, the sound of the videos) is `audioMix.levels`.',
   search_free_music: 'search for freely licensed music by mood and get back candidates.',
   import_music: "bring a searched result into the project; its credit is recorded automatically.",
   search_free_media:
@@ -344,6 +345,12 @@ function buildProducerCraftSection(): string {
     '- "render / export / make the video" → the `render` job plus the verification step.',
     '- "faster / more dynamic" → `"preset":"software-demo"` or `"preset":"hardware"`; "calmer /',
     '  educational" → `"preset":"educational"`.',
+    '- "lower / raise the voice, the music or the sound of the videos" → one patch_timeline with',
+    '  `audioMix.levels` (`voiceDb`, `musicDb`, `videosDb`, from -30 to +6 dB, 0 is neutral), keeping',
+    '  the rest of the audioMix you read with get_timeline. Every unmuted video clip is already',
+    '  normalized to `audioMix.videos.targetLufs` (-24 LUFS): never normalize the shots by hand and',
+    '  never change `voice.integratedLufs` to move the voice. Then render: the browser preview plays',
+    '  without the sound of the videos.',
     '',
     'When the user gives a complete instruction in one message, do not ask again what they already',
     'decided: restate the plan in two lines in their words and execute it end to end. Ask only about',

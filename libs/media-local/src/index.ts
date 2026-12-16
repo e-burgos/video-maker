@@ -163,7 +163,7 @@ export {
 } from './mix/audio-mix-format';
 export { UnresolvedAudioAssetError } from './errors/unresolved-audio-asset-error';
 
-export { mixTimelineAudio } from './ffmpeg/mix-timeline-audio';
+export { measureIntegratedLufsOrUndefined, mixTimelineAudio } from './ffmpeg/mix-timeline-audio';
 export type { MixTimelineAudioOptions, MixTimelineAudioResult } from './ffmpeg/mix-timeline-audio';
 
 export {

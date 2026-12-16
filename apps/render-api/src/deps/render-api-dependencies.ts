@@ -79,6 +79,8 @@ export interface MixTimelineAudioOutput {
 
 export type MixTimelineAudioPort = (input: MixTimelineAudioInput) => Promise<MixTimelineAudioOutput>;
 
+export type MeasureVideoSoundLufsPort = (absolutePath: string) => Promise<number | undefined>;
+
 export interface MuxAudioIntoVideoInput {
   readonly videoPath: string;
   readonly audioPath: string;
@@ -387,6 +389,7 @@ export type HashTextPort = (text: string) => string;
 export interface RenderApiDependencies {
   readonly renderMutedVideo: RenderMutedVideoPort;
   readonly mixTimelineAudio: MixTimelineAudioPort;
+  readonly measureVideoSoundLufs: MeasureVideoSoundLufsPort;
   readonly muxAudioIntoVideo: MuxAudioIntoVideoPort;
   readonly verifyMixLoudness: VerifyMixLoudnessPort;
   readonly ensureDirectory: EnsureDirectoryPort;

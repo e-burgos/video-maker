@@ -117,6 +117,13 @@ Machine-readable schema: `schemas/timeline.schema.json`.
 | `audioMix.automation` | object[] | yes |  |  |  |  |
 | `audioMix.automation[].frame` | integer (min 0) | yes |  |  |  |  |
 | `audioMix.automation[].gainDb` | number | yes |  |  |  |  |
+| `audioMix.levels` | object | no |  |  |  | Final level of each channel in dB, applied after normalization: voice, music and the sound of the video clips. |
+| `audioMix.levels.voiceDb` | number (min -30, max 6) | yes |  | `0` |  |  |
+| `audioMix.levels.musicDb` | number (min -30, max 6) | yes |  | `0` |  |  |
+| `audioMix.levels.videosDb` | number (min -30, max 6) | yes |  | `0` |  |  |
+| `audioMix.videos` | object | no |  |  |  | Every unmuted video clip is normalized to targetLufs before videosDb is applied. |
+| `audioMix.videos.targetLufs` | number (max 0) | yes |  | `-24` |  |  |
+| `audioMix.videos.measuredLufs` | record<string, number> | no |  |  |  | Integrated loudness of each sounding video asset, by asset id; the studio measures it when the timeline is saved. |
 | `logo` | object | no |  |  |  |  |
 | `logo.assetId` | string | yes |  |  |  |  |
 | `logo.position` | enum | yes | `bottom-right`, `bottom-left`, `top-right`, `top-left` | `bottom-right` |  |  |

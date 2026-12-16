@@ -1,4 +1,4 @@
-import type { CaptionTheme, OutputPreset } from '@video-maker/timeline-core';
+import type { CaptionTheme, OutputPreset, Timeline } from '@video-maker/timeline-core';
 
 import type { MotionJob, MotionStage } from './motion-types';
 import type { ReviewJob } from './review-types';
@@ -651,6 +651,7 @@ export type RenderJobListing = {
 export type TimelineWriteResult = {
   slug: string;
   path: string;
+  timeline?: Timeline;
 };
 
 export type StoryboardWriteResult = {

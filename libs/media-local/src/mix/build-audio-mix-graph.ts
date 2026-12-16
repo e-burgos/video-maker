@@ -1,11 +1,19 @@
 import type { AssetId, AudioClip, Fps, Timeline, VideoClip } from '@video-maker/timeline-core';
-import { framesToMs, introBumperFrames, TimelineSchema } from '@video-maker/timeline-core';
+import {
+  framesToMs,
+  introBumperFrames,
+  measuredVideoSoundLufs,
+  resolveChannelLevels,
+  resolveVideoSoundTargetLufs,
+  TimelineSchema,
+} from '@video-maker/timeline-core';
 
 import type { LoudnessMeasurement } from '../ffmpeg/parse-loudnorm-json';
 import { UnresolvedAudioAssetError } from '../errors/unresolved-audio-asset-error';
 import { buildMusicBedChain } from './build-music-bed-chain';
 import { buildSfxChain } from './build-sfx-chain';
 import type { SfxMixCue } from './build-sfx-chain';
+import { buildVideoSoundChain } from './build-video-sound-chain';
 import { buildVoiceChain } from './build-voice-chain';
 import { shiftTimelineAudioForBumpers } from './shift-timeline-audio-for-bumpers';
 import type { FilterChain, FilterGraph } from './filter-graph';
@@ -19,6 +27,7 @@ const AudioMixTimelineSchema = TimelineSchema.refine(
 export interface AudioMixGraphSpec {
   readonly timeline: Timeline;
   readonly voiceMeasuredByAssetId?: ReadonlyMap<AssetId, LoudnessMeasurement>;
+  readonly videoSoundLufsByAssetId?: ReadonlyMap<AssetId, number>;
   readonly sfx?: readonly SfxMixCue[];
 }
 
@@ -89,16 +98,24 @@ function buildClipPrefixFilters(clip: AudioClip, fps: Fps): string[] {
   ];
 }
 
-function buildClipBodyFilters(
-  entry: AudioTrackEntry,
-  timeline: Timeline,
-  voiceMeasuredByAssetId: ReadonlyMap<AssetId, LoudnessMeasurement> | undefined,
-): string[] {
+interface MeasuredLoudness {
+  readonly voice: ReadonlyMap<AssetId, LoudnessMeasurement> | undefined;
+  readonly videoSound: ReadonlyMap<AssetId, number> | undefined;
+}
+
+function buildClipBodyFilters(entry: AudioTrackEntry, timeline: Timeline, measured: MeasuredLoudness): string[] {
+  const levels = resolveChannelLevels(timeline.audioMix);
+
   if (entry.track === 'voice') {
-    return buildVoiceChain(timeline.audioMix.voice, voiceMeasuredByAssetId?.get(entry.clip.assetId));
+    return buildVoiceChain(timeline.audioMix.voice, measured.voice?.get(entry.clip.assetId), levels.voiceDb);
   }
   if (entry.track === 'ambient') {
-    return [];
+    return buildVideoSoundChain({
+      measuredLufs:
+        measured.videoSound?.get(entry.clip.assetId) ?? measuredVideoSoundLufs(timeline.audioMix, entry.clip.assetId),
+      targetLufs: resolveVideoSoundTargetLufs(timeline.audioMix),
+      levelDb: levels.videosDb,
+    });
   }
 
   const measuredLufs = timeline.assets.find((asset) => asset.id === entry.clip.assetId)?.audio
@@ -108,6 +125,7 @@ function buildClipBodyFilters(
     clip: entry.clip,
     fps: timeline.format.fps,
     videoDurationFrames: timeline.durationFrames,
+    levelDb: levels.musicDb,
     ...(measuredLufs === undefined ? {} : { measuredLufs }),
   });
 }
@@ -115,14 +133,14 @@ function buildClipBodyFilters(
 function buildClipChain(
   entry: AudioTrackEntry,
   timeline: Timeline,
-  voiceMeasuredByAssetId: ReadonlyMap<AssetId, LoudnessMeasurement> | undefined,
+  measured: MeasuredLoudness,
   inputLabel: string,
 ): FilterChain {
   return {
     inputLabels: [inputLabel],
     filters: [
       ...buildClipPrefixFilters(entry.clip, timeline.format.fps),
-      ...buildClipBodyFilters(entry, timeline, voiceMeasuredByAssetId),
+      ...buildClipBodyFilters(entry, timeline, measured),
     ],
     outputLabels: [entry.label],
   };
@@ -148,8 +166,9 @@ export function buildAudioMixGraph(spec: AudioMixGraphSpec): FilterGraph {
   const sfx = spec.sfx ?? [];
   const sfxLabels = sfx.map((_, index) => `sfx${index}`);
   const inputs = [...entries.map((entry) => resolveAssetPath(entry, timeline)), ...sfx.map((cue) => cue.path)];
+  const measured: MeasuredLoudness = { voice: spec.voiceMeasuredByAssetId, videoSound: spec.videoSoundLufsByAssetId };
   const chains = [
-    ...entries.map((entry, index) => buildClipChain(entry, timeline, spec.voiceMeasuredByAssetId, audioStreamLabel(index))),
+    ...entries.map((entry, index) => buildClipChain(entry, timeline, measured, audioStreamLabel(index))),
     ...sfx.map((cue, index) => buildSfxChain(cue, audioStreamLabel(entries.length + index), sfxLabels[index] ?? `sfx${index}`)),
   ];
 

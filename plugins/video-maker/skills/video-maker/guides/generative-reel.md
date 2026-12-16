@@ -43,12 +43,19 @@ The studio has no positioned image overlays, so screen content is composed with 
 
 ## 3. Sound
 
-- Gemini shots carry ambient sound, usually quiet (−26 to −44 LUFS). Normalize each shot before uploading
-  (`loudnorm` to about −20 to −28 LUFS, louder for rain or a shutter, quieter for a phone tap).
+- Gemini shots carry ambient sound, usually quiet (−26 to −44 LUFS). Do not normalize them by hand: the
+  studio measures every unmuted video clip at render time and brings it to `audioMix.videos.targetLufs`
+  (−24 LUFS by default, at most +12 dB of boost so silence is not lifted into noise).
 - A video clip sounds in the render only when the timeline has `muted: false` on it; the producer must
   leave it that way. The browser preview stays muted: judge the sound on the rendered file.
-- Calm stories want a calm track and a low bed: about `gainDb: -14` on the music clip. Offer the user a
-  few candidates as 20 s samples at the same loudness before choosing.
+- **Three volume controls**, in `audioMix.levels` (dB, −30 to +6, 0 neutral), applied after
+  normalization: `voiceDb`, `musicDb` and `videosDb`. The user moves them in Vista previa › Volumen or
+  asks the producer («bajá la voz 3 dB»), who sends them with `patch_timeline`. The master is normalized
+  afterwards, so the levels change the balance between channels, not the final loudness. Never move
+  `voice.integratedLufs` to change the voice, and never rely on the music clip's `gainDb` when the
+  timeline has ducking automation: it is ignored; use `musicDb`.
+- Calm stories want a calm track and a low bed. Offer the user a few candidates as 20 s samples at the
+  same loudness before choosing.
 - Measure the mix by sections (`ebur128`, and a `highpass=f=2500` pass to hear rain and shutters).
 
 ## 4. On-screen text and branding

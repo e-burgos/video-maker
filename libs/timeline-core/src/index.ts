@@ -39,11 +39,22 @@ export type {
 
 export {
   AudioMixPlanSchema,
+  CHANNEL_LEVEL_MAX_DB,
+  CHANNEL_LEVEL_MIN_DB,
+  ChannelLevelsSchema,
   GainKeyframeSchema,
   MusicMixSettingsSchema,
+  VideoSoundSettingsSchema,
   VoiceTargetSchema,
 } from './schemas/audio-mix-plan.schema';
-export type { AudioMixPlan, GainKeyframe, MusicMixSettings, VoiceTarget } from './schemas/audio-mix-plan.schema';
+export type {
+  AudioMixPlan,
+  ChannelLevels,
+  GainKeyframe,
+  MusicMixSettings,
+  VideoSoundSettings,
+  VoiceTarget,
+} from './schemas/audio-mix-plan.schema';
 
 export {
   AudioClipSchema,
@@ -123,6 +134,23 @@ export {
   MUSIC_NORMALIZATION_MAX_GAIN_DB,
   musicNormalizationGainDb,
 } from './audio/music-normalization';
+
+export {
+  DEFAULT_VIDEO_SOUND_TARGET_LUFS,
+  VIDEO_SOUND_NORMALIZATION_MAX_BOOST_DB,
+  VIDEO_SOUND_NORMALIZATION_MAX_CUT_DB,
+  videoSoundNormalizationGainDb,
+} from './audio/video-sound-normalization';
+
+export {
+  measuredVideoSoundLufs,
+  NEUTRAL_CHANNEL_LEVELS,
+  resolveChannelLevels,
+  resolveVideoSoundTargetLufs,
+  soundingVideoAssetIds,
+  videoAssetsMissingSoundMeasurement,
+  withMeasuredVideoSound,
+} from './audio/channel-levels';
 
 export type { AssetId, ClipId, DecisionId, Db, Fps, Frame, Lufs, Ms, Rounding, Scale } from './types/units';
 

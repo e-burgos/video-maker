@@ -21,6 +21,8 @@ import type { BumperEdge, BumperStyle } from './logo-bumpers';
 import { addTextOverlay, removeTextOverlay, updateTextOverlay } from './text-overlays';
 import type { TextOverlayPatch } from './text-overlays';
 import { setTimelineCaptionStyle } from './caption-style';
+import { setChannelLevel } from './channel-levels';
+import type { MixChannel } from './channel-levels';
 import { rescaleMusicAutomation } from './rescale-music-automation';
 import {
   rejectCaptionWordText,
@@ -39,6 +41,7 @@ export type TimelineEditAction =
   | { type: 'aroll-move'; clipId: string; toIndex: number }
   | { type: 'caption-word-text'; clipId: string; wordIndex: number; text: string }
   | { type: 'music-levels'; baseGainDb: number; duckedGainDb: number }
+  | { type: 'channel-level'; channel: MixChannel; gainDb: number }
   | { type: 'output-preset'; preset: OutputPreset }
   | { type: 'logo-set'; asset: MediaAsset; position: LogoPosition }
   | { type: 'logo-style'; widthRatio: number; opacity: number }
@@ -238,6 +241,9 @@ export function timelineEditReducer(state: TimelineEditState, action: TimelineEd
 
       return settle(state.saved, nextDraft, null);
     }
+
+    case 'channel-level':
+      return settle(state.saved, setChannelLevel(state.draft, action.channel, action.gainDb), null);
 
     case 'output-preset':
       return settle(state.saved, applyOutputPreset(state.draft, action.preset), null);

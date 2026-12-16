@@ -1,6 +1,7 @@
 import type { AudioClip, AudioMixPlan, Fps, Frame } from '@video-maker/timeline-core';
 import { musicNormalizationGainDb } from '@video-maker/timeline-core';
 
+import { buildLevelFilters } from './build-level-filters';
 import { formatFilterNumber } from './format-filter-number';
 import { gainDbToVolume } from './gain-db-to-volume';
 import {
@@ -14,6 +15,7 @@ export interface MusicBedChainOptions {
   readonly fps: Fps;
   readonly videoDurationFrames: Frame;
   readonly measuredLufs?: number;
+  readonly levelDb?: number;
 }
 
 function buildNormalizationFilters(plan: AudioMixPlan, measuredLufs: number | undefined): string[] {
@@ -58,6 +60,7 @@ export function buildMusicBedChain(plan: AudioMixPlan, opts: MusicBedChainOption
   return [
     ...buildNormalizationFilters(plan, opts.measuredLufs),
     ...buildGainFilters(plan, clip, fps),
+    ...buildLevelFilters(opts.levelDb ?? 0),
     ...buildFadeFilters(clip, fps),
     `apad=whole_dur=${videoDurationSeconds}`,
     `atrim=end=${videoDurationSeconds}`,

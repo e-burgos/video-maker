@@ -598,6 +598,12 @@ export function createNodeRenderApiDependencies(
       return { outputPath: result.outputPath, filterComplex: result.filterComplex, sfxCredits: sfx.used.map(toMixedSfxCredit) };
     },
 
+    measureVideoSoundLufs: async (absolutePath) => {
+      const { measureIntegratedLufsOrUndefined } = await loadMediaLocal();
+      const [{ ffmpeg }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);
+      return measureIntegratedLufsOrUndefined(absolutePath, runner, ffmpeg, undefined);
+    },
+
     muxAudioIntoVideo: async ({ videoPath, audioPath, outPath }) => {
       const { muxAudioIntoVideo } = await loadMediaLocal();
       const [{ ffmpeg, ffprobe }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);

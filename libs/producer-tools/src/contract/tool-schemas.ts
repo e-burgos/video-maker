@@ -929,7 +929,10 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
       'phrases) — without touching captions, voice or any other word. ' +
       'Reads the current timeline, replaces just those sections, validates the result and saves it. Use this ' +
       'for a logo, an intro/outro plate, the music level, the caption style or on-screen titles instead of put_timeline, which ' +
-      'forces you to re-send every caption word. Fails if the project has no timeline yet.',
+      'forces you to re-send every caption word. To lower or raise the voice, the music or the sound of the video clips, ' +
+      'send the whole audioMix with `levels` set (`voiceDb`, `musicDb`, `videosDb`, -30 to +6 dB, 0 neutral); unmuted ' +
+      'video clips are normalized to `audioMix.videos.targetLufs` (default -24 LUFS) before videosDb. ' +
+      'Fails if the project has no timeline yet.',
     input: PatchTimelineInputSchema,
     output: PatchTimelineOutputSchema,
   },

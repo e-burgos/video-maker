@@ -33,6 +33,7 @@ function clip(
     trimBefore: 0,
     gainDb: -12,
     normalizationGainDb: 0,
+    levelDb: 0,
     volume: 1,
     fadeInFrames: null,
     fadeOutFrames: null,
@@ -108,6 +109,17 @@ describe('AudioTrack — normalización de la cama (spec-014)', () => {
 
     expect(volumeFn(30)).toBeCloseTo(volumeAtFrame(automation, 30, 6.3), 9);
     expect(volumeFn(30)).toBeGreaterThan(volumeAtFrame(automation, 30));
+  });
+
+  it('suma el nivel del canal de música a la curva de ducking', () => {
+    capturedAudioProps.length = 0;
+    const automation: GainKeyframe[] = [{ frame: 0, gainDb: -4 }];
+    const musicClip = clip({ clipId: 'music-0002', normalizationGainDb: 2, levelDb: -6 });
+
+    renderToStaticMarkup(createElement(AudioTrack, { voice: [], music: [musicClip], automation }));
+
+    const volumeFn = capturedAudioProps[0]?.['volume'] as (frameInClip: number) => number;
+    expect(volumeFn(0)).toBeCloseTo(volumeAtFrame(automation, 0, -4), 9);
   });
 
   it('la voz nunca lleva offset de normalización', () => {

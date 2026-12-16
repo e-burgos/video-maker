@@ -8,6 +8,7 @@ import {
 import { EditDecisionListSchema, TimelineSchema, assetReferenceIssues } from '@video-maker/timeline-core';
 
 import type { StoreConfig } from '../../config/store-config';
+import { measureTimelineVideoSound } from '../../timeline/measure-timeline-video-sound';
 import type { RenderApiDependencies } from '../../deps/render-api-dependencies';
 import { PipelineStageError } from '../../errors/pipeline-stage-error';
 import { timelineIssuesExpectation } from '../../errors/translate-engine-error';
@@ -126,12 +127,13 @@ export async function handlePutTimeline(
   }
 
   const project = await resolveExistingProject(deps, store, slug);
-  const writtenPath = await writeTimeline(project, parsed.data, {
+  const timeline = await measureTimelineVideoSound(parsed.data, project, deps.measureVideoSoundLufs);
+  const writtenPath = await writeTimeline(project, timeline, {
     writeTextFile: deps.storage.writeTextFile,
     ensureDirectory: deps.storage.ensureDirectory,
   });
 
-  return jsonResponse(200, { slug, path: writtenPath });
+  return jsonResponse(200, { slug, path: writtenPath, timeline });
 }
 
 export async function handlePutEditDecisionList(

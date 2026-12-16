@@ -1,4 +1,4 @@
-import { musicNormalizationGainDb } from '@video-maker/timeline-core';
+import { musicNormalizationGainDb, resolveChannelLevels } from '@video-maker/timeline-core';
 import type { AudioClip, GainKeyframe, Timeline } from '@video-maker/timeline-core';
 
 import { meanPowerDb, sampleTimes } from './gain-statistics';
@@ -89,7 +89,11 @@ function musicGainDb(media: MediaLocal, timeline: Timeline, clip: AudioClip | nu
   const normalizationDb = musicNormalizationGainDb(measuredLufs, timeline.audioMix.music.referenceLufs);
   const mixDb =
     timeline.audioMix.automation.length > 0 ? effectiveAutomationGainDb(media, timeline, segment) : clip.gainDb;
-  return normalizationDb + mixDb;
+  return normalizationDb + mixDb + resolveChannelLevels(timeline.audioMix).musicDb;
+}
+
+function voiceTargetLufs(timeline: Timeline): number {
+  return timeline.audioMix.voice.integratedLufs + resolveChannelLevels(timeline.audioMix).voiceDb;
 }
 
 export async function buildFootageLevelPlans(timeline: Timeline, resolvePath: ResolveAssetPath): Promise<LevelPlan[]> {
@@ -103,7 +107,7 @@ export async function buildFootageLevelPlans(timeline: Timeline, resolvePath: Re
     return {
       ...segment,
       voice: sliceOf(voiceClip, segment, fps, resolvePath),
-      voiceNormalization: whole === null ? null : { whole, targetLufs: timeline.audioMix.voice.integratedLufs },
+      voiceNormalization: whole === null ? null : { whole, targetLufs: voiceTargetLufs(timeline) },
       music: sliceOf(musicClip, segment, fps, resolvePath),
       musicGainDb: musicGainDb(media, timeline, musicClip, segment),
     };
