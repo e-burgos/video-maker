@@ -131,6 +131,8 @@ lasts one hour and covers only what it listed. Never take a yes to the idea as a
 them after each shot how much was spent. They can also generate from the project's panel in the studio.
 Once the shots are in `raw/broll`, look at them with `extract_frames` and continue with the footage steps
 below.
+**Read `guides/generative-reel.md` before writing the prompts**: chroma-green screens, no text or place
+names, compositing that keeps hands and rain in front, shot sound, cards and the brand closing.
 
 **Footage** (a recording or the user's material already uploaded with `upload_asset`):
 
