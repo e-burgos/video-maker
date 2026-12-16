@@ -40,7 +40,12 @@
     "sdd:verify": "node sdd/scripts/sdd-verify.mjs",
     "sdd:task": "node sdd/scripts/sdd-task.mjs",
     "sdd:pack": "node sdd/scripts/sdd-pack.mjs",
-    "sdd:nx-migrate": "node sdd/scripts/sdd-nx-migrate.mjs"
+    "sdd:nx-migrate": "node sdd/scripts/sdd-nx-migrate.mjs",
+    "sdd:merge-drivers": "node sdd/scripts/sdd-merge.mjs",
+    "sdd:reserve": "node sdd/scripts/sdd-reserve.mjs",
+    "sdd:fix": "node sdd/scripts/sdd-fix.mjs",
+    "sdd:format": "node sdd/scripts/sdd-format.mjs",
+    "sdd:mcp": "node sdd/scripts/sdd-mcp-setup.mjs"
   },
   "dependencies": {
     "@e-burgos/tucu-ui": "3.10.1",

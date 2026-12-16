@@ -101,6 +101,10 @@
       "file": "SKILL.md"
     },
     {
+      "dir": "sdd-kit",
+      "file": "SKILL.md"
+    },
+    {
       "dir": "sdd-orchestrator",
       "file": "SKILL.md"
     },
@@ -154,6 +158,9 @@
       "file": "api.schema.json"
     },
     {
+      "file": "commands.schema.json"
+    },
+    {
       "file": "components.schema.json"
     },
     {
@@ -179,6 +186,9 @@
     },
     {
       "file": "pricing.schema.json"
+    },
+    {
+      "file": "reservations.schema.json"
     },
     {
       "file": "session-binding.schema.json"
