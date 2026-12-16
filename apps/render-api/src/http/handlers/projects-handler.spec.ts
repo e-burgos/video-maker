@@ -13,6 +13,7 @@ import {
   handleGetProject,
   handleListProjects,
   handlePutProjectBrand,
+  handlePutProjectPieceType,
   handlePutProjectPlacement,
 } from './projects-handler';
 
@@ -41,8 +42,8 @@ async function caughtErrorPayload(promise: Promise<unknown>): Promise<ReturnType
   );
 }
 
-const PROJECT_SUMMARY_KEYS = ['brand', 'category', 'folder', 'lastPublication', 'layout', 'mode', 'slug', 'title'];
-const PROJECT_DETAIL_KEYS = ['assetCounts', 'assetSource', 'brand', 'brandMissing', 'captionTheme', 'layout', 'mode', 'slug', 'title'];
+const PROJECT_SUMMARY_KEYS = ['brand', 'category', 'folder', 'lastPublication', 'layout', 'mode', 'pieceType', 'slug', 'title'];
+const PROJECT_DETAIL_KEYS = ['assetCounts', 'assetSource', 'brand', 'brandMissing', 'captionTheme', 'layout', 'mode', 'pieceType', 'slug', 'title'];
 const PLACEMENT_BODY_KEYS = ['placement', 'slug'];
 const PLACEMENT_KEYS = ['archived', 'categoryId', 'folderId'];
 const DELETE_BODY_KEYS = ['deleted', 'slug'];
@@ -113,6 +114,7 @@ describe('handleListProjects', () => {
         mode: 'footage',
         brand: null,
         title: null,
+        pieceType: null,
         layout: { raw: true, catalog: true, timeline: false, edl: false, out: true },
         lastPublication: { platform: 'youtube', url: 'https://youtu.be/abc', status: 'published' },
         folder: null,
@@ -123,6 +125,7 @@ describe('handleListProjects', () => {
         mode: 'footage',
         brand: null,
         title: null,
+        pieceType: null,
         lastPublication: null,
         folder: null,
         category: null,
@@ -152,6 +155,7 @@ describe('handleListProjects', () => {
         mode: 'footage',
         brand: null,
         title: null,
+        pieceType: null,
         lastPublication: null,
         folder: null,
         category: null,
@@ -193,6 +197,7 @@ describe('handleCreateProject', () => {
       mode: 'footage',
       brand: null,
       title: null,
+      pieceType: null,
       brandMissing: false,
       captionTheme: null,
       layout: { raw: false, catalog: false, timeline: false, edl: false, out: false },
@@ -722,6 +727,41 @@ describe('project brand', () => {
       requestLine({ method: 'PUT', path: '/projects/cambiar/brand', body: jsonBody({ brand: null }) }),
     );
     expect(cleared.body).toMatchObject({ brand: null, brandMissing: false });
+  });
+
+  it('guarda y borra el tipo de pieza con PUT y lo devuelve en el detalle (FIX-e-burgos-140)', async () => {
+    const { deps } = brandedFixture('spot');
+
+    const set = await handlePutProjectPieceType(
+      deps,
+      STORE,
+      { slug: 'spot' },
+      requestLine({ method: 'PUT', path: '/projects/spot/piece-type', body: jsonBody({ pieceType: 'ad-spot' }) }),
+    );
+    expect(set.status).toBe(200);
+    expect(set.body).toMatchObject({ slug: 'spot', pieceType: 'ad-spot' });
+    expect(deps.localStore.projects.get('spot')?.pieceType).toBe('ad-spot');
+
+    const cleared = await handlePutProjectPieceType(
+      deps,
+      STORE,
+      { slug: 'spot' },
+      requestLine({ method: 'PUT', path: '/projects/spot/piece-type', body: jsonBody({ pieceType: null }) }),
+    );
+    expect(cleared.body).toMatchObject({ pieceType: null });
+  });
+
+  it('rechaza un tipo de pieza desconocido', async () => {
+    const { deps } = brandedFixture('spot');
+
+    await expect(
+      handlePutProjectPieceType(
+        deps,
+        STORE,
+        { slug: 'spot' },
+        requestLine({ method: 'PUT', path: '/projects/spot/piece-type', body: jsonBody({ pieceType: 'software-demo' }) }),
+      ),
+    ).rejects.toMatchObject({ code: 'REQUEST_BODY_INVALID_JSON' });
   });
 
   it('rejects an unknown brand and a missing project on PUT', async () => {

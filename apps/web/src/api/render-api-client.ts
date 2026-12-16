@@ -1,3 +1,4 @@
+import type { PieceType } from './piece-type';
 import type { OutputPreset, StoryboardDocument, Timeline, VoiceScriptDirections } from '@video-maker/timeline-core';
 import { parseGeminiSettings } from './gemini-settings';
 import type { GeminiSettings, GeminiSettingsPatch, GenerativeShotRequest, GenerativeShotResult } from './gemini-settings';
@@ -216,6 +217,7 @@ export type RenderApiClient = {
   createProject: (input: CreateProjectInput) => Promise<ProjectDetail>;
   getProject: (slug: string) => Promise<ProjectDetail>;
   putProjectBrand: (slug: string, brand: string | null) => Promise<ProjectDetail>;
+  putProjectPieceType: (slug: string, pieceType: PieceType | null) => Promise<ProjectDetail>;
   getOrganization: () => Promise<VideoOrganization>;
   createFolder: (name: string) => Promise<VideoFolder>;
   renameFolder: (folderId: string, name: string) => Promise<VideoFolder>;
@@ -511,6 +513,20 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
           method: 'PUT',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ brand }),
+        },
+        'a project detail',
+        (value) => isRecord(value) && typeof value['slug'] === 'string',
+      );
+      return body as ProjectDetail;
+    },
+
+    async putProjectPieceType(slug: string, pieceType: PieceType | null): Promise<ProjectDetail> {
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/piece-type`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ pieceType }),
         },
         'a project detail',
         (value) => isRecord(value) && typeof value['slug'] === 'string',

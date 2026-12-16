@@ -1,3 +1,4 @@
+import type { PieceType } from './piece-type';
 import type { CaptionTheme, OutputPreset, Timeline } from '@video-maker/timeline-core';
 
 import type { MotionJob, MotionStage } from './motion-types';
@@ -150,6 +151,7 @@ export type ProjectSummary = {
   mode?: ProjectMode;
   brand?: string | null;
   title?: string | null;
+  pieceType?: PieceType | null;
   lastPublication?: LastPublication | null;
 };
 

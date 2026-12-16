@@ -1,7 +1,7 @@
 import { timelinePath, toAbsolutePath } from '@video-maker/auto-montage';
 import type { AssetRole, MediaProject } from '@video-maker/auto-montage';
 import { activeDeviceIds, parseBrandManifest } from '@video-maker/motion-graphics';
-import type { ProjectMode } from '@video-maker/local-store';
+import type { PieceType, ProjectMode } from '@video-maker/local-store';
 
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { resolveProjectAssets } from '../store/project-assets';
@@ -41,6 +41,7 @@ export interface ProducerProjectContext {
   readonly hasTimeline: boolean;
   readonly producerScript: 'none' | 'plain' | 'timed';
   readonly mode: ProjectMode;
+  readonly pieceType: PieceType | null;
   readonly brand: ProducerBrandContext | null;
 }
 
@@ -78,6 +79,7 @@ export async function collectProducerContext(
     hasTimeline: timelineStat !== null && timelineStat.kind === 'file',
     producerScript,
     mode: deps.localStore.projects.get(project.slug)?.mode ?? 'footage',
+    pieceType: deps.localStore.projects.get(project.slug)?.pieceType ?? null,
     brand: await readProjectBrand(deps, deps.localStore.projects.get(project.slug)?.brand ?? null),
   };
 }

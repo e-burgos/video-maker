@@ -2,6 +2,8 @@ import type { StudioToolName } from '../contract/tool-names';
 import { STUDIO_TOOL_NAMES } from '../contract/tool-names';
 import { usesStoryboardPipeline } from '../contract/tool-schemas';
 import type { ProjectMode } from '../contract/tool-schemas';
+import { pieceTypeSection } from './piece-type-section';
+import type { ProducerPieceType } from './piece-type-section';
 
 export interface ProducerPromptAsset {
   readonly path: string;
@@ -34,6 +36,7 @@ export interface ProducerPromptContext {
   readonly hasTimeline: boolean;
   readonly producerScript: 'none' | 'plain' | 'timed';
   readonly mode?: ProjectMode;
+  readonly pieceType?: ProducerPieceType | null;
   readonly brand?: ProducerPromptBrand | null;
 }
 
@@ -179,6 +182,7 @@ export function buildProducerProjectSection(context: ProducerPromptContext): str
         ];
   const pendingSection = pendingAssetSection(context);
   const brandSection = context.brand === undefined || context.brand === null ? null : brandContextSection(context.brand, usesStoryboardPipeline(context.mode));
+  const pieceSection = pieceTypeSection(context.pieceType);
 
   return [
     '# This project',
@@ -190,6 +194,7 @@ export function buildProducerProjectSection(context: ProducerPromptContext): str
     ...(pendingSection === null ? [] : ['', pendingSection]),
     ...scriptLines,
     ...(context.mode === 'generative' ? ['', GENERATIVE_SECTION] : []),
+    ...(pieceSection === null ? [] : ['', pieceSection]),
   ].join('\n');
 }
 

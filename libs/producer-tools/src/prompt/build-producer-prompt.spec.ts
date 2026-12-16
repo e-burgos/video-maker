@@ -459,3 +459,15 @@ describe('buildProducerPrompt — publicación en YouTube', () => {
     expect(prompt).toContain('queue is paused');
   });
 });
+
+describe('buildProducerPrompt — tipo de pieza (FIX-e-burgos-140)', () => {
+  it('suma la guía del spot cuando el video es un spot publicitario', () => {
+    const prompt = buildProducerPrompt({ ...CONTEXT, mode: 'generative', pieceType: 'ad-spot' });
+
+    expect(prompt).toContain('# Piece type: ad spot');
+  });
+
+  it('no habla de tipo de pieza cuando el video no tiene uno', () => {
+    expect(buildProducerPrompt(CONTEXT)).not.toContain('# Piece type');
+  });
+});

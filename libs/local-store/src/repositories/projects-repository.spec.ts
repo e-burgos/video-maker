@@ -34,6 +34,7 @@ describe('createProjectsRepository', () => {
       mode: 'footage',
       brand: null,
       title: null,
+      pieceType: null,
     });
     expect(repository.exists('my-video')).toBe(true);
     expect(repository.exists('missing')).toBe(false);
@@ -137,5 +138,16 @@ describe('createProjectsRepository', () => {
     expect(db.select().from(schema.producerSessions).all()).toHaveLength(0);
     expect(db.select().from(schema.producerMessages).all()).toHaveLength(0);
     expect(db.select().from(schema.jobs).all()).toHaveLength(0);
+  });
+
+  it('guarda y borra el tipo de pieza de un video', () => {
+    const repository = createProjectsRepository(db);
+    repository.insert('spot-one', null, 'generative');
+
+    expect(repository.get('spot-one')?.pieceType).toBeNull();
+    repository.setPieceType('spot-one', 'ad-spot');
+    expect(repository.get('spot-one')?.pieceType).toBe('ad-spot');
+    repository.setPieceType('spot-one', null);
+    expect(repository.get('spot-one')?.pieceType).toBeNull();
   });
 });

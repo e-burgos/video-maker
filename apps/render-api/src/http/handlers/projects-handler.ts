@@ -6,9 +6,9 @@ import {
   toAbsolutePath,
 } from '@video-maker/auto-montage';
 import type { MediaProject } from '@video-maker/auto-montage';
-import { PROJECT_MODES, UNPLACED_VIDEO } from '@video-maker/local-store';
+import { isPieceType, PROJECT_MODES, UNPLACED_VIDEO } from '@video-maker/local-store';
 import { usesFootagePipeline, usesStoryboardPipeline } from '@video-maker/local-store';
-import type { ProjectMode, PublicationRecord } from '@video-maker/local-store';
+import type { PieceType, ProjectMode, PublicationRecord } from '@video-maker/local-store';
 import type { CaptionTheme } from '@video-maker/timeline-core';
 import { join } from 'node:path/posix';
 
@@ -46,6 +46,7 @@ export interface ProjectSummary {
   readonly mode: ProjectMode;
   readonly brand: string | null;
   readonly title: string | null;
+  readonly pieceType: PieceType | null;
   readonly layout: ProjectLayoutFlags;
   readonly lastPublication: ProjectLastPublication | null;
   readonly folder: NamedPlacement['folder'];
@@ -121,6 +122,22 @@ function extractBrandFromBody(value: unknown): string | null {
   return candidate;
 }
 
+function extractPieceTypeFromBody(value: unknown): PieceType | null {
+  const candidate = (value as { pieceType?: unknown }).pieceType;
+  if (candidate === undefined || candidate === null) {
+    return null;
+  }
+  if (!isPieceType(candidate)) {
+    throw new PipelineStageError({
+      code: 'REQUEST_BODY_INVALID_JSON',
+      stage: null,
+      resource: 'pieceType',
+      expected: 'ad-spot, brand-story, explainer or null',
+    });
+  }
+  return candidate;
+}
+
 function assertValidProjectSlug(slug: string): void {
   if (!isValidProjectSlug(slug)) {
     throw new PipelineStageError({
@@ -152,6 +169,7 @@ async function buildProjectDetail(
   title: string | null,
   brandMissing: boolean,
   captionTheme: CaptionTheme | null,
+  pieceType: PieceType | null = null,
 ): Promise<ProjectDetail> {
   const layout = await computeLayoutFlags(storage, project);
   const projectAssets = await resolveProjectAssets(storage, project);
@@ -161,6 +179,7 @@ async function buildProjectDetail(
     mode,
     brand,
     title,
+    pieceType,
     brandMissing,
     captionTheme,
     layout,
@@ -197,6 +216,7 @@ export async function handleListProjects(
       mode: record.mode,
       brand: record.brand,
       title: record.title,
+      pieceType: record.pieceType,
       layout: await computeLayoutFlags(deps.storage, project),
       lastPublication: toLastPublication(latestPublications.get(record.slug)),
       ...placementSummary(organization, record.slug),
@@ -339,7 +359,17 @@ async function describeStoredProject(
   const mode = record?.mode ?? 'footage';
   const captionTheme =
     usesFootagePipeline(mode) && brand !== null && !brandMissing ? await readBrandCaptionTheme(deps, store, brand) : null;
-  return buildProjectDetail(deps.storage, project, slug, mode, brand, record?.title ?? null, brandMissing, captionTheme);
+  return buildProjectDetail(
+    deps.storage,
+    project,
+    slug,
+    mode,
+    brand,
+    record?.title ?? null,
+    brandMissing,
+    captionTheme,
+    record?.pieceType ?? null,
+  );
 }
 
 export async function handlePutProjectBrand(
@@ -383,6 +413,36 @@ export async function handlePutProjectBrand(
     await applyProjectBrand(deps, store, serializer, slug, brand);
   }
   deps.localStore.projects.setBrand(slug, brand);
+
+  return jsonResponse(200, await describeStoredProject(deps, store, project, slug));
+}
+
+export async function handlePutProjectPieceType(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  params: RouteParams,
+  request: HttpRequestLine,
+): Promise<HttpResponse> {
+  const slug = params.slug ?? '';
+  assertValidProjectSlug(slug);
+
+  const project = resolveMediaProject(join(store.mediaRoot, slug));
+  await assertProjectDirectoryExists(deps, project, slug);
+
+  const bodyResult = await readJsonBody(request.body.stream(), MAX_JSON_BODY_BYTES);
+  if (bodyResult.kind !== 'parsed' || typeof bodyResult.value !== 'object' || bodyResult.value === null || Array.isArray(bodyResult.value)) {
+    throw new PipelineStageError({
+      code: 'REQUEST_BODY_INVALID_JSON',
+      stage: null,
+      expected: 'a JSON object',
+    });
+  }
+
+  const pieceType = extractPieceTypeFromBody(bodyResult.value);
+  if (!deps.localStore.projects.exists(slug)) {
+    deps.localStore.projects.insert(slug, deps.clock.nowIso());
+  }
+  deps.localStore.projects.setPieceType(slug, pieceType);
 
   return jsonResponse(200, await describeStoredProject(deps, store, project, slug));
 }

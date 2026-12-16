@@ -1,5 +1,6 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
+import type { PieceType } from './piece-type';
 import type { ProjectMode } from './project-mode';
 
 export const projects = sqliteTable('projects', {
@@ -10,6 +11,7 @@ export const projects = sqliteTable('projects', {
   mode: text('mode').$type<ProjectMode>().notNull().default('footage'),
   brand: text('brand'),
   title: text('title'),
+  pieceType: text('piece_type').$type<PieceType>(),
 });
 
 export const folders = sqliteTable('folders', {

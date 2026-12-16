@@ -6,6 +6,8 @@ export type { Migration } from './database/migrations';
 
 export { PROJECT_MODES, usesFootagePipeline, usesStoryboardPipeline } from './schema/project-mode';
 export type { ProjectMode } from './schema/project-mode';
+export { isPieceType, PIECE_TYPES } from './schema/piece-type';
+export type { PieceType } from './schema/piece-type';
 
 export * as studioSchema from './schema/studio-schema';
 

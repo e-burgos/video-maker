@@ -123,3 +123,5 @@ export type {
   RunOpenRouterProducerTurnUsage,
   RunProducerTurnWithModelOptions,
 } from './runtime/openrouter-producer-runtime';
+export { pieceTypeSection, PRODUCER_PIECE_TYPES } from './prompt/piece-type-section';
+export type { ProducerPieceType } from './prompt/piece-type-section';

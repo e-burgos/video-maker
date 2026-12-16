@@ -2,6 +2,7 @@ import { asc, eq } from 'drizzle-orm';
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 
 import { projects } from '../schema/studio-schema';
+import type { PieceType } from '../schema/piece-type';
 import type { ProjectMode } from '../schema/project-mode';
 import type * as schema from '../schema/studio-schema';
 
@@ -13,6 +14,7 @@ export interface ProjectRecord {
   readonly mode: ProjectMode;
   readonly brand: string | null;
   readonly title: string | null;
+  readonly pieceType: PieceType | null;
 }
 
 export type ProjectsClock = () => string;
@@ -44,7 +46,7 @@ export function createProjectsRepository(
     title: string | null = null,
   ): ProjectRecord {
     const timestamp = clock();
-    const record: ProjectRecord = { slug, createdAt: timestamp, updatedAt: timestamp, importedAt, mode, brand, title };
+    const record: ProjectRecord = { slug, createdAt: timestamp, updatedAt: timestamp, importedAt, mode, brand, title, pieceType: null };
     db.insert(projects).values(record).run();
     return record;
   }
@@ -57,11 +59,15 @@ export function createProjectsRepository(
     db.update(projects).set({ brand, updatedAt: clock() }).where(eq(projects.slug, slug)).run();
   }
 
+  function setPieceType(slug: string, pieceType: PieceType | null): void {
+    db.update(projects).set({ pieceType, updatedAt: clock() }).where(eq(projects.slug, slug)).run();
+  }
+
   function remove(slug: string): void {
     db.delete(projects).where(eq(projects.slug, slug)).run();
   }
 
-  return { list, get, exists, insert, touch, setBrand, delete: remove };
+  return { list, get, exists, insert, touch, setBrand, setPieceType, delete: remove };
 }
 
 export type ProjectsRepository = ReturnType<typeof createProjectsRepository>;

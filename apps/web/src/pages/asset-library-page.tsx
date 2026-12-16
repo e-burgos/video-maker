@@ -22,6 +22,7 @@ import { FreeMediaPanel } from '../components/library/free-media/free-media-pane
 import { tabsForMode } from '../components/library/free-media/free-media-model';
 import { LibraryGrid } from '../components/library/library-grid';
 import { LibraryTabs, toLibraryTab } from '../components/library/library-tabs';
+import { MontageTab } from '../components/library/montage-tab';
 import type { LibraryTab } from '../components/library/library-tabs';
 import {
   filterAssets,
@@ -38,8 +39,6 @@ import { SelectionBar } from '../components/library/selection-bar';
 import { useUploaderFocus } from '../components/library/use-uploader-focus';
 import { MediaViewer } from '../components/media-viewer/media-viewer';
 import { viewerItemOf } from '../components/media-viewer/viewer-model';
-import { MontageJobPanel } from '../components/montage-job-panel';
-import { MontageTrigger } from '../components/montage-trigger';
 import { ReferenceAnalysis } from '../components/reference-analysis';
 import { ToolbarStatus } from '../components/shell/toolbar-status';
 import { useToolbarAction } from '../components/shell/use-toolbar-action';
@@ -331,17 +330,13 @@ function AssetLibraryContent({ mode }: { mode: ProjectMode }) {
       )}
 
       {tab === 'montage' && (
-        <>
-          <MontageTrigger
-            slug={slug}
-            onCreated={(job) => setMontageJobId(job.id)}
-          />
-          <MontageJobPanel
-            jobId={montageJobId}
-            onSucceeded={openPreview}
-            onRetried={(job) => setMontageJobId(job.id)}
-          />
-        </>
+        <MontageTab
+          slug={slug}
+          montageJobId={montageJobId}
+          onMontageCreated={(job) => setMontageJobId(job.id)}
+          onMontageSucceeded={openPreview}
+          onMontageRetried={(job) => setMontageJobId(job.id)}
+        />
       )}
 
       {tab === 'material' && referenceAssets.length > 0 && (

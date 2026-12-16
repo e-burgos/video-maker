@@ -3,6 +3,22 @@
 What we learned producing a real 9:16 reel with Gemini shots, a screen inside the scene, ambient sound
 and a brand closing. Read it before writing the shot prompts and again before compositing.
 
+## 0. Piece type
+
+A generative video carries a **piece type** that says what it is, apart from how it is made:
+
+- `ad-spot` (Spot publicitario): sells a product or service. Open on the customer's concrete pain in the
+  first 3 seconds, show the product solving it with its real flow, close on the logo, one promise and
+  one call to action.
+- `brand-story` (Historia de marca): who is behind the brand; a person or a place first, the brand as
+  the answer near the end, calmer pace.
+- `explainer` (Explicativo): one concept, step by step, every shot illustrating what the voice says.
+
+The user sets it in Biblioteca › Montaje (`PUT /projects/:slug/piece-type`) and it shows in the video
+table. The studio producer reads it and follows the matching guidance. The footage auto-montage presets
+(«Tutorial de software», «Publicidad de producto»…) never apply to a generative video: running one
+overwrites the timeline built with the producer, so the studio hides it there.
+
 ## 1. Prompts that do not waste credits
 
 - One paragraph per shot: subject, action, camera (fixed or slow move), light, place. Repeat the same

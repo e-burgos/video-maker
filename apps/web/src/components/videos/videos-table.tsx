@@ -17,6 +17,7 @@ import type { VideoFolder } from '../../api/render-api-types';
 import type { VideoRow } from '../../api/video-table-rows';
 import { useLanguage, useT } from '../../i18n/language-context';
 import type { TranslateFn } from '../../i18n/language-context';
+import type { TranslationKey } from '../../i18n/messages-en';
 import type { Language } from '../../i18n/language';
 import { originalOf } from './table-columns';
 import type { TableColumns } from './table-columns';
@@ -61,11 +62,19 @@ const TYPE_LABEL_KEY = {
 function TypeCell({ row }: { row: VideoRow }) {
   const t = useT();
   const mode = projectModeOf(row.video);
+  const pieceType = row.video.pieceType ?? null;
 
   return (
-    <StateBadge tone="neutral" size="sm" data-testid="video-row-mode">
-      {t(TYPE_LABEL_KEY[mode])}
-    </StateBadge>
+    <div className="flex flex-wrap items-center gap-1">
+      <StateBadge tone="neutral" size="sm" data-testid="video-row-mode">
+        {t(TYPE_LABEL_KEY[mode])}
+      </StateBadge>
+      {pieceType !== null && (
+        <StateBadge tone="purple" size="sm" data-testid="video-row-piece-type">
+          {t(`pieceType.${pieceType}.label` as TranslationKey)}
+        </StateBadge>
+      )}
+    </div>
   );
 }
 
@@ -209,8 +218,8 @@ function videoColumns(
     {
       id: 'type',
       header: t('videoTable.type'),
-      size: 110,
-      minSize: 90,
+      size: 150,
+      minSize: 110,
       cell: (cell) => <TypeCell row={originalOf<VideoRow>(cell)} />,
     },
     {
