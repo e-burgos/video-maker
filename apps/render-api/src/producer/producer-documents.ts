@@ -30,6 +30,7 @@ export interface ProducerSession {
   readonly model: string;
   readonly createdAt: string;
   readonly lastTurnAt: string;
+  readonly caughtUpAt?: string;
 }
 
 export const EMPTY_PRODUCER_CONVERSATION: ProducerConversation = { messages: [] };

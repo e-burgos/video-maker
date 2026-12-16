@@ -163,7 +163,7 @@ export async function startGeminiPieceTurn(
       await connection.call('session/set_model', { sessionId, modelId: input.model }).catch(() => undefined);
       const history = fresh && document.messages.length > 0 ? `\n\nConversación previa con el usuario:\n${document.messages.map((message) => `${message.role === 'user' ? 'Usuario' : 'Productor'}: ${message.text}`).join('\n')}` : '';
       const reminder = input.turnReminder === undefined || input.turnReminder === '' ? '' : `${input.turnReminder}\n\n---\n\n`;
-      const promptText = fresh ? `${input.systemPrompt}${history}\n\n---\n\n${input.text}` : `${reminder}${withMissedTurns(turnsMissedBy('gemini', document.messages), input.text)}`;
+      const promptText = fresh ? `${input.systemPrompt}${history}\n\n---\n\n${input.text}` : `${reminder}${withMissedTurns(turnsMissedBy('gemini', document.messages, previous), input.text)}`;
       const result = await connection.call('session/prompt', { sessionId, prompt: [{ type: 'text', text: promptText }] });
       const finishedAt = deps.clock.nowIso();
       if (canceled || result['stopReason'] === 'cancelled') {
@@ -184,7 +184,7 @@ export async function startGeminiPieceTurn(
         ...(parsed.suggestions.length === 0 ? {} : { suggestions: parsed.suggestions }),
       };
       await appendPieceProducerMessage(deps, store, input.folderId, message);
-      await writePieceProducerGeminiSession(deps, store, input.folderId, { sessionId, model: input.model, createdAt: previous?.createdAt ?? startedAt, lastTurnAt: finishedAt });
+      await writePieceProducerGeminiSession(deps, store, input.folderId, { sessionId, model: input.model, createdAt: previous?.createdAt ?? startedAt, lastTurnAt: finishedAt, caughtUpAt: startedAt });
       registry.settle(turnId, { status: 'succeeded', finishedAt, assistantMessage: parsed.text, suggestions: parsed.suggestions });
     } catch (cause) {
       registry.settle(turnId, canceled ? { status: 'canceled', finishedAt: deps.clock.nowIso() } : { status: 'failed', finishedAt: deps.clock.nowIso(), error: toErrorPayload(cause) });

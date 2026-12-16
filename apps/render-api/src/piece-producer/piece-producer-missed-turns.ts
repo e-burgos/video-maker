@@ -1,4 +1,4 @@
-import type { ProducerMessage } from '../producer/producer-documents';
+import type { ProducerMessage, ProducerSession } from '../producer/producer-documents';
 
 export type PieceEngine = 'claude' | 'gemini';
 
@@ -7,10 +7,14 @@ export function pieceEngineOf(model: string | undefined): PieceEngine | null {
   return model.startsWith('gemini') ? 'gemini' : 'claude';
 }
 
-export function turnsMissedBy(engine: PieceEngine, messages: readonly ProducerMessage[]): readonly ProducerMessage[] {
-  const lastOwn = messages.map((message) => message.role === 'assistant' && pieceEngineOf(message.model) === engine).lastIndexOf(true);
-  const missed = messages.slice(lastOwn + 1);
-  return missed.some((message) => message.role === 'assistant') ? missed : [];
+export function turnsMissedBy(engine: PieceEngine, messages: readonly ProducerMessage[], session: ProducerSession | null): readonly ProducerMessage[] {
+  if (session === null) return messages;
+  const since = session.caughtUpAt ?? session.createdAt;
+  const recent = messages.filter((message) => message.createdAt > since);
+  const otherTurns = new Set(
+    recent.filter((message) => message.role === 'assistant' && pieceEngineOf(message.model) !== engine).map((message) => message.turnId ?? message.id),
+  );
+  return recent.filter((message) => otherTurns.has(message.turnId ?? message.id));
 }
 
 export function withMissedTurns(missed: readonly ProducerMessage[], text: string): string {

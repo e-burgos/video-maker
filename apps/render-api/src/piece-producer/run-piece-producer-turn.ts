@@ -110,7 +110,7 @@ export async function startPieceProducerTurn(
   }
 
   await deps.ensureDirectory(cwd);
-  const missed = session === null ? document.messages : turnsMissedBy('claude', document.messages);
+  const missed = turnsMissedBy('claude', document.messages, session);
   const run = startRun(withMissedTurns(missed, input.text), session !== null);
   registry.attachCanceler(turnId, run.cancel);
 
@@ -157,6 +157,7 @@ export async function startPieceProducerTurn(
       model,
       createdAt: session?.createdAt ?? startedAt,
       lastTurnAt: finishedAt,
+      caughtUpAt: startedAt,
     });
     registry.settle(turnId, { status: 'succeeded', finishedAt, assistantMessage: answer.text, suggestions: answer.suggestions });
   }
