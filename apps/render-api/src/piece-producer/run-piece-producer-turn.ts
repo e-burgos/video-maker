@@ -19,6 +19,7 @@ import {
   readPieceProducerDocument,
   writePieceProducerSession,
 } from './piece-producer-store';
+import { turnsMissedBy, withMissedTurns } from './piece-producer-missed-turns';
 
 const PIECE_PRODUCER_CWD_DIR_NAME = 'video-maker-piece-producer';
 
@@ -109,7 +110,8 @@ export async function startPieceProducerTurn(
   }
 
   await deps.ensureDirectory(cwd);
-  const run = startRun(input.text, session !== null);
+  const missed = session === null ? document.messages : turnsMissedBy('claude', document.messages);
+  const run = startRun(withMissedTurns(missed, input.text), session !== null);
   registry.attachCanceler(turnId, run.cancel);
 
   async function restartWithFreshSession(): Promise<Awaited<ProducerTurnRun['completed']>> {
