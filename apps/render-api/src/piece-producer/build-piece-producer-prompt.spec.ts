@@ -37,5 +37,12 @@ describe('buildPieceProducerPrompt', () => {
     expect(reminder).toContain('closing offer allowed: «Primer mes gratis»');
     expect(reminder).toContain('only on the call-to-action slide');
   });
+
+  it('gives the brand closing contact to the call to action', () => {
+    const prompt = buildPieceProducerPrompt({ folderName: 'Display Ads', brands: [{ id: 'display-ads', name: 'Display Ads', closingContact: 'WhatsApp 11 3802-5216 · displayads.com.ar' }], formats: [] });
+
+    expect(prompt).toContain('(closing contact: «WhatsApp 11 3802-5216 · displayads.com.ar»)');
+    expect(prompt).toContain('never invent a phone');
+  });
 });
 

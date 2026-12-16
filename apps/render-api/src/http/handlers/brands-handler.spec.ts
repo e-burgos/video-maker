@@ -45,7 +45,7 @@ const BUILT_IN = '/assets/brands/displayads';
 
 const DETAIL_KEYS = ['files', 'id', 'manifest', 'source', 'tokens'];
 const FILES_KEYS = ['fonts', 'images', 'logos', 'music'];
-const LIST_ITEM_KEYS = ['closingOffer', 'id', 'logo', 'name', 'palette', 'source', 'updatedAt'];
+const LIST_ITEM_KEYS = ['closingContact', 'closingOffer', 'id', 'logo', 'name', 'palette', 'source', 'updatedAt'];
 
 const BUILT_IN_FILES: FakeObjectStorageFileSeed[] = [
   { path: `${BUILT_IN}/brand.json`, contents: BRAND_JSON },

@@ -4,6 +4,7 @@ export interface PieceProducerBrand {
   readonly id: string;
   readonly name: string;
   readonly closingOffer?: string | null;
+  readonly closingContact?: string | null;
 }
 
 export interface PieceProducerPromptContext {
@@ -31,7 +32,7 @@ Realistic images (paid with the owner's Gemini API key, ${photos.model}, US$ ${p
 - The tool answers with the absolute path of the photo: use it as an image slide in create_social_piece, with its words in the slide fields, which the studio sets with the brand font, a dark gradient, the logo and the slide counter: {"kind":"image","path":"/absolute/path.png","eyebrow":"Paso 3","title":"Avisás por WhatsApp","body":"Una línea corta"}. Leave the lower part of the photo calm so the text reads well. Never run shell commands, never edit files.`;
 }
 
-const OFFER_RULE = 'Zero prices, zero free trials, zero discount amounts, in images and captions. The only exception is the closing offer listed next to a brand: name it as written, only on the call-to-action slide and at the end of the caption, never with a price.';
+const OFFER_RULE = 'Zero prices, zero free trials, zero discount amounts, in images and captions. The only exception is the closing offer listed next to a brand: name it as written, only on the call-to-action slide and at the end of the caption, never with a price. When a brand lists a closing contact, the call-to-action slide and the end of the caption use exactly that contact instead of a generic «escribinos por mensaje directo»; never invent a phone, an address or a link.';
 
 export function pieceTurnReminder(context: PieceProducerPromptContext): string {
   const guide = imageGuide(context).trim();
@@ -60,7 +61,7 @@ function brandLines(brands: readonly PieceProducerBrand[]): string {
   if (brands.length === 0) {
     return '- (this project has no linked brand yet: ask the user to link one in the project Brand tab before creating pieces)';
   }
-  return brands.map((brand) => `- ${brand.id} — ${brand.name}${brand.closingOffer ? ` (closing offer allowed: «${brand.closingOffer}»)` : ''}`).join('\n');
+  return brands.map((brand) => `- ${brand.id} — ${brand.name}${brand.closingOffer ? ` (closing offer allowed: «${brand.closingOffer}»)` : ''}${brand.closingContact ? ` (closing contact: «${brand.closingContact}»)` : ''}`).join('\n');
 }
 
 export function buildPieceProducerPrompt(context: PieceProducerPromptContext): string {

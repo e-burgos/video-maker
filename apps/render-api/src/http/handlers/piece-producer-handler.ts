@@ -91,7 +91,7 @@ export async function handleCreatePieceProducerMessage(
   const linked = new Set(folder.brands ?? []);
   const brands = (await listBrands(deps, store))
     .filter((brand) => linked.has(brand.id))
-    .map((brand) => ({ id: brand.id, name: brand.name, closingOffer: brand.closingOffer }));
+    .map((brand) => ({ id: brand.id, name: brand.name, closingOffer: brand.closingOffer, closingContact: brand.closingContact }));
   const geminiModel = typeof value.model === 'string' && value.model.startsWith('gemini-') ? value.model : null;
   const gemini = readGeminiConfig(deps);
   const photosByApi = gemini.imageEngine === 'api' ? { model: gemini.imageModel, usdPerPhoto: estimateGeminiImageUsd(gemini.imageModel, '1K', 1) } : null;

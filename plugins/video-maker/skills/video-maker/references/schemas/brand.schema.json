@@ -436,6 +436,12 @@
           "minLength": 1,
           "maxLength": 80,
           "description": "Offer the social pieces may name only in the closing slide and at the end of the caption, never a price or a discount amount (for example \"Primer mes gratis\")"
+        },
+        "closingContact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "How the audience reaches the brand, written as it goes in the closing slide and at the end of the caption (for example \"WhatsApp 11 3802-5216 · displayads.com.ar\")"
         }
       },
       "additionalProperties": false,

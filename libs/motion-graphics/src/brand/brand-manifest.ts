@@ -80,6 +80,9 @@ const BrandManifestShape = z.strictObject({
       closingOffer: Text.max(80)
         .describe('Offer the social pieces may name only in the closing slide and at the end of the caption, never a price or a discount amount (for example "Primer mes gratis")')
         .optional(),
+      closingContact: Text.max(120)
+        .describe('How the audience reaches the brand, written as it goes in the closing slide and at the end of the caption (for example "WhatsApp 11 3802-5216 · displayads.com.ar")')
+        .optional(),
     })
     .describe('Rules for the social pieces of the brand')
     .optional(),

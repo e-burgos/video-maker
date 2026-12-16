@@ -22,6 +22,7 @@ export interface BrandListItem {
   readonly palette: BrandPalette | null;
   readonly updatedAt: string | null;
   readonly closingOffer: string | null;
+  readonly closingContact: string | null;
 }
 
 export interface BrandFiles {
@@ -225,6 +226,7 @@ export async function listBrands(deps: RenderApiDependencies, store: StoreConfig
       palette: manifest.palette ?? null,
       updatedAt: manifestStat === null ? null : new Date(manifestStat.modifiedAtMs).toISOString(),
       closingOffer: manifest.social?.closingOffer ?? null,
+      closingContact: manifest.social?.closingContact ?? null,
     });
   }
   return items.sort((left, right) =>

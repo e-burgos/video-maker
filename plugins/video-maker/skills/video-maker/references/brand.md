@@ -73,3 +73,4 @@ Machine-readable schema: `schemas/brand.schema.json`.
 | `publish.youtube.tags` | string (maxLength 40)[] (maxItems 10) | no |  |  |  | Tags added first to every YouTube draft of the brand |
 | `social` | object | no |  |  |  | Rules for the social pieces of the brand |
 | `social.closingOffer` | string (maxLength 80) | no |  |  |  | Offer the social pieces may name only in the closing slide and at the end of the caption, never a price or a discount amount (for example "Primer mes gratis") |
+| `social.closingContact` | string (maxLength 120) | no |  |  |  | How the audience reaches the brand, written as it goes in the closing slide and at the end of the caption (for example "WhatsApp 11 3802-5216 · displayads.com.ar") |
