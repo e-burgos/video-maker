@@ -9898,6 +9898,42 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-16"
       }
+    },
+    {
+      "id": "FIX-e-burgos-136",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-136.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-16",
+      "resolved_at": "2026-12-16",
+      "title": "Plugin local con los aprendizajes del studio y regla de improvements",
+      "estimation_hours": 1,
+      "description": "El plugin de Video Maker se instala desde el repo local y su MCP apunta al build local; las skills y el kit SDD guardan lo aprendido en el reel vidriera-digital (chroma, lluvia, sonido de tomas, cierre, tarjetas), y queda la regla de que todo cambio de la plataforma es un IMPROVEMENT que actualiza plugin y MCP.",
+      "justification": "Pedido del dev (2026-12-16): trabaja siempre en local y una sesión nueva tiene que arrancar con todo lo aprendido.",
+      "related_modules": [],
+      "affected_files": [
+        "sdd/dual-harness/project.md",
+        "sdd/memory/lessons.md",
+        "plugins/video-maker/skills/video-maker/SKILL.md",
+        "plugins/video-maker/skills/video-maker/guides/generative-reel.md"
+      ],
+      "test_reference": null,
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "custom",
+        "tokens_in": 68000,
+        "tokens_out": 12000,
+        "tokens_total": 80000,
+        "duration_minutes": 30,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-16"
+      }
     }
   ]
 }

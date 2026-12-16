@@ -103,6 +103,10 @@ se edita nada durante un ciclo/fix. Lo de un subproyecto va a su `constitution.m
 - Levantar el servidor con su loader real (p. ej. `@swc-node/register`) en la misma task que suma un paquete CJS o nativo: `tsc` y Vitest/esbuild resuelven el default import distinto que el loader de producción.
 - Al lanzar una app Electron empaquetada desde este arnés, armar el `env` del spawn a mano en vez de heredar `process.env` (trae `ELECTRON_RUN_AS_NODE=1`, que arranca Electron como Node headless); para matar un huérfano filtrar por **comando** (no por `ppid`) y nunca disparar limpieza async sin `await` antes de una llamada síncrona bloqueante (`showMessageBoxSync`).
 
+- Hacer que toda pista que el timeline declara con sonido entre al grafo de ffmpeg: Remotion siempre silencia el video y la mezcla real se arma aparte (`build-audio-mix-graph`), así que un clip `muted: false` sonaba mudo (FIX-135).
+- Reiniciar `pnpm studio` tras tocar `apps/render-api` o `libs/media-local` (la API corre desde el código sin recarga) antes de juzgar un render; `composition-remotion` entra sola porque se empaqueta en cada render.
+- Componer pantallas de tomas generativas con mate por dominancia de verde (`g − max(r,b)`), no con `colorkey` amplio: la piel con reflejo verde queda transparente (guía `generative-reel.md` del plugin).
+
 ## Costo (qué gastó tokens/tiempo de más y cómo evitarlo)
 
 - Capturar `subagent_tokens` de cada notificación en el momento (única medición exacta gratuita); el
