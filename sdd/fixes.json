@@ -9934,6 +9934,46 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-16"
       }
+    },
+    {
+      "id": "FIX-e-burgos-137",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-137.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-16",
+      "resolved_at": "2026-12-16",
+      "title": "Comando plugin:sync que reconstruye el MCP, sube la versión y actualiza el plugin en todas sus instalaciones",
+      "estimation_hours": 1,
+      "description": "Claude Code copia el plugin y solo lo renueva cuando cambia la versión: un cambio de skills sin subir el número no llega a ninguna sesión. pnpm plugin:sync reconstruye el MCP, sube el parche en plugin.json y marketplace.json y corre claude plugin update en el scope user y en cada proyecto que lo tiene instalado.",
+      "justification": "Pedido del dev (2026-12-16): todos los proyectos que usan el plugin ven siempre la última versión del studio.",
+      "related_modules": [],
+      "affected_files": [
+        "sdd/dual-harness/project.md",
+        ".claude-plugin/marketplace.json",
+        "libs/producer-tools/npm/package.json",
+        "package.json",
+        "plugins/video-maker/.claude-plugin/plugin.json",
+        "tools/plugin-references/project.json",
+        "tools/plugin-references/src/sync-local-plugin.spec.ts",
+        "tools/plugin-references/src/sync-local-plugin.ts"
+      ],
+      "test_reference": null,
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-back",
+        "tokens_in": 51000,
+        "tokens_out": 9000,
+        "tokens_total": 60000,
+        "duration_minutes": 25,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-16"
+      }
     }
   ]
 }

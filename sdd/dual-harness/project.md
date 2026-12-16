@@ -22,15 +22,17 @@ El dev es el único que trabaja este proyecto y lo usa siempre en local; lo publ
 
 ## Plugin y MCP siempre al día con el studio
 
-Claude Code usa el plugin `video-maker@video-maker` instalado **desde este repo** (marketplace local), y su
-MCP corre el **build local** (`VIDEO_MAKER_MCP_PACKAGE` apunta a `dist/packages/video-maker-mcp`). Cuando
+Claude Code usa el plugin `video-maker@video-maker` instalado **desde este repo** (marketplace local, también
+en el `.claude/settings.local.json` de cada proyecto que lo declara), y su MCP corre el **build local** (`VIDEO_MAKER_MCP_PACKAGE` apunta a `dist/packages/video-maker-mcp`). Cuando
 un cambio del studio suma, cambia o quita algo que una sesión necesita saber o usar, en el **mismo fix**:
 
-- **Herramientas MCP** (`libs/producer-tools`): `pnpm nx run producer-tools:pack-mcp`.
-- **Skills, guías y referencias** (`plugins/video-maker/skills/`): actualizar el texto. Las referencias
-  generadas se regeneran con su script y `pnpm nx test plugin-references` tiene que dar verde.
-- Después, `claude plugin update video-maker@video-maker` y reconectar el MCP (`/mcp`) para que la sesión
-  tome la versión nueva.
+- Actualizar las skills, guías y referencias en `plugins/video-maker/skills/` (las referencias generadas se
+  regeneran con su script y `pnpm nx test plugin-references` tiene que dar verde).
+- Correr **`pnpm plugin:sync`**: reconstruye el MCP, sube el parche de la versión (paquete del MCP, plugin y
+  marketplace a la vez) y corre `claude plugin update` en el scope user y en cada proyecto que tiene el plugin
+  (display-ads, opticagestion, next-cv…). Claude Code guarda una copia del plugin y solo la renueva cuando
+  cambia la versión: sin este paso ninguna sesión ve el cambio.
+- Después, reiniciar las sesiones abiertas o reconectar el MCP (`/mcp`).
 - **Lo aprendido produciendo videos** (criterio de prompts, composición, sonido, cierres) va a las skills del
   plugin, no solo a la memoria de una sesión: una sesión nueva arranca leyendo las skills.
 - **Lo aprendido desarrollando el studio** va a `sdd/memory/` y al contexto del módulo.
