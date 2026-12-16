@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SOCIAL_FORMATS } from '../social/social-formats';
-import { buildPieceProducerPrompt } from './build-piece-producer-prompt';
+import { buildPieceProducerPrompt, pieceTurnReminder } from './build-piece-producer-prompt';
 
 describe('buildPieceProducerPrompt', () => {
   it('names the project, its brands and every social format with its size', () => {
@@ -29,6 +29,13 @@ describe('buildPieceProducerPrompt', () => {
 
     expect(prompt).toContain('display-ads — Display Ads (closing offer allowed: «Primer mes gratis»)');
     expect(prompt).toContain('only on the call-to-action slide and at the end of the caption');
+  });
+
+  it('repeats the brand offers in the reminder of a resumed turn', () => {
+    const reminder = pieceTurnReminder({ folderName: 'Display Ads', brands: [{ id: 'display-ads', name: 'Display Ads', closingOffer: 'Primer mes gratis' }], formats: [], engine: 'gemini' });
+
+    expect(reminder).toContain('closing offer allowed: «Primer mes gratis»');
+    expect(reminder).toContain('only on the call-to-action slide');
   });
 });
 

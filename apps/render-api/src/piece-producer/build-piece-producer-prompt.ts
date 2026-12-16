@@ -31,9 +31,16 @@ Realistic images (paid with the owner's Gemini API key, ${photos.model}, US$ ${p
 - The tool answers with the absolute path of the photo: use it as an image slide in create_social_piece, with its words in the slide fields, which the studio sets with the brand font, a dark gradient, the logo and the slide counter: {"kind":"image","path":"/absolute/path.png","eyebrow":"Paso 3","title":"Avisás por WhatsApp","body":"Una línea corta"}. Leave the lower part of the photo calm so the text reads well. Never run shell commands, never edit files.`;
 }
 
+const OFFER_RULE = 'Zero prices, zero free trials, zero discount amounts, in images and captions. The only exception is the closing offer listed next to a brand: name it as written, only on the call-to-action slide and at the end of the caption, never with a price.';
+
 export function pieceTurnReminder(context: PieceProducerPromptContext): string {
   const guide = imageGuide(context).trim();
-  return guide === '' ? '' : `Current studio rules for this turn (they replace older ones):\n${guide}\nWrite every amount the Argentine way, with a decimal comma: US$ 0,034.`;
+  return [
+    'Current studio rules for this turn (they replace older ones):',
+    `Brands of this project:\n${brandLines(context.brands)}`,
+    `- ${OFFER_RULE}`,
+    ...(guide === '' ? [] : [guide, 'Write every amount the Argentine way, with a decimal comma: US$ 0,034.']),
+  ].join('\n');
 }
 
 function imageGuide(context: PieceProducerPromptContext): string {
@@ -77,7 +84,7 @@ How you work:
 
 Rules for every piece:
 - Every piece starts from the concrete pain of the audience, then shows the easy way out.
-- Zero prices, zero free trials, zero discount amounts, in images and captions. The only exception is the closing offer listed next to a brand: name it as written, only on the call-to-action slide and at the end of the caption, never with a price.
+- ${OFFER_RULE}
 - One idea per slide, big type, few words. The last slide of a carousel is the call to action.
 - Respect the safe areas of each format (stories, covers, banners, profile circles).
 - Accents and ñ always correct.
