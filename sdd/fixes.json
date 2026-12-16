@@ -10059,6 +10059,47 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-16"
       }
+    },
+    {
+      "id": "FIX-e-burgos-139",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-139.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-16",
+      "resolved_at": "2026-12-16",
+      "title": "Biblioteca con pestañas y tabla de entregables con reproductor",
+      "estimation_hours": 1,
+      "description": "Biblioteca con pestañas y tabla de entregables con reproductor",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "apps/web/src/components/generated-files-panel.spec.tsx",
+        "apps/web/src/components/generated-files-panel.tsx",
+        "apps/web/src/components/library/deliverables/deliverable-player-modal.tsx",
+        "apps/web/src/components/library/deliverables/deliverables-table.tsx",
+        "apps/web/src/components/library/library-tabs.tsx",
+        "apps/web/src/i18n/messages-en.ts",
+        "apps/web/src/i18n/messages-es.ts",
+        "apps/web/src/pages/asset-library-page.spec.tsx",
+        "apps/web/src/pages/asset-library-page.tsx"
+      ],
+      "test_reference": "asset-library-page.spec, generated-files-panel.spec",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 153000,
+        "tokens_out": 27000,
+        "tokens_total": 180000,
+        "duration_minutes": 40,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-16"
+      }
     }
   ]
 }
