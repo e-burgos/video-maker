@@ -117,3 +117,4 @@ se edita nada durante un ciclo/fix. Lo de un subproyecto va a su `constitution.m
   sólo verifica lo que corre de su lado del `return`, y lo que quedó atrás se paga con la corrida cara.
 - Sembrar el artefacto caro desde una corrida anterior y validar la mecánica del guion con esa sonda
   barata ANTES de la primera corrida E2E completa (20 s vs ~70 s de `claude -p`), reusar el proyecto que una corrida cara ya produjo para capturar la evidencia visual, y hacer que el primer request del smoke pruebe que habla con el build bajo prueba (un campo de `capabilities` que sólo existe en el nuevo), no que responde `200`.
+- (FIX-e-burgos-138) Un campo numérico controlado que despacha en cada tecla rompe al tipear negativos («-» vale vacío y vuelve a 0): confirmar el número en blur/Enter y dejar el deslizador en vivo.
