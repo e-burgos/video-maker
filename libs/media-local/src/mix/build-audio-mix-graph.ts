@@ -1,5 +1,5 @@
-import type { AssetId, AudioClip, Fps, Timeline } from '@video-maker/timeline-core';
-import { framesToMs, TimelineSchema } from '@video-maker/timeline-core';
+import type { AssetId, AudioClip, Fps, Timeline, VideoClip } from '@video-maker/timeline-core';
+import { framesToMs, introBumperFrames, TimelineSchema } from '@video-maker/timeline-core';
 
 import type { LoudnessMeasurement } from '../ffmpeg/parse-loudnorm-json';
 import { UnresolvedAudioAssetError } from '../errors/unresolved-audio-asset-error';
@@ -22,7 +22,7 @@ export interface AudioMixGraphSpec {
   readonly sfx?: readonly SfxMixCue[];
 }
 
-type AudioTrack = 'voice' | 'music';
+type AudioTrack = 'voice' | 'music' | 'ambient';
 
 interface AudioTrackEntry {
   readonly clip: AudioClip;
@@ -34,10 +34,33 @@ function audioStreamLabel(index: number): string {
   return `${index}:a`;
 }
 
-function collectAudioTrackEntries(timeline: Timeline): AudioTrackEntry[] {
+function clipSoundsInMix(clip: VideoClip, timeline: Timeline): boolean {
+  const asset = timeline.assets.find((candidate) => candidate.id === clip.assetId);
+  return clip.muted === false && asset?.hasAudio === true;
+}
+
+function videoClipAsAmbientAudio(clip: VideoClip, offsetFrames: number): AudioClip {
+  return {
+    id: clip.id,
+    assetId: clip.assetId,
+    from: clip.from + offsetFrames,
+    durationFrames: clip.durationFrames,
+    trimStartMs: clip.trimStartMs,
+    gainDb: 0,
+  };
+}
+
+function collectAmbientClips(timeline: Timeline, offsetFrames: number): AudioClip[] {
+  return [...timeline.tracks.aroll, ...timeline.tracks.broll]
+    .filter((clip) => clipSoundsInMix(clip, timeline))
+    .map((clip) => videoClipAsAmbientAudio(clip, offsetFrames));
+}
+
+function collectAudioTrackEntries(timeline: Timeline, ambient: readonly AudioClip[]): AudioTrackEntry[] {
   return [
     ...timeline.tracks.voice.map((clip, index) => ({ clip, track: 'voice' as const, label: `voice${index}` })),
     ...timeline.tracks.music.map((clip, index) => ({ clip, track: 'music' as const, label: `music${index}` })),
+    ...ambient.map((clip, index) => ({ clip, track: 'ambient' as const, label: `ambient${index}` })),
   ];
 }
 
@@ -48,7 +71,7 @@ function resolveAssetPath(entry: AudioTrackEntry, timeline: Timeline): string {
     throw new UnresolvedAudioAssetError({
       assetId: entry.clip.assetId,
       clipId: entry.clip.id,
-      track: entry.track,
+      track: entry.track === 'voice' ? 'voice' : 'music',
     });
   }
 
@@ -73,6 +96,9 @@ function buildClipBodyFilters(
 ): string[] {
   if (entry.track === 'voice') {
     return buildVoiceChain(timeline.audioMix.voice, voiceMeasuredByAssetId?.get(entry.clip.assetId));
+  }
+  if (entry.track === 'ambient') {
+    return [];
   }
 
   const measuredLufs = timeline.assets.find((asset) => asset.id === entry.clip.assetId)?.audio
@@ -116,7 +142,8 @@ export function buildAudioMixGraph(spec: AudioMixGraphSpec): FilterGraph {
     timeline.durationFrames === parsed.durationFrames
       ? null
       : formatFilterNumber(timeline.durationFrames / timeline.format.fps);
-  const entries = collectAudioTrackEntries(timeline);
+  const ambientOffsetFrames = timeline === parsed ? 0 : introBumperFrames(parsed);
+  const entries = collectAudioTrackEntries(timeline, collectAmbientClips(parsed, ambientOffsetFrames));
 
   const sfx = spec.sfx ?? [];
   const sfxLabels = sfx.map((_, index) => `sfx${index}`);

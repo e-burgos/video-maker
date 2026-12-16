@@ -215,4 +215,33 @@ describe('buildAudioMixGraph', () => {
     expect(graph.chains[1]?.filters[4]).toBe(EXPECTED_MUSIC_EXPRESSION);
     expect(graph.chains[0]?.filters.some((filter) => filter.endsWith('dB'))).toBe(false);
   });
+
+  it('suma al amix el sonido de los clips de video que no están silenciados, en su tiempo y sin ganancia', () => {
+    const base = buildFixtureTimeline();
+    const videoAsset: MediaAsset = {
+      id: 'shot-1',
+      kind: 'video',
+      path: '/assets/shot.mp4',
+      durationMs: 4000,
+      fps: 30,
+      width: 720,
+      height: 1280,
+      hasAudio: true,
+      probedAt: PROBED_AT,
+    };
+    const clip = { id: 'c1', assetId: 'shot-1', from: 30, durationFrames: 60, trimStartMs: 500, transform: { scale: 1, translateX: 0, translateY: 0 } };
+    const timeline = {
+      ...base,
+      assets: [...base.assets, videoAsset],
+      tracks: { ...base.tracks, broll: [{ ...clip, muted: false }, { ...clip, id: 'c2', muted: true }, { ...clip, id: 'c3' }] },
+    };
+
+    const graph = buildAudioMixGraph({ timeline });
+
+    expect(graph.inputs).toContain('/assets/shot.mp4');
+    expect(graph.inputs.filter((input) => input === '/assets/shot.mp4')).toHaveLength(1);
+    const ambient = graph.chains.find((chain) => chain.outputLabels.includes('ambient0'));
+    expect(ambient?.filters).toEqual(['atrim=start=0.5:end=2.5', 'asetpts=PTS-STARTPTS', 'adelay=1000:all=1']);
+    expect(graph.chains.at(-1)?.inputLabels).toContain('ambient0');
+  });
 });
