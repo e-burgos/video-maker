@@ -143,6 +143,7 @@ export {
 } from './audio/video-sound-normalization';
 
 export {
+  isChannelSilenced,
   measuredVideoSoundLufs,
   NEUTRAL_CHANNEL_LEVELS,
   resolveChannelLevels,

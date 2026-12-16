@@ -81,6 +81,7 @@ const PUBLIC_VALUE_EXPORTS = [
   'resolveChannelLevels',
   'resolveVideoSoundTargetLufs',
   'measuredVideoSoundLufs',
+  'isChannelSilenced',
   'soundingVideoAssetIds',
   'videoAssetsMissingSoundMeasurement',
   'withMeasuredVideoSound',

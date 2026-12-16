@@ -297,4 +297,12 @@ describe('timelineToSequenceProps — niveles de los tres canales en la vista pr
     expect(plan.voice[0]?.levelDb).toBe(-6);
     expect(plan.voice[0]?.volume ?? 0).toBeLessThan(neutral.voice[0]?.volume ?? 0);
   });
+
+  it('la voz al mínimo no suena en la vista previa', () => {
+    const base = soundingTimeline({});
+    const plan = timelineToSequenceProps({ ...base, audioMix: { ...base.audioMix, levels: { voiceDb: -30, musicDb: 0, videosDb: -30 } } });
+
+    expect(plan.voice[0]?.volume).toBe(0);
+    expect(plan.aroll[0]?.volume).toBe(0);
+  });
 });

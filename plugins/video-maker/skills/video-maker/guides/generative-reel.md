@@ -48,8 +48,9 @@ The studio has no positioned image overlays, so screen content is composed with 
   (−24 LUFS by default, at most +12 dB of boost so silence is not lifted into noise).
 - A video clip sounds in the render only when the timeline has `muted: false` on it; the producer must
   leave it that way. The browser preview stays muted: judge the sound on the rendered file.
-- **Three volume controls**, in `audioMix.levels` (dB, −30 to +6, 0 neutral), applied after
-  normalization: `voiceDb`, `musicDb` and `videosDb`. The user moves them in Vista previa › Volumen or
+- **Three volume controls**, in `audioMix.levels` (dB, −30 to +6, 0 neutral, −30 silences the
+  channel), applied after normalization: `voiceDb`, `musicDb` and `videosDb`. The preview plays the three
+  channels at their levels, so the user tunes them by ear in Vista previa › Volumen, saves and renders; or
   asks the producer («bajá la voz 3 dB»), who sends them with `patch_timeline`. The master is normalized
   afterwards, so the levels change the balance between channels, not the final loudness. Never move
   `voice.integratedLufs` to change the voice, and never rely on the music clip's `gainDb` when the

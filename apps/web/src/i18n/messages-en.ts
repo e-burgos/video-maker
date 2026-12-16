@@ -1194,7 +1194,7 @@ export const MESSAGES_EN = {
   'volume.voice': 'Voice',
   'volume.music': 'Music',
   'volume.videos': 'Videos',
-  'volume.hint': 'Level of each channel after normalization; videos are normalized to -24 LUFS. The browser preview plays without the sound of the videos: listen to the render.',
+  'volume.hint': 'Level of each channel after normalization, heard in the preview and applied in the render. Videos are normalized to -24 LUFS; the minimum (-30 dB) silences the channel.',
   'music.baseLevel': 'Base level (dB)',
   'music.duckedLevel': 'Ducked level (dB)',
   'clip.trimStart': 'Trim start (ms)',

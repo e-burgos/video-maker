@@ -18,4 +18,8 @@ describe('buildVideoSoundChain', () => {
   it('sin medición ni nivel no agrega filtros', () => {
     expect(buildVideoSoundChain({ measuredLufs: undefined, targetLufs: -24, levelDb: 0 })).toEqual([]);
   });
+
+  it('el canal de videos al mínimo queda en silencio aunque el clip esté bajo', () => {
+    expect(buildVideoSoundChain({ measuredLufs: -40, targetLufs: -24, levelDb: -30 })).toEqual(['volume=0']);
+  });
 });

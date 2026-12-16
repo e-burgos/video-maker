@@ -15,6 +15,7 @@ import type {
   VideoClip,
 } from '@video-maker/timeline-core';
 import {
+  isChannelSilenced,
   measuredVideoSoundLufs,
   msToFrames,
   musicNormalizationGainDb,
@@ -115,7 +116,8 @@ function resolveAsset(assets: readonly MediaAsset[], assetId: AssetId): MediaAss
 }
 
 function videoSoundVolume(clip: VideoClip, asset: MediaAsset, audioMix: Timeline['audioMix']): number {
-  if (clip.muted !== false || asset.hasAudio !== true) {
+  const { videosDb } = resolveChannelLevels(audioMix);
+  if (clip.muted !== false || asset.hasAudio !== true || isChannelSilenced(videosDb)) {
     return 0;
   }
   const normalizationDb = videoSoundNormalizationGainDb(
@@ -123,7 +125,7 @@ function videoSoundVolume(clip: VideoClip, asset: MediaAsset, audioMix: Timeline
     resolveVideoSoundTargetLufs(audioMix),
   );
 
-  return gainDbToVolume(normalizationDb + resolveChannelLevels(audioMix).videosDb);
+  return gainDbToVolume(normalizationDb + videosDb);
 }
 
 function toVideoSequenceProps(
@@ -166,7 +168,7 @@ function toAudioSequenceProps(
     gainDb: clip.gainDb,
     normalizationGainDb,
     levelDb,
-    volume: gainDbToVolume(clip.gainDb + normalizationGainDb + levelDb),
+    volume: isChannelSilenced(levelDb) ? 0 : gainDbToVolume(clip.gainDb + normalizationGainDb + levelDb),
     fadeInFrames: clip.fadeInFrames ?? null,
     fadeOutFrames: clip.fadeOutFrames ?? null,
   };

@@ -5,6 +5,7 @@ import { ca013Assets } from '../__fixtures__/assets';
 import { ca013Edl } from '../__fixtures__/edl';
 import { buildTimeline } from '../timeline/build-timeline';
 import {
+  isChannelSilenced,
   measuredVideoSoundLufs,
   resolveChannelLevels,
   resolveVideoSoundTargetLufs,
@@ -59,5 +60,12 @@ describe('sonoridad medida de los videos', () => {
     expect(measuredVideoSoundLufs(measured.audioMix, 'aroll-cam-01')).toBe(-31.2);
     expect(measured.audioMix.videos?.targetLufs).toBe(-24);
     expect(videoAssetsMissingSoundMeasurement(measured)).toEqual([]);
+  });
+});
+
+describe('isChannelSilenced', () => {
+  it('el mínimo del deslizador silencia el canal', () => {
+    expect(isChannelSilenced(-30)).toBe(true);
+    expect(isChannelSilenced(-29.5)).toBe(false);
   });
 });

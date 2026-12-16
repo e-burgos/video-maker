@@ -40,4 +40,8 @@ describe('buildVoiceChain', () => {
       'volume=-3dB',
     ]);
   });
+
+  it('la voz al mínimo queda en silencio', () => {
+    expect(buildVoiceChain(TARGET, MEASURED, -30).at(-1)).toBe('volume=0');
+  });
 });

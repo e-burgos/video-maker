@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { Audio, Sequence } from 'remotion';
 import type { GainKeyframe } from '@video-maker/timeline-core';
+import { isChannelSilenced } from '@video-maker/timeline-core';
 import { volumeAtFrame } from '../helpers/audio-gain';
 import type { AudioSequenceProps } from '../helpers/timeline-to-sequence-props';
 
@@ -11,7 +12,7 @@ export interface AudioTrackProps {
 }
 
 function musicVolume(clip: AudioSequenceProps, automation: readonly GainKeyframe[]) {
-  if (automation.length === 0) {
+  if (automation.length === 0 || isChannelSilenced(clip.levelDb)) {
     return clip.volume;
   }
   return (frameInClip: number) =>

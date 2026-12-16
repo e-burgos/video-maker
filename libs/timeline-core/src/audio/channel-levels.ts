@@ -1,7 +1,12 @@
+import { CHANNEL_LEVEL_MIN_DB } from '../schemas/audio-mix-plan.schema';
 import type { AudioMixPlan, ChannelLevels } from '../schemas/audio-mix-plan.schema';
 import type { Timeline } from '../schemas/timeline.schema';
 import type { AssetId, Lufs } from '../types/units';
 import { DEFAULT_VIDEO_SOUND_TARGET_LUFS } from './video-sound-normalization';
+
+export function isChannelSilenced(levelDb: number): boolean {
+  return levelDb <= CHANNEL_LEVEL_MIN_DB;
+}
 
 export const NEUTRAL_CHANNEL_LEVELS: ChannelLevels = { voiceDb: 0, musicDb: 0, videosDb: 0 };
 

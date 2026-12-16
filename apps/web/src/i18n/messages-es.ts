@@ -1192,7 +1192,7 @@ export const MESSAGES_ES: Messages = {
   'volume.voice': 'Voz',
   'volume.music': 'Música',
   'volume.videos': 'Videos',
-  'volume.hint': 'Nivel de cada canal después de normalizar; los videos se llevan a −24 LUFS. La vista previa no reproduce el sonido de los videos: escuchalo en el render.',
+  'volume.hint': 'Nivel de cada canal después de normalizar: se escucha en la vista previa y se aplica en el render. Los videos se llevan a −24 LUFS; el mínimo (−30 dB) silencia el canal.',
   'music.baseLevel': 'Nivel base (dB)',
   'music.duckedLevel': 'Nivel atenuado (dB)',
   'clip.trimStart': 'Recorte inicial (ms)',

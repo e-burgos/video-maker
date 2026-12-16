@@ -346,7 +346,7 @@ function buildProducerCraftSection(): string {
     '- "faster / more dynamic" → `"preset":"software-demo"` or `"preset":"hardware"`; "calmer /',
     '  educational" → `"preset":"educational"`.',
     '- "lower / raise the voice, the music or the sound of the videos" → one patch_timeline with',
-    '  `audioMix.levels` (`voiceDb`, `musicDb`, `videosDb`, from -30 to +6 dB, 0 is neutral), keeping',
+    '  `audioMix.levels` (`voiceDb`, `musicDb`, `videosDb`, from -30 to +6 dB, 0 is neutral, -30 silences the channel), keeping',
     '  the rest of the audioMix you read with get_timeline. Every unmuted video clip is already',
     '  normalized to `audioMix.videos.targetLufs` (-24 LUFS): never normalize the shots by hand and',
     '  never change `voice.integratedLufs` to move the voice. Then render: the browser preview plays',
