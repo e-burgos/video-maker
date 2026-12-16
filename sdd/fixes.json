@@ -9838,16 +9838,32 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-16",
-      "resolved_at": null,
+      "resolved_at": "2026-12-16",
       "title": "Las tarjetas de texto entran completas en formato vertical",
       "estimation_hours": 1,
       "description": "En 9:16 los lower-third y chapter-title usaban un ancho pensado para 16:9 y cortaban el texto en una línea con puntos suspensivos; ahora en vertical son más anchos y parten la frase en hasta dos líneas.",
       "justification": "Pedido del dev (2026-12-16) en el reel vidriera-digital: las tarjetas salían como «Cerrás cansa…».",
       "related_modules": [],
-      "affected_files": [],
+      "affected_files": [
+        "libs/composition-remotion/src/components/text-overlays/lower-third-overlay.tsx",
+        "libs/composition-remotion/src/helpers/text-overlay-layout.spec.ts",
+        "libs/composition-remotion/src/helpers/text-overlay-layout.ts"
+      ],
       "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 51000,
+        "tokens_out": 9000,
+        "tokens_total": 60000,
+        "duration_minutes": 20,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-16"
+      }
     }
   ]
 }

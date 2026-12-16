@@ -8,4 +8,6 @@ En 9:16 los lower-third y chapter-title usaban un ancho pensado para 16:9 y cort
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `libs/composition-remotion/src/components/text-overlays/lower-third-overlay.tsx`
+- `libs/composition-remotion/src/helpers/text-overlay-layout.spec.ts`
+- `libs/composition-remotion/src/helpers/text-overlay-layout.ts`
