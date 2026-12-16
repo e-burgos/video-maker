@@ -4,6 +4,8 @@ import { aiTimeline, publishTimeline, screenPainter, withPower } from './world3d
 import { fichaTimeline } from './world3d-ficha.js';
 import { loadPeople, placeRealPeople } from './world3d-people.js';
 import { paintPublishedCheck, paintReprintCard, priceEditTimeline } from './world3d-prices.js';
+import { DEV_SCREENS, devPublishMoment } from './world3d-devflow.js';
+import { buildDevDesk, buildDevTeam } from './world3d-dev-sets.js';
 
 const canvas = document.getElementById('w3d-canvas');
 const dataNode = document.getElementById('w3d-data');
@@ -455,7 +457,8 @@ function buildBranch(scene) {
   return { env: { room: '#e0e7ff', top: '#ffffff', side: '#a5b4fc' }, counterTop: new THREE.Vector3(2.15, 1.05, -1.85) };
 }
 
-const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio, butcher: buildButcher, window: buildWindow, checkout: buildCheckout, branch: buildBranch };
+const DEV_TOOLS = { canvasTexture, floor, keyLight, mat, shadowed, slab, wall };
+const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio, butcher: buildButcher, window: buildWindow, checkout: buildCheckout, branch: buildBranch, 'dev-desk': (scene) => buildDevDesk(DEV_TOOLS, scene), 'dev-team': (scene) => buildDevTeam(DEV_TOOLS, scene) };
 
 
 let currentWorld = { publishAt: null };
@@ -734,7 +737,7 @@ function cellScreen(o, grid, index, dur, powerAt) {
   currentWorld = { ...saved, publishAt: switchAt };
   const after = screenPainter(o.screen, dur, currentWorld);
   currentWorld = saved;
-  const ownPainter = screenPainter(own, dur, saved);
+  const ownPainter = screenPainter(own, dur, DEV_SCREENS.has(own.kind) ? { ...saved, publishAt: null } : saved);
   const surface = canvasTexture(pw, ph);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(grid.w, grid.h), new THREE.MeshBasicMaterial({ map: surface.texture, toneMapped: false }));
   const paint = (t) => {
@@ -968,7 +971,7 @@ function placeObjects(scene, objects, dur, layout) {
     const built = OBJECT_BUILDERS[spec.kind](spec, dur, layout, powerFor(spec, dur));
     const isWall = WALL_KINDS.has(spec.kind);
     if (isWall) {
-      const slot = (layout.standTv || spec.plug) && spec.kind === 'tv' ? new THREE.Vector3(0, 1.85 + 0.25, -1.6) : WALL_SLOTS[wallIndex % WALL_SLOTS.length];
+      const slot = (layout.standTv || spec.plug) && spec.kind === 'tv' ? (layout.standSlot || new THREE.Vector3(0, 1.85 + 0.25, -1.6)).clone() : WALL_SLOTS[wallIndex % WALL_SLOTS.length];
       wallIndex += 1;
       built.group.position.copy(slot);
       if (spec.kind === 'screen-wall') built.group.position.y = 2.1;
@@ -1143,8 +1146,10 @@ function shotPose(shot, main, t, dur, crowdCenter) {
   } else if ((shot === 'hero-object' || shot === 'hand-off') && !main.device) {
     position.set(lerp(focus.x + 0.5, focus.x + 0.1, p), lerp(focus.y - 0.05, focus.y - 0.12, p), lerp(focus.z + DISTANCE * 0.75, focus.z + DISTANCE * 0.5, p));
   } else if (shot === 'hero-object' || shot === 'hand-off') {
-    position.set(lerp(focus.x + 0.22, focus.x + 0.05, p), lerp(focus.y + 0.1, focus.y + 0.06, p), lerp(focus.z + 1.9, focus.z + 1.7, p));
-    look.copy(focus).add(new THREE.Vector3(0, -0.04, 0));
+    const lift = main.spec && main.spec.kind === 'laptop' ? 0.24 : 0;
+    const back = lift ? 0.45 : 0;
+    position.set(lerp(focus.x + 0.22, focus.x + 0.05, p), lerp(focus.y + 0.1 + lift, focus.y + 0.06 + lift, p), lerp(focus.z + 1.9 + back, focus.z + 1.7 + back, p));
+    look.copy(focus).add(new THREE.Vector3(0, -0.04 + lift, 0));
   } else {
     position.set(lerp(focus.x + 0.5, focus.x + 0.05, p), lerp(focus.y + EYE_LIFT, focus.y + EYE_LIFT * 0.6, p), lerp(focus.z + DISTANCE * 1.3, focus.z + DISTANCE * 0.85, p));
   }
@@ -1204,7 +1209,7 @@ function publishMoment(screens, dur, specs = []) {
   if (screens.includes('publish')) return publishTimeline(dur).publish;
   const ficha = specs.find((screen) => screen && screen.kind === 'ficha' && screen.button);
   if (ficha) return fichaTimeline(ficha, dur).publish;
-  return null;
+  return devPublishMoment(specs, dur);
 }
 
 const STATION_SWITCH = 0.32;
@@ -1269,7 +1274,7 @@ function buildWorld(spec, dur) {
   const rigs = real ? [] : placePeople(scene, spec.people, crowdTarget);
   const crowdCenter = real ? real.center : rigs.length ? rigs.reduce((acc, r) => acc.add(r.root.position), new THREE.Vector3()).multiplyScalar(1 / rigs.length) : null;
   const glowHost = spec.shot === 'hand-off' && objects[1] ? objects[1] : main;
-  const glow = new THREE.PointLight('#ffd9b0', glowHost.glow ? 3 : 0, 5, 1.5);
+  const glow = new THREE.PointLight(layout.glowColor || '#ffd9b0', glowHost.glow ? 3 : 0, 5, 1.5);
   glow.position.copy(glowHost.group.position).add(new THREE.Vector3(0, -0.15, 0.7));
   scene.add(glow);
   const camera = new THREE.PerspectiveCamera(PORTRAIT ? 50 : 34, WIDTH / HEIGHT, 0.05, 60);

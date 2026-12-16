@@ -243,12 +243,12 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.good.cue` | string | no |  |  | `kind=do-dont` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.button` | string | yes |  |  | `kind=cta` |  |
 | `scenes[].props.buttonCue` | string | no |  |  | `kind=cta` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
-| `scenes[].props.set` | enum | yes | `cafe`, `store`, `office`, `studio`, `butcher`, `window`, `checkout`, `branch` |  | `kind=world3d` | Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall) |
-| `scenes[].props.shot` | enum | yes | `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down`, `hand-off`, `plug-in` |  | `kind=world3d` | Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up) |
+| `scenes[].props.set` | enum | yes | `cafe`, `store`, `office`, `studio`, `butcher`, `window`, `checkout`, `branch`, `dev-desk`, `dev-team` |  | `kind=world3d` | Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code) |
+| `scenes[].props.shot` | enum | yes | `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down`, `hand-off`, `plug-in` |  | `kind=world3d` | Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo; an `agent` screen publishes when it finishes and a `diff` when its button is pressed), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up) |
 | `scenes[].props.objects` | object[] (minItems 1, maxItems 3) | no |  |  | `kind=world3d` | The first object is the main one the camera looks at; omit it only when the scene has stations |
 | `scenes[].props.objects[].kind` | enum | yes | `tv`, `phone`, `laptop`, `tablet`, `chalkboard`, `screen-wall`, `poster`, `map` |  | `kind=world3d` | tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter) |
 | `scenes[].props.objects[].screen` | object | no |  |  | `kind=world3d` | What its screen shows; a chalkboard only takes chalk |
-| `scenes[].props.objects[].screen.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.objects[].screen.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha / const code / const terminal / const agent / const diff / const pipeline | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha`, `code`, `terminal`, `agent`, `diff`, `pipeline` |  |  |  |
 | `scenes[].props.objects[].screen.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
 | `scenes[].props.objects[].screen.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
 | `scenes[].props.objects[].screen.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
@@ -259,7 +259,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].screen.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
 | `scenes[].props.objects[].screen.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
 | `scenes[].props.objects[].screen.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
-| `scenes[].props.objects[].screen.title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.objects[].screen.title` | string / string (maxLength 48) | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Header written on top of the board, for example Precios |
 | `scenes[].props.objects[].screen.subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
 | `scenes[].props.objects[].screen.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
 | `scenes[].props.objects[].screen.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
@@ -271,7 +271,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].screen.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
 | `scenes[].props.objects[].screen.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
 | `scenes[].props.objects[].screen.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
-| `scenes[].props.objects[].screen.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.objects[].screen.prompt` | string / string (maxLength 90) | yes |  |  | `kind=ai-promo`, `kind=agent` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
 | `scenes[].props.objects[].screen.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].screen.items[].text` | string | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].screen.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
@@ -288,8 +288,8 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].screen.messages[].text` | string | yes |  |  | `kind=chat` |  |
 | `scenes[].props.objects[].screen.unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
 | `scenes[].props.objects[].screen.large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
-| `scenes[].props.objects[].screen.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
-| `scenes[].props.objects[].screen.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.objects[].screen.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=diff` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.objects[].screen.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Confirmation after the press, for example Publicada en 30 locales |
 | `scenes[].props.objects[].screen.change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
 | `scenes[].props.objects[].screen.change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
 | `scenes[].props.objects[].screen.change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
@@ -314,9 +314,32 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].screen.status.from` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.objects[].screen.status.to` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.objects[].screen.filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.objects[].screen.file` | string | no |  |  | `kind=code`, `kind=diff` | File name on the editor tab, for example auth.ts |
+| `scenes[].props.objects[].screen.language` | string | no |  |  | `kind=code` | Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments |
+| `scenes[].props.objects[].screen.lines` | string (maxLength 64)[] (minItems 1, maxItems 14) / object[] (minItems 2, maxItems 10) | yes |  |  | `kind=code`, `kind=diff` | Source lines, indented with spaces; keep them under 40 characters so they read on a phone |
+| `scenes[].props.objects[].screen.highlight` | integer (min 0, max 13) | no |  |  | `kind=code` | Index of the line that lights up with an accent band once the code is written |
+| `scenes[].props.objects[].screen.typing` | boolean | no |  |  | `kind=code` | The lines are typed character by character (default true); false shows the file already written |
+| `scenes[].props.objects[].screen.commands` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=terminal` | Commands typed one after another, each followed by its output; the terminal scrolls smoothly |
+| `scenes[].props.objects[].screen.commands[].run` | string (maxLength 48) | yes |  |  | `kind=terminal` | Command typed after the prompt, for example pnpm test |
+| `scenes[].props.objects[].screen.commands[].output` | string (maxLength 48)[] (maxItems 6) | no |  |  | `kind=terminal` | Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber |
+| `scenes[].props.objects[].screen.name` | string | no |  |  | `kind=agent` | Name of the agent on the header, for example Claude or Agente |
+| `scenes[].props.objects[].screen.steps` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=agent` | Steps the agent runs in order: each spins, then gets a green check |
+| `scenes[].props.objects[].screen.steps[].text` | string (maxLength 40) | yes |  |  | `kind=agent` | What the agent does, for example Lee 4 archivos or Corre los tests |
+| `scenes[].props.objects[].screen.steps[].detail` | string (maxLength 16) | no |  |  | `kind=agent` | Result shown in green when the step ends, for example 12/12 or #128 |
+| `scenes[].props.objects[].screen.steps[].tool` | enum | no | `read`, `edit`, `test`, `run`, `search`, `pr`, `deploy` |  | `kind=agent` | Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted |
+| `scenes[].props.objects[].screen.number` | string | no |  |  | `kind=diff` | Number of the pull request, for example #128 |
+| `scenes[].props.objects[].screen.branch` | string | no |  |  | `kind=diff` | Branch merged into main, for example feat/login-google |
+| `scenes[].props.objects[].screen.repo` | string | no |  |  | `kind=diff` | Window title, for example mi-app · Pull request |
+| `scenes[].props.objects[].screen.lines[].text` | string (maxLength 64) | yes |  |  | `kind=diff` |  |
+| `scenes[].props.objects[].screen.lines[].change` | enum | no | `add`, `remove` |  | `kind=diff` | add (green, +) or remove (red, −); omit for an unchanged line |
+| `scenes[].props.objects[].screen.checks` | string | no |  |  | `kind=diff` | Green line before the button; Todos los checks pasaron when omitted |
+| `scenes[].props.objects[].screen.stages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=pipeline` | Stages that go from queued to running (amber) to passed (green) one after another |
+| `scenes[].props.objects[].screen.stages[].name` | string (maxLength 18) | yes |  |  | `kind=pipeline` | Stage name, for example Tests |
+| `scenes[].props.objects[].screen.stages[].detail` | string (maxLength 16) | no |  |  | `kind=pipeline` | Small line under the name, for example 42 s |
+| `scenes[].props.objects[].screen.fail` | integer (min 0, max 5) | no |  |  | `kind=pipeline` | Index of the stage that fails in red and stops the rest: the pain before the fix |
 | `scenes[].props.objects[].power` | enum | no | `off`, `turn-on` |  | `kind=world3d` | off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on |
 | `scenes[].props.objects[].cells` | object[] (minItems 2, maxItems 20) | no |  |  | `kind=world3d` | Only on a screen-wall: what each of its screens shows on its own (a promo each, or off), so they look different; up to 6 builds a 3 x 2 wall, more builds a large 4 x 5 wall of twenty smaller screens; when a phone or laptop of the scene publishes, every screen switches to the wall's `screen` |
-| `scenes[].props.objects[].cells[].kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.objects[].cells[].kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha / const code / const terminal / const agent / const diff / const pipeline | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha`, `code`, `terminal`, `agent`, `diff`, `pipeline` |  |  |  |
 | `scenes[].props.objects[].cells[].pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
 | `scenes[].props.objects[].cells[].pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
 | `scenes[].props.objects[].cells[].pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
@@ -327,7 +350,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].cells[].pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
 | `scenes[].props.objects[].cells[].pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
 | `scenes[].props.objects[].cells[].clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
-| `scenes[].props.objects[].cells[].title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.objects[].cells[].title` | string / string (maxLength 48) | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Header written on top of the board, for example Precios |
 | `scenes[].props.objects[].cells[].subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
 | `scenes[].props.objects[].cells[].blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
 | `scenes[].props.objects[].cells[].blocks[].name` | string | yes |  |  | `kind=schedule` |  |
@@ -339,7 +362,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].cells[].badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
 | `scenes[].props.objects[].cells[].tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
 | `scenes[].props.objects[].cells[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
-| `scenes[].props.objects[].cells[].prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.objects[].cells[].prompt` | string / string (maxLength 90) | yes |  |  | `kind=ai-promo`, `kind=agent` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
 | `scenes[].props.objects[].cells[].items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].cells[].items[].text` | string | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].cells[].items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
@@ -356,8 +379,8 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].cells[].messages[].text` | string | yes |  |  | `kind=chat` |  |
 | `scenes[].props.objects[].cells[].unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
 | `scenes[].props.objects[].cells[].large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
-| `scenes[].props.objects[].cells[].button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
-| `scenes[].props.objects[].cells[].done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.objects[].cells[].button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=diff` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.objects[].cells[].done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Confirmation after the press, for example Publicada en 30 locales |
 | `scenes[].props.objects[].cells[].change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
 | `scenes[].props.objects[].cells[].change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
 | `scenes[].props.objects[].cells[].change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
@@ -382,8 +405,31 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].cells[].status.from` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.objects[].cells[].status.to` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.objects[].cells[].filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.objects[].cells[].file` | string | no |  |  | `kind=code`, `kind=diff` | File name on the editor tab, for example auth.ts |
+| `scenes[].props.objects[].cells[].language` | string | no |  |  | `kind=code` | Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments |
+| `scenes[].props.objects[].cells[].lines` | string (maxLength 64)[] (minItems 1, maxItems 14) / object[] (minItems 2, maxItems 10) | yes |  |  | `kind=code`, `kind=diff` | Source lines, indented with spaces; keep them under 40 characters so they read on a phone |
+| `scenes[].props.objects[].cells[].highlight` | integer (min 0, max 13) | no |  |  | `kind=code` | Index of the line that lights up with an accent band once the code is written |
+| `scenes[].props.objects[].cells[].typing` | boolean | no |  |  | `kind=code` | The lines are typed character by character (default true); false shows the file already written |
+| `scenes[].props.objects[].cells[].commands` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=terminal` | Commands typed one after another, each followed by its output; the terminal scrolls smoothly |
+| `scenes[].props.objects[].cells[].commands[].run` | string (maxLength 48) | yes |  |  | `kind=terminal` | Command typed after the prompt, for example pnpm test |
+| `scenes[].props.objects[].cells[].commands[].output` | string (maxLength 48)[] (maxItems 6) | no |  |  | `kind=terminal` | Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber |
+| `scenes[].props.objects[].cells[].name` | string | no |  |  | `kind=agent` | Name of the agent on the header, for example Claude or Agente |
+| `scenes[].props.objects[].cells[].steps` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=agent` | Steps the agent runs in order: each spins, then gets a green check |
+| `scenes[].props.objects[].cells[].steps[].text` | string (maxLength 40) | yes |  |  | `kind=agent` | What the agent does, for example Lee 4 archivos or Corre los tests |
+| `scenes[].props.objects[].cells[].steps[].detail` | string (maxLength 16) | no |  |  | `kind=agent` | Result shown in green when the step ends, for example 12/12 or #128 |
+| `scenes[].props.objects[].cells[].steps[].tool` | enum | no | `read`, `edit`, `test`, `run`, `search`, `pr`, `deploy` |  | `kind=agent` | Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted |
+| `scenes[].props.objects[].cells[].number` | string | no |  |  | `kind=diff` | Number of the pull request, for example #128 |
+| `scenes[].props.objects[].cells[].branch` | string | no |  |  | `kind=diff` | Branch merged into main, for example feat/login-google |
+| `scenes[].props.objects[].cells[].repo` | string | no |  |  | `kind=diff` | Window title, for example mi-app · Pull request |
+| `scenes[].props.objects[].cells[].lines[].text` | string (maxLength 64) | yes |  |  | `kind=diff` |  |
+| `scenes[].props.objects[].cells[].lines[].change` | enum | no | `add`, `remove` |  | `kind=diff` | add (green, +) or remove (red, −); omit for an unchanged line |
+| `scenes[].props.objects[].cells[].checks` | string | no |  |  | `kind=diff` | Green line before the button; Todos los checks pasaron when omitted |
+| `scenes[].props.objects[].cells[].stages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=pipeline` | Stages that go from queued to running (amber) to passed (green) one after another |
+| `scenes[].props.objects[].cells[].stages[].name` | string (maxLength 18) | yes |  |  | `kind=pipeline` | Stage name, for example Tests |
+| `scenes[].props.objects[].cells[].stages[].detail` | string (maxLength 16) | no |  |  | `kind=pipeline` | Small line under the name, for example 42 s |
+| `scenes[].props.objects[].cells[].fail` | integer (min 0, max 5) | no |  |  | `kind=pipeline` | Index of the stage that fails in red and stops the rest: the pain before the fix |
 | `scenes[].props.objects[].flip` | object | no |  |  | `kind=world3d` | Only on a chalkboard: the board turns around and its back is a tv showing this screen, for example prices with the same lines |
-| `scenes[].props.objects[].flip.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.objects[].flip.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha / const code / const terminal / const agent / const diff / const pipeline | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha`, `code`, `terminal`, `agent`, `diff`, `pipeline` |  |  |  |
 | `scenes[].props.objects[].flip.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
 | `scenes[].props.objects[].flip.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
 | `scenes[].props.objects[].flip.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
@@ -394,7 +440,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].flip.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
 | `scenes[].props.objects[].flip.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
 | `scenes[].props.objects[].flip.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
-| `scenes[].props.objects[].flip.title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.objects[].flip.title` | string / string (maxLength 48) | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Header written on top of the board, for example Precios |
 | `scenes[].props.objects[].flip.subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
 | `scenes[].props.objects[].flip.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
 | `scenes[].props.objects[].flip.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
@@ -406,7 +452,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].flip.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
 | `scenes[].props.objects[].flip.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
 | `scenes[].props.objects[].flip.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
-| `scenes[].props.objects[].flip.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.objects[].flip.prompt` | string / string (maxLength 90) | yes |  |  | `kind=ai-promo`, `kind=agent` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
 | `scenes[].props.objects[].flip.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].flip.items[].text` | string | yes |  |  | `kind=list` |  |
 | `scenes[].props.objects[].flip.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
@@ -423,8 +469,8 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].flip.messages[].text` | string | yes |  |  | `kind=chat` |  |
 | `scenes[].props.objects[].flip.unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
 | `scenes[].props.objects[].flip.large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
-| `scenes[].props.objects[].flip.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
-| `scenes[].props.objects[].flip.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.objects[].flip.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=diff` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.objects[].flip.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Confirmation after the press, for example Publicada en 30 locales |
 | `scenes[].props.objects[].flip.change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
 | `scenes[].props.objects[].flip.change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
 | `scenes[].props.objects[].flip.change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
@@ -449,6 +495,29 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].flip.status.from` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.objects[].flip.status.to` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.objects[].flip.filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.objects[].flip.file` | string | no |  |  | `kind=code`, `kind=diff` | File name on the editor tab, for example auth.ts |
+| `scenes[].props.objects[].flip.language` | string | no |  |  | `kind=code` | Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments |
+| `scenes[].props.objects[].flip.lines` | string (maxLength 64)[] (minItems 1, maxItems 14) / object[] (minItems 2, maxItems 10) | yes |  |  | `kind=code`, `kind=diff` | Source lines, indented with spaces; keep them under 40 characters so they read on a phone |
+| `scenes[].props.objects[].flip.highlight` | integer (min 0, max 13) | no |  |  | `kind=code` | Index of the line that lights up with an accent band once the code is written |
+| `scenes[].props.objects[].flip.typing` | boolean | no |  |  | `kind=code` | The lines are typed character by character (default true); false shows the file already written |
+| `scenes[].props.objects[].flip.commands` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=terminal` | Commands typed one after another, each followed by its output; the terminal scrolls smoothly |
+| `scenes[].props.objects[].flip.commands[].run` | string (maxLength 48) | yes |  |  | `kind=terminal` | Command typed after the prompt, for example pnpm test |
+| `scenes[].props.objects[].flip.commands[].output` | string (maxLength 48)[] (maxItems 6) | no |  |  | `kind=terminal` | Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber |
+| `scenes[].props.objects[].flip.name` | string | no |  |  | `kind=agent` | Name of the agent on the header, for example Claude or Agente |
+| `scenes[].props.objects[].flip.steps` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=agent` | Steps the agent runs in order: each spins, then gets a green check |
+| `scenes[].props.objects[].flip.steps[].text` | string (maxLength 40) | yes |  |  | `kind=agent` | What the agent does, for example Lee 4 archivos or Corre los tests |
+| `scenes[].props.objects[].flip.steps[].detail` | string (maxLength 16) | no |  |  | `kind=agent` | Result shown in green when the step ends, for example 12/12 or #128 |
+| `scenes[].props.objects[].flip.steps[].tool` | enum | no | `read`, `edit`, `test`, `run`, `search`, `pr`, `deploy` |  | `kind=agent` | Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted |
+| `scenes[].props.objects[].flip.number` | string | no |  |  | `kind=diff` | Number of the pull request, for example #128 |
+| `scenes[].props.objects[].flip.branch` | string | no |  |  | `kind=diff` | Branch merged into main, for example feat/login-google |
+| `scenes[].props.objects[].flip.repo` | string | no |  |  | `kind=diff` | Window title, for example mi-app · Pull request |
+| `scenes[].props.objects[].flip.lines[].text` | string (maxLength 64) | yes |  |  | `kind=diff` |  |
+| `scenes[].props.objects[].flip.lines[].change` | enum | no | `add`, `remove` |  | `kind=diff` | add (green, +) or remove (red, −); omit for an unchanged line |
+| `scenes[].props.objects[].flip.checks` | string | no |  |  | `kind=diff` | Green line before the button; Todos los checks pasaron when omitted |
+| `scenes[].props.objects[].flip.stages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=pipeline` | Stages that go from queued to running (amber) to passed (green) one after another |
+| `scenes[].props.objects[].flip.stages[].name` | string (maxLength 18) | yes |  |  | `kind=pipeline` | Stage name, for example Tests |
+| `scenes[].props.objects[].flip.stages[].detail` | string (maxLength 16) | no |  |  | `kind=pipeline` | Small line under the name, for example 42 s |
+| `scenes[].props.objects[].flip.fail` | integer (min 0, max 5) | no |  |  | `kind=pipeline` | Index of the stage that fails in red and stops the rest: the pain before the fix |
 | `scenes[].props.objects[].poster` | object | no |  |  | `kind=world3d` | Only on a poster: the reprinted price cards |
 | `scenes[].props.objects[].poster.title` | string | no |  |  | `kind=world3d` | Red band on top of each card, for example Oferta |
 | `scenes[].props.objects[].poster.item` | string | yes |  |  | `kind=world3d` | Product of the card, for example Queso cremoso x kg |
@@ -459,11 +528,11 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.objects[].map.label` | string | no |  |  | `kind=world3d` | Word of the counter under the map, for example locales: it reads 30/30 locales with a check |
 | `scenes[].props.objects[].plug` | boolean | no |  |  | `kind=world3d` | Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in |
 | `scenes[].props.stations` | object[] (minItems 2, maxItems 4) | no |  |  | `kind=world3d` | A tour of separate places (branches, the shop window, the checkout): the scene cuts from one to the next and in each one its tv updates from old content to its new piece with a green check. Use it instead of objects to show several screens in different places changing from the central platform |
-| `scenes[].props.stations[].set` | enum | yes | `cafe`, `store`, `office`, `studio`, `butcher`, `window`, `checkout`, `branch` |  | `kind=world3d` |  |
+| `scenes[].props.stations[].set` | enum | yes | `cafe`, `store`, `office`, `studio`, `butcher`, `window`, `checkout`, `branch`, `dev-desk`, `dev-team` |  | `kind=world3d` |  |
 | `scenes[].props.stations[].label` | string | yes |  |  | `kind=world3d` | Name of that screen or branch shown under the tv and on its check, for example Vidriera or Sucursal 2 |
 | `scenes[].props.stations[].sign` | string | no |  |  | `kind=world3d` | Only on set branch: the big sign on its wall, for example Sucursal 2 |
 | `scenes[].props.stations[].before` | object | no |  |  | `kind=world3d` | What the tv shows before the update; defaults to a faded old screen |
-| `scenes[].props.stations[].before.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.stations[].before.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha / const code / const terminal / const agent / const diff / const pipeline | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha`, `code`, `terminal`, `agent`, `diff`, `pipeline` |  |  |  |
 | `scenes[].props.stations[].before.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
 | `scenes[].props.stations[].before.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
 | `scenes[].props.stations[].before.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
@@ -474,7 +543,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.stations[].before.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
 | `scenes[].props.stations[].before.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
 | `scenes[].props.stations[].before.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
-| `scenes[].props.stations[].before.title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.stations[].before.title` | string / string (maxLength 48) | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Header written on top of the board, for example Precios |
 | `scenes[].props.stations[].before.subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
 | `scenes[].props.stations[].before.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
 | `scenes[].props.stations[].before.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
@@ -486,7 +555,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.stations[].before.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
 | `scenes[].props.stations[].before.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
 | `scenes[].props.stations[].before.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
-| `scenes[].props.stations[].before.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.stations[].before.prompt` | string / string (maxLength 90) | yes |  |  | `kind=ai-promo`, `kind=agent` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
 | `scenes[].props.stations[].before.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
 | `scenes[].props.stations[].before.items[].text` | string | yes |  |  | `kind=list` |  |
 | `scenes[].props.stations[].before.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
@@ -503,8 +572,8 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.stations[].before.messages[].text` | string | yes |  |  | `kind=chat` |  |
 | `scenes[].props.stations[].before.unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
 | `scenes[].props.stations[].before.large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
-| `scenes[].props.stations[].before.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
-| `scenes[].props.stations[].before.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.stations[].before.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=diff` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.stations[].before.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Confirmation after the press, for example Publicada en 30 locales |
 | `scenes[].props.stations[].before.change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
 | `scenes[].props.stations[].before.change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
 | `scenes[].props.stations[].before.change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
@@ -529,8 +598,31 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.stations[].before.status.from` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.stations[].before.status.to` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.stations[].before.filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.stations[].before.file` | string | no |  |  | `kind=code`, `kind=diff` | File name on the editor tab, for example auth.ts |
+| `scenes[].props.stations[].before.language` | string | no |  |  | `kind=code` | Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments |
+| `scenes[].props.stations[].before.lines` | string (maxLength 64)[] (minItems 1, maxItems 14) / object[] (minItems 2, maxItems 10) | yes |  |  | `kind=code`, `kind=diff` | Source lines, indented with spaces; keep them under 40 characters so they read on a phone |
+| `scenes[].props.stations[].before.highlight` | integer (min 0, max 13) | no |  |  | `kind=code` | Index of the line that lights up with an accent band once the code is written |
+| `scenes[].props.stations[].before.typing` | boolean | no |  |  | `kind=code` | The lines are typed character by character (default true); false shows the file already written |
+| `scenes[].props.stations[].before.commands` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=terminal` | Commands typed one after another, each followed by its output; the terminal scrolls smoothly |
+| `scenes[].props.stations[].before.commands[].run` | string (maxLength 48) | yes |  |  | `kind=terminal` | Command typed after the prompt, for example pnpm test |
+| `scenes[].props.stations[].before.commands[].output` | string (maxLength 48)[] (maxItems 6) | no |  |  | `kind=terminal` | Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber |
+| `scenes[].props.stations[].before.name` | string | no |  |  | `kind=agent` | Name of the agent on the header, for example Claude or Agente |
+| `scenes[].props.stations[].before.steps` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=agent` | Steps the agent runs in order: each spins, then gets a green check |
+| `scenes[].props.stations[].before.steps[].text` | string (maxLength 40) | yes |  |  | `kind=agent` | What the agent does, for example Lee 4 archivos or Corre los tests |
+| `scenes[].props.stations[].before.steps[].detail` | string (maxLength 16) | no |  |  | `kind=agent` | Result shown in green when the step ends, for example 12/12 or #128 |
+| `scenes[].props.stations[].before.steps[].tool` | enum | no | `read`, `edit`, `test`, `run`, `search`, `pr`, `deploy` |  | `kind=agent` | Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted |
+| `scenes[].props.stations[].before.number` | string | no |  |  | `kind=diff` | Number of the pull request, for example #128 |
+| `scenes[].props.stations[].before.branch` | string | no |  |  | `kind=diff` | Branch merged into main, for example feat/login-google |
+| `scenes[].props.stations[].before.repo` | string | no |  |  | `kind=diff` | Window title, for example mi-app · Pull request |
+| `scenes[].props.stations[].before.lines[].text` | string (maxLength 64) | yes |  |  | `kind=diff` |  |
+| `scenes[].props.stations[].before.lines[].change` | enum | no | `add`, `remove` |  | `kind=diff` | add (green, +) or remove (red, −); omit for an unchanged line |
+| `scenes[].props.stations[].before.checks` | string | no |  |  | `kind=diff` | Green line before the button; Todos los checks pasaron when omitted |
+| `scenes[].props.stations[].before.stages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=pipeline` | Stages that go from queued to running (amber) to passed (green) one after another |
+| `scenes[].props.stations[].before.stages[].name` | string (maxLength 18) | yes |  |  | `kind=pipeline` | Stage name, for example Tests |
+| `scenes[].props.stations[].before.stages[].detail` | string (maxLength 16) | no |  |  | `kind=pipeline` | Small line under the name, for example 42 s |
+| `scenes[].props.stations[].before.fail` | integer (min 0, max 5) | no |  |  | `kind=pipeline` | Index of the stage that fails in red and stops the rest: the pain before the fix |
 | `scenes[].props.stations[].screen` | object | no |  |  | `kind=world3d` | What the tv shows after the update; omit it and the tv keeps showing `before`, with no update, to show a branch out of control |
-| `scenes[].props.stations[].screen.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha` |  |  |  |
+| `scenes[].props.stations[].screen.kind` | const menu / const schedule / const promo / const ai-promo / const list / const chalk / const chat / const publish / const off / const prices / const price-edit / const before-after / const stale / const ficha / const code / const terminal / const agent / const diff / const pipeline | yes | `menu`, `schedule`, `promo`, `ai-promo`, `list`, `chalk`, `chat`, `publish`, `off`, `prices`, `price-edit`, `before-after`, `stale`, `ficha`, `code`, `terminal`, `agent`, `diff`, `pipeline` |  |  |  |
 | `scenes[].props.stations[].screen.pages` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=menu` | Pages shown in order; each next page slides in when the clock reaches its start hour |
 | `scenes[].props.stations[].screen.pages[].name` | string | yes |  |  | `kind=menu` | Header of the page, for example Desayuno |
 | `scenes[].props.stations[].screen.pages[].hours` | string | no |  |  | `kind=menu` | Hours shown on the header, written like "07 a 12 h"; the first two numbers drive the clock |
@@ -541,7 +633,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.stations[].screen.pages[].rows[].detail` | string | no |  |  | `kind=menu` |  |
 | `scenes[].props.stations[].screen.pages[].rows[].icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=menu` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
 | `scenes[].props.stations[].screen.clock` | boolean | no |  |  | `kind=menu` | Show the clock chip that ticks to the start hour of each page. Default true when there are several pages |
-| `scenes[].props.stations[].screen.title` | string | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha` | Header written on top of the board, for example Precios |
+| `scenes[].props.stations[].screen.title` | string / string (maxLength 48) | no |  |  | `kind=schedule`, `kind=list`, `kind=chalk`, `kind=chat`, `kind=prices`, `kind=price-edit`, `kind=before-after`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Header written on top of the board, for example Precios |
 | `scenes[].props.stations[].screen.subtitle` | string | no |  |  | `kind=schedule`, `kind=chat`, `kind=ficha` | Line under the name, for example 30 participantes |
 | `scenes[].props.stations[].screen.blocks` | object[] (minItems 1, maxItems 5) | yes |  |  | `kind=schedule` |  |
 | `scenes[].props.stations[].screen.blocks[].name` | string | yes |  |  | `kind=schedule` |  |
@@ -553,7 +645,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.stations[].screen.badge` | string | no |  |  | `kind=promo`, `kind=ai-promo`, `kind=publish`, `kind=prices` | Seal on the corner, one or two short words, for example 2x1 or Promo IA |
 | `scenes[].props.stations[].screen.tone` | enum | no | `gold`, `brown`, `purple`, `green`, `blue`, `red`, `brand` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` |  |
 | `scenes[].props.stations[].screen.icon` | enum | no | `coffee`, `croissant`, `toast`, `salad`, `milanesa`, `cake`, `juice`, `pizza`, `burger`, `pasta`, `icecream` |  | `kind=promo`, `kind=ai-promo`, `kind=publish` | Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado) |
-| `scenes[].props.stations[].screen.prompt` | string | yes |  |  | `kind=ai-promo` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
+| `scenes[].props.stations[].screen.prompt` | string / string (maxLength 90) | yes |  |  | `kind=ai-promo`, `kind=agent` | What the owner types to the AI assistant, short and natural, for example "Armame una promo para la merienda" |
 | `scenes[].props.stations[].screen.items` | object[] (minItems 1, maxItems 6) | yes |  |  | `kind=list` |  |
 | `scenes[].props.stations[].screen.items[].text` | string | yes |  |  | `kind=list` |  |
 | `scenes[].props.stations[].screen.items[].status` | enum | no | `ok`, `off`, `pending` |  | `kind=list` |  |
@@ -570,8 +662,8 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.stations[].screen.messages[].text` | string | yes |  |  | `kind=chat` |  |
 | `scenes[].props.stations[].screen.unread` | string | no |  |  | `kind=chat` | Unread counter that climbs on the corner, for example ×29 |
 | `scenes[].props.stations[].screen.large` | boolean | no |  |  | `kind=chat` | Bigger bubbles for a short conversation the viewer has to read, for example the message to one client |
-| `scenes[].props.stations[].screen.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Label of the button that is pressed, for example Publicar en 30 locales |
-| `scenes[].props.stations[].screen.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha` | Confirmation after the press, for example Publicada en 30 locales |
+| `scenes[].props.stations[].screen.button` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=diff` | Label of the button that is pressed, for example Publicar en 30 locales |
+| `scenes[].props.stations[].screen.done` | string | no |  |  | `kind=publish`, `kind=price-edit`, `kind=ficha`, `kind=terminal`, `kind=agent`, `kind=diff`, `kind=pipeline` | Confirmation after the press, for example Publicada en 30 locales |
 | `scenes[].props.stations[].screen.change` | object | no |  |  | `kind=prices`, `kind=price-edit` | A line whose price is replaced with a sparkle when a phone of the scene publishes (or halfway through the scene) |
 | `scenes[].props.stations[].screen.change.row` | integer (min 0, max 5) | yes |  |  | `kind=prices`, `kind=price-edit` | Index of the line whose price changes |
 | `scenes[].props.stations[].screen.change.to` | string | yes |  |  | `kind=prices`, `kind=price-edit` | New price, for example $13.500 |
@@ -596,6 +688,29 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.stations[].screen.status.from` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.stations[].screen.status.to` | string | yes |  |  | `kind=ficha` |  |
 | `scenes[].props.stations[].screen.filled` | boolean | no |  |  | `kind=ficha` | The ficha is already complete when the scene starts: only the status and the button play |
+| `scenes[].props.stations[].screen.file` | string | no |  |  | `kind=code`, `kind=diff` | File name on the editor tab, for example auth.ts |
+| `scenes[].props.stations[].screen.language` | string | no |  |  | `kind=code` | Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments |
+| `scenes[].props.stations[].screen.lines` | string (maxLength 64)[] (minItems 1, maxItems 14) / object[] (minItems 2, maxItems 10) | yes |  |  | `kind=code`, `kind=diff` | Source lines, indented with spaces; keep them under 40 characters so they read on a phone |
+| `scenes[].props.stations[].screen.highlight` | integer (min 0, max 13) | no |  |  | `kind=code` | Index of the line that lights up with an accent band once the code is written |
+| `scenes[].props.stations[].screen.typing` | boolean | no |  |  | `kind=code` | The lines are typed character by character (default true); false shows the file already written |
+| `scenes[].props.stations[].screen.commands` | object[] (minItems 1, maxItems 4) | yes |  |  | `kind=terminal` | Commands typed one after another, each followed by its output; the terminal scrolls smoothly |
+| `scenes[].props.stations[].screen.commands[].run` | string (maxLength 48) | yes |  |  | `kind=terminal` | Command typed after the prompt, for example pnpm test |
+| `scenes[].props.stations[].screen.commands[].output` | string (maxLength 48)[] (maxItems 6) | no |  |  | `kind=terminal` | Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber |
+| `scenes[].props.stations[].screen.name` | string | no |  |  | `kind=agent` | Name of the agent on the header, for example Claude or Agente |
+| `scenes[].props.stations[].screen.steps` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=agent` | Steps the agent runs in order: each spins, then gets a green check |
+| `scenes[].props.stations[].screen.steps[].text` | string (maxLength 40) | yes |  |  | `kind=agent` | What the agent does, for example Lee 4 archivos or Corre los tests |
+| `scenes[].props.stations[].screen.steps[].detail` | string (maxLength 16) | no |  |  | `kind=agent` | Result shown in green when the step ends, for example 12/12 or #128 |
+| `scenes[].props.stations[].screen.steps[].tool` | enum | no | `read`, `edit`, `test`, `run`, `search`, `pr`, `deploy` |  | `kind=agent` | Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted |
+| `scenes[].props.stations[].screen.number` | string | no |  |  | `kind=diff` | Number of the pull request, for example #128 |
+| `scenes[].props.stations[].screen.branch` | string | no |  |  | `kind=diff` | Branch merged into main, for example feat/login-google |
+| `scenes[].props.stations[].screen.repo` | string | no |  |  | `kind=diff` | Window title, for example mi-app · Pull request |
+| `scenes[].props.stations[].screen.lines[].text` | string (maxLength 64) | yes |  |  | `kind=diff` |  |
+| `scenes[].props.stations[].screen.lines[].change` | enum | no | `add`, `remove` |  | `kind=diff` | add (green, +) or remove (red, −); omit for an unchanged line |
+| `scenes[].props.stations[].screen.checks` | string | no |  |  | `kind=diff` | Green line before the button; Todos los checks pasaron when omitted |
+| `scenes[].props.stations[].screen.stages` | object[] (minItems 2, maxItems 6) | yes |  |  | `kind=pipeline` | Stages that go from queued to running (amber) to passed (green) one after another |
+| `scenes[].props.stations[].screen.stages[].name` | string (maxLength 18) | yes |  |  | `kind=pipeline` | Stage name, for example Tests |
+| `scenes[].props.stations[].screen.stages[].detail` | string (maxLength 16) | no |  |  | `kind=pipeline` | Small line under the name, for example 42 s |
+| `scenes[].props.stations[].screen.fail` | integer (min 0, max 5) | no |  |  | `kind=pipeline` | Index of the stage that fails in red and stops the rest: the pain before the fix |
 | `scenes[].props.people` | object | no |  |  | `kind=world3d` | People in the set; omit for a scene with no people |
 | `scenes[].props.people.count` | integer (min 1, max 6) | yes |  |  | `kind=world3d` |  |
 | `scenes[].props.people.action` | enum | yes | `wait`, `look-phone`, `turn`, `celebrate` |  | `kind=world3d` | wait (they stand looking at the main object, breathing and swaying), look-phone (one of them checks the phone until the screen changes), turn (one turns the head as if asking), celebrate (they raise their arms when the screen changes) |

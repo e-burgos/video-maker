@@ -2,13 +2,14 @@ import { z } from 'zod';
 
 const Text = z.string().trim().min(1);
 
-export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio', 'butcher', 'window', 'checkout', 'branch'] as const;
+export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio', 'butcher', 'window', 'checkout', 'branch', 'dev-desk', 'dev-team'] as const;
 export const WORLD3D_SHOTS = ['dolly-in', 'orbit', 'over-shoulder', 'hero-object', 'crane-down', 'hand-off', 'plug-in'] as const;
 export const WORLD3D_POWER = ['off', 'turn-on'] as const;
 export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map'] as const;
 export const WORLD3D_ACTIONS = ['wait', 'look-phone', 'turn', 'celebrate'] as const;
 export const WORLD3D_FOODS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta', 'icecream'] as const;
 export const WORLD3D_TONES = ['gold', 'brown', 'purple', 'green', 'blue', 'red', 'brand'] as const;
+export const WORLD3D_AGENT_TOOLS = ['read', 'edit', 'test', 'run', 'search', 'pr', 'deploy'] as const;
 
 const Food = z.enum(WORLD3D_FOODS).describe('Illustration drawn next to the item; omit it and the studio picks one from the words (café, medialunas, tostado, ensalada, milanesa, torta, jugo, pizza, hamburguesa, pasta, helado)');
 
@@ -139,7 +140,60 @@ const FichaScreen = z.strictObject({
   done: Text.describe('Confirmation after the press, for example Mensaje enviado').optional(),
   filled: z.boolean().describe('The ficha is already complete when the scene starts: only the status and the button play').optional(),
 });
-export const World3dScreenSchema = z.discriminatedUnion('kind', [MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen, FichaScreen]);
+const CodeLine = z.string().max(64).refine((line) => !/[\n\t]/u.test(line), 'one line, spaces instead of tabs');
+const CodeScreen = z.strictObject({
+  kind: z.literal('code'),
+  file: Text.describe('File name on the editor tab, for example auth.ts').optional(),
+  language: Text.describe('Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments').optional(),
+  lines: z.array(CodeLine).min(1).max(14).describe('Source lines, indented with spaces; keep them under 40 characters so they read on a phone'),
+  highlight: z.number().int().min(0).max(13).describe('Index of the line that lights up with an accent band once the code is written').optional(),
+  typing: z.boolean().describe('The lines are typed character by character (default true); false shows the file already written').optional(),
+});
+const TerminalCommand = z.strictObject({
+  run: Text.max(48).describe('Command typed after the prompt, for example pnpm test'),
+  output: z.array(Text.max(48)).max(6).describe('Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber').optional(),
+});
+const TerminalScreen = z.strictObject({
+  kind: z.literal('terminal'),
+  title: Text.describe('Window title, for example zsh — mi-app').optional(),
+  commands: z.array(TerminalCommand).min(1).max(4).describe('Commands typed one after another, each followed by its output; the terminal scrolls smoothly'),
+  done: Text.describe('Green pill that pops at the end, for example Deploy listo').optional(),
+});
+const AgentStep = z.strictObject({
+  text: Text.max(40).describe('What the agent does, for example Lee 4 archivos or Corre los tests'),
+  detail: Text.max(16).describe('Result shown in green when the step ends, for example 12/12 or #128').optional(),
+  tool: z.enum(WORLD3D_AGENT_TOOLS).describe('Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted').optional(),
+});
+const AgentScreen = z.strictObject({
+  kind: z.literal('agent'),
+  name: Text.describe('Name of the agent on the header, for example Claude or Agente').optional(),
+  title: Text.describe('Window title').optional(),
+  prompt: Text.max(90).describe('What the person types to the agent, short and natural'),
+  steps: z.array(AgentStep).min(2).max(6).describe('Steps the agent runs in order: each spins, then gets a green check'),
+  done: Text.describe('Green pill when the agent finishes, for example PR #128 abierto; it is the publish moment for shot hand-off').optional(),
+});
+const DiffLine = z.strictObject({ text: CodeLine, change: z.enum(['add', 'remove']).describe('add (green, +) or remove (red, −); omit for an unchanged line').optional() });
+const DiffScreen = z.strictObject({
+  kind: z.literal('diff'),
+  title: Text.max(48).describe('Title of the pull request, for example Login con Google'),
+  number: Text.describe('Number of the pull request, for example #128').optional(),
+  branch: Text.describe('Branch merged into main, for example feat/login-google').optional(),
+  repo: Text.describe('Window title, for example mi-app · Pull request').optional(),
+  file: Text.describe('File of the diff, for example src/auth.ts').optional(),
+  lines: z.array(DiffLine).min(2).max(10),
+  checks: Text.describe('Green line before the button; Todos los checks pasaron when omitted').optional(),
+  button: Text.describe('Button that is pressed; Aprobar y mergear when omitted').optional(),
+  done: Text.describe('Button label after the press; Mergeado when omitted').optional(),
+});
+const PipelineStage = z.strictObject({ name: Text.max(18).describe('Stage name, for example Tests'), detail: Text.max(16).describe('Small line under the name, for example 42 s').optional() });
+const PipelineScreen = z.strictObject({
+  kind: z.literal('pipeline'),
+  title: Text.describe('Header, for example CI · main').optional(),
+  stages: z.array(PipelineStage).min(2).max(6).describe('Stages that go from queued to running (amber) to passed (green) one after another'),
+  fail: z.number().int().min(0).max(5).describe('Index of the stage that fails in red and stops the rest: the pain before the fix').optional(),
+  done: Text.describe('Green pill when every stage passed, for example En producción').optional(),
+});
+export const World3dScreenSchema = z.discriminatedUnion('kind', [MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen, FichaScreen, CodeScreen, TerminalScreen, AgentScreen, DiffScreen, PipelineScreen]);
 
 const PosterSchema = z.strictObject({
   title: Text.describe('Red band on top of each card, for example Oferta').optional(),
@@ -178,8 +232,8 @@ export const World3dStationSchema = z.strictObject({
 });
 
 export const world3dFields = {
-  set: z.enum(WORLD3D_SETS).describe('Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall)'),
-  shot: z.enum(WORLD3D_SHOTS).describe('Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up)'),
+  set: z.enum(WORLD3D_SETS).describe('Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code)'),
+  shot: z.enum(WORLD3D_SHOTS).describe('Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo; an `agent` screen publishes when it finishes and a `diff` when its button is pressed), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up)'),
   objects: z.array(World3dObjectSchema).min(1).max(3).describe('The first object is the main one the camera looks at; omit it only when the scene has stations').optional(),
   stations: z.array(World3dStationSchema).min(2).max(4).describe('A tour of separate places (branches, the shop window, the checkout): the scene cuts from one to the next and in each one its tv updates from old content to its new piece with a green check. Use it instead of objects to show several screens in different places changing from the central platform').optional(),
   people: World3dPeopleSchema.describe('People in the set; omit for a scene with no people').optional(),

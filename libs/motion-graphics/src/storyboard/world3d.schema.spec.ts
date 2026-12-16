@@ -99,6 +99,25 @@ describe('world3d scenes', () => {
     expect(() => parseMotionStoryboard(storyboard([wrong, menuScene]))).toThrow();
   });
 
+  it('accept the developer story: code typed on the desk monitor, green tests, the agent that opens a PR and a dashboard wall that turns green', () => {
+    const code = { kind: 'code', file: 'auth.ts', language: 'TypeScript', highlight: 2, lines: ['export async function login() {', '  const user = await google.signIn();', '  return session.create(user);', '}'] };
+    const terminal = { kind: 'terminal', commands: [{ run: 'pnpm test', output: ['✓ auth.spec.ts (8)', 'Tests 12 passed'] }], done: 'Todo en verde' };
+    const desk = { id: 'codigo', kind: 'world3d', vo: 'El agente escribe el código.', props: { title: 'Escribe el código', set: 'dev-desk', shot: 'dolly-in', objects: [{ kind: 'tv', screen: code }, { kind: 'laptop', screen: terminal }] } };
+    const agent = { kind: 'agent', name: 'Claude', prompt: 'Sumá login con Google y abrí el PR', steps: [{ text: 'Lee 4 archivos', tool: 'read' }, { text: 'Corre los tests', detail: '12/12' }, { text: 'Abre el pull request', detail: '#128' }], done: 'PR #128 abierto' };
+    const pipeline = { kind: 'pipeline', title: 'CI · main', stages: [{ name: 'Lint' }, { name: 'Tests' }, { name: 'Deploy' }], done: 'En producción' };
+    const team = { id: 'pr', kind: 'world3d', vo: 'Abre el PR y todo pasa a verde.', props: { title: 'Todo en verde', set: 'dev-team', shot: 'hand-off', objects: [{ kind: 'laptop', screen: agent }, { kind: 'screen-wall', screen: pipeline, cells: [{ ...pipeline, fail: 1 }, { ...code, typing: false }, terminal] }] } };
+    const diff = { id: 'merge', kind: 'world3d', vo: 'Lo revisás y lo mergeás.', props: { title: 'Revisás y mergeás', set: 'dev-desk', shot: 'hero-object', objects: [{ kind: 'tablet', screen: { kind: 'diff', title: 'Login con Google', number: '#128', branch: 'feat/login-google', file: 'src/auth.ts', lines: [{ text: 'const user = await google.signIn();', change: 'add' }, { text: 'const user = await legacyLogin();', change: 'remove' }] } }] } };
+    const parsed = parseMotionStoryboard(storyboard([desk, team, diff]));
+    expect(parsed.scenes).toHaveLength(3);
+  });
+
+  it('reject an agent with a single step and a code line that breaks in two', () => {
+    const lonely = { id: 'agente', kind: 'world3d', vo: 'El agente.', props: { title: 'Agente', set: 'dev-desk', shot: 'hero-object', objects: [{ kind: 'laptop', screen: { kind: 'agent', prompt: 'Arreglá el bug', steps: [{ text: 'Edita auth.ts' }] } }] } };
+    const broken = { id: 'codigo', kind: 'world3d', vo: 'El código.', props: { title: 'Código', set: 'dev-desk', shot: 'dolly-in', objects: [{ kind: 'tv', screen: { kind: 'code', lines: ['const a = 1;\nconst b = 2;'] } }] } };
+    expect(() => parseMotionStoryboard(storyboard([lonely, menuScene]))).toThrow();
+    expect(() => parseMotionStoryboard(storyboard([broken, menuScene]))).toThrow();
+  });
+
   it('reject a world3d scene with both objects and stations', () => {
     const mixed = { ...menuScene, props: { ...menuScene.props, stations: [{ set: 'checkout', label: 'Caja', screen: { kind: 'stale' } }, { set: 'branch', label: 'Sucursal 2', screen: { kind: 'stale' } }] } };
     expect(() => parseMotionStoryboard(storyboard([mixed, menuScene]))).toThrow();

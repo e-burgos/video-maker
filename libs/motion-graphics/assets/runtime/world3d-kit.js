@@ -26,3 +26,5 @@ export const font = (weight, size) => `${weight} ${Math.round(size)}px ${FONT}`;
 
 export const hoursOf = (text) => (String(text || '').match(/\d{1,2}/gu) || []).map(Number);
 export const clockText = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+export const MONO = cssVar('--mg-font-mono', 'ui-monospace, monospace');
+export const mono = (weight, size) => `${weight} ${Math.round(size)}px ${MONO}`;

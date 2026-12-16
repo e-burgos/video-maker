@@ -33,8 +33,11 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
 
 - `title` and `accent`: a short flat headline over the world, at the top.
 - `set`: `cafe`, `store`, `office`, `studio` (a clean podium for one hero object), `butcher`,
-  `window` (shop window to the street), `checkout` (cash desk) or `branch` (another branch with a big
-  sign). Each place of the story gets its own set: do not crowd several places into one.
+  `window` (shop window to the street), `checkout` (cash desk), `branch` (another branch with a big
+  sign), `dev-desk` (a developer desk at night: the `tv` becomes a monitor on its stand on the desk,
+  the `laptop` sits beside it, a warm desk lamp, keyboard, mug and the city through the window) or
+  `dev-team` (a team room at night with a big `screen-wall` dashboard on the back wall, a desk for the
+  `laptop` and side monitors with code). In `dev-desk` use one `tv` at most: it is the monitor. Each place of the story gets its own set: do not crowd several places into one.
 - `shot`: `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down`, `hand-off` (starts on the
   phone or laptop and, when it publishes, travels to the tv or screen-wall that receives the piece) or
   `plug-in` (behind the tv while the player goes into the HDMI port, then to the front as the tv
@@ -72,10 +75,35 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
     up to 3 `fields` (frame, lens, doctor) slide in. `heading` names the app section (Fichas, Órdenes de
     servicio) and `grid` the word over the eyes (Lejos, Cerca). With `filled: true`, a `status` pill
     (`from` → `to`) and a WhatsApp `button`, plus a second `phone` with a `chat` and `shot: "hand-off"`,
-    the camera travels to the phone and the chat starts after the press. Use a tablet: on a laptop the
-    hero shot crowds the title.
+    the camera travels to the phone and the chat starts after the press. A laptop in `hero-object` now
+    sits under the title; a tablet still reads best for a long record.
   - `chat` takes `large: true` for a short conversation the viewer has to read (the message to one client).
   - `stale` (faded old content) and `off` (a black screen).
+- Programming screens (any tv, laptop, tablet or screen-wall; dark editor look with the brand accent
+  and the brand mono font). Keep code lines under 40 characters so they read on a phone:
+  - `code`: an editor with `file` on its tab, `language` on the status bar and up to 14 `lines`
+    (indent with spaces) typed character by character with syntax colors; `highlight` (line index)
+    lights up with an accent band once it is written; `typing: false` shows the file already written.
+  - `terminal`: `title` and 1 to 4 `commands` (`run` typed after the prompt, up to 6 `output` lines).
+    Output with ✓, pass or listo is green, ✗, fail or error red, warn amber; it scrolls smoothly.
+    `done` pops a green pill at the end («Todo en verde», «Deploy listo»).
+  - `agent`: the person types `prompt` to the agent (`name`, for example Claude), then 2 to 6 `steps`
+    (`text` like «Lee 4 archivos», a short `detail` shown in green when the step ends like «12/12» or
+    «#128», and `tool`: read, edit, test, run, search, pr, deploy, inferred from the text when omitted)
+    spin and get a check one after another; `done` («PR #128 abierto») is the publish moment.
+  - `diff`: a pull request (`title`, `number`, `branch`, `file`) with up to 10 `lines` marked `change`
+    add (green +) or remove (red −), then «Todos los checks pasaron» (`checks`) and a merge `button`
+    that is pressed and turns into `done` («Mergeado»): that press is the publish moment.
+  - `pipeline`: CI `stages` (2 to 6, `name` and a short `detail`) that go from queued to amber to
+    green one after another; `fail` (stage index) turns that one red and stops the rest, for the pain;
+    `done` pops when every stage passed. On a receiver it starts running when it receives.
+- **The agent ships**: `set: "dev-team"`, `shot: "hand-off"`, a `laptop` with `agent` and a
+  `screen-wall` whose `screen` is a `pipeline` and whose `cells` mix `pipeline` with `fail`, `code` and
+  `terminal` with ✗ lines: the cells play their own red content and, after the agent finishes, every
+  cell switches in a cascade to the pipeline that runs to green. `minSec` 8.5. A `laptop` with `agent`
+  or `diff` and a `tv` on `dev-desk` works the same way: the monitor receives after the publish.
+- `minSec` for programming screens: 6 for `code` typing 7 lines, 5.5 for a `terminal` with two
+  commands, 6 for `diff` and `pipeline`, 8.5 for an `agent` with hand-off.
 - `stations` (2 to 4, instead of `objects`): a tour of separate places (branches, the window, the
   checkout) with a `label` under each tv. Each tv goes from `before` to `screen` with a green check;
   omit `screen` and the tv keeps showing `before`: a branch out of control, for the pain. `sign`
@@ -97,6 +125,10 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   `chat` with the same question many times, one `publish` with `hand-off` to the wall, `stations`
   that all switch, a `list` with `total` and `footer` for central control, and the `map`.
 - Keep scene titles to two short lines; a long `list` title collides with its counter pill.
+- **Programming with AI** (brand estebanburgos and any software story): the editor typing on the
+  `dev-desk` monitor with a `terminal` on the laptop, the tests in green on the laptop with
+  `hero-object`, the `agent` that opens the PR with `hand-off` to the `dev-team` wall that turns green,
+  the `diff` merged on a tablet with `hero-object`. No people: the screens carry the story.
 - **Client record**: the pain in a `chat` (the client sees blurry) and a `poster` with the prescription
   rewritten, then a `ficha` that fills in, the order `ficha` that turns ready with a WhatsApp button
   (`hand-off` to the phone), the message in a `large` chat and a `list` with the client history.

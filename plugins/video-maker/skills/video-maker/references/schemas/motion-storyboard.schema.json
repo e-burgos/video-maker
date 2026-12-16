@@ -8043,9 +8043,11 @@
                       "butcher",
                       "window",
                       "checkout",
-                      "branch"
+                      "branch",
+                      "dev-desk",
+                      "dev-team"
                     ],
-                    "description": "Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall)"
+                    "description": "Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code)"
                   },
                   "shot": {
                     "type": "string",
@@ -8058,7 +8060,7 @@
                       "hand-off",
                       "plug-in"
                     ],
-                    "description": "Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up)"
+                    "description": "Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo; an `agent` screen publishes when it finishes and a `diff` when its button is pressed), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up)"
                   },
                   "objects": {
                     "minItems": 1,
@@ -9029,6 +9031,320 @@
                                 "rows"
                               ],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "code"
+                                },
+                                "file": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "File name on the editor tab, for example auth.ts"
+                                },
+                                "language": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments"
+                                },
+                                "lines": {
+                                  "minItems": 1,
+                                  "maxItems": 14,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "description": "Source lines, indented with spaces; keep them under 40 characters so they read on a phone"
+                                },
+                                "highlight": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 13,
+                                  "description": "Index of the line that lights up with an accent band once the code is written"
+                                },
+                                "typing": {
+                                  "type": "boolean",
+                                  "description": "The lines are typed character by character (default true); false shows the file already written"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "terminal"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title, for example zsh — mi-app"
+                                },
+                                "commands": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "run": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 48,
+                                        "description": "Command typed after the prompt, for example pnpm test"
+                                      },
+                                      "output": {
+                                        "maxItems": 6,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 48
+                                        },
+                                        "description": "Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber"
+                                      }
+                                    },
+                                    "required": [
+                                      "run"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Commands typed one after another, each followed by its output; the terminal scrolls smoothly"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill that pops at the end, for example Deploy listo"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "commands"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "agent"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Name of the agent on the header, for example Claude or Agente"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title"
+                                },
+                                "prompt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 90,
+                                  "description": "What the person types to the agent, short and natural"
+                                },
+                                "steps": {
+                                  "minItems": 2,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 40,
+                                        "description": "What the agent does, for example Lee 4 archivos or Corre los tests"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 16,
+                                        "description": "Result shown in green when the step ends, for example 12/12 or #128"
+                                      },
+                                      "tool": {
+                                        "type": "string",
+                                        "enum": [
+                                          "read",
+                                          "edit",
+                                          "test",
+                                          "run",
+                                          "search",
+                                          "pr",
+                                          "deploy"
+                                        ],
+                                        "description": "Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Steps the agent runs in order: each spins, then gets a green check"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill when the agent finishes, for example PR #128 abierto; it is the publish moment for shot hand-off"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "prompt",
+                                "steps"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "diff"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 48,
+                                  "description": "Title of the pull request, for example Login con Google"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Number of the pull request, for example #128"
+                                },
+                                "branch": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Branch merged into main, for example feat/login-google"
+                                },
+                                "repo": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title, for example mi-app · Pull request"
+                                },
+                                "file": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "File of the diff, for example src/auth.ts"
+                                },
+                                "lines": {
+                                  "minItems": 2,
+                                  "maxItems": 10,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "change": {
+                                        "type": "string",
+                                        "enum": [
+                                          "add",
+                                          "remove"
+                                        ],
+                                        "description": "add (green, +) or remove (red, −); omit for an unchanged line"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "checks": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green line before the button; Todos los checks pasaron when omitted"
+                                },
+                                "button": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button that is pressed; Aprobar y mergear when omitted"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button label after the press; Mergeado when omitted"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "title",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "pipeline"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Header, for example CI · main"
+                                },
+                                "stages": {
+                                  "minItems": 2,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 18,
+                                        "description": "Stage name, for example Tests"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 16,
+                                        "description": "Small line under the name, for example 42 s"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Stages that go from queued to running (amber) to passed (green) one after another"
+                                },
+                                "fail": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 5,
+                                  "description": "Index of the stage that fails in red and stops the rest: the pain before the fix"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill when every stage passed, for example En producción"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "stages"
+                              ],
+                              "additionalProperties": false
                             }
                           ],
                           "description": "What its screen shows; a chalkboard only takes chalk"
@@ -9993,6 +10309,320 @@
                                   "rows"
                                 ],
                                 "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "code"
+                                  },
+                                  "file": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "File name on the editor tab, for example auth.ts"
+                                  },
+                                  "language": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments"
+                                  },
+                                  "lines": {
+                                    "minItems": 1,
+                                    "maxItems": 14,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
+                                    "description": "Source lines, indented with spaces; keep them under 40 characters so they read on a phone"
+                                  },
+                                  "highlight": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 13,
+                                    "description": "Index of the line that lights up with an accent band once the code is written"
+                                  },
+                                  "typing": {
+                                    "type": "boolean",
+                                    "description": "The lines are typed character by character (default true); false shows the file already written"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "lines"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "terminal"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Window title, for example zsh — mi-app"
+                                  },
+                                  "commands": {
+                                    "minItems": 1,
+                                    "maxItems": 4,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "run": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 48,
+                                          "description": "Command typed after the prompt, for example pnpm test"
+                                        },
+                                        "output": {
+                                          "maxItems": 6,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 48
+                                          },
+                                          "description": "Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber"
+                                        }
+                                      },
+                                      "required": [
+                                        "run"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "Commands typed one after another, each followed by its output; the terminal scrolls smoothly"
+                                  },
+                                  "done": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Green pill that pops at the end, for example Deploy listo"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "commands"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "agent"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Name of the agent on the header, for example Claude or Agente"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Window title"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 90,
+                                    "description": "What the person types to the agent, short and natural"
+                                  },
+                                  "steps": {
+                                    "minItems": 2,
+                                    "maxItems": 6,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "text": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 40,
+                                          "description": "What the agent does, for example Lee 4 archivos or Corre los tests"
+                                        },
+                                        "detail": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 16,
+                                          "description": "Result shown in green when the step ends, for example 12/12 or #128"
+                                        },
+                                        "tool": {
+                                          "type": "string",
+                                          "enum": [
+                                            "read",
+                                            "edit",
+                                            "test",
+                                            "run",
+                                            "search",
+                                            "pr",
+                                            "deploy"
+                                          ],
+                                          "description": "Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted"
+                                        }
+                                      },
+                                      "required": [
+                                        "text"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "Steps the agent runs in order: each spins, then gets a green check"
+                                  },
+                                  "done": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Green pill when the agent finishes, for example PR #128 abierto; it is the publish moment for shot hand-off"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "prompt",
+                                  "steps"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "diff"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 48,
+                                    "description": "Title of the pull request, for example Login con Google"
+                                  },
+                                  "number": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Number of the pull request, for example #128"
+                                  },
+                                  "branch": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Branch merged into main, for example feat/login-google"
+                                  },
+                                  "repo": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Window title, for example mi-app · Pull request"
+                                  },
+                                  "file": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "File of the diff, for example src/auth.ts"
+                                  },
+                                  "lines": {
+                                    "minItems": 2,
+                                    "maxItems": 10,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "text": {
+                                          "type": "string",
+                                          "maxLength": 64
+                                        },
+                                        "change": {
+                                          "type": "string",
+                                          "enum": [
+                                            "add",
+                                            "remove"
+                                          ],
+                                          "description": "add (green, +) or remove (red, −); omit for an unchanged line"
+                                        }
+                                      },
+                                      "required": [
+                                        "text"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "checks": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Green line before the button; Todos los checks pasaron when omitted"
+                                  },
+                                  "button": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Button that is pressed; Aprobar y mergear when omitted"
+                                  },
+                                  "done": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Button label after the press; Mergeado when omitted"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "title",
+                                  "lines"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "pipeline"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Header, for example CI · main"
+                                  },
+                                  "stages": {
+                                    "minItems": 2,
+                                    "maxItems": 6,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 18,
+                                          "description": "Stage name, for example Tests"
+                                        },
+                                        "detail": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 16,
+                                          "description": "Small line under the name, for example 42 s"
+                                        }
+                                      },
+                                      "required": [
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "Stages that go from queued to running (amber) to passed (green) one after another"
+                                  },
+                                  "fail": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 5,
+                                    "description": "Index of the stage that fails in red and stops the rest: the pain before the fix"
+                                  },
+                                  "done": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Green pill when every stage passed, for example En producción"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "stages"
+                                ],
+                                "additionalProperties": false
                               }
                             ]
                           },
@@ -10946,6 +11576,320 @@
                                 "rows"
                               ],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "code"
+                                },
+                                "file": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "File name on the editor tab, for example auth.ts"
+                                },
+                                "language": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments"
+                                },
+                                "lines": {
+                                  "minItems": 1,
+                                  "maxItems": 14,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "description": "Source lines, indented with spaces; keep them under 40 characters so they read on a phone"
+                                },
+                                "highlight": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 13,
+                                  "description": "Index of the line that lights up with an accent band once the code is written"
+                                },
+                                "typing": {
+                                  "type": "boolean",
+                                  "description": "The lines are typed character by character (default true); false shows the file already written"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "terminal"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title, for example zsh — mi-app"
+                                },
+                                "commands": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "run": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 48,
+                                        "description": "Command typed after the prompt, for example pnpm test"
+                                      },
+                                      "output": {
+                                        "maxItems": 6,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 48
+                                        },
+                                        "description": "Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber"
+                                      }
+                                    },
+                                    "required": [
+                                      "run"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Commands typed one after another, each followed by its output; the terminal scrolls smoothly"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill that pops at the end, for example Deploy listo"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "commands"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "agent"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Name of the agent on the header, for example Claude or Agente"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title"
+                                },
+                                "prompt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 90,
+                                  "description": "What the person types to the agent, short and natural"
+                                },
+                                "steps": {
+                                  "minItems": 2,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 40,
+                                        "description": "What the agent does, for example Lee 4 archivos or Corre los tests"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 16,
+                                        "description": "Result shown in green when the step ends, for example 12/12 or #128"
+                                      },
+                                      "tool": {
+                                        "type": "string",
+                                        "enum": [
+                                          "read",
+                                          "edit",
+                                          "test",
+                                          "run",
+                                          "search",
+                                          "pr",
+                                          "deploy"
+                                        ],
+                                        "description": "Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Steps the agent runs in order: each spins, then gets a green check"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill when the agent finishes, for example PR #128 abierto; it is the publish moment for shot hand-off"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "prompt",
+                                "steps"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "diff"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 48,
+                                  "description": "Title of the pull request, for example Login con Google"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Number of the pull request, for example #128"
+                                },
+                                "branch": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Branch merged into main, for example feat/login-google"
+                                },
+                                "repo": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title, for example mi-app · Pull request"
+                                },
+                                "file": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "File of the diff, for example src/auth.ts"
+                                },
+                                "lines": {
+                                  "minItems": 2,
+                                  "maxItems": 10,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "change": {
+                                        "type": "string",
+                                        "enum": [
+                                          "add",
+                                          "remove"
+                                        ],
+                                        "description": "add (green, +) or remove (red, −); omit for an unchanged line"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "checks": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green line before the button; Todos los checks pasaron when omitted"
+                                },
+                                "button": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button that is pressed; Aprobar y mergear when omitted"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button label after the press; Mergeado when omitted"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "title",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "pipeline"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Header, for example CI · main"
+                                },
+                                "stages": {
+                                  "minItems": 2,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 18,
+                                        "description": "Stage name, for example Tests"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 16,
+                                        "description": "Small line under the name, for example 42 s"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Stages that go from queued to running (amber) to passed (green) one after another"
+                                },
+                                "fail": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 5,
+                                  "description": "Index of the stage that fails in red and stops the rest: the pain before the fix"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill when every stage passed, for example En producción"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "stages"
+                              ],
+                              "additionalProperties": false
                             }
                           ],
                           "description": "Only on a chalkboard: the board turns around and its back is a tv showing this screen, for example prices with the same lines"
@@ -11033,7 +11977,9 @@
                             "butcher",
                             "window",
                             "checkout",
-                            "branch"
+                            "branch",
+                            "dev-desk",
+                            "dev-team"
                           ]
                         },
                         "label": {
@@ -11994,6 +12940,320 @@
                                 "rows"
                               ],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "code"
+                                },
+                                "file": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "File name on the editor tab, for example auth.ts"
+                                },
+                                "language": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments"
+                                },
+                                "lines": {
+                                  "minItems": 1,
+                                  "maxItems": 14,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "description": "Source lines, indented with spaces; keep them under 40 characters so they read on a phone"
+                                },
+                                "highlight": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 13,
+                                  "description": "Index of the line that lights up with an accent band once the code is written"
+                                },
+                                "typing": {
+                                  "type": "boolean",
+                                  "description": "The lines are typed character by character (default true); false shows the file already written"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "terminal"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title, for example zsh — mi-app"
+                                },
+                                "commands": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "run": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 48,
+                                        "description": "Command typed after the prompt, for example pnpm test"
+                                      },
+                                      "output": {
+                                        "maxItems": 6,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 48
+                                        },
+                                        "description": "Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber"
+                                      }
+                                    },
+                                    "required": [
+                                      "run"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Commands typed one after another, each followed by its output; the terminal scrolls smoothly"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill that pops at the end, for example Deploy listo"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "commands"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "agent"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Name of the agent on the header, for example Claude or Agente"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title"
+                                },
+                                "prompt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 90,
+                                  "description": "What the person types to the agent, short and natural"
+                                },
+                                "steps": {
+                                  "minItems": 2,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 40,
+                                        "description": "What the agent does, for example Lee 4 archivos or Corre los tests"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 16,
+                                        "description": "Result shown in green when the step ends, for example 12/12 or #128"
+                                      },
+                                      "tool": {
+                                        "type": "string",
+                                        "enum": [
+                                          "read",
+                                          "edit",
+                                          "test",
+                                          "run",
+                                          "search",
+                                          "pr",
+                                          "deploy"
+                                        ],
+                                        "description": "Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Steps the agent runs in order: each spins, then gets a green check"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill when the agent finishes, for example PR #128 abierto; it is the publish moment for shot hand-off"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "prompt",
+                                "steps"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "diff"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 48,
+                                  "description": "Title of the pull request, for example Login con Google"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Number of the pull request, for example #128"
+                                },
+                                "branch": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Branch merged into main, for example feat/login-google"
+                                },
+                                "repo": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title, for example mi-app · Pull request"
+                                },
+                                "file": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "File of the diff, for example src/auth.ts"
+                                },
+                                "lines": {
+                                  "minItems": 2,
+                                  "maxItems": 10,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "change": {
+                                        "type": "string",
+                                        "enum": [
+                                          "add",
+                                          "remove"
+                                        ],
+                                        "description": "add (green, +) or remove (red, −); omit for an unchanged line"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "checks": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green line before the button; Todos los checks pasaron when omitted"
+                                },
+                                "button": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button that is pressed; Aprobar y mergear when omitted"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button label after the press; Mergeado when omitted"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "title",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "pipeline"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Header, for example CI · main"
+                                },
+                                "stages": {
+                                  "minItems": 2,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 18,
+                                        "description": "Stage name, for example Tests"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 16,
+                                        "description": "Small line under the name, for example 42 s"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Stages that go from queued to running (amber) to passed (green) one after another"
+                                },
+                                "fail": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 5,
+                                  "description": "Index of the stage that fails in red and stops the rest: the pain before the fix"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill when every stage passed, for example En producción"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "stages"
+                              ],
+                              "additionalProperties": false
                             }
                           ],
                           "description": "What the tv shows before the update; defaults to a faded old screen"
@@ -12944,6 +14204,320 @@
                                 "kind",
                                 "title",
                                 "rows"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "code"
+                                },
+                                "file": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "File name on the editor tab, for example auth.ts"
+                                },
+                                "language": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Language on the status bar, for example TypeScript or Python; python, sh and yaml color # comments"
+                                },
+                                "lines": {
+                                  "minItems": 1,
+                                  "maxItems": 14,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "description": "Source lines, indented with spaces; keep them under 40 characters so they read on a phone"
+                                },
+                                "highlight": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 13,
+                                  "description": "Index of the line that lights up with an accent band once the code is written"
+                                },
+                                "typing": {
+                                  "type": "boolean",
+                                  "description": "The lines are typed character by character (default true); false shows the file already written"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "terminal"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title, for example zsh — mi-app"
+                                },
+                                "commands": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "run": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 48,
+                                        "description": "Command typed after the prompt, for example pnpm test"
+                                      },
+                                      "output": {
+                                        "maxItems": 6,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 48
+                                        },
+                                        "description": "Lines printed after the command; lines with ✓, pass or listo turn green, ✗, fail or error red, warn amber"
+                                      }
+                                    },
+                                    "required": [
+                                      "run"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Commands typed one after another, each followed by its output; the terminal scrolls smoothly"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill that pops at the end, for example Deploy listo"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "commands"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "agent"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Name of the agent on the header, for example Claude or Agente"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title"
+                                },
+                                "prompt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 90,
+                                  "description": "What the person types to the agent, short and natural"
+                                },
+                                "steps": {
+                                  "minItems": 2,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 40,
+                                        "description": "What the agent does, for example Lee 4 archivos or Corre los tests"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 16,
+                                        "description": "Result shown in green when the step ends, for example 12/12 or #128"
+                                      },
+                                      "tool": {
+                                        "type": "string",
+                                        "enum": [
+                                          "read",
+                                          "edit",
+                                          "test",
+                                          "run",
+                                          "search",
+                                          "pr",
+                                          "deploy"
+                                        ],
+                                        "description": "Tag of the step (leer, editar, tests, terminal, buscar, git, deploy); inferred from the text when omitted"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Steps the agent runs in order: each spins, then gets a green check"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill when the agent finishes, for example PR #128 abierto; it is the publish moment for shot hand-off"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "prompt",
+                                "steps"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "diff"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 48,
+                                  "description": "Title of the pull request, for example Login con Google"
+                                },
+                                "number": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Number of the pull request, for example #128"
+                                },
+                                "branch": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Branch merged into main, for example feat/login-google"
+                                },
+                                "repo": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Window title, for example mi-app · Pull request"
+                                },
+                                "file": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "File of the diff, for example src/auth.ts"
+                                },
+                                "lines": {
+                                  "minItems": 2,
+                                  "maxItems": 10,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "change": {
+                                        "type": "string",
+                                        "enum": [
+                                          "add",
+                                          "remove"
+                                        ],
+                                        "description": "add (green, +) or remove (red, −); omit for an unchanged line"
+                                      }
+                                    },
+                                    "required": [
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "checks": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green line before the button; Todos los checks pasaron when omitted"
+                                },
+                                "button": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button that is pressed; Aprobar y mergear when omitted"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button label after the press; Mergeado when omitted"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "title",
+                                "lines"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "pipeline"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Header, for example CI · main"
+                                },
+                                "stages": {
+                                  "minItems": 2,
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 18,
+                                        "description": "Stage name, for example Tests"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 16,
+                                        "description": "Small line under the name, for example 42 s"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Stages that go from queued to running (amber) to passed (green) one after another"
+                                },
+                                "fail": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 5,
+                                  "description": "Index of the stage that fails in red and stops the rest: the pain before the fix"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green pill when every stage passed, for example En producción"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "stages"
                               ],
                               "additionalProperties": false
                             }

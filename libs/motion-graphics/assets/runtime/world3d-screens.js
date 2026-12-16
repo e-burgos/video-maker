@@ -3,6 +3,7 @@ import { drawFood, foodFor } from './world3d-food.js';
 import { changeMoment, paintBeforeAfter, paintPriceEdit, paintPrices, paintStale, priceEditTimeline } from './world3d-prices.js';
 import { circle, fitFont, roundRect, shine, sparkle, spotlight, starburst, texture, withAlpha, wrapText } from './world3d-draw.js';
 import { fichaTimeline, paintFicha } from './world3d-ficha.js';
+import { DEV_SCREENS, devScreenPainter } from './world3d-devflow.js';
 
 
 function paintMenuPage(ctx, w, h, page, t) {
@@ -801,6 +802,7 @@ export function screenPainter(screen, dur, world = { publishAt: null }) {
     const tl = fichaTimeline(screen, dur);
     return Object.assign((ctx, w, h, t) => paintFicha(ctx, w, h, screen, t, dur), { switches: screen.button ? [0, tl.publish] : [] });
   }
+  if (DEV_SCREENS.has(screen.kind)) return devScreenPainter(screen, dur, world);
   if (screen.kind === 'off') return (ctx, w, h) => paintOff(ctx, w, h);
   if (screen.kind === 'prices') {
     const at = changeMoment(screen, world, dur);
