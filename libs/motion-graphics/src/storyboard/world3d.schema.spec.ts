@@ -75,6 +75,14 @@ describe('world3d scenes', () => {
     expect(parsed.scenes).toHaveLength(4);
   });
 
+  it('accept a shop window covered with different worn signs and reject a poster without notes or prices', () => {
+    const notes = [{ title: 'Liquidación', worn: 'sun' }, { title: '2x1', detail: 'Solo martes' }, { title: 'Nuevo horario', worn: 'corner' }, { title: 'Promo vencida', worn: 'crossed' }];
+    const wallScene = (poster: unknown) => ({ id: 'afiche', kind: 'world3d', vo: '¿Tu afiche sigue pegado?', props: { title: 'Tu afiche', set: 'window', shot: 'dolly-in', objects: [{ kind: 'poster', poster }] } });
+    expect(parseMotionStoryboard(storyboard([wallScene({ notes }), menuScene])).scenes).toHaveLength(2);
+    expect(() => parseMotionStoryboard(storyboard([wallScene({ title: 'Oferta' }), menuScene]))).toThrow();
+    expect(() => parseMotionStoryboard(storyboard([wallScene({ notes: [{ title: 'Vieja', worn: 'torn' }, ...notes] }), menuScene]))).toThrow();
+  });
+
   it('accept the chain pieces: branches out of control, a large wall, the monitor with permissions and the map', () => {
     const cells = Array.from({ length: 8 }, (_, i) => ({ kind: 'promo', headline: `Promo ${i + 1}` }));
     const chaos = { id: 'locales', kind: 'world3d', vo: '¿Sabés qué muestra cada local?', props: { title: 'Cada local', set: 'branch', shot: 'dolly-in', stations: [{ set: 'checkout', label: 'Sucursal Centro', before: { kind: 'promo', headline: '-20%', detail: 'Promo vencida' } }, { set: 'branch', label: 'Sucursal Rosario', sign: 'Rosario', before: { kind: 'stale', text: 'Sin señal' } }] } };

@@ -208,12 +208,21 @@ const PosScreen = z.strictObject({
 });
 export const World3dScreenSchema = z.discriminatedUnion('kind', [PosScreen, MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen, FichaScreen, CodeScreen, TerminalScreen, AgentScreen, DiffScreen, PipelineScreen]);
 
-const PosterSchema = z.strictObject({
-  title: Text.describe('Red band on top of each card, for example Oferta').optional(),
-  item: Text.describe('Product of the card, for example Queso cremoso x kg'),
-  prices: z.array(Text).min(3).max(6).describe('Each price in order; a new card is stuck on top for every rise, with the previous price crossed out'),
-  stamp: Text.describe('Word of the red seal before its number, for example Reimpresión').optional(),
+const POSTER_WEAR = ['sun', 'corner', 'crossed'] as const;
+const PosterNoteSchema = z.strictObject({
+  title: Text.describe('Big word of the sign, for example Liquidación, 2x1 or Nuevo horario'),
+  detail: Text.describe('Small line under it, for example Hasta el 30/11').optional(),
+  worn: z.enum(POSTER_WEAR).describe('sun (faded by the sun), corner (a corner came unstuck and curls) or crossed (crossed out by hand); omit it and the sign looks new').optional(),
 });
+const PosterSchema = z
+  .strictObject({
+    title: Text.describe('Red band on top of each card, for example Oferta').optional(),
+    item: Text.describe('Product of the card, for example Queso cremoso x kg; required without notes').optional(),
+    prices: z.array(Text).min(3).max(6).describe('Each price in order; a new card is stuck on top for every rise, with the previous price crossed out; required without notes').optional(),
+    stamp: Text.describe('Word of the red seal before its number, for example Reimpresión').optional(),
+    notes: z.array(PosterNoteSchema).min(4).max(12).describe('A wall covered with different paper signs taped on crooked, each in its own place, size and color, some worn out, that appear one by one while the camera moves in: the pain of a shop window full of old signs. Use it instead of item and prices').optional(),
+  })
+  .refine((poster) => Boolean(poster.notes) || Boolean(poster.item && poster.prices), { message: 'A poster takes either notes or item and prices', path: ['notes'] });
 
 const Frame = z.enum(WORLD3D_FRAMES);
 const RecetaRowSchema = z.strictObject({
@@ -305,12 +314,12 @@ const MapSchema = z.strictObject({
 });
 
 export const World3dObjectSchema = z.strictObject({
-  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready), pago (an online checkout standing on the counter where the client pays by card, QR or transfer and an amber check says Pago aprobado), chat-pago (a WhatsApp chat in 3D bubbles: the client asks, the shop sends the order with a pay link, the client answers Pagado), checkout (the three steps of an online purchase, Carrito, Pago and Envío, lighting up in a row), editor-web (the web editor of the platform: a block is dragged from the palette into the page and the Publicar button turns into Publicada); real websites made by the brand, from full-page captures uploaded as project images: sitio (one big phone that scrolls the website with a finger, with the client name), vitrina (2 to 4 phones in a row, each with a website, that come forward one by one and scroll), dispositivos (the same website on a laptop, a tablet and a phone that scroll together: it fits every screen)'),
+  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting; with notes, a shop window covered with different old paper signs), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready), pago (an online checkout standing on the counter where the client pays by card, QR or transfer and an amber check says Pago aprobado), chat-pago (a WhatsApp chat in 3D bubbles: the client asks, the shop sends the order with a pay link, the client answers Pagado), checkout (the three steps of an online purchase, Carrito, Pago and Envío, lighting up in a row), editor-web (the web editor of the platform: a block is dragged from the palette into the page and the Publicar button turns into Publicada); real websites made by the brand, from full-page captures uploaded as project images: sitio (one big phone that scrolls the website with a finger, with the client name), vitrina (2 to 4 phones in a row, each with a website, that come forward one by one and scroll), dispositivos (the same website on a laptop, a tablet and a phone that scroll together: it fits every screen)'),
   screen: World3dScreenSchema.describe('What its screen shows; a chalkboard only takes chalk').optional(),
   power: z.enum(WORLD3D_POWER).describe('off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on').optional(),
   cells: z.array(World3dScreenSchema).min(2).max(20).describe('Only on a screen-wall: what each of its screens shows on its own (a promo each, or off), so they look different; up to 6 builds a 3 x 2 wall, more builds a large 4 x 5 wall of twenty smaller screens; when a phone or laptop of the scene publishes, every screen switches to the wall\'s `screen`').optional(),
   flip: World3dScreenSchema.describe('Only on a chalkboard: the board turns around and its back is a tv showing this screen, for example prices with the same lines').optional(),
-  poster: PosterSchema.describe('Only on a poster: the reprinted price cards').optional(),
+  poster: PosterSchema.describe('Only on a poster: the reprinted price cards, or notes for a wall of different signs').optional(),
   map: MapSchema.describe('Only on a map: how many pins and the counter word').optional(),
   receta: RecetaSchema.describe('Only on a receta: what the prescription says').optional(),
   sobres: SobresSchema.describe('Only on sobres: the envelopes').optional(),

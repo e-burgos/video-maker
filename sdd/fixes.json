@@ -10836,6 +10836,25 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-17"
       }
+    },
+    {
+      "id": "FIX-e-burgos-155",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-155.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-17",
+      "resolved_at": null,
+      "title": "Pared de carteles distintos para el objeto 3D poster",
+      "estimation_hours": 1,
+      "description": "Pared de carteles distintos para el objeto 3D poster",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [],
+      "test_reference": null,
+      "status": "in-progress",
+      "cycle": null
     }
   ]
 }

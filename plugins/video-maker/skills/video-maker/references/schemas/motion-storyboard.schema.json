@@ -8104,7 +8104,7 @@
                             "vitrina",
                             "dispositivos"
                           ],
-                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready), pago (an online checkout standing on the counter where the client pays by card, QR or transfer and an amber check says Pago aprobado), chat-pago (a WhatsApp chat in 3D bubbles: the client asks, the shop sends the order with a pay link, the client answers Pagado), checkout (the three steps of an online purchase, Carrito, Pago and Envío, lighting up in a row), editor-web (the web editor of the platform: a block is dragged from the palette into the page and the Publicar button turns into Publicada); real websites made by the brand, from full-page captures uploaded as project images: sitio (one big phone that scrolls the website with a finger, with the client name), vitrina (2 to 4 phones in a row, each with a website, that come forward one by one and scroll), dispositivos (the same website on a laptop, a tablet and a phone that scroll together: it fits every screen)"
+                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting; with notes, a shop window covered with different old paper signs), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready), pago (an online checkout standing on the counter where the client pays by card, QR or transfer and an amber check says Pago aprobado), chat-pago (a WhatsApp chat in 3D bubbles: the client asks, the shop sends the order with a pay link, the client answers Pagado), checkout (the three steps of an online purchase, Carrito, Pago and Envío, lighting up in a row), editor-web (the web editor of the platform: a block is dragged from the palette into the page and the Publicar button turns into Publicada); real websites made by the brand, from full-page captures uploaded as project images: sitio (one big phone that scrolls the website with a finger, with the client name), vitrina (2 to 4 phones in a row, each with a website, that come forward one by one and scroll), dispositivos (the same website on a laptop, a tablet and a phone that scroll together: it fits every screen)"
                         },
                         "screen": {
                           "oneOf": [
@@ -12204,7 +12204,7 @@
                             "item": {
                               "type": "string",
                               "minLength": 1,
-                              "description": "Product of the card, for example Queso cremoso x kg"
+                              "description": "Product of the card, for example Queso cremoso x kg; required without notes"
                             },
                             "prices": {
                               "minItems": 3,
@@ -12214,20 +12214,50 @@
                                 "type": "string",
                                 "minLength": 1
                               },
-                              "description": "Each price in order; a new card is stuck on top for every rise, with the previous price crossed out"
+                              "description": "Each price in order; a new card is stuck on top for every rise, with the previous price crossed out; required without notes"
                             },
                             "stamp": {
                               "type": "string",
                               "minLength": 1,
                               "description": "Word of the red seal before its number, for example Reimpresión"
+                            },
+                            "notes": {
+                              "minItems": 4,
+                              "maxItems": 12,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Big word of the sign, for example Liquidación, 2x1 or Nuevo horario"
+                                  },
+                                  "detail": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Small line under it, for example Hasta el 30/11"
+                                  },
+                                  "worn": {
+                                    "type": "string",
+                                    "enum": [
+                                      "sun",
+                                      "corner",
+                                      "crossed"
+                                    ],
+                                    "description": "sun (faded by the sun), corner (a corner came unstuck and curls) or crossed (crossed out by hand); omit it and the sign looks new"
+                                  }
+                                },
+                                "required": [
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "A wall covered with different paper signs taped on crooked, each in its own place, size and color, some worn out, that appear one by one while the camera moves in: the pain of a shop window full of old signs. Use it instead of item and prices"
                             }
                           },
-                          "required": [
-                            "item",
-                            "prices"
-                          ],
                           "additionalProperties": false,
-                          "description": "Only on a poster: the reprinted price cards"
+                          "description": "Only on a poster: the reprinted price cards, or notes for a wall of different signs"
                         },
                         "map": {
                           "type": "object",

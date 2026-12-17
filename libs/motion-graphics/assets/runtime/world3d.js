@@ -7,6 +7,7 @@ import { paintPublishedCheck, paintReprintCard, priceEditTimeline } from './worl
 import { DEV_SCREENS, devPublishMoment } from './world3d-devflow.js';
 import { buildDevDesk, buildDevTeam } from './world3d-dev-sets.js';
 import { WEBS_PROPS, buildWebsCalle, buildWebsEscenarioMovil, buildWebsMostrador, buildWebsProp, buildWebsTaller } from './world3d-webs.js';
+import { buildPosterWall } from './world3d-poster-wall.js';
 import { SITE_PROPS, buildSiteProp, collectSiteImages, loadSiteImages } from './world3d-sitios.js';
 import { OPTICA_PROPS, buildOpticaGabinete, buildOpticaProp, buildOpticaSalon, buildOpticaTaller, opticaPropPose } from './world3d-optica.js';
 
@@ -694,6 +695,7 @@ function reprintCard(screen, index) {
 }
 
 function buildPoster(o, dur) {
+  if (o.poster.notes) return buildPosterWall(DEV_TOOLS, o, dur);
   const screen = o.poster;
   const group = new THREE.Group();
   const count = screen.prices.length - 1;

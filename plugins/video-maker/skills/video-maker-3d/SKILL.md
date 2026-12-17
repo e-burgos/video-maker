@@ -53,7 +53,9 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   lights up). Never repeat it in two scenes in a row; `hero-object` for a phone or tablet the viewer
   has to read.
 - `objects` (1 to 3, the first is the one the camera looks at): `tv`, `screen-wall`, `chalkboard`,
-  `phone`, `tablet`, `laptop`, `poster` (printed price cards stuck on top of each other) and `map`
+  `phone`, `tablet`, `laptop`, `poster` (printed price cards stuck on top of each other; with 4 to 12
+  `notes: [{title, detail?, worn?}]` it becomes a shop window covered with different paper signs taped
+  on crooked, `worn` being `sun`, `corner` or `crossed`, that stick one by one during a `dolly-in`) and `map`
   (a map of the country whose branch pins turn green, `map: {pins, label}`). Optical shop props, which
   lie on the counter and the camera looks down at them (`hero-object`, `dolly-in` or `orbit`):
   - `receta`: a real eye prescription (letterhead of the ophthalmologist, Lejos grid with OD/OI `rows`
@@ -167,7 +169,8 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
 
 ## 3b. Story patterns that worked
 
-- **Pain → fix by place**: a chalkboard rewritten by hand or a reprinted `poster`, then the same
+- **Pain → fix by place**: a chalkboard rewritten by hand, a reprinted `poster` or a `poster` with
+  `notes` (the window full of old signs, best in the `window` set with 6 to 9 short titles), then the same
   place with a tv (`flip`, `turn-on`, `plug`), the price changed from the phone, and `before-after`.
 - **Many places**: `stations` without `screen` for the chaos, a messy `screen-wall` with `cells`, a
   `chat` with the same question many times, one `publish` with `hand-off` to the wall, `stations`
