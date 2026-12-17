@@ -8,4 +8,8 @@ Cambiar la imagen de una lámina con path y aislar el CSS del llamado de la plan
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `apps/render-api/src/social/social-slide-html.spec.ts`
+- `apps/render-api/src/social/social-slide-html.ts`
+- `libs/producer-tools/src/external/social-tool-handlers.spec.ts`
+- `libs/producer-tools/src/external/social-tool-handlers.ts`
+- `plugins/video-maker/skills/video-maker-social/SKILL.md`

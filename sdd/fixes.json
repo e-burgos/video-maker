@@ -10735,16 +10735,33 @@
       "type": "IMPROVEMENT",
       "severity": "low",
       "created_at": "2026-12-17",
-      "resolved_at": null,
+      "resolved_at": "2026-12-17",
       "title": "Cambiar la imagen de una lámina con path y aislar el CSS del llamado de la plantilla",
       "estimation_hours": 1,
       "description": "Cambiar la imagen de una lámina con path y aislar el CSS del llamado de la plantilla",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
+      "affected_files": [
+        "apps/render-api/src/social/social-slide-html.spec.ts",
+        "apps/render-api/src/social/social-slide-html.ts",
+        "libs/producer-tools/src/external/social-tool-handlers.spec.ts",
+        "libs/producer-tools/src/external/social-tool-handlers.ts",
+        "plugins/video-maker/skills/video-maker-social/SKILL.md"
+      ],
       "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-back",
+        "tokens_in": 76500,
+        "tokens_out": 13500,
+        "tokens_total": 90000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-17"
+      }
     }
   ]
 }
