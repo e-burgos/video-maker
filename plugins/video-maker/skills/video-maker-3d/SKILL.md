@@ -76,6 +76,13 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
     rings. Never prices.
   - `paquetes`: kraft boxes with violet tape and the client on the label (`items` 1 to 6 with `name` and
     `detail`) that pile up; `ready: true` gives each an amber check.
+  - `pago`: an online checkout standing on the counter: the client pays by `method` (`tarjeta`, a card
+    taps it; `qr`; `transferencia`) and an amber check says «Pago aprobado» (`status`, `name`).
+  - `chat-pago`: a WhatsApp chat in 3D bubbles: the client asks (`ask`), the shop sends the order with a
+    «Pagar online» link (`order`, `items`, `button`) and the client answers «Pagado» (`paid`).
+  - `checkout`: the three steps of an online purchase (`steps`, Carrito, Pago and Envío) light up in a row.
+  - `editor-web`: the web editor of the platform: a block of the palette (`blocks`, the second one) is
+    dragged into the page, `theme: true` changes its color and «Publicar» turns into «Publicada».
   Object options:
   - `power`: `off` (a dusty screen that never turns on) or `turn-on` (lights up halfway).
   - `plug: true` on a tv, with `shot: "plug-in"`: the player goes into the HDMI port and the tv turns on.
@@ -171,7 +178,10 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
 - **Online shop** (brand iagestion-webs, always in the `webs-*` sets): the pain with `burbujas` on
   `webs-calle` at night or a phone with a `chat` of the same question, the `carrito` filling on
   `webs-escenario`, the `pedido` arriving on `webs-taller` or `webs-mostrador`, and the `paquetes` with
-  `ready: true` on `webs-mostrador`. No people: the props carry the story.
+  `ready: true` on `webs-mostrador`. To sell how easy it is to get paid and to edit the web: the order
+  paid inside the chat with `chat-pago` on `webs-escenario`, the `pago` by QR on `webs-calle` at night (the
+  shop is closed and still sells), the `checkout` on `webs-mostrador`, and the `editor-web` on `webs-taller`.
+  No people: the props carry the story.
 - Titles over light sets keep their accent legible on their own; brands without a highlight get a light
   accent gradient in 3D titles.
 

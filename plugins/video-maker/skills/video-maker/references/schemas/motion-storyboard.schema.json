@@ -8091,15 +8091,112 @@
                             "sobres",
                             "estuche",
                             "armazones",
+                            "computadora",
                             "burbujas",
                             "carrito",
                             "pedido",
-                            "paquetes"
+                            "paquetes",
+                            "pago",
+                            "chat-pago",
+                            "checkout",
+                            "editor-web"
                           ],
-                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready)"
+                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready), pago (an online checkout standing on the counter where the client pays by card, QR or transfer and an amber check says Pago aprobado), chat-pago (a WhatsApp chat in 3D bubbles: the client asks, the shop sends the order with a pay link, the client answers Pagado), checkout (the three steps of an online purchase, Carrito, Pago and Envío, lighting up in a row), editor-web (the web editor of the platform: a block is dragged from the palette into the page and the Publicar button turns into Publicada)"
                         },
                         "screen": {
                           "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "pos"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Top bar of the cash register, for example Caja · Óptica Mirada"
+                                },
+                                "shift": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Right of the top bar, for example Turno tarde"
+                                },
+                                "client": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Client of the sale, on the ticket header"
+                                },
+                                "items": {
+                                  "minItems": 1,
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Product tile that is tapped and added to the ticket, for example Armazón carey"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Second line on the ticket, for example Con lentes graduados"
+                                      },
+                                      "price": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Amount on its ticket line; omit it when the brand shows no prices and the line reads x1"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Products added to the sale one by one"
+                                },
+                                "catalog": {
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "description": "Other product tiles on the grid; defaults to optical products"
+                                },
+                                "payment": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Efectivo",
+                                    "Tarjeta",
+                                    "Transferencia"
+                                  ],
+                                  "description": "Payment method chosen before charging"
+                                },
+                                "total": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Total line above the button; omit it when the brand shows no prices"
+                                },
+                                "button": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Charge button, defaults to Cobrar"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green confirmation after the press, defaults to Venta registrada"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "items"
+                              ],
+                              "additionalProperties": false
+                            },
                             {
                               "type": "object",
                               "properties": {
@@ -9383,6 +9480,98 @@
                                 "properties": {
                                   "kind": {
                                     "type": "string",
+                                    "const": "pos"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Top bar of the cash register, for example Caja · Óptica Mirada"
+                                  },
+                                  "shift": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Right of the top bar, for example Turno tarde"
+                                  },
+                                  "client": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Client of the sale, on the ticket header"
+                                  },
+                                  "items": {
+                                    "minItems": 1,
+                                    "maxItems": 5,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Product tile that is tapped and added to the ticket, for example Armazón carey"
+                                        },
+                                        "detail": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Second line on the ticket, for example Con lentes graduados"
+                                        },
+                                        "price": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Amount on its ticket line; omit it when the brand shows no prices and the line reads x1"
+                                        }
+                                      },
+                                      "required": [
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "Products added to the sale one by one"
+                                  },
+                                  "catalog": {
+                                    "maxItems": 6,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "description": "Other product tiles on the grid; defaults to optical products"
+                                  },
+                                  "payment": {
+                                    "type": "string",
+                                    "enum": [
+                                      "Efectivo",
+                                      "Tarjeta",
+                                      "Transferencia"
+                                    ],
+                                    "description": "Payment method chosen before charging"
+                                  },
+                                  "total": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Total line above the button; omit it when the brand shows no prices"
+                                  },
+                                  "button": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Charge button, defaults to Cobrar"
+                                  },
+                                  "done": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Green confirmation after the press, defaults to Venta registrada"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "items"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
                                     "const": "menu"
                                   },
                                   "pages": {
@@ -10645,6 +10834,98 @@
                         },
                         "flip": {
                           "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "pos"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Top bar of the cash register, for example Caja · Óptica Mirada"
+                                },
+                                "shift": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Right of the top bar, for example Turno tarde"
+                                },
+                                "client": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Client of the sale, on the ticket header"
+                                },
+                                "items": {
+                                  "minItems": 1,
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Product tile that is tapped and added to the ticket, for example Armazón carey"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Second line on the ticket, for example Con lentes graduados"
+                                      },
+                                      "price": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Amount on its ticket line; omit it when the brand shows no prices and the line reads x1"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Products added to the sale one by one"
+                                },
+                                "catalog": {
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "description": "Other product tiles on the grid; defaults to optical products"
+                                },
+                                "payment": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Efectivo",
+                                    "Tarjeta",
+                                    "Transferencia"
+                                  ],
+                                  "description": "Payment method chosen before charging"
+                                },
+                                "total": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Total line above the button; omit it when the brand shows no prices"
+                                },
+                                "button": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Charge button, defaults to Cobrar"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green confirmation after the press, defaults to Venta registrada"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "items"
+                              ],
+                              "additionalProperties": false
+                            },
                             {
                               "type": "object",
                               "properties": {
@@ -12265,6 +12546,146 @@
                           "additionalProperties": false,
                           "description": "Only on paquetes: the boxes and whether they are ready"
                         },
+                        "pago": {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "tarjeta",
+                                "qr",
+                                "transferencia"
+                              ],
+                              "description": "How the client pays online: tarjeta (a card taps the checkout), qr (a QR code on screen) or transferencia"
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 26,
+                              "description": "Title of the checkout, defaults to Pagá como quieras"
+                            },
+                            "button": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 18,
+                              "description": "Pay button, defaults to Pagar"
+                            },
+                            "status": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 22,
+                              "description": "Line under the amber check when it is paid, defaults to Pago aprobado"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24,
+                              "description": "Client or order under the status, for example Pedido de Lucía G."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on pago: the payment method and texts"
+                        },
+                        "chat-pago": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 28,
+                              "description": "Chat header, defaults to WhatsApp · Tu tienda"
+                            },
+                            "ask": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 34,
+                              "description": "What the client writes, for example ¿Tienen el Combo Brindis?"
+                            },
+                            "order": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24,
+                              "description": "Title of the order the shop sends back, defaults to Pedido armado"
+                            },
+                            "items": {
+                              "minItems": 1,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 26
+                              },
+                              "description": "Lines of the order; never prices"
+                            },
+                            "button": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 18,
+                              "description": "Pay link button inside the order, defaults to Pagar online"
+                            },
+                            "paid": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 14,
+                              "description": "The client answer with a check after paying, defaults to Pagado"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on chat-pago: the conversation"
+                        },
+                        "checkout": {
+                          "type": "object",
+                          "properties": {
+                            "steps": {
+                              "minItems": 3,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 12
+                              },
+                              "description": "The three steps of the purchase that light up one after another, defaults to Carrito, Pago, Envío"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on checkout: the three steps"
+                        },
+                        "editor-web": {
+                          "type": "object",
+                          "properties": {
+                            "blocks": {
+                              "minItems": 2,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 14
+                              },
+                              "description": "Blocks of the editor palette; the second one is dragged into the page, for example Portada, Catálogo, WhatsApp"
+                            },
+                            "theme": {
+                              "type": "boolean",
+                              "description": "The page accent changes from violet to amber after the block is placed: editing the look in one click"
+                            },
+                            "button": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 14,
+                              "description": "Publish button, defaults to Publicar"
+                            },
+                            "done": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 14,
+                              "description": "Button text once published, defaults to Publicada"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on editor-web: the blocks and the publish button"
+                        },
                         "plug": {
                           "type": "boolean",
                           "description": "Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in"
@@ -12318,6 +12739,98 @@
                         },
                         "before": {
                           "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "pos"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Top bar of the cash register, for example Caja · Óptica Mirada"
+                                },
+                                "shift": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Right of the top bar, for example Turno tarde"
+                                },
+                                "client": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Client of the sale, on the ticket header"
+                                },
+                                "items": {
+                                  "minItems": 1,
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Product tile that is tapped and added to the ticket, for example Armazón carey"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Second line on the ticket, for example Con lentes graduados"
+                                      },
+                                      "price": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Amount on its ticket line; omit it when the brand shows no prices and the line reads x1"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Products added to the sale one by one"
+                                },
+                                "catalog": {
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "description": "Other product tiles on the grid; defaults to optical products"
+                                },
+                                "payment": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Efectivo",
+                                    "Tarjeta",
+                                    "Transferencia"
+                                  ],
+                                  "description": "Payment method chosen before charging"
+                                },
+                                "total": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Total line above the button; omit it when the brand shows no prices"
+                                },
+                                "button": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Charge button, defaults to Cobrar"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green confirmation after the press, defaults to Venta registrada"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "items"
+                              ],
+                              "additionalProperties": false
+                            },
                             {
                               "type": "object",
                               "properties": {
@@ -13584,6 +14097,98 @@
                         },
                         "screen": {
                           "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "pos"
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Top bar of the cash register, for example Caja · Óptica Mirada"
+                                },
+                                "shift": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Right of the top bar, for example Turno tarde"
+                                },
+                                "client": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Client of the sale, on the ticket header"
+                                },
+                                "items": {
+                                  "minItems": 1,
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Product tile that is tapped and added to the ticket, for example Armazón carey"
+                                      },
+                                      "detail": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Second line on the ticket, for example Con lentes graduados"
+                                      },
+                                      "price": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Amount on its ticket line; omit it when the brand shows no prices and the line reads x1"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Products added to the sale one by one"
+                                },
+                                "catalog": {
+                                  "maxItems": 6,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "description": "Other product tiles on the grid; defaults to optical products"
+                                },
+                                "payment": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Efectivo",
+                                    "Tarjeta",
+                                    "Transferencia"
+                                  ],
+                                  "description": "Payment method chosen before charging"
+                                },
+                                "total": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Total line above the button; omit it when the brand shows no prices"
+                                },
+                                "button": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Charge button, defaults to Cobrar"
+                                },
+                                "done": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Green confirmation after the press, defaults to Venta registrada"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "items"
+                              ],
+                              "additionalProperties": false
+                            },
                             {
                               "type": "object",
                               "properties": {

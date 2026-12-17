@@ -1,7 +1,7 @@
 import * as THREE from './three.module.min.js';
 import { easeInOut, easeOutBack, font, lerp, window01 } from './world3d-kit.js';
 
-export const WEBS_PROPS = new Set(['burbujas', 'carrito', 'pedido', 'paquetes']);
+export const WEBS_PROPS = new Set(['burbujas', 'carrito', 'pedido', 'paquetes', 'pago', 'chat-pago', 'checkout', 'editor-web']);
 
 const NIGHT = '#0b1e2b';
 const NIGHT_DEEP = '#06121b';
@@ -395,7 +395,431 @@ function buildPaquetes(tools, o, dur) {
   return { group, paints: [animate], switches, prop: true, frame: 0.7, tilt: 0.36 };
 }
 
-const PROP_BUILDERS = { burbujas: buildBurbujas, carrito: buildCarrito, pedido: buildPedido, paquetes: buildPaquetes };
+function panel(tools, width, height, depth, color) {
+  const body = tools.slab(width, height, depth, Math.min(width, height) * 0.09, depth * 0.3, soft(tools, color, 0.35));
+  return body;
+}
+
+function face(tools, width, height, px, paint) {
+  const { canvas, ctx, texture } = tools.canvasTexture(px[0], px[1]);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, transparent: true }));
+  const draw = (state) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    paint(ctx, canvas.width, canvas.height, state);
+    texture.needsUpdate = true;
+  };
+  return { mesh, draw };
+}
+
+function pill(ctx, x, y, w, h, fill, text, ink, size) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, h / 2);
+  ctx.fill();
+  if (!text) return;
+  ctx.fillStyle = ink;
+  ctx.font = font(800, size);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + w / 2, y + h / 2 + 2);
+  ctx.textAlign = 'left';
+}
+
+function checkMark(ctx, cx, cy, r, fill, ink) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = r * 0.22;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - r * 0.42, cy + r * 0.02);
+  ctx.lineTo(cx - r * 0.1, cy + r * 0.34);
+  ctx.lineTo(cx + r * 0.46, cy - r * 0.32);
+  ctx.stroke();
+}
+
+function qrPattern(ctx, x, y, size) {
+  const cells = 21;
+  const cell = size / cells;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x - cell, y - cell, size + cell * 2, size + cell * 2);
+  ctx.fillStyle = NIGHT_DEEP;
+  for (let r = 0; r < cells; r += 1) {
+    for (let c = 0; c < cells; c += 1) {
+      const finder = (r < 7 && c < 7) || (r < 7 && c > 13) || (r > 13 && c < 7);
+      const on = finder ? (r % 6 === 0 || c % 6 === 0 || (r > 1 && r < 5 && c > 1 && c < 5) || (r > 15 && r < 19 && c > 1 && c < 5) || (r > 1 && r < 5 && c > 15 && c < 19) || r === 20 || c === 20) && !(r > 6 && r < 14) && !(c > 6 && c < 14) : ((r * 7 + c * 13 + r * c) % 5) < 2;
+      if (on) ctx.fillRect(x + c * cell, y + r * cell, cell + 0.5, cell + 0.5);
+    }
+  }
+}
+
+const PAY_METHODS = { tarjeta: 'Tarjeta', qr: 'QR', transferencia: 'Transferencia', whatsapp: 'WhatsApp' };
+
+function paintPago(ctx, w, h, o, state) {
+  ctx.fillStyle = NIGHT;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, w, h, 70);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = font(800, 64);
+  ctx.textBaseline = 'middle';
+  ctx.fillText(o.title || 'Pagá como quieras', 64, 120);
+  const method = o.method || 'tarjeta';
+  const methods = ['tarjeta', 'qr', 'transferencia'];
+  methods.forEach((key, i) => {
+    const active = key === method;
+    pill(ctx, 64, 210 + i * 130, w - 128, 100, active ? VIOLET : '#16324a', PAY_METHODS[key], active ? '#ffffff' : '#9fb2c4', 46);
+  });
+  if (state.done) {
+    ctx.fillStyle = 'rgba(6,18,27,0.86)';
+    ctx.fillRect(0, 0, w, h);
+    checkMark(ctx, w / 2, h * 0.5, 150, AMBER, '#3b2405');
+    ctx.fillStyle = '#ffffff';
+    ctx.font = font(800, 72);
+    ctx.textAlign = 'center';
+    ctx.fillText(o.status || 'Pago aprobado', w / 2, h * 0.5 + 240);
+    if (o.name) {
+      ctx.font = font(500, 48);
+      ctx.fillStyle = LILAC;
+      ctx.fillText(o.name, w / 2, h * 0.5 + 320);
+    }
+    ctx.textAlign = 'left';
+    return;
+  }
+  if (method === 'qr') qrPattern(ctx, w / 2 - 190, 640, 380);
+  else {
+    ctx.fillStyle = '#16324a';
+    ctx.beginPath();
+    ctx.roundRect(64, 640, w - 128, 380, 40);
+    ctx.fill();
+    ctx.fillStyle = '#9fb2c4';
+    ctx.font = font(600, 44);
+    ctx.fillText(method === 'transferencia' ? 'Alias de tu negocio' : 'Acercá o cargá tu tarjeta', 110, 830);
+  }
+  pill(ctx, 64, h - 200, w - 128, 120, AMBER, o.button || 'Pagar', '#3b2405', 56);
+}
+
+function creditCard(tools) {
+  const group = new THREE.Group();
+  const body = tools.slab(0.17, 0.107, 0.004, 0.012, 0.001, new THREE.MeshPhysicalMaterial({ color: VIOLET, roughness: 0.3, clearcoat: 0.8 }));
+  const { mesh } = (() => {
+    const f = face(tools, 0.17, 0.107, [512, 322], (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#6d28d9');
+      g.addColorStop(1, '#a78bfa');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, w, h, 36);
+      ctx.fill();
+      ctx.fillStyle = AMBER;
+      ctx.beginPath();
+      ctx.roundRect(48, 110, 80, 60, 10);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = font(600, 34);
+      ctx.fillText('•••• •••• •••• 2048', 48, 250);
+    });
+    f.draw({});
+    return f;
+  })();
+  mesh.position.z = 0.0035;
+  group.add(body, mesh);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return group;
+}
+
+function buildPago(tools, o, dur) {
+  const group = new THREE.Group();
+  const W = 0.2;
+  const H = 0.36;
+  const device = panel(tools, W + 0.016, H + 0.016, 0.014, '#1b1438');
+  device.position.y = H / 2 + 0.02;
+  const screen = face(tools, W, H, [600, 1080], (ctx, w, h, state) => paintPago(ctx, w, h, o, state));
+  screen.mesh.position.set(0, H / 2 + 0.02, 0.0135);
+  const card = creditCard(tools);
+  group.add(device, screen.mesh, card);
+  const tapAt = Math.max(0.5, dur * 0.3);
+  const doneAt = tapAt + 0.9;
+  let shown = null;
+  const animate = (t) => {
+    const done = t >= doneAt;
+    if (shown !== done) {
+      screen.draw({ done });
+      shown = done;
+    }
+    const usesCard = (o.method || 'tarjeta') === 'tarjeta';
+    card.visible = usesCard;
+    const p = easeInOut(window01(t, tapAt - 0.5, 0.6));
+    const back = easeInOut(window01(t, doneAt - 0.1, 0.5));
+    card.position.set(lerp(0.2, 0.03, p) + back * 0.12, lerp(0.12, 0.2, p), lerp(0.08, 0.03, p));
+    card.rotation.set(-0.2, lerp(-0.6, -0.15, p), lerp(0.3, 0.05, p));
+    device.position.y = H / 2 + 0.02 + Math.sin(t * 1.5) * 0.002;
+  };
+  return { group, paints: [animate], switches: [0, doneAt], prop: true, frame: 0.5, tilt: 0.16 };
+}
+
+function chatBubblePanel(tools, w, h, color, paint) {
+  const group = new THREE.Group();
+  const body = tools.slab(w, h, 0.01, Math.min(0.03, h * 0.3), 0.003, soft(tools, color, 0.4));
+  const f = face(tools, w * 0.96, h * 0.92, [Math.round(w * 4000), Math.round(h * 4000)], paint);
+  f.draw({});
+  f.mesh.position.z = 0.0095;
+  group.add(body, f.mesh);
+  group.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return { group, face: f };
+}
+
+function buildChatPago(tools, o, dur) {
+  const group = new THREE.Group();
+  const ask = o.ask || 'Hola, ¿tienen el Combo Brindis?';
+  const order = o.order || 'Pedido armado';
+  const items = o.items && o.items.length ? o.items : ['Combo Brindis', 'Retiro en el local'];
+  const paid = o.paid || 'Pagado';
+  const header = chatBubblePanel(tools, 0.34, 0.05, '#0f2a3c', (ctx, w, h) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = font(800, h * 0.42);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(o.title || 'WhatsApp · Tu tienda', h * 0.4, h / 2);
+  });
+  const client = chatBubblePanel(tools, 0.25, 0.06, FROST, (ctx, w, h) => {
+    ctx.fillStyle = NIGHT;
+    ctx.font = font(600, h * 0.3);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ask, h * 0.25, h / 2);
+  });
+  const store = chatBubblePanel(tools, 0.27, 0.15, VIOLET, (ctx, w, h, state = {}) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = font(800, h * 0.13);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(order, w * 0.07, h * 0.15);
+    ctx.font = font(500, h * 0.1);
+    ctx.fillStyle = '#e9ddff';
+    items.slice(0, 2).forEach((item, i) => ctx.fillText(`• ${item}`, w * 0.07, h * (0.34 + i * 0.15)));
+    pill(ctx, w * 0.07, h * 0.66, w * 0.86, h * 0.24, state.pressed ? '#ffd48a' : AMBER, o.button || 'Pagar online', '#3b2405', h * 0.11);
+  });
+  const done = chatBubblePanel(tools, 0.16, 0.055, AMBER, (ctx, w, h) => {
+    checkMark(ctx, h * 0.5, h / 2, h * 0.3, '#3b2405', AMBER);
+    ctx.fillStyle = '#3b2405';
+    ctx.font = font(800, h * 0.36);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(paid, h * 0.95, h / 2 + 2);
+  });
+  const rows = [
+    { piece: header.group, x: 0, y: 0.43, at: 0 },
+    { piece: client.group, x: -0.045, y: 0.35, at: 0.25 },
+    { piece: store.group, x: 0.035, y: 0.22, at: Math.max(0.8, dur * 0.25) },
+    { piece: done.group, x: -0.09, y: 0.105, at: Math.max(2.0, dur * 0.62) },
+  ];
+  rows.forEach((row) => group.add(row.piece));
+  const pressAt = rows[3].at - 0.45;
+  let pressed = null;
+  const animate = (t) => {
+    rows.forEach((row) => {
+      const p = window01(t, row.at, 0.4);
+      row.piece.visible = t >= row.at;
+      row.piece.scale.setScalar(Math.max(0.001, easeOutBack(p)));
+      row.piece.position.set(row.x, row.y + Math.sin(t * 1.3 + row.y * 9) * 0.002, 0);
+    });
+    const isPressed = t >= pressAt && t < pressAt + 0.3;
+    if (pressed !== isPressed) {
+      store.face.draw({ pressed: isPressed });
+      pressed = isPressed;
+    }
+  };
+  return { group, paints: [animate], switches: [0, rows[3].at], prop: true, frame: 0.56, tilt: 0.14 };
+}
+
+const STEP_ICONS = {
+  cart: (ctx, s) => {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = s * 0.07;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.35, -s * 0.25);
+    ctx.lineTo(-s * 0.2, -s * 0.25);
+    ctx.lineTo(-s * 0.1, s * 0.12);
+    ctx.lineTo(s * 0.3, s * 0.12);
+    ctx.lineTo(s * 0.36, -s * 0.12);
+    ctx.lineTo(-s * 0.16, -s * 0.12);
+    ctx.stroke();
+    [-0.05, 0.25].forEach((x) => { ctx.beginPath(); ctx.arc(x * s, s * 0.26, s * 0.06, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); });
+  },
+  card: (ctx, s) => {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = s * 0.07;
+    ctx.beginPath();
+    ctx.roundRect(-s * 0.34, -s * 0.22, s * 0.68, s * 0.44, s * 0.06);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-s * 0.34, -s * 0.1, s * 0.68, s * 0.08);
+  },
+  box: (ctx, s) => {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = s * 0.07;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.rect(-s * 0.3, -s * 0.18, s * 0.6, s * 0.44);
+    ctx.moveTo(-s * 0.3, -s * 0.18);
+    ctx.lineTo(-s * 0.2, -s * 0.34);
+    ctx.lineTo(s * 0.2, -s * 0.34);
+    ctx.lineTo(s * 0.3, -s * 0.18);
+    ctx.moveTo(0, -s * 0.18);
+    ctx.lineTo(0, s * 0.02);
+    ctx.stroke();
+  },
+};
+
+function buildCheckout(tools, o, dur) {
+  const group = new THREE.Group();
+  const names = o.steps && o.steps.length === 3 ? o.steps : ['Carrito', 'Pago', 'Envío'];
+  const icons = ['cart', 'card', 'box'];
+  const gap = 0.17;
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, gap * 2, 12), glowMaterial(VIOLET, 0.8));
+  tube.rotation.z = Math.PI / 2;
+  tube.position.y = 0.13;
+  group.add(tube);
+  const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.014, 16, 12), new THREE.MeshBasicMaterial({ color: AMBER, toneMapped: false }));
+  group.add(pulse);
+  const start = Math.max(0.4, dur * 0.15);
+  const step = Math.max(0.7, (dur * 0.6) / 3);
+  const nodes = names.map((name, i) => {
+    const node = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.022, 40), soft(tools, '#2a2350', 0.35));
+    disc.rotation.x = Math.PI / 2;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.005, 10, 40), glowMaterial(VIOLET, 1.2));
+    const icon = face(tools, 0.07, 0.07, [256, 256], (ctx, w, h, state) => {
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      if (state.done) checkMark(ctx, 0, 0, w * 0.32, AMBER, '#3b2405');
+      else STEP_ICONS[icons[i]](ctx, w);
+      ctx.restore();
+    });
+    icon.draw({});
+    icon.mesh.position.z = 0.012;
+    const label = face(tools, 0.14, 0.035, [512, 128], (ctx, w, h) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = font(800, 72);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name, w / 2, h / 2);
+    });
+    label.draw({});
+    label.mesh.position.y = -0.078;
+    node.add(disc, ring, icon.mesh, label.mesh);
+    node.position.set((i - 1) * gap, 0.13, 0);
+    node.userData = { at: start + step * i, icon, ring, shown: false };
+    group.add(node);
+    return node;
+  });
+  const animate = (t) => {
+    nodes.forEach((node) => {
+      const { at, icon, ring } = node.userData;
+      const done = t >= at + step * 0.6;
+      if (node.userData.shown !== done) {
+        icon.draw({ done });
+        ring.material.color.set(done ? AMBER : VIOLET);
+        ring.material.emissive.set(done ? AMBER : VIOLET);
+        node.userData.shown = done;
+      }
+      const pop = window01(t, at + step * 0.6, 0.3);
+      node.scale.setScalar(1 + Math.sin(pop * Math.PI) * 0.15);
+    });
+    const travel = window01(t, start, step * 3);
+    pulse.visible = travel > 0 && travel < 1;
+    pulse.position.set(lerp(-gap, gap, travel), 0.13, 0.012);
+  };
+  const doneAt = nodes[2].userData.at + step * 0.6;
+  return { group, paints: [animate], switches: [0, doneAt], prop: true, frame: 0.52, tilt: 0.12 };
+}
+
+function paintPage(ctx, w, h, state, blocks) {
+  ctx.fillStyle = '#f6f1ea';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = NIGHT;
+  ctx.fillRect(0, 0, w, 70);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(36 + i * 34, 35, 11, 0, Math.PI * 2); ctx.fill(); });
+  pill(ctx, 160, 18, w * 0.45, 34, '#16324a', '', '', 0);
+  const accent = state.theme ? AMBER : VIOLET;
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.roundRect(40, 100, w - 80, 220, 26);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = font(800, 56);
+  ctx.textBaseline = 'middle';
+  ctx.fillText(blocks[0] || 'Portada', 80, 210);
+  if (state.placed) {
+    ctx.fillStyle = '#e9ddff';
+    ctx.beginPath();
+    ctx.roundRect(40, 350, w - 80, 250, 26);
+    ctx.fill();
+    for (let i = 0; i < 3; i += 1) {
+      ctx.fillStyle = ['#7a1f3d', VIOLET, AMBER][i];
+      ctx.beginPath();
+      ctx.roundRect(80 + i * ((w - 160) / 3), 390, (w - 160) / 3 - 30, 170, 18);
+      ctx.fill();
+    }
+  } else {
+    ctx.setLineDash([18, 14]);
+    ctx.strokeStyle = VIOLET;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(40, 350, w - 80, 250, 26);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  pill(ctx, w - 360, h - 110, 320, 76, state.published ? '#2a8a4a' : AMBER, state.published ? (state.doneText || 'Publicada') : (state.button || 'Publicar'), state.published ? '#ffffff' : '#3b2405', 38);
+}
+
+function buildEditorWeb(tools, o, dur) {
+  const group = new THREE.Group();
+  const blocks = o.blocks && o.blocks.length ? o.blocks : ['Portada', 'Catálogo', 'WhatsApp'];
+  const W = 0.4;
+  const H = 0.27;
+  const frameMesh = panel(tools, W + 0.016, H + 0.016, 0.012, '#1b1438');
+  frameMesh.position.set(0.04, H / 2 + 0.03, 0);
+  const page = face(tools, W, H, [1200, 810], (ctx, w, h, state) => paintPage(ctx, w, h, { ...state, button: o.button, doneText: o.done }, blocks));
+  page.mesh.position.set(0.04, H / 2 + 0.03, 0.0118);
+  group.add(frameMesh, page.mesh);
+  const palette = blocks.slice(0, 3).map((name, i) => {
+    const tile = chatBubblePanel(tools, 0.12, 0.045, i === 1 ? VIOLET : '#16324a', (ctx, w, h) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = font(800, h * 0.4);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name, h * 0.3, h / 2 + 2);
+    });
+    tile.group.userData.rest = new THREE.Vector3(-0.24, 0.24 - i * 0.06, 0.03);
+    group.add(tile.group);
+    return tile.group;
+  });
+  const moving = palette[Math.min(1, palette.length - 1)];
+  const dragAt = Math.max(0.5, dur * 0.2);
+  const placeAt = dragAt + 1.0;
+  const themeAt = placeAt + 0.6;
+  const publishAt = Math.max(themeAt + 0.6, dur * 0.7);
+  let last = '';
+  const animate = (t) => {
+    palette.forEach((tile) => tile.position.copy(tile.userData.rest));
+    const p = easeInOut(window01(t, dragAt, 1.0));
+    const target = new THREE.Vector3(0.04, 0.03 + H * 0.38, 0.03);
+    moving.position.lerpVectors(moving.userData.rest, target, p);
+    moving.position.z += Math.sin(p * Math.PI) * 0.05;
+    moving.visible = t < placeAt;
+    moving.scale.setScalar(lerp(1, 1.4, p));
+    const state = { placed: t >= placeAt, theme: Boolean(o.theme) && t >= themeAt, published: t >= publishAt };
+    const key = JSON.stringify(state);
+    if (key !== last) {
+      page.draw(state);
+      last = key;
+    }
+  };
+  return { group, paints: [animate], switches: [0, publishAt], prop: true, frame: 0.62, tilt: 0.14 };
+}
+
+const PROP_BUILDERS = { burbujas: buildBurbujas, carrito: buildCarrito, pedido: buildPedido, paquetes: buildPaquetes, pago: buildPago, 'chat-pago': buildChatPago, checkout: buildCheckout, 'editor-web': buildEditorWeb };
 
 export function buildWebsProp(tools, spec, dur) {
   return PROP_BUILDERS[spec.kind](tools, spec[spec.kind] || {}, dur);

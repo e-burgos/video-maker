@@ -136,6 +136,21 @@ describe('world3d scenes', () => {
     expect(parseMotionStoryboard(storyboard([pain, cart, order, boxes])).scenes).toHaveLength(4);
   });
 
+  it('accept the online payment story: the order paid inside the chat, the checkout by QR, the three steps of the purchase and the web edited and published from the platform', () => {
+    const chat = { id: 'chat', kind: 'world3d', vo: 'Te escribe, le mandás el pedido y paga ahí mismo.', props: { title: 'Pagá por WhatsApp', set: 'webs-escenario', shot: 'hero-object', objects: [{ kind: 'chat-pago', 'chat-pago': { ask: '¿Tienen el Combo Brindis?', items: ['Combo Brindis'], paid: 'Pagado' } }] } };
+    const pay = { id: 'pago', kind: 'world3d', vo: 'Paga con QR.', props: { title: 'Pago online', set: 'webs-calle', shot: 'dolly-in', objects: [{ kind: 'pago', pago: { method: 'qr', name: 'Pedido de Lucía G.' } }] } };
+    const steps = { id: 'checkout', kind: 'world3d', vo: 'Carrito, pago y envío.', props: { title: 'Así de fácil', set: 'webs-mostrador', shot: 'orbit', objects: [{ kind: 'checkout' }] } };
+    const editor = { id: 'editor', kind: 'world3d', vo: 'Editás tu web y publicás.', props: { title: 'Tu web, editada por vos', set: 'webs-taller', shot: 'hero-object', objects: [{ kind: 'editor-web', 'editor-web': { blocks: ['Portada', 'Catálogo', 'WhatsApp'], theme: true } }] } };
+    expect(parseMotionStoryboard(storyboard([chat, pay, steps, editor])).scenes).toHaveLength(4);
+  });
+
+  it('reject a checkout with two steps and a payment method the platform does not show', () => {
+    const twoSteps = { id: 'checkout', kind: 'world3d', vo: 'Checkout.', props: { title: 'Checkout', set: 'webs-mostrador', shot: 'orbit', objects: [{ kind: 'checkout', checkout: { steps: ['Carrito', 'Pago'] } }] } };
+    const crypto = { id: 'pago', kind: 'world3d', vo: 'Pago.', props: { title: 'Pago', set: 'webs-calle', shot: 'dolly-in', objects: [{ kind: 'pago', pago: { method: 'cripto' } }] } };
+    expect(() => parseMotionStoryboard(storyboard([twoSteps, menuScene]))).toThrow();
+    expect(() => parseMotionStoryboard(storyboard([crypto, menuScene]))).toThrow();
+  });
+
   it('reject a pile of boxes without clients and an order card with more lines than it can show', () => {
     const empty = { id: 'paquetes', kind: 'world3d', vo: 'Paquetes.', props: { title: 'Paquetes', set: 'webs-mostrador', shot: 'hero-object', objects: [{ kind: 'paquetes', paquetes: { items: [] } }] } };
     const long = { id: 'pedido', kind: 'world3d', vo: 'Pedido.', props: { title: 'Pedido', set: 'webs-taller', shot: 'dolly-in', objects: [{ kind: 'pedido', pedido: { items: ['A', 'B', 'C', 'D'] } }] } };

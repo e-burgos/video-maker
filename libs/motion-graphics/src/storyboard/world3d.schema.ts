@@ -5,7 +5,7 @@ const Text = z.string().trim().min(1);
 export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio', 'butcher', 'window', 'checkout', 'branch', 'dev-desk', 'dev-team', 'optica', 'optica-taller', 'optica-gabinete', 'webs-calle', 'webs-mostrador', 'webs-taller', 'webs-escenario'] as const;
 export const WORLD3D_SHOTS = ['dolly-in', 'orbit', 'over-shoulder', 'hero-object', 'crane-down', 'hand-off', 'plug-in'] as const;
 export const WORLD3D_POWER = ['off', 'turn-on'] as const;
-export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map', 'receta', 'sobres', 'estuche', 'armazones', 'computadora', 'burbujas', 'carrito', 'pedido', 'paquetes'] as const;
+export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map', 'receta', 'sobres', 'estuche', 'armazones', 'computadora', 'burbujas', 'carrito', 'pedido', 'paquetes', 'pago', 'chat-pago', 'checkout', 'editor-web'] as const;
 export const WORLD3D_FRAMES = ['carey', 'negro', 'dorado', 'cristal', 'verde'] as const;
 export const WORLD3D_ACTIONS = ['wait', 'look-phone', 'turn', 'celebrate'] as const;
 export const WORLD3D_FOODS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta', 'icecream'] as const;
@@ -261,13 +261,37 @@ const PaquetesSchema = z.strictObject({
   items: z.array(z.strictObject({ name: Text.max(18).describe('Client on the box label, for example Lucía G.'), detail: Text.max(22).describe('Second line of the label, for example Envío a domicilio').optional() })).min(1).max(6).describe('Kraft shipping boxes with violet tape that drop one by one onto the counter'),
   ready: z.boolean().describe('Every box gets an amber check: the orders are ready to ship').optional(),
 });
+const PagoSchema = z.strictObject({
+  method: z.enum(['tarjeta', 'qr', 'transferencia']).describe('How the client pays online: tarjeta (a card taps the checkout), qr (a QR code on screen) or transferencia').optional(),
+  title: Text.max(26).describe('Title of the checkout, defaults to Pagá como quieras').optional(),
+  button: Text.max(18).describe('Pay button, defaults to Pagar').optional(),
+  status: Text.max(22).describe('Line under the amber check when it is paid, defaults to Pago aprobado').optional(),
+  name: Text.max(24).describe('Client or order under the status, for example Pedido de Lucía G.').optional(),
+});
+const ChatPagoSchema = z.strictObject({
+  title: Text.max(28).describe('Chat header, defaults to WhatsApp · Tu tienda').optional(),
+  ask: Text.max(34).describe('What the client writes, for example ¿Tienen el Combo Brindis?').optional(),
+  order: Text.max(24).describe('Title of the order the shop sends back, defaults to Pedido armado').optional(),
+  items: z.array(Text.max(26)).min(1).max(2).describe('Lines of the order; never prices').optional(),
+  button: Text.max(18).describe('Pay link button inside the order, defaults to Pagar online').optional(),
+  paid: Text.max(14).describe('The client answer with a check after paying, defaults to Pagado').optional(),
+});
+const CheckoutSchema = z.strictObject({
+  steps: z.array(Text.max(12)).length(3).describe('The three steps of the purchase that light up one after another, defaults to Carrito, Pago, Envío').optional(),
+});
+const EditorWebSchema = z.strictObject({
+  blocks: z.array(Text.max(14)).min(2).max(3).describe('Blocks of the editor palette; the second one is dragged into the page, for example Portada, Catálogo, WhatsApp').optional(),
+  theme: z.boolean().describe('The page accent changes from violet to amber after the block is placed: editing the look in one click').optional(),
+  button: Text.max(14).describe('Publish button, defaults to Publicar').optional(),
+  done: Text.max(14).describe('Button text once published, defaults to Publicada').optional(),
+});
 const MapSchema = z.strictObject({
   pins: z.number().int().min(5).max(40).describe('Branch pins on the map, they turn green one by one').optional(),
   label: Text.describe('Word of the counter under the map, for example locales: it reads 30/30 locales with a check').optional(),
 });
 
 export const World3dObjectSchema = z.strictObject({
-  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready)'),
+  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready), pago (an online checkout standing on the counter where the client pays by card, QR or transfer and an amber check says Pago aprobado), chat-pago (a WhatsApp chat in 3D bubbles: the client asks, the shop sends the order with a pay link, the client answers Pagado), checkout (the three steps of an online purchase, Carrito, Pago and Envío, lighting up in a row), editor-web (the web editor of the platform: a block is dragged from the palette into the page and the Publicar button turns into Publicada)'),
   screen: World3dScreenSchema.describe('What its screen shows; a chalkboard only takes chalk').optional(),
   power: z.enum(WORLD3D_POWER).describe('off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on').optional(),
   cells: z.array(World3dScreenSchema).min(2).max(20).describe('Only on a screen-wall: what each of its screens shows on its own (a promo each, or off), so they look different; up to 6 builds a 3 x 2 wall, more builds a large 4 x 5 wall of twenty smaller screens; when a phone or laptop of the scene publishes, every screen switches to the wall\'s `screen`').optional(),
@@ -282,6 +306,10 @@ export const World3dObjectSchema = z.strictObject({
   carrito: CarritoSchema.describe('Only on carrito: how many products drop in').optional(),
   pedido: PedidoSchema.describe('Only on pedido: what the order card says').optional(),
   paquetes: PaquetesSchema.describe('Only on paquetes: the boxes and whether they are ready').optional(),
+  pago: PagoSchema.describe('Only on pago: the payment method and texts').optional(),
+  'chat-pago': ChatPagoSchema.describe('Only on chat-pago: the conversation').optional(),
+  checkout: CheckoutSchema.describe('Only on checkout: the three steps').optional(),
+  'editor-web': EditorWebSchema.describe('Only on editor-web: the blocks and the publish button').optional(),
   plug: z.boolean().describe('Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in').optional(),
 });
 
