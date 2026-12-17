@@ -13,6 +13,8 @@ Talk to the user in their language. Show pieces as images, never as JSON.
 
 ## 0. Brand rules, briefs and weekly rhythm
 
+**Reel length:** 30 s is the target; up to 40 s is accepted when the story needs it (the brand's `reels.maxSeconds` is 40). Reels are never trimmed just to reach 30 s: if a reel runs 30–40 s and works, it ships as is. Over 40 s, tighten pauses or lines.
+
 Every brand keeps its social rules in `brand.json` → `social` (`get_brand` shows them): slogan, WhatsApp
 and its wa.me link, closing, `social.rules.never` (phrases the brand never uses), `social.rules.noPromise`,
 `social.rules.notes`, reel rules (`reels`: length, structure, voice, visuals), UTM, `crossPost` (for example

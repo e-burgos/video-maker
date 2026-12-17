@@ -1,6 +1,6 @@
 # Short reels with real product screens: material, scenes and review
 
-Generic rules learned producing vertical reels (≤ 30 s) of a web app. Brand rules (colors, voice, contacts, prices)
+Generic rules learned producing vertical reels (30 s target, up to 40 s; never trimmed just to hit 30 s) of a web app. Brand rules (colors, voice, contacts, prices)
 belong to the brand's own skill, not here.
 
 ## Material from existing recordings

@@ -5,6 +5,8 @@ and a brand closing. Read it before writing the shot prompts and again before co
 
 ## 0. Piece type
 
+**Reel length:** 30 s is the target; up to 40 s is accepted when the story needs it (the brand's `reels.maxSeconds` is 40). Reels are never trimmed just to reach 30 s: if a reel runs 30–40 s and works, it ships as is. Over 40 s, tighten pauses or lines.
+
 A generative video carries a **piece type** that says what it is, apart from how it is made:
 
 - `ad-spot` (Spot publicitario): sells a product or service. Open on the customer's concrete pain in the

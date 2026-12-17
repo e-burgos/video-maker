@@ -5,6 +5,8 @@ description: Make a Video 3D in Video Maker — a real 3D world rendered with th
 
 # Video 3D: brief, world storyboard and render
 
+**Reel length:** 30 s is the target; up to 40 s is accepted when the story needs it (the brand's `reels.maxSeconds` is 40). Reels are never trimmed just to reach 30 s: if a reel runs 30–40 s and works, it ships as is. Over 40 s, tighten pauses or lines.
+
 A Video 3D follows the same flow as motion graphics: brief, AI storyboard, the user's OK, then
 voice, music and render. Follow `../video-maker-motion-brief/SKILL.md` for the brief, images, music,
 approval and review. This skill only covers what changes.
