@@ -10696,16 +10696,36 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-17",
-      "resolved_at": null,
+      "resolved_at": "2026-12-17",
       "title": "Mundo 3D de Webs: objetos de pago online, pago por WhatsApp, checkout y editor de la web",
       "estimation_hours": 1,
       "description": "Mundo 3D de Webs: objetos de pago online, pago por WhatsApp, checkout y editor de la web",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
-      "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/world3d-webs.js",
+        "libs/motion-graphics/src/auto/build-auto-storyboard-request.ts",
+        "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts",
+        "libs/motion-graphics/src/storyboard/world3d.schema.ts",
+        "plugins/video-maker/skills/video-maker-3d/SKILL.md",
+        "plugins/video-maker/skills/video-maker/references/motion-storyboard.md",
+        "plugins/video-maker/skills/video-maker/references/schemas/motion-storyboard.schema.json"
+      ],
+      "test_reference": "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 136000,
+        "tokens_out": 24000,
+        "tokens_total": 160000,
+        "duration_minutes": 30,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-17"
+      }
     }
   ]
 }
