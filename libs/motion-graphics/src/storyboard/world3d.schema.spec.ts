@@ -151,6 +151,20 @@ describe('world3d scenes', () => {
     expect(() => parseMotionStoryboard(storyboard([crypto, menuScene]))).toThrow();
   });
 
+  it('accept the showcase of real websites: a vitrina of client sites, one site scrolled on a phone and the same site on every device', () => {
+    const vitrina = { id: 'vitrina', kind: 'world3d', vo: 'Estas son algunas de nuestras webs.', props: { title: 'Nuestras webs', set: 'webs-escenario', shot: 'hero-object', objects: [{ kind: 'vitrina', vitrina: { sites: [{ image: 'images/feelwine-movil.png', name: 'Feel Wine' }, { image: 'images/optica-movil.png', name: 'Óptica Mirada' }] } }] } };
+    const sitio = { id: 'sitio', kind: 'world3d', vo: 'Tu cliente la recorre con el dedo.', props: { title: 'Se recorre con el dedo', set: 'webs-calle', shot: 'dolly-in', objects: [{ kind: 'sitio', sitio: { image: 'images/feelwine-movil.png', name: 'Feel Wine' } }] } };
+    const devices = { id: 'dispositivos', kind: 'world3d', vo: 'Y se ve bien en cualquier pantalla.', props: { title: 'En cualquier pantalla', set: 'webs-taller', shot: 'orbit', objects: [{ kind: 'dispositivos', dispositivos: { name: 'Feel Wine', desktop: { image: 'images/feelwine-escritorio.png' }, mobile: { image: 'images/feelwine-movil.png' } } }] } };
+    expect(parseMotionStoryboard(storyboard([vitrina, sitio, devices])).scenes).toHaveLength(3);
+  });
+
+  it('reject a showcase with a single website and a site without its capture', () => {
+    const single = { id: 'vitrina', kind: 'world3d', vo: 'Webs.', props: { title: 'Webs', set: 'webs-escenario', shot: 'hero-object', objects: [{ kind: 'vitrina', vitrina: { sites: [{ image: 'images/a.png', name: 'A' }] } }] } };
+    const blind = { id: 'sitio', kind: 'world3d', vo: 'Web.', props: { title: 'Web', set: 'webs-calle', shot: 'dolly-in', objects: [{ kind: 'sitio', sitio: { name: 'Feel Wine' } }] } };
+    expect(() => parseMotionStoryboard(storyboard([single, menuScene]))).toThrow();
+    expect(() => parseMotionStoryboard(storyboard([blind, menuScene]))).toThrow();
+  });
+
   it('reject a pile of boxes without clients and an order card with more lines than it can show', () => {
     const empty = { id: 'paquetes', kind: 'world3d', vo: 'Paquetes.', props: { title: 'Paquetes', set: 'webs-mostrador', shot: 'hero-object', objects: [{ kind: 'paquetes', paquetes: { items: [] } }] } };
     const long = { id: 'pedido', kind: 'world3d', vo: 'Pedido.', props: { title: 'Pedido', set: 'webs-taller', shot: 'dolly-in', objects: [{ kind: 'pedido', pedido: { items: ['A', 'B', 'C', 'D'] } }] } };

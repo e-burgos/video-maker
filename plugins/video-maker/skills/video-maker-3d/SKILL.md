@@ -83,6 +83,12 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   - `checkout`: the three steps of an online purchase (`steps`, Carrito, Pago and Envío) light up in a row.
   - `editor-web`: the web editor of the platform: a block of the palette (`blocks`, the second one) is
     dragged into the page, `theme: true` changes its color and «Publicar» turns into «Publicada».
+  Real websites made by the brand, from full-page captures uploaded as project images (`upload_asset`,
+  role image; capture with the screen-capture sub-skill, phone at 390 px wide and desktop at 1440 px):
+  - `sitio`: one big phone that scrolls the website with a finger, with the client `name` on a tag.
+  - `vitrina`: 2 to 4 phones in a row (`sites` with `image` and `name`); each comes forward and scrolls.
+  - `dispositivos`: the same website on a laptop (`desktop` capture), a tablet and a phone (`mobile` capture)
+    that scroll together. Show the client name only when the client agreed.
   Object options:
   - `power`: `off` (a dusty screen that never turns on) or `turn-on` (lights up halfway).
   - `plug: true` on a tv, with `shot: "plug-in"`: the player goes into the HDMI port and the tv turns on.
@@ -181,6 +187,8 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   `ready: true` on `webs-mostrador`. To sell how easy it is to get paid and to edit the web: the order
   paid inside the chat with `chat-pago` on `webs-escenario`, the `pago` by QR on `webs-calle` at night (the
   shop is closed and still sells), the `checkout` on `webs-mostrador`, and the `editor-web` on `webs-taller`.
+  To show the finished product (our websites): the `vitrina` on `webs-escenario`, one `sitio` scrolled on
+  `webs-calle` and `dispositivos` on `webs-taller`. `minSec` 6 for a `vitrina` of three sites.
   No people: the props carry the story.
 - Titles over light sets keep their accent legible on their own; brands without a highlight get a light
   accent gradient in 3D titles.

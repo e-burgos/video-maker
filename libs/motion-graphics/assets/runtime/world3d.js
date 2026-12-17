@@ -7,6 +7,7 @@ import { paintPublishedCheck, paintReprintCard, priceEditTimeline } from './worl
 import { DEV_SCREENS, devPublishMoment } from './world3d-devflow.js';
 import { buildDevDesk, buildDevTeam } from './world3d-dev-sets.js';
 import { WEBS_PROPS, buildWebsCalle, buildWebsEscenarioMovil, buildWebsMostrador, buildWebsProp, buildWebsTaller } from './world3d-webs.js';
+import { SITE_PROPS, buildSiteProp, collectSiteImages, loadSiteImages } from './world3d-sitios.js';
 import { OPTICA_PROPS, buildOpticaGabinete, buildOpticaProp, buildOpticaSalon, buildOpticaTaller, opticaPropPose } from './world3d-optica.js';
 
 const canvas = document.getElementById('w3d-canvas');
@@ -459,9 +460,11 @@ function buildBranch(scene) {
   return { env: { room: '#e0e7ff', top: '#ffffff', side: '#a5b4fc' }, counterTop: new THREE.Vector3(2.15, 1.05, -1.85) };
 }
 
-const DEV_TOOLS = { canvasTexture, floor, keyLight, mat, shadowed, slab, wall };
+const siteLoad = loadSiteImages(collectSiteImages(DATA.scenes));
+const DEV_TOOLS = { canvasTexture, floor, keyLight, mat, shadowed, slab, wall, siteImage: (ref) => siteLoad.images.get(ref) || null };
 const opticaBuilders = Object.fromEntries([...OPTICA_PROPS].map((kind) => [kind, (o, dur) => buildOpticaProp(DEV_TOOLS, o, dur)]));
 const websBuilders = Object.fromEntries([...WEBS_PROPS].map((kind) => [kind, (o, dur) => buildWebsProp(DEV_TOOLS, o, dur)]));
+const siteBuilders = Object.fromEntries([...SITE_PROPS].map((kind) => [kind, (o, dur) => buildSiteProp(DEV_TOOLS, o, dur)]));
 const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio, butcher: buildButcher, window: buildWindow, checkout: buildCheckout, branch: buildBranch, 'dev-desk': (scene) => buildDevDesk(DEV_TOOLS, scene), 'dev-team': (scene) => buildDevTeam(DEV_TOOLS, scene), optica: (scene) => buildOpticaSalon(DEV_TOOLS, scene), 'optica-taller': (scene) => buildOpticaTaller(DEV_TOOLS, scene), 'optica-gabinete': (scene) => buildOpticaGabinete(DEV_TOOLS, scene), 'webs-calle': (scene) => buildWebsCalle(DEV_TOOLS, scene), 'webs-mostrador': (scene) => buildWebsMostrador(DEV_TOOLS, scene), 'webs-taller': (scene) => buildWebsTaller(DEV_TOOLS, scene), 'webs-escenario': (scene) => buildWebsEscenarioMovil(DEV_TOOLS, scene) };
 
 
@@ -958,6 +961,7 @@ const OBJECT_BUILDERS = {
   laptop: (o, dur) => buildLaptop(o.screen, dur),
   ...opticaBuilders,
   ...websBuilders,
+  ...siteBuilders,
 };
 
 const WALL_KINDS = new Set(['tv', 'chalkboard', 'screen-wall', 'poster', 'map']);
@@ -1343,7 +1347,7 @@ const crowdSize = Math.max(0, ...DATA.scenes.map((spec) => (spec.people ? spec.p
 const peopleReady = crowdSize > 0 ? loadPeople(crowdSize).then((kit) => { peopleKit = kit; }, () => { peopleKit = null; }) : Promise.resolve();
 peopleReady.then(() => { peopleSettled = true; });
 
-const ready = Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), peopleReady]).then(() => {
+const ready = Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), peopleReady, siteLoad.ready]).then(() => {
   DATA.scenes.forEach((spec) => {
     const timing = sectionTiming(spec.id);
     if (timing) worldFor(spec, timing.dur);

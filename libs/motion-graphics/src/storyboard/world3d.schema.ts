@@ -5,7 +5,7 @@ const Text = z.string().trim().min(1);
 export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio', 'butcher', 'window', 'checkout', 'branch', 'dev-desk', 'dev-team', 'optica', 'optica-taller', 'optica-gabinete', 'webs-calle', 'webs-mostrador', 'webs-taller', 'webs-escenario'] as const;
 export const WORLD3D_SHOTS = ['dolly-in', 'orbit', 'over-shoulder', 'hero-object', 'crane-down', 'hand-off', 'plug-in'] as const;
 export const WORLD3D_POWER = ['off', 'turn-on'] as const;
-export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map', 'receta', 'sobres', 'estuche', 'armazones', 'computadora', 'burbujas', 'carrito', 'pedido', 'paquetes', 'pago', 'chat-pago', 'checkout', 'editor-web'] as const;
+export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map', 'receta', 'sobres', 'estuche', 'armazones', 'computadora', 'burbujas', 'carrito', 'pedido', 'paquetes', 'pago', 'chat-pago', 'checkout', 'editor-web', 'sitio', 'vitrina', 'dispositivos'] as const;
 export const WORLD3D_FRAMES = ['carey', 'negro', 'dorado', 'cristal', 'verde'] as const;
 export const WORLD3D_ACTIONS = ['wait', 'look-phone', 'turn', 'celebrate'] as const;
 export const WORLD3D_FOODS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta', 'icecream'] as const;
@@ -285,13 +285,27 @@ const EditorWebSchema = z.strictObject({
   button: Text.max(14).describe('Publish button, defaults to Publicar').optional(),
   done: Text.max(14).describe('Button text once published, defaults to Publicada').optional(),
 });
+const SiteCapture = z.string().min(1).describe('A full-page capture of a real website made by the brand, uploaded as a project image (images/<file>.png); the device scrolls it from top to bottom');
+const SiteName = Text.max(22).describe('Name of the client or the website, shown on a violet tag');
+const SitioSchema = z.strictObject({
+  image: SiteCapture.describe('Full-page capture of the website in phone size (about 390 px wide)'),
+  name: SiteName.optional(),
+});
+const VitrinaSchema = z.strictObject({
+  sites: z.array(z.strictObject({ image: SiteCapture.describe('Full-page capture in phone size'), name: SiteName })).min(2).max(4).describe('The websites of the showcase, one phone each; they come forward one after another and scroll'),
+});
+const DispositivosSchema = z.strictObject({
+  name: SiteName.optional(),
+  desktop: z.strictObject({ image: SiteCapture.describe('Full-page capture in desktop size (about 1440 px wide)') }).describe('What the laptop shows'),
+  mobile: z.strictObject({ image: SiteCapture.describe('Full-page capture in phone size') }).describe('What the tablet and the phone show'),
+});
 const MapSchema = z.strictObject({
   pins: z.number().int().min(5).max(40).describe('Branch pins on the map, they turn green one by one').optional(),
   label: Text.describe('Word of the counter under the map, for example locales: it reads 30/30 locales with a check').optional(),
 });
 
 export const World3dObjectSchema = z.strictObject({
-  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready), pago (an online checkout standing on the counter where the client pays by card, QR or transfer and an amber check says Pago aprobado), chat-pago (a WhatsApp chat in 3D bubbles: the client asks, the shop sends the order with a pay link, the client answers Pagado), checkout (the three steps of an online purchase, Carrito, Pago and Envío, lighting up in a row), editor-web (the web editor of the platform: a block is dragged from the palette into the page and the Publicar button turns into Publicada)'),
+  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready), pago (an online checkout standing on the counter where the client pays by card, QR or transfer and an amber check says Pago aprobado), chat-pago (a WhatsApp chat in 3D bubbles: the client asks, the shop sends the order with a pay link, the client answers Pagado), checkout (the three steps of an online purchase, Carrito, Pago and Envío, lighting up in a row), editor-web (the web editor of the platform: a block is dragged from the palette into the page and the Publicar button turns into Publicada); real websites made by the brand, from full-page captures uploaded as project images: sitio (one big phone that scrolls the website with a finger, with the client name), vitrina (2 to 4 phones in a row, each with a website, that come forward one by one and scroll), dispositivos (the same website on a laptop, a tablet and a phone that scroll together: it fits every screen)'),
   screen: World3dScreenSchema.describe('What its screen shows; a chalkboard only takes chalk').optional(),
   power: z.enum(WORLD3D_POWER).describe('off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on').optional(),
   cells: z.array(World3dScreenSchema).min(2).max(20).describe('Only on a screen-wall: what each of its screens shows on its own (a promo each, or off), so they look different; up to 6 builds a 3 x 2 wall, more builds a large 4 x 5 wall of twenty smaller screens; when a phone or laptop of the scene publishes, every screen switches to the wall\'s `screen`').optional(),
@@ -310,6 +324,9 @@ export const World3dObjectSchema = z.strictObject({
   'chat-pago': ChatPagoSchema.describe('Only on chat-pago: the conversation').optional(),
   checkout: CheckoutSchema.describe('Only on checkout: the three steps').optional(),
   'editor-web': EditorWebSchema.describe('Only on editor-web: the blocks and the publish button').optional(),
+  sitio: SitioSchema.describe('Only on sitio: the capture and the client').optional(),
+  vitrina: VitrinaSchema.describe('Only on vitrina: the websites of the showcase').optional(),
+  dispositivos: DispositivosSchema.describe('Only on dispositivos: the desktop and phone captures').optional(),
   plug: z.boolean().describe('Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in').optional(),
 });
 
