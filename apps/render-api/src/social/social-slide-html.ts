@@ -66,16 +66,16 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .piece::before{content:'';position:absolute;inset:auto -20% -35% auto;width:70%;height:55%;border-radius:50%;
   background:radial-gradient(circle,var(--accent2) 0%,transparent 70%);opacity:.28;pointer-events:none}
 .content{position:relative;flex:1;display:flex;flex-direction:column;gap:calc(36px*var(--scale));overflow:hidden;min-height:0}
-.eyebrow{align-self:flex-start;font-size:calc(30px*var(--scale));font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+.content .eyebrow{align-self:flex-start;font-size:calc(30px*var(--scale));font-weight:600;letter-spacing:.04em;text-transform:uppercase;
   color:var(--bg);background:var(--accent);padding:10px 22px;border-radius:999px}
-.title{font-family:'${style.displayFamily}',system-ui,sans-serif;font-weight:700;line-height:1.06;letter-spacing:-.01em;padding-bottom:.08em}
-.title em{font-style:normal;color:var(--accent)}
-.body{font-size:calc(40px*var(--scale));line-height:1.35;opacity:.9}
-.items{list-style:none;display:flex;flex-direction:column;gap:calc(26px*var(--scale))}
-.items li{display:flex;gap:24px;align-items:flex-start;font-size:calc(40px*var(--scale));line-height:1.3}
-.items li span{flex:none;width:calc(56px*var(--scale));height:calc(56px*var(--scale));border-radius:16px;background:var(--accent);color:var(--bg);
+.content .title{font-family:'${style.displayFamily}',system-ui,sans-serif;font-weight:700;line-height:1.06;letter-spacing:-.01em;padding-bottom:.08em}
+.content .title em{font-style:normal;color:var(--accent)}
+.content .body{font-size:calc(40px*var(--scale));line-height:1.35;opacity:.9}
+.content .items{list-style:none;display:flex;flex-direction:column;gap:calc(26px*var(--scale))}
+.content .items li{display:flex;gap:24px;align-items:flex-start;font-size:calc(40px*var(--scale));line-height:1.3}
+.content .items li span{flex:none;width:calc(56px*var(--scale));height:calc(56px*var(--scale));border-radius:16px;background:var(--accent);color:var(--bg);
   font-weight:700;display:flex;align-items:center;justify-content:center;font-size:calc(30px*var(--scale))}
-.cta{align-self:flex-start;margin-top:auto;font-size:calc(38px*var(--scale));font-weight:700;color:var(--bg);background:var(--highlight);
+.content .cta{align-self:flex-start;margin-top:auto;font-size:calc(38px*var(--scale));font-weight:700;color:var(--bg);background:var(--highlight);
   padding:22px 40px;border-radius:20px}
 .layout-cover .title{font-size:calc(104px*var(--scale));margin-top:auto}
 .layout-statement .content,.layout-list .content,.layout-cta .content{justify-content:center}

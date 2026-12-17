@@ -33,6 +33,15 @@ describe('slidesDocument', () => {
     expect(html).toContain('--accent:#A78BFA');
   });
 
+  it('keeps the template button style off the classes of an html slide', () => {
+    const content = parseSocialPieceContent({ slides: [{ kind: 'html', html: '<a class="cta">Escribinos</a>', css: '.cta{color:#fff}' }] });
+
+    const html = slidesDocument(content.slides, STYLE, requireSocialFormat('instagram-feed'));
+
+    expect(html).toContain('.content .cta{');
+    expect(html).not.toMatch(/[\n}]\.(cta|title|body|eyebrow|items)[{ ]/u);
+  });
+
   it('numbers the pages of a carousel and breaks pages for the PDF', () => {
     const content = parseSocialPieceContent({
       slides: [

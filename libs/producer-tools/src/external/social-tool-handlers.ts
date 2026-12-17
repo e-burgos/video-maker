@@ -67,12 +67,21 @@ function isLocalImageSlide(value: unknown): value is { readonly kind: 'image'; r
   return slide.kind === 'image' && typeof slide.path === 'string';
 }
 
-async function uploadedSlide(client: StudioApiClient, slide: unknown): Promise<unknown> {
-  if (!isLocalImageSlide(slide)) {
-    return slide;
-  }
+function hasLocalImagePath(value: unknown): value is { readonly path: string } {
+  return typeof asRecord(value).path === 'string';
+}
+
+async function withUploadedPath(client: StudioApiClient, slide: { readonly path: string }): Promise<unknown> {
   const { source } = asRecord(await client.uploadSocialImage({ filePath: slide.path }));
   return { ...Object.fromEntries(Object.entries(slide).filter(([key]) => key !== 'path')), source };
+}
+
+async function uploadedSlide(client: StudioApiClient, slide: unknown): Promise<unknown> {
+  return isLocalImageSlide(slide) ? withUploadedPath(client, slide) : slide;
+}
+
+async function uploadedChanges(client: StudioApiClient, changes: unknown): Promise<unknown> {
+  return hasLocalImagePath(changes) ? withUploadedPath(client, changes) : changes;
 }
 
 async function uploadedSlides(client: StudioApiClient, slides: unknown): Promise<unknown> {
@@ -85,7 +94,7 @@ async function withUploadedImages(client: StudioApiClient, body: Body): Promise<
     ? await Promise.all(body.insertSlides.map(async (entry) => ({ ...asRecord(entry), slide: await uploadedSlide(client, asRecord(entry).slide) })))
     : undefined;
   const slideChanges = Array.isArray(body.slideChanges)
-    ? await Promise.all(body.slideChanges.map(async (entry) => ({ ...asRecord(entry), changes: await uploadedSlide(client, asRecord(entry).changes) })))
+    ? await Promise.all(body.slideChanges.map(async (entry) => ({ ...asRecord(entry), changes: await uploadedChanges(client, asRecord(entry).changes) })))
     : undefined;
   return {
     ...body,

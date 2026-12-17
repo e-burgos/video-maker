@@ -122,6 +122,20 @@ describe('social tools', () => {
     ]);
   });
 
+  it('uploads the new image of a slide changed with only its path', async () => {
+    const requests: RecordedRequest[] = [];
+    const client = await connect(requests);
+    const design = join(await mkdtemp(join(tmpdir(), 'social-design-')), 'lamina 1.png');
+    await writeFile(design, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+
+    await client.callTool({ name: 'patch_social_piece', arguments: { pieceId: 'p1', slideChanges: [{ index: 3, changes: { path: design } }] } });
+
+    expect(requests.map((request) => [request.method, request.url.slice(API.length), request.body])).toEqual([
+      ['PUT', '/social/images/lamina%201.png', null],
+      ['PATCH', '/social/pieces/p1', { slideChanges: [{ index: 3, changes: { source: 'img-1.png' } }] }],
+    ]);
+  });
+
   it('sends the brief, plan and rhythm tools to their studio routes', async () => {
     const requests: RecordedRequest[] = [];
     const client = await connect(requests);

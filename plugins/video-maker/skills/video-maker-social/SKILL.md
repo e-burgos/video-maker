@@ -57,14 +57,16 @@ attachments, author, desired date, stage (`idea` or `script-ready`) and casting 
    300 KB or less) and LinkedIn document (PDF, 2-20 pages).
 2. Every slide explains its idea with a visual, never a block of text over an empty background. One idea
    per slide. Template slides (`cover`, `statement`, `list`, `cta`) are quick; an `html` slide gives full
-   control (the brand colors are CSS variables and the brand logo footer is added). A design already
+   control (the brand colors are CSS variables and the brand logo footer is added; the template classes
+   such as `cta` or `title` do not reach it, so its own CSS rules). A design already
    finished elsewhere goes in as an `image` slide with its local path: it is uploaded and shown full bleed,
    without the footer, so export it at the format size.
 3. Copy rules: hook in the first line of the caption, no prices, no links in the LinkedIn post body (the
    link goes in the first comment), hashtags within the format limit.
 4. `create_social_piece`, then `render_social_piece`: it returns the slides as images. Look at every
    image: text inside the frame, readable contrast, logo visible, nothing cut. Fix with
-   `patch_social_piece` (only the slide or text that changes) and render again.
+   `patch_social_piece` (only the slide or text that changes; to swap the picture of an `image` slide,
+   send `slideChanges: [{index, changes: {path}}]` with the new local file) and render again.
 5. Show the images and the caption to the user and ask for approval of that exact version.
 6. Only after the user's explicit yes in the chat: `approve_social_piece` quoting that message. Any later
    change drops the approval.
