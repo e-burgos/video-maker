@@ -99,6 +99,22 @@ describe('world3d scenes', () => {
     expect(() => parseMotionStoryboard(storyboard([wrong, menuScene]))).toThrow();
   });
 
+  it('accept the optical shop story: the faded prescription on the counter, the pile of envelopes on the bench, the tray of frames and the case ready to pick up', () => {
+    const lost = { id: 'receta', kind: 'world3d', vo: 'La receta vieja ya no se lee.', props: { title: 'La receta perdida', set: 'optica', shot: 'hero-object', objects: [{ kind: 'receta', receta: { patient: 'Laura Méndez', faded: true } }] } };
+    const bench = { id: 'taller', kind: 'world3d', vo: 'Los sobres se apilan.', props: { title: 'El taller', set: 'optica-taller', shot: 'dolly-in', objects: [{ kind: 'sobres', sobres: { items: [{ name: 'Laura M.', detail: 'Orden 315' }, { name: 'Martín R.', note: '¿avisé?' }] } }] } };
+    const tray = { id: 'armazones', kind: 'world3d', vo: 'Elige el armazón.', props: { title: 'Elegí tu armazón', set: 'optica', shot: 'orbit', objects: [{ kind: 'armazones', armazones: { frames: ['carey', 'dorado', 'negro'], pick: 1 } }] } };
+    const ready = { id: 'listo', kind: 'world3d', vo: 'Listo para retirar.', props: { title: 'Listo', set: 'optica', shot: 'hero-object', objects: [{ kind: 'estuche', estuche: { name: 'Laura Méndez', frame: 'carey' } }] } };
+    const record = { id: 'ficha', kind: 'world3d', vo: 'Su ficha.', props: { title: 'Su ficha', set: 'optica-gabinete', shot: 'dolly-in', objects: [{ kind: 'tablet', screen: { kind: 'list', title: 'Fichas', items: [{ text: 'Ficha N.º 2048' }] } }] } };
+    expect(parseMotionStoryboard(storyboard([lost, bench, tray, ready, record])).scenes).toHaveLength(5);
+  });
+
+  it('reject a prescription with a single eye and a frame style the shop does not have', () => {
+    const oneEye = { id: 'receta', kind: 'world3d', vo: 'La receta.', props: { title: 'Receta', set: 'optica', shot: 'hero-object', objects: [{ kind: 'receta', receta: { rows: [{ eye: 'OD', sph: '-1', cyl: '0', axis: '0' }] } }] } };
+    const oddFrame = { id: 'bandeja', kind: 'world3d', vo: 'Armazones.', props: { title: 'Bandeja', set: 'optica', shot: 'orbit', objects: [{ kind: 'armazones', armazones: { frames: ['carey', 'violeta'] } }] } };
+    expect(() => parseMotionStoryboard(storyboard([oneEye, menuScene]))).toThrow();
+    expect(() => parseMotionStoryboard(storyboard([oddFrame, menuScene]))).toThrow();
+  });
+
   it('accept the developer story: code typed on the desk monitor, green tests, the agent that opens a PR and a dashboard wall that turns green', () => {
     const code = { kind: 'code', file: 'auth.ts', language: 'TypeScript', highlight: 2, lines: ['export async function login() {', '  const user = await google.signIn();', '  return session.create(user);', '}'] };
     const terminal = { kind: 'terminal', commands: [{ run: 'pnpm test', output: ['✓ auth.spec.ts (8)', 'Tests 12 passed'] }], done: 'Todo en verde' };

@@ -39,7 +39,10 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   sign), `dev-desk` (a developer desk at night: the `tv` becomes a monitor on its stand on the desk,
   the `laptop` sits beside it, a warm desk lamp, keyboard, mug and the city through the window) or
   `dev-team` (a team room at night with a big `screen-wall` dashboard on the back wall, a desk for the
-  `laptop` and side monitors with code). In `dev-desk` use one `tv` at most: it is the monitor. Each place of the story gets its own set: do not crowd several places into one.
+  `laptop` and side monitors with code), `optica` (an optical shop: oak counter, lit wall displays full of
+  frames, a try-on mirror and a teal stool), `optica-taller` (the lab bench: lensometer, lens edger,
+  bench lamp, shelves of work envelopes) or `optica-gabinete` (the exam room in dark petrol: phoropter,
+  exam chair, lit acuity chart). In `dev-desk` use one `tv` at most: it is the monitor. Each place of the story gets its own set: do not crowd several places into one.
 - `shot`: `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down`, `hand-off` (starts on the
   phone or laptop and, when it publishes, travels to the tv or screen-wall that receives the piece) or
   `plug-in` (behind the tv while the player goes into the HDMI port, then to the front as the tv
@@ -47,7 +50,18 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   has to read.
 - `objects` (1 to 3, the first is the one the camera looks at): `tv`, `screen-wall`, `chalkboard`,
   `phone`, `tablet`, `laptop`, `poster` (printed price cards stuck on top of each other) and `map`
-  (a map of the country whose branch pins turn green, `map: {pins, label}`). Object options:
+  (a map of the country whose branch pins turn green, `map: {pins, label}`). Optical shop props, which
+  lie on the counter and the camera looks down at them (`hero-object`, `dolly-in` or `orbit`):
+  - `receta`: a real eye prescription (letterhead of the ophthalmologist, Lejos grid with OD/OI `rows`
+    of `sph`, `cyl`, `axis`, `add`, signature and stamp). `faded: true` is the old crumpled paper with
+    a coffee stain and the sphere unreadable, for the pain; `frame` leaves folded glasses beside it.
+  - `sobres`: kraft work order envelopes (`items` 1 to 6 with `name`, `detail`, `note` sticky) that drop
+    one by one into a pile, for the pain of the lab bench.
+  - `estuche`: an open glasses case with the glasses inside, then a tag with the client `name` and
+    «Listo para retirar» (`status`) drops beside it: the order is ready.
+  - `armazones`: a velvet tray of `frames` (`carey`, `negro`, `dorado`, `cristal`, `verde`); `pick` lifts
+    one toward the camera.
+  Never use a `poster` for a prescription: it is a price card. Object options:
   - `power`: `off` (a dusty screen that never turns on) or `turn-on` (lights up halfway).
   - `plug: true` on a tv, with `shot: "plug-in"`: the player goes into the HDMI port and the tv turns on.
   - `cells` on a screen-wall: what each screen shows on its own (promos, `off`, `stale`) so the wall
@@ -131,9 +145,10 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   `dev-desk` monitor with a `terminal` on the laptop, the tests in green on the laptop with
   `hero-object`, the `agent` that opens the PR with `hand-off` to the `dev-team` wall that turns green,
   the `diff` merged on a tablet with `hero-object`. No people: the screens carry the story.
-- **Client record**: the pain in a `chat` (the client sees blurry) and a `poster` with the prescription
-  rewritten, then a `ficha` that fills in, the order `ficha` that turns ready with a WhatsApp button
-  (`hand-off` to the phone), the message in a `large` chat and a `list` with the client history.
+- **Client record** (brand optica-gestion and any optical shop, always in the `optica` sets): the pain in a
+  `chat` (the client sees blurry) and the `faded` `receta` or the pile of `sobres` on `optica-taller`, then a `ficha` that fills in, the order `ficha` that turns ready with a WhatsApp button
+  (`hand-off` to the phone), the message in a `large` chat, the `estuche` with the client's tag and a
+  `list` with the client history. The tablet with the record goes on `optica-gabinete` or `optica`.
 - Titles over light sets keep their accent legible on their own; brands without a highlight get a light
   accent gradient in 3D titles.
 

@@ -2,10 +2,11 @@ import { z } from 'zod';
 
 const Text = z.string().trim().min(1);
 
-export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio', 'butcher', 'window', 'checkout', 'branch', 'dev-desk', 'dev-team'] as const;
+export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio', 'butcher', 'window', 'checkout', 'branch', 'dev-desk', 'dev-team', 'optica', 'optica-taller', 'optica-gabinete'] as const;
 export const WORLD3D_SHOTS = ['dolly-in', 'orbit', 'over-shoulder', 'hero-object', 'crane-down', 'hand-off', 'plug-in'] as const;
 export const WORLD3D_POWER = ['off', 'turn-on'] as const;
-export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map'] as const;
+export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map', 'receta', 'sobres', 'estuche', 'armazones'] as const;
+export const WORLD3D_FRAMES = ['carey', 'negro', 'dorado', 'cristal', 'verde'] as const;
 export const WORLD3D_ACTIONS = ['wait', 'look-phone', 'turn', 'celebrate'] as const;
 export const WORLD3D_FOODS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta', 'icecream'] as const;
 export const WORLD3D_TONES = ['gold', 'brown', 'purple', 'green', 'blue', 'red', 'brand'] as const;
@@ -202,19 +203,52 @@ const PosterSchema = z.strictObject({
   stamp: Text.describe('Word of the red seal before its number, for example Reimpresión').optional(),
 });
 
+const Frame = z.enum(WORLD3D_FRAMES);
+const RecetaRowSchema = z.strictObject({
+  eye: z.enum(['OD', 'OI']).describe('OD right eye, OI left eye'),
+  sph: Text.describe('Sphere, for example -1,25'),
+  cyl: Text.describe('Cylinder, for example -0,50'),
+  axis: Text.describe('Axis in degrees, for example 180'),
+});
+const RecetaSchema = z.strictObject({
+  doctor: Text.describe('Ophthalmologist on the letterhead and the stamp, for example Dra. Paula Ríos').optional(),
+  patient: Text.describe('Patient name written by hand').optional(),
+  date: Text.describe('Date of the prescription, for example 12/11/2025').optional(),
+  rows: z.array(RecetaRowSchema).length(2).describe('OD and OI rows of the distance grid').optional(),
+  add: Text.describe('Near addition, for example +2,00').optional(),
+  faded: z.boolean().describe('An old crumpled prescription with a coffee stain and the sphere unreadable: the pain of a lost or worn paper').optional(),
+  frame: Frame.describe('Folded glasses resting beside the prescription').optional(),
+});
+const SobresSchema = z.strictObject({
+  items: z.array(z.strictObject({ name: Text.describe('Client on the work order envelope, for example Laura M.'), detail: Text.describe('Second line, for example Orden 315').optional(), note: Text.describe('Yellow sticky note on that envelope, for example ¿avisé?').optional() })).min(1).max(6).describe('Kraft work order envelopes that drop one by one into a pile on the bench'),
+});
+const EstucheSchema = z.strictObject({
+  name: Text.describe('Client name on the tag, for example Laura Méndez').optional(),
+  status: Text.describe('Green line of the tag; defaults to Listo para retirar').optional(),
+  frame: Frame.describe('Glasses inside the case').optional(),
+  color: z.enum(['brand', 'negro']).describe('Case color: brand (the brand accent) or negro').optional(),
+});
+const ArmazonesSchema = z.strictObject({
+  frames: z.array(Frame).min(2).max(6).describe('Frames on the velvet tray, in order').optional(),
+  pick: z.number().int().min(0).max(5).describe('Index of the frame that lifts off the tray toward the camera halfway through').optional(),
+});
 const MapSchema = z.strictObject({
   pins: z.number().int().min(5).max(40).describe('Branch pins on the map, they turn green one by one').optional(),
   label: Text.describe('Word of the counter under the map, for example locales: it reads 30/30 locales with a check').optional(),
 });
 
 export const World3dObjectSchema = z.strictObject({
-  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter)'),
+  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames)'),
   screen: World3dScreenSchema.describe('What its screen shows; a chalkboard only takes chalk').optional(),
   power: z.enum(WORLD3D_POWER).describe('off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on').optional(),
   cells: z.array(World3dScreenSchema).min(2).max(20).describe('Only on a screen-wall: what each of its screens shows on its own (a promo each, or off), so they look different; up to 6 builds a 3 x 2 wall, more builds a large 4 x 5 wall of twenty smaller screens; when a phone or laptop of the scene publishes, every screen switches to the wall\'s `screen`').optional(),
   flip: World3dScreenSchema.describe('Only on a chalkboard: the board turns around and its back is a tv showing this screen, for example prices with the same lines').optional(),
   poster: PosterSchema.describe('Only on a poster: the reprinted price cards').optional(),
   map: MapSchema.describe('Only on a map: how many pins and the counter word').optional(),
+  receta: RecetaSchema.describe('Only on a receta: what the prescription says').optional(),
+  sobres: SobresSchema.describe('Only on sobres: the envelopes').optional(),
+  estuche: EstucheSchema.describe('Only on an estuche: the case and its tag').optional(),
+  armazones: ArmazonesSchema.describe('Only on armazones: the tray').optional(),
   plug: z.boolean().describe('Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in').optional(),
 });
 
@@ -232,7 +266,7 @@ export const World3dStationSchema = z.strictObject({
 });
 
 export const world3dFields = {
-  set: z.enum(WORLD3D_SETS).describe('Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code)'),
+  set: z.enum(WORLD3D_SETS).describe('Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code), optica (an optical shop: oak counter, lit wall displays full of frames, a try-on mirror and a teal stool), optica-taller (the optical lab bench: lensometer, lens edger, a bench lamp and shelves of work envelopes), optica-gabinete (the eye exam room in dark petrol: phoropter, exam chair and a lit acuity chart)'),
   shot: z.enum(WORLD3D_SHOTS).describe('Camera move of the scene: dolly-in (slow push toward the main object), orbit (slow turn around it), over-shoulder (behind the people, looking at the object), hero-object (the object floats in front of the camera and turns to face it), crane-down (comes down from above to the object), hand-off (starts on the phone, tablet or laptop held up to the camera and, when the AI or the owner publishes, travels to the second object, a tv or screen-wall that receives the promo; an `agent` screen publishes when it finishes and a `diff` when its button is pressed), plug-in (starts behind the tv on the HDMI port while the Easy Pro is plugged in and turns to the front as the tv lights up)'),
   objects: z.array(World3dObjectSchema).min(1).max(3).describe('The first object is the main one the camera looks at; omit it only when the scene has stations').optional(),
   stations: z.array(World3dStationSchema).min(2).max(4).describe('A tour of separate places (branches, the shop window, the checkout): the scene cuts from one to the next and in each one its tv updates from old content to its new piece with a green check. Use it instead of objects to show several screens in different places changing from the central platform').optional(),

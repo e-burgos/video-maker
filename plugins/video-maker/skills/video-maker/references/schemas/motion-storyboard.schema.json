@@ -8045,9 +8045,12 @@
                       "checkout",
                       "branch",
                       "dev-desk",
-                      "dev-team"
+                      "dev-team",
+                      "optica",
+                      "optica-taller",
+                      "optica-gabinete"
                     ],
-                    "description": "Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code)"
+                    "description": "Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code), optica (an optical shop: oak counter, lit wall displays full of frames, a try-on mirror and a teal stool), optica-taller (the optical lab bench: lensometer, lens edger, a bench lamp and shelves of work envelopes), optica-gabinete (the eye exam room in dark petrol: phoropter, exam chair and a lit acuity chart)"
                   },
                   "shot": {
                     "type": "string",
@@ -8079,9 +8082,13 @@
                             "chalkboard",
                             "screen-wall",
                             "poster",
-                            "map"
+                            "map",
+                            "receta",
+                            "sobres",
+                            "estuche",
+                            "armazones"
                           ],
-                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter)"
+                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames)"
                         },
                         "screen": {
                           "oneOf": [
@@ -11948,6 +11955,194 @@
                           "additionalProperties": false,
                           "description": "Only on a map: how many pins and the counter word"
                         },
+                        "receta": {
+                          "type": "object",
+                          "properties": {
+                            "doctor": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Ophthalmologist on the letterhead and the stamp, for example Dra. Paula Ríos"
+                            },
+                            "patient": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Patient name written by hand"
+                            },
+                            "date": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Date of the prescription, for example 12/11/2025"
+                            },
+                            "rows": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "eye": {
+                                    "type": "string",
+                                    "enum": [
+                                      "OD",
+                                      "OI"
+                                    ],
+                                    "description": "OD right eye, OI left eye"
+                                  },
+                                  "sph": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Sphere, for example -1,25"
+                                  },
+                                  "cyl": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Cylinder, for example -0,50"
+                                  },
+                                  "axis": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Axis in degrees, for example 180"
+                                  }
+                                },
+                                "required": [
+                                  "eye",
+                                  "sph",
+                                  "cyl",
+                                  "axis"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "OD and OI rows of the distance grid"
+                            },
+                            "add": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Near addition, for example +2,00"
+                            },
+                            "faded": {
+                              "type": "boolean",
+                              "description": "An old crumpled prescription with a coffee stain and the sphere unreadable: the pain of a lost or worn paper"
+                            },
+                            "frame": {
+                              "type": "string",
+                              "enum": [
+                                "carey",
+                                "negro",
+                                "dorado",
+                                "cristal",
+                                "verde"
+                              ],
+                              "description": "Folded glasses resting beside the prescription"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on a receta: what the prescription says"
+                        },
+                        "sobres": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "minItems": 1,
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Client on the work order envelope, for example Laura M."
+                                  },
+                                  "detail": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Second line, for example Orden 315"
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Yellow sticky note on that envelope, for example ¿avisé?"
+                                  }
+                                },
+                                "required": [
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Kraft work order envelopes that drop one by one into a pile on the bench"
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Only on sobres: the envelopes"
+                        },
+                        "estuche": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Client name on the tag, for example Laura Méndez"
+                            },
+                            "status": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Green line of the tag; defaults to Listo para retirar"
+                            },
+                            "frame": {
+                              "type": "string",
+                              "enum": [
+                                "carey",
+                                "negro",
+                                "dorado",
+                                "cristal",
+                                "verde"
+                              ],
+                              "description": "Glasses inside the case"
+                            },
+                            "color": {
+                              "type": "string",
+                              "enum": [
+                                "brand",
+                                "negro"
+                              ],
+                              "description": "Case color: brand (the brand accent) or negro"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on an estuche: the case and its tag"
+                        },
+                        "armazones": {
+                          "type": "object",
+                          "properties": {
+                            "frames": {
+                              "minItems": 2,
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "carey",
+                                  "negro",
+                                  "dorado",
+                                  "cristal",
+                                  "verde"
+                                ]
+                              },
+                              "description": "Frames on the velvet tray, in order"
+                            },
+                            "pick": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 5,
+                              "description": "Index of the frame that lifts off the tray toward the camera halfway through"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on armazones: the tray"
+                        },
                         "plug": {
                           "type": "boolean",
                           "description": "Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in"
@@ -11979,7 +12174,10 @@
                             "checkout",
                             "branch",
                             "dev-desk",
-                            "dev-team"
+                            "dev-team",
+                            "optica",
+                            "optica-taller",
+                            "optica-gabinete"
                           ]
                         },
                         "label": {

@@ -6,6 +6,7 @@ import { loadPeople, placeRealPeople } from './world3d-people.js';
 import { paintPublishedCheck, paintReprintCard, priceEditTimeline } from './world3d-prices.js';
 import { DEV_SCREENS, devPublishMoment } from './world3d-devflow.js';
 import { buildDevDesk, buildDevTeam } from './world3d-dev-sets.js';
+import { OPTICA_PROPS, buildOpticaGabinete, buildOpticaProp, buildOpticaSalon, buildOpticaTaller, opticaPropPose } from './world3d-optica.js';
 
 const canvas = document.getElementById('w3d-canvas');
 const dataNode = document.getElementById('w3d-data');
@@ -458,7 +459,8 @@ function buildBranch(scene) {
 }
 
 const DEV_TOOLS = { canvasTexture, floor, keyLight, mat, shadowed, slab, wall };
-const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio, butcher: buildButcher, window: buildWindow, checkout: buildCheckout, branch: buildBranch, 'dev-desk': (scene) => buildDevDesk(DEV_TOOLS, scene), 'dev-team': (scene) => buildDevTeam(DEV_TOOLS, scene) };
+const opticaBuilders = Object.fromEntries([...OPTICA_PROPS].map((kind) => [kind, (o, dur) => buildOpticaProp(DEV_TOOLS, o, dur)]));
+const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio, butcher: buildButcher, window: buildWindow, checkout: buildCheckout, branch: buildBranch, 'dev-desk': (scene) => buildDevDesk(DEV_TOOLS, scene), 'dev-team': (scene) => buildDevTeam(DEV_TOOLS, scene), optica: (scene) => buildOpticaSalon(DEV_TOOLS, scene), 'optica-taller': (scene) => buildOpticaTaller(DEV_TOOLS, scene), 'optica-gabinete': (scene) => buildOpticaGabinete(DEV_TOOLS, scene) };
 
 
 let currentWorld = { publishAt: null };
@@ -952,6 +954,7 @@ const OBJECT_BUILDERS = {
   phone: (o, dur) => buildPhone(o.screen, dur, false),
   tablet: (o, dur) => buildPhone(o.screen, dur, true),
   laptop: (o, dur) => buildLaptop(o.screen, dur),
+  ...opticaBuilders,
 };
 
 const WALL_KINDS = new Set(['tv', 'chalkboard', 'screen-wall', 'poster', 'map']);
@@ -975,6 +978,11 @@ function placeObjects(scene, objects, dur, layout) {
       wallIndex += 1;
       built.group.position.copy(slot);
       if (spec.kind === 'screen-wall') built.group.position.y = 2.1;
+    } else if (built.prop) {
+      const top = layout.counterTop.clone();
+      top.x += deviceIndex * -0.5;
+      deviceIndex += 1;
+      built.group.position.copy(top);
     } else {
       const top = layout.counterTop.clone();
       top.x += 0.35 + deviceIndex * -0.6;
@@ -1134,6 +1142,7 @@ function shotPose(shot, main, t, dur, crowdCenter) {
   const focus = main.group.getWorldPosition(new THREE.Vector3());
   const look = focus.clone().add(new THREE.Vector3(0, -0.12, 0));
   const position = new THREE.Vector3();
+  if (main.prop && shot !== 'over-shoulder') return opticaPropPose(shot, main, t, dur);
   if (shot === 'orbit') {
     const angle = lerp(-0.45, 0.45, p);
     const r = DISTANCE * 0.95;
