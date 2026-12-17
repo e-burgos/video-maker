@@ -41,8 +41,12 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   `dev-team` (a team room at night with a big `screen-wall` dashboard on the back wall, a desk for the
   `laptop` and side monitors with code), `optica` (an optical shop: oak counter, lit wall displays full of
   frames, a try-on mirror and a teal stool), `optica-taller` (the lab bench: lensometer, lens edger,
-  bench lamp, shelves of work envelopes) or `optica-gabinete` (the exam room in dark petrol: phoropter,
-  exam chair, lit acuity chart). In `dev-desk` use one `tv` at most: it is the monitor. Each place of the story gets its own set: do not crowd several places into one.
+  bench lamp, shelves of work envelopes), `optica-gabinete` (the exam room in dark petrol: phoropter,
+  exam chair, lit acuity chart), or the online shop world of IA Gestión Webs: `webs-calle` (a shop street
+  at night with the shutters down and one window glowing violet with the store on a phone; its counter is
+  the window sill), `webs-mostrador` (the counter at night with kraft boxes, violet tape and shelves of
+  packages), `webs-taller` (a desk where violet glass web blocks float on the wall) or `webs-escenario`
+  (a giant phone lying on a pedestal like a stage, its screen an online store). In `dev-desk` use one `tv` at most: it is the monitor. Each place of the story gets its own set: do not crowd several places into one.
 - `shot`: `dolly-in`, `orbit`, `over-shoulder`, `hero-object`, `crane-down`, `hand-off` (starts on the
   phone or laptop and, when it publishes, travels to the tv or screen-wall that receives the piece) or
   `plug-in` (behind the tv while the player goes into the HDMI port, then to the front as the tv
@@ -61,7 +65,16 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
     «Listo para retirar» (`status`) drops beside it: the order is ready.
   - `armazones`: a velvet tray of `frames` (`carey`, `negro`, `dorado`, `cristal`, `verde`); `pick` lifts
     one toward the camera.
-  Never use a `poster` for a prescription: it is a price card. Object options:
+  Never use a `poster` for a prescription: it is a price card. Online shop props (IA Gestión Webs), also
+  on the counter:
+  - `burbujas`: chat bubbles that pop and pile up (`count` 6 to 24, `messages` like `?` or `¿precio?`),
+    for the pain of answering by chat.
+  - `carrito`: a shopping cart where `items` (1 to 4) products drop in, then an amber counter pops.
+  - `pedido`: an amber order card with `name`, `time` and up to 3 `items` that arrives while a bell
+    rings. Never prices.
+  - `paquetes`: kraft boxes with violet tape and the client on the label (`items` 1 to 6 with `name` and
+    `detail`) that pile up; `ready: true` gives each an amber check.
+  Object options:
   - `power`: `off` (a dusty screen that never turns on) or `turn-on` (lights up halfway).
   - `plug: true` on a tv, with `shot: "plug-in"`: the player goes into the HDMI port and the tv turns on.
   - `cells` on a screen-wall: what each screen shows on its own (promos, `off`, `stale`) so the wall
@@ -149,6 +162,10 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   `chat` (the client sees blurry) and the `faded` `receta` or the pile of `sobres` on `optica-taller`, then a `ficha` that fills in, the order `ficha` that turns ready with a WhatsApp button
   (`hand-off` to the phone), the message in a `large` chat, the `estuche` with the client's tag and a
   `list` with the client history. The tablet with the record goes on `optica-gabinete` or `optica`.
+- **Online shop** (brand iagestion-webs, always in the `webs-*` sets): the pain with `burbujas` on
+  `webs-calle` at night or a phone with a `chat` of the same question, the `carrito` filling on
+  `webs-escenario`, the `pedido` arriving on `webs-taller` or `webs-mostrador`, and the `paquetes` with
+  `ready: true` on `webs-mostrador`. No people: the props carry the story.
 - Titles over light sets keep their accent legible on their own; brands without a highlight get a light
   accent gradient in 3D titles.
 

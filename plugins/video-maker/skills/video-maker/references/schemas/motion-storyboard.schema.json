@@ -8048,9 +8048,13 @@
                       "dev-team",
                       "optica",
                       "optica-taller",
-                      "optica-gabinete"
+                      "optica-gabinete",
+                      "webs-calle",
+                      "webs-mostrador",
+                      "webs-taller",
+                      "webs-escenario"
                     ],
-                    "description": "Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code), optica (an optical shop: oak counter, lit wall displays full of frames, a try-on mirror and a teal stool), optica-taller (the optical lab bench: lensometer, lens edger, a bench lamp and shelves of work envelopes), optica-gabinete (the eye exam room in dark petrol: phoropter, exam chair and a lit acuity chart)"
+                    "description": "Where the scene happens: cafe (counter, pendant lamps, wooden floor), store (shelves and a checkout), office (desks and a glass wall), studio (a clean podium with soft light, for a hero object), butcher (white tiles, a red band and a meat display case), window (the shop window to the street with a tv on a stand), checkout (the cash desk with a register), branch (another branch with a big sign on the wall), dev-desk (a developer desk at night: a monitor on its stand, the laptop beside it, a warm desk lamp, a keyboard, a mug and the city through the window; its tv is the monitor on the desk), dev-team (a team room at night with a big dashboard screen-wall on the back wall, a desk for the laptop and side monitors with code), optica (an optical shop: oak counter, lit wall displays full of frames, a try-on mirror and a teal stool), optica-taller (the optical lab bench: lensometer, lens edger, a bench lamp and shelves of work envelopes), optica-gabinete (the eye exam room in dark petrol: phoropter, exam chair and a lit acuity chart), webs-calle (a shop street at night with the roller shutters down and one shop window glowing violet; its counter is the window sill), webs-mostrador (a shop counter at night with kraft boxes and violet tape, shelves of packages and a window to the street), webs-taller (a desk at night where translucent violet web page blocks float on the wall), webs-escenario (a giant glowing phone lying on a round pedestal like a stage, its screen an online store, with a tiny lit shop in the distance)"
                   },
                   "shot": {
                     "type": "string",
@@ -8086,9 +8090,13 @@
                             "receta",
                             "sobres",
                             "estuche",
-                            "armazones"
+                            "armazones",
+                            "burbujas",
+                            "carrito",
+                            "pedido",
+                            "paquetes"
                           ],
-                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames)"
+                          "description": "tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready)"
                         },
                         "screen": {
                           "oneOf": [
@@ -12143,6 +12151,120 @@
                           "additionalProperties": false,
                           "description": "Only on armazones: the tray"
                         },
+                        "burbujas": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 6,
+                              "maximum": 24,
+                              "description": "How many chat bubbles pop and pile up on the counter, the pain of answering the same question many times"
+                            },
+                            "messages": {
+                              "minItems": 1,
+                              "maxItems": 4,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 12
+                              },
+                              "description": "Short words inside the bubbles, for example ¿precio?; omit it for a question mark"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on burbujas: how many bubbles and their words"
+                        },
+                        "carrito": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 4,
+                              "description": "Products that drop into the shopping cart one by one, then an amber counter pops"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on carrito: how many products drop in"
+                        },
+                        "pedido": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24,
+                              "description": "Header of the order card, defaults to Nuevo pedido"
+                            },
+                            "time": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 8,
+                              "description": "Time on the card, for example 02:14"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24,
+                              "description": "Client of the order, for example Lucía G."
+                            },
+                            "items": {
+                              "minItems": 1,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 28
+                              },
+                              "description": "Lines of the order, for example Combo Brindis or Retiro en el local; never prices"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Only on pedido: what the order card says"
+                        },
+                        "paquetes": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "minItems": 1,
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 18,
+                                    "description": "Client on the box label, for example Lucía G."
+                                  },
+                                  "detail": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 22,
+                                    "description": "Second line of the label, for example Envío a domicilio"
+                                  }
+                                },
+                                "required": [
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Kraft shipping boxes with violet tape that drop one by one onto the counter"
+                            },
+                            "ready": {
+                              "type": "boolean",
+                              "description": "Every box gets an amber check: the orders are ready to ship"
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Only on paquetes: the boxes and whether they are ready"
+                        },
                         "plug": {
                           "type": "boolean",
                           "description": "Only on a tv: the Easy Pro player is plugged into its HDMI port, marked in red, and the tv turns on. Use it with shot plug-in"
@@ -12177,7 +12299,11 @@
                             "dev-team",
                             "optica",
                             "optica-taller",
-                            "optica-gabinete"
+                            "optica-gabinete",
+                            "webs-calle",
+                            "webs-mostrador",
+                            "webs-taller",
+                            "webs-escenario"
                           ]
                         },
                         "label": {

@@ -6,6 +6,7 @@ import { loadPeople, placeRealPeople } from './world3d-people.js';
 import { paintPublishedCheck, paintReprintCard, priceEditTimeline } from './world3d-prices.js';
 import { DEV_SCREENS, devPublishMoment } from './world3d-devflow.js';
 import { buildDevDesk, buildDevTeam } from './world3d-dev-sets.js';
+import { WEBS_PROPS, buildWebsCalle, buildWebsEscenarioMovil, buildWebsMostrador, buildWebsProp, buildWebsTaller } from './world3d-webs.js';
 import { OPTICA_PROPS, buildOpticaGabinete, buildOpticaProp, buildOpticaSalon, buildOpticaTaller, opticaPropPose } from './world3d-optica.js';
 
 const canvas = document.getElementById('w3d-canvas');
@@ -460,7 +461,8 @@ function buildBranch(scene) {
 
 const DEV_TOOLS = { canvasTexture, floor, keyLight, mat, shadowed, slab, wall };
 const opticaBuilders = Object.fromEntries([...OPTICA_PROPS].map((kind) => [kind, (o, dur) => buildOpticaProp(DEV_TOOLS, o, dur)]));
-const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio, butcher: buildButcher, window: buildWindow, checkout: buildCheckout, branch: buildBranch, 'dev-desk': (scene) => buildDevDesk(DEV_TOOLS, scene), 'dev-team': (scene) => buildDevTeam(DEV_TOOLS, scene), optica: (scene) => buildOpticaSalon(DEV_TOOLS, scene), 'optica-taller': (scene) => buildOpticaTaller(DEV_TOOLS, scene), 'optica-gabinete': (scene) => buildOpticaGabinete(DEV_TOOLS, scene) };
+const websBuilders = Object.fromEntries([...WEBS_PROPS].map((kind) => [kind, (o, dur) => buildWebsProp(DEV_TOOLS, o, dur)]));
+const SETS = { cafe: buildCafe, store: buildStore, office: buildOffice, studio: buildStudio, butcher: buildButcher, window: buildWindow, checkout: buildCheckout, branch: buildBranch, 'dev-desk': (scene) => buildDevDesk(DEV_TOOLS, scene), 'dev-team': (scene) => buildDevTeam(DEV_TOOLS, scene), optica: (scene) => buildOpticaSalon(DEV_TOOLS, scene), 'optica-taller': (scene) => buildOpticaTaller(DEV_TOOLS, scene), 'optica-gabinete': (scene) => buildOpticaGabinete(DEV_TOOLS, scene), 'webs-calle': (scene) => buildWebsCalle(DEV_TOOLS, scene), 'webs-mostrador': (scene) => buildWebsMostrador(DEV_TOOLS, scene), 'webs-taller': (scene) => buildWebsTaller(DEV_TOOLS, scene), 'webs-escenario': (scene) => buildWebsEscenarioMovil(DEV_TOOLS, scene) };
 
 
 let currentWorld = { publishAt: null };
@@ -955,6 +957,7 @@ const OBJECT_BUILDERS = {
   tablet: (o, dur) => buildPhone(o.screen, dur, true),
   laptop: (o, dur) => buildLaptop(o.screen, dur),
   ...opticaBuilders,
+  ...websBuilders,
 };
 
 const WALL_KINDS = new Set(['tv', 'chalkboard', 'screen-wall', 'poster', 'map']);

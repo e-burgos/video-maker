@@ -115,6 +115,21 @@ describe('world3d scenes', () => {
     expect(() => parseMotionStoryboard(storyboard([oddFrame, menuScene]))).toThrow();
   });
 
+  it('accept the online shop story: the chat bubbles piling up on the street at night, the cart that fills on the giant phone, the order that arrives at the counter and the boxes ready to ship', () => {
+    const pain = { id: 'burbujas', kind: 'world3d', vo: '¿Precio? Cuarenta veces por día.', props: { title: '¿Precio? × 40', set: 'webs-calle', shot: 'hero-object', objects: [{ kind: 'burbujas', burbujas: { count: 18, messages: ['?', '¿precio?'] } }] } };
+    const cart = { id: 'carrito', kind: 'world3d', vo: 'Tu cliente arma el carrito.', props: { title: 'Arma su pedido', set: 'webs-escenario', shot: 'orbit', objects: [{ kind: 'carrito', carrito: { items: 3 } }] } };
+    const order = { id: 'pedido', kind: 'world3d', vo: 'El pedido te llega completo.', props: { title: 'Nuevo pedido', set: 'webs-taller', shot: 'dolly-in', objects: [{ kind: 'pedido', pedido: { name: 'Lucía G.', time: '02:14', items: ['Combo Brindis', 'Retiro en el local'] } }] } };
+    const boxes = { id: 'paquetes', kind: 'world3d', vo: 'Vos solo preparás el envío.', props: { title: 'Listos para enviar', set: 'webs-mostrador', shot: 'hero-object', objects: [{ kind: 'paquetes', paquetes: { items: [{ name: 'Lucía G.' }, { name: 'Martín R.', detail: 'Envío a domicilio' }], ready: true } }] } };
+    expect(parseMotionStoryboard(storyboard([pain, cart, order, boxes])).scenes).toHaveLength(4);
+  });
+
+  it('reject a pile of boxes without clients and an order card with more lines than it can show', () => {
+    const empty = { id: 'paquetes', kind: 'world3d', vo: 'Paquetes.', props: { title: 'Paquetes', set: 'webs-mostrador', shot: 'hero-object', objects: [{ kind: 'paquetes', paquetes: { items: [] } }] } };
+    const long = { id: 'pedido', kind: 'world3d', vo: 'Pedido.', props: { title: 'Pedido', set: 'webs-taller', shot: 'dolly-in', objects: [{ kind: 'pedido', pedido: { items: ['A', 'B', 'C', 'D'] } }] } };
+    expect(() => parseMotionStoryboard(storyboard([empty, menuScene]))).toThrow();
+    expect(() => parseMotionStoryboard(storyboard([long, menuScene]))).toThrow();
+  });
+
   it('accept the developer story: code typed on the desk monitor, green tests, the agent that opens a PR and a dashboard wall that turns green', () => {
     const code = { kind: 'code', file: 'auth.ts', language: 'TypeScript', highlight: 2, lines: ['export async function login() {', '  const user = await google.signIn();', '  return session.create(user);', '}'] };
     const terminal = { kind: 'terminal', commands: [{ run: 'pnpm test', output: ['✓ auth.spec.ts (8)', 'Tests 12 passed'] }], done: 'Todo en verde' };
