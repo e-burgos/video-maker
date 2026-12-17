@@ -73,6 +73,14 @@ function youtubeSummary(store: LocalStore, videos: readonly FolderVideo[], nowIs
   };
 }
 
+function videoTitleOf(store: LocalStore, slug: string): string {
+  return store.projects.list().find((project) => project.slug === slug)?.title ?? slug;
+}
+
+function activeScheduleOf(store: LocalStore, pieceId: string) {
+  return store.socialSchedule.listForPiece(pieceId).find((item) => item.status !== 'cancelled') ?? null;
+}
+
 function socialSummary(store: LocalStore, brands: readonly string[], nowIso: string) {
   const brandSet = new Set(brands);
   const pieces = store.socialPieces.list().filter((piece) => brandSet.has(piece.brand));
@@ -85,7 +93,9 @@ function socialSummary(store: LocalStore, brands: readonly string[], nowIso: str
       brand: item.brand,
       network: item.network,
       pieceId: item.pieceId,
-      title: pieces.find((piece) => piece.id === item.pieceId)?.title ?? item.videoSlug ?? '',
+      title:
+        pieces.find((piece) => piece.id === item.pieceId)?.title ??
+        (item.videoSlug === null ? '' : videoTitleOf(store, item.videoSlug)),
       scheduledAt: item.scheduledAt,
       status: item.status,
     }));
@@ -109,7 +119,18 @@ function socialSummary(store: LocalStore, brands: readonly string[], nowIso: str
     recentPieces: [...pieces]
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
       .slice(0, RECENT_LIMIT)
-      .map((piece) => ({ id: piece.id, title: piece.title, brand: piece.brand, format: piece.format, status: piece.status })),
+      .map((piece) => {
+        const schedule = activeScheduleOf(store, piece.id);
+        return {
+          id: piece.id,
+          title: piece.title,
+          brand: piece.brand,
+          format: piece.format,
+          status: piece.status,
+          scheduledAt: schedule?.scheduledAt ?? null,
+          scheduleStatus: schedule?.status ?? null,
+        };
+      }),
     upcoming,
     links,
   };

@@ -203,7 +203,15 @@ export type FolderOverview = {
   };
   social: {
     piecesByStatus: Record<string, number>;
-    recentPieces: { id: string; title: string; brand: string; format: string; status: string }[];
+    recentPieces: {
+      id: string;
+      title: string;
+      brand: string;
+      format: string;
+      status: string;
+      scheduledAt: string | null;
+      scheduleStatus: string | null;
+    }[];
     upcoming: { id: string; brand: string; network: string; pieceId: string | null; title: string; scheduledAt: string; status: string }[];
     links: { brand: string; network: string; connectionId: string; label: string; handle: string | null }[];
   };

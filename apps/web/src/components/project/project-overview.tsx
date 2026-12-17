@@ -109,7 +109,14 @@ function OverviewBody({ overview, onTab }: { overview: FolderOverview; onTab: (t
               {overview.social.recentPieces.map((piece) => (
                 <li key={piece.id} className="flex items-center justify-between gap-2">
                   <span className="truncate text-[var(--cl-ink)]">{piece.title}</span>
-                  <SocialPieceStatusBadge status={piece.status as SocialPieceStatus} />
+                  <SocialPieceStatusBadge
+                    status={piece.status as SocialPieceStatus}
+                    schedule={
+                      piece.scheduledAt === null || piece.scheduleStatus === null
+                        ? null
+                        : { scheduledAt: piece.scheduledAt, status: piece.scheduleStatus }
+                    }
+                  />
                 </li>
               ))}
             </ul>

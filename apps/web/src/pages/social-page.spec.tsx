@@ -77,6 +77,18 @@ describe('SocialPage', () => {
     expect(within(cards[1] as HTMLElement).getByTestId('social-piece-warnings').textContent).toBe('2 warnings');
   });
 
+  it('shows a piece already in the agenda as scheduled, with its date', async () => {
+    renderPage([
+      socialPiece({
+        status: 'approved',
+        schedule: { id: 's1', scheduledAt: '2026-12-21T13:00:00.000Z', status: 'scheduled', connectionId: 'ig' },
+      }),
+    ]);
+
+    const [card] = await screen.findAllByTestId('social-piece-card');
+    expect(within(card as HTMLElement).getByTestId('social-piece-status').textContent).toMatch(/^Scheduled · Dec 21/u);
+  });
+
   it('loads the pieces of the brand picked in the selector', async () => {
     const client = renderPage([socialPiece()]);
     await screen.findAllByTestId('social-piece-card');

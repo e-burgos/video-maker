@@ -37,7 +37,7 @@ export function SocialPieceCard({ piece, onOpen }: SocialPieceCardProps) {
         {piece.format.label} · {tn('social.piece.slides', piece.content.slideCount)}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <SocialPieceStatusBadge status={piece.status} />
+        <SocialPieceStatusBadge status={piece.status} schedule={piece.schedule} />
         {piece.warnings.length > 0 && (
           <span data-testid="social-piece-warnings" className="text-xs text-[var(--tucu-state-orange-ink)]">
             {t('social.piece.warnings', { count: piece.warnings.length })}

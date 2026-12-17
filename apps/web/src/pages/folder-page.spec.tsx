@@ -295,7 +295,7 @@ describe('FolderPage as a project', () => {
     },
     social: {
       piecesByStatus: { 'in-review': 1 },
-      recentPieces: [{ id: 'p1', title: 'Store hours', brand: 'displayads', format: 'instagram-post', status: 'in-review' }],
+      recentPieces: [{ id: 'p1', title: 'Store hours', brand: 'displayads', format: 'instagram-post', status: 'in-review', scheduledAt: null, scheduleStatus: null }],
       upcoming: [],
       links: [],
     },

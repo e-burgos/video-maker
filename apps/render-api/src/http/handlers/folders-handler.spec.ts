@@ -246,6 +246,36 @@ describe('handleFolderOverview', () => {
     expect(body.videos.byCategory).toEqual({ reels: 1, none: 1 });
   });
 
+  it('marks scheduled pieces and names scheduled videos by their title', async () => {
+    const { deps } = fakeDeps();
+    const createdAt = '2026-12-16T10:00:00.000Z';
+    deps.localStore.organization.createFolder('eb', 'Esteban Burgos');
+    deps.localStore.organization.setFolderBrands('eb', ['estebanburgos']);
+    deps.localStore.projects.insert('reel-3d', null, 'motion', 'estebanburgos', 'Reel 3D');
+    deps.localStore.socialConnections.insert({ id: 'li', network: 'linkedin', label: 'Esteban', handle: null, method: 'linkedin-profile', account: {}, createdAt });
+    deps.localStore.socialPieces.insert({ id: 'p1', brand: 'estebanburgos', format: 'linkedin-image', title: 'Node', content: {}, createdAt });
+    deps.localStore.socialPieces.insert({ id: 'p2', brand: 'estebanburgos', format: 'linkedin-image', title: 'Copilot', content: {}, createdAt });
+    const base = { brand: 'estebanburgos', connectionId: 'li', videoFile: null, videoPlacement: null, notes: null, createdAt };
+    deps.localStore.socialSchedule.insert({ ...base, id: 's1', network: 'linkedin', pieceId: 'p1', videoSlug: null, scheduledAt: '2099-12-31T12:00:00.000Z' });
+    deps.localStore.socialSchedule.update('s1', { status: 'scheduled', updatedAt: createdAt });
+    deps.localStore.socialSchedule.insert({ ...base, id: 's2', network: 'linkedin', pieceId: null, videoSlug: 'reel-3d', scheduledAt: '2099-12-22T20:00:00.000Z' });
+
+    const response = await handleFolderOverview(deps, { folderId: 'eb' });
+    const body = response.body as {
+      social: {
+        recentPieces: { id: string; scheduledAt: string | null; scheduleStatus: string | null }[];
+        upcoming: { id: string; title: string }[];
+      };
+    };
+
+    expect(body.social.recentPieces.find((piece) => piece.id === 'p1')).toMatchObject({
+      scheduledAt: '2099-12-31T12:00:00.000Z',
+      scheduleStatus: 'scheduled',
+    });
+    expect(body.social.recentPieces.find((piece) => piece.id === 'p2')).toMatchObject({ scheduledAt: null, scheduleStatus: null });
+    expect(body.social.upcoming.find((item) => item.id === 's2')?.title).toBe('Reel 3D');
+  });
+
   it('answers 404 for a folder that does not exist', async () => {
     const { deps } = fakeDeps();
 

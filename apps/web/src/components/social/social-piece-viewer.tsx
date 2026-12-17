@@ -174,7 +174,7 @@ export function SocialPieceViewer({ piece, actions, onClose }: SocialPieceViewer
       }
     >
       <div className="flex flex-wrap items-center gap-2">
-        <SocialPieceStatusBadge status={piece.status} />
+        <SocialPieceStatusBadge status={piece.status} schedule={piece.schedule} />
         <span className="text-xs text-[var(--cl-ink-2)]">{piece.format.label}</span>
       </div>
       {piece.warnings.length > 0 && (
