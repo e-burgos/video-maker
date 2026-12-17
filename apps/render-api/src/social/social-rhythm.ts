@@ -19,6 +19,7 @@ export const RhythmQuerySchema = z.strictObject({
 export interface RhythmTarget {
   readonly network: SocialNetwork;
   readonly count: number;
+  readonly videos: number | null;
 }
 
 export interface RhythmRow {
@@ -27,6 +28,8 @@ export interface RhythmRow {
   readonly network: SocialNetwork;
   readonly target: number;
   readonly count: number;
+  readonly videosTarget: number | null;
+  readonly videosCount: number;
   readonly met: boolean;
   readonly active: boolean;
 }
@@ -67,10 +70,10 @@ export function weekWindow(day: string): WeekWindow {
 }
 
 export function rhythmTargets(social: BrandSocial): readonly RhythmTarget[] {
-  const own = social.weeklyTargets.map(({ network, count }) => ({ network, count }));
+  const own = social.weeklyTargets.map(({ network, count, videos }) => ({ network, count, videos }));
   const inherited = social.crossPost.flatMap((rule) => {
     const source = own.find((target) => target.network === rule.from);
-    return source === undefined ? [] : [{ network: rule.to, count: source.count }];
+    return source === undefined ? [] : [{ network: rule.to, count: source.count, videos: source.videos }];
   });
   return [...own, ...inherited].filter((target, index, all) => all.findIndex((other) => other.network === target.network) === index);
 }
@@ -79,17 +82,27 @@ function withinWeek(iso: string, week: WeekWindow): boolean {
   return iso >= week.from && iso < week.to;
 }
 
+export interface WeeklyCount {
+  readonly total: number;
+  readonly videos: number;
+}
+
 export function weeklyCount(
   brand: string,
   network: SocialNetwork,
   week: WeekWindow,
   schedule: readonly SocialScheduleRecord[],
   youtube: readonly YoutubeCalendarEntry[],
-): number {
+): WeeklyCount {
   const social = schedule.filter((item) => item.brand === brand && item.network === network && item.status !== 'cancelled' && withinWeek(item.scheduledAt, week));
   const plannedSlugs = new Set(social.map((item) => item.videoSlug));
   const published = network === 'youtube' ? youtube.filter((entry) => entry.brand === brand && entry.status !== 'failed' && !plannedSlugs.has(entry.slug)) : [];
-  return social.length + published.length;
+  const socialVideos = social.filter((item) => item.videoSlug !== null).length;
+  return { total: social.length + published.length, videos: socialVideos + published.length };
+}
+
+export function targetMet(target: RhythmTarget, count: WeeklyCount): boolean {
+  return count.total >= target.count && (target.videos === null || count.videos >= target.videos);
 }
 
 export async function socialRhythm(deps: RenderApiDependencies, store: StoreConfig, raw: unknown): Promise<SocialRhythm> {
@@ -105,8 +118,10 @@ export async function socialRhythm(deps: RenderApiDependencies, store: StoreConf
         brandName: brand.name,
         network: target.network,
         target: target.count,
-        count,
-        met: count >= target.count,
+        count: count.total,
+        videosTarget: target.videos,
+        videosCount: count.videos,
+        met: targetMet(target, count),
         active: brand.social.publishFrom === null || week.end >= brand.social.publishFrom,
       };
     }),

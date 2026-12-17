@@ -9,7 +9,7 @@ import { buenosAiresDay } from './social-schedule-service';
 
 export interface PlanExportRecord {
   readonly id: string;
-  readonly est: string;
+  readonly est?: string;
   readonly fecha: string;
   readonly vm: string;
   readonly pub: string;
@@ -34,10 +34,12 @@ const CAST_LABEL: Readonly<Record<SocialBriefCast, string>> = {
   descartado: 'Descartado',
 };
 
+const STUDIO_EVIDENCED: ReadonlySet<SocialBriefStatus> = new Set(['in-production', 'approved', 'scheduled', 'published']);
+
 export function toPlanExportRecord(view: SocialBriefView & { readonly externalId: string }): PlanExportRecord {
   return {
     id: view.externalId,
-    est: STATUS_LABEL[view.status],
+    ...(STUDIO_EVIDENCED.has(view.status) ? { est: STATUS_LABEL[view.status] } : {}),
     fecha: view.scheduledAt === null ? (view.desiredDate ?? '') : buenosAiresDay(view.scheduledAt),
     vm: view.linkedTitle === null ? '' : `Video Maker · ${view.linkedTitle}`,
     pub: view.publishedUrl ?? '',

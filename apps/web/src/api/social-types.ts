@@ -298,6 +298,8 @@ export type SocialRhythmRow = {
   network: SocialNetwork;
   target: number;
   count: number;
+  videosTarget: number | null;
+  videosCount: number;
   met: boolean;
   active: boolean;
 };

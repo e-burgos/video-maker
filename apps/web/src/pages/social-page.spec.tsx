@@ -269,7 +269,7 @@ describe('SocialPage brand rules', () => {
     slogan: 'Tu vidriera, siempre viva',
     whatsapp: { number: '11 3802-5216', link: 'https://wa.me/5491138025216' },
     crossPost: [{ from: 'instagram', to: 'facebook' }],
-    weeklyTargets: [{ network: 'instagram', count: 3, formats: [] }],
+    weeklyTargets: [{ network: 'instagram', count: 3, videos: null, formats: [] }],
     rules: { never: ['gratis para siempre'], noPromise: ['resultados garantizados'], notes: ['Hablar de vos'] },
     reels: { maxSeconds: 30, structure: ['Gancho', 'Dolor', 'Cierre'], voice: 'Malena' },
   };

@@ -87,6 +87,7 @@ Machine-readable schema: `schemas/brand.schema.json`.
 | `social.weeklyTargets` | object[] | no |  |  |  | Posts per week the brand aims for on each network |
 | `social.weeklyTargets[].network` | enum | yes | `instagram`, `facebook`, `linkedin`, `whatsapp`, `google-business`, `youtube` |  |  |  |
 | `social.weeklyTargets[].count` | integer (min 0, max 50) | yes |  |  |  |  |
+| `social.weeklyTargets[].videos` | integer (min 0, max 50) | no |  |  |  |  |
 | `social.weeklyTargets[].formats` | string (maxLength 40)[] | no |  |  |  |  |
 | `social.rules` | object | no |  |  |  |  |
 | `social.rules.never` | string (maxLength 120)[] | no |  |  |  | Words or phrases the pieces never use; a piece that says one gets a warning |

@@ -53,7 +53,7 @@ describe('social briefs view', () => {
   });
 
   it('limits the rhythm rows to the brand picked and to the allowed brands', () => {
-    const rows = [...socialRhythm().rows, { brand: 'beta', brandName: 'Beta', network: 'instagram' as const, target: 2, count: 0, met: false, active: true }];
+    const rows = [...socialRhythm().rows, { brand: 'beta', brandName: 'Beta', network: 'instagram' as const, target: 2, count: 0, videosTarget: null, videosCount: 0, met: false, active: true }];
 
     expect(rhythmRowsFor(rows, ['acme', 'beta'], null)).toHaveLength(4);
     expect(rhythmRowsFor(rows, ['acme', 'beta'], 'beta')).toHaveLength(1);

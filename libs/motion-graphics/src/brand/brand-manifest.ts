@@ -95,7 +95,7 @@ const BrandManifestShape = z.strictObject({
         .describe('Every item planned on "from" is also planned on "to" at the same time (for example Instagram to Facebook)')
         .optional(),
       weeklyTargets: z
-        .array(z.strictObject({ network: SocialNetwork, count: z.number().int().min(0).max(50), formats: z.array(Text.max(40)).optional() }))
+        .array(z.strictObject({ network: SocialNetwork, count: z.number().int().min(0).max(50), videos: z.number().int().min(0).max(50).optional(), formats: z.array(Text.max(40)).optional() }))
         .describe('Posts per week the brand aims for on each network')
         .optional(),
       rules: z

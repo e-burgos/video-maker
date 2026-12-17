@@ -72,7 +72,7 @@ describe('parse brand social rules', () => {
     const social = parseBrandSocial({
       slogan: 'Tu vidriera, siempre viva',
       whatsapp: { number: '11 3802-5216', link: 'https://wa.me/5491138025216' },
-      weeklyTargets: [{ network: 'instagram', count: 3, formats: ['reel'] }, { network: 'tiktok', count: 1 }],
+      weeklyTargets: [{ network: 'instagram', count: 3, videos: 2, formats: ['reel'] }, { network: 'tiktok', count: 1 }],
       crossPost: [{ from: 'instagram', to: 'facebook' }, { from: 'instagram' }],
       rules: { never: ['gratis para siempre'], noPromise: ['resultados'], notes: ['voseo'] },
       reels: { maxSeconds: 30, structure: ['gancho', 'cierre'], voice: 'Malena' },
@@ -80,7 +80,7 @@ describe('parse brand social rules', () => {
 
     expect(social?.slogan).toBe('Tu vidriera, siempre viva');
     expect(social?.whatsapp?.link).toBe('https://wa.me/5491138025216');
-    expect(social?.weeklyTargets).toEqual([{ network: 'instagram', count: 3, formats: ['reel'] }]);
+    expect(social?.weeklyTargets).toEqual([{ network: 'instagram', count: 3, videos: 2, formats: ['reel'] }]);
     expect(social?.crossPost).toEqual([{ from: 'instagram', to: 'facebook' }]);
     expect(social?.rules.never).toEqual(['gratis para siempre']);
     expect(social?.reels).toMatchObject({ maxSeconds: 30, structure: ['gancho', 'cierre'], voice: 'Malena' });

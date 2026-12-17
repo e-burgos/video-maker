@@ -11,6 +11,7 @@ export interface BrandCrossPost {
 export interface BrandWeeklyTarget {
   readonly network: SocialNetwork;
   readonly count: number;
+  readonly videos: number | null;
   readonly formats: readonly string[];
 }
 
@@ -67,7 +68,7 @@ export function normalizeBrandSocial(social: BrandManifest['social']): BrandSoci
     website: social?.website ?? null,
     publishFrom: social?.publishFrom ?? null,
     crossPost: social?.crossPost ?? [],
-    weeklyTargets: (social?.weeklyTargets ?? []).map((target) => ({ ...target, formats: target.formats ?? [] })),
+    weeklyTargets: (social?.weeklyTargets ?? []).map((target) => ({ network: target.network, count: target.count, videos: target.videos ?? null, formats: target.formats ?? [] })),
     rules: normalizeRules(social?.rules),
     reels: normalizeReels(social?.reels),
     utm: normalizeUtm(social?.utm),

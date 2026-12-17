@@ -67,7 +67,7 @@ describe('social briefs routes', () => {
     const imported = await call(deps, 'POST', '/social/briefs/import', { records: [{ id: 'da-reel-01', ml: 'Display Ads', red: 'IG + FB', fmt: 'Reel', est: 'Idea', tit: 'Del plan' }] });
     expect(imported.body).toMatchObject({ created: 1, updated: 0, skipped: [] });
     expect((await call(deps, 'GET', '/social/briefs/export?brand=displayads')).body).toEqual({
-      records: [{ id: 'da-reel-01', est: 'Idea', fecha: '', vm: '', pub: '', cast: '' }],
+      records: [{ id: 'da-reel-01', fecha: '', vm: '', pub: '', cast: '' }],
     });
 
     expect((await call(deps, 'DELETE', `/social/briefs/${id}`)).status).toBe(204);
@@ -82,7 +82,7 @@ describe('social briefs routes', () => {
     expect(response.body).toEqual({
       weekStart: '2027-01-04',
       weekEnd: '2027-01-10',
-      rows: [{ brand: 'displayads', brandName: 'Display Ads', network: 'instagram', target: 3, count: 0, met: false, active: true }],
+      rows: [{ brand: 'displayads', brandName: 'Display Ads', network: 'instagram', target: 3, count: 0, videosTarget: null, videosCount: 0, met: false, active: true }],
     });
   });
 });

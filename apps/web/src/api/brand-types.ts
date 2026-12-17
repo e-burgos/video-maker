@@ -11,7 +11,7 @@ export type BrandSocial = {
   website?: string;
   publishFrom?: string;
   crossPost: { from: SocialNetwork; to: SocialNetwork }[];
-  weeklyTargets: { network: SocialNetwork; count: number; formats: string[] }[];
+  weeklyTargets: { network: SocialNetwork; count: number; videos: number | null; formats: string[] }[];
   rules: { never: string[]; noPromise: string[]; notes: string[] };
   reels: { maxSeconds?: number; structure: string[]; voice?: string; visuals?: string };
 };

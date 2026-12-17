@@ -165,9 +165,9 @@ export function socialRhythm(overrides: Partial<SocialRhythm> = {}): SocialRhyth
     weekStart: '2026-12-14',
     weekEnd: '2026-12-20',
     rows: [
-      { brand: 'acme', brandName: 'Acme', network: 'instagram', target: 3, count: 3, met: true, active: true },
-      { brand: 'acme', brandName: 'Acme', network: 'facebook', target: 3, count: 1, met: false, active: true },
-      { brand: 'acme', brandName: 'Acme', network: 'linkedin', target: 1, count: 0, met: false, active: false },
+      { brand: 'acme', brandName: 'Acme', network: 'instagram', target: 3, count: 3, videosTarget: 2, videosCount: 1, met: false, active: true },
+      { brand: 'acme', brandName: 'Acme', network: 'facebook', target: 3, count: 1, videosTarget: null, videosCount: 0, met: false, active: true },
+      { brand: 'acme', brandName: 'Acme', network: 'linkedin', target: 1, count: 0, videosTarget: null, videosCount: 0, met: false, active: false },
     ],
     ...overrides,
   };

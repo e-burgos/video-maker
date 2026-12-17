@@ -16,7 +16,7 @@ Talk to the user in their language. Show pieces as images, never as JSON.
 Every brand keeps its social rules in `brand.json` → `social` (`get_brand` shows them): slogan, WhatsApp
 and its wa.me link, closing, `social.rules.never` (phrases the brand never uses), `social.rules.noPromise`,
 `social.rules.notes`, reel rules (`reels`: length, structure, voice, visuals), UTM, `crossPost` (for example
-everything on Instagram also goes to Facebook), `weeklyTargets` per network and `publishFrom` (a line that
+everything on Instagram also goes to Facebook), `weeklyTargets` per network (with `videos`, how many of that total must be reels or videos) and `publishFrom` (a line that
 does not publish before that date). Read them before writing any brief, script or caption, and apply them
 without the user having to repeat them. All pieces of every brand are produced with AI in Video Maker
 (images, video, motion, voice and music): never add a rule against AI images. WhatsApp is the destination

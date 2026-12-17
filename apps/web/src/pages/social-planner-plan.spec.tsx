@@ -53,9 +53,10 @@ describe('SocialPlannerPage rhythm', () => {
     const chips = await screen.findAllByTestId('planner-rhythm-chip');
 
     expect(client.getSocialRhythm).toHaveBeenCalledWith('2026-12-14');
-    expect(chips.map((chip) => chip.textContent)).toEqual(['Instagram 3/3', 'Facebook 1/3', 'LinkedIn 0/1']);
+    expect(chips.map((chip) => chip.textContent)).toEqual(['Instagram 3/3 · 1/2 reels or videos', 'Facebook 1/3', 'LinkedIn 0/1']);
+    expect(chips[0]?.getAttribute('title')).toBe('1 more reels or videos to reach the target');
     expect(chips.map((chip) => [chip.getAttribute('data-met'), chip.getAttribute('data-active')])).toEqual([
-      ['true', 'true'],
+      ['false', 'true'],
       ['false', 'true'],
       ['false', 'false'],
     ]);

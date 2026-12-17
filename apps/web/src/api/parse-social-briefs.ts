@@ -81,6 +81,8 @@ function parseRhythmRow(value: unknown): SocialRhythmRow[] {
       network: value['network'],
       target,
       count,
+      videosTarget: typeof value['videosTarget'] === 'number' ? value['videosTarget'] : null,
+      videosCount: typeof value['videosCount'] === 'number' ? value['videosCount'] : 0,
       met: typeof value['met'] === 'boolean' ? value['met'] : count >= target,
       active: value['active'] !== false,
     },
@@ -111,7 +113,7 @@ function parseTargets(value: unknown): BrandSocial['weeklyTargets'] {
   const entries = Array.isArray(value) ? value : [];
   return entries.flatMap((entry) =>
     isRecord(entry) && oneOf(SOCIAL_NETWORKS, entry['network']) && typeof entry['count'] === 'number'
-      ? [{ network: entry['network'] as SocialNetwork, count: entry['count'], formats: stringList(entry['formats']) }]
+      ? [{ network: entry['network'] as SocialNetwork, count: entry['count'], videos: typeof entry['videos'] === 'number' ? entry['videos'] : null, formats: stringList(entry['formats']) }]
       : [],
   );
 }

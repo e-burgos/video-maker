@@ -13,7 +13,7 @@ import { briefViewContext, createSocialBrief, getSocialBrief, listSocialBriefs, 
 import type { BriefViewContext, SocialBriefView } from './social-briefs-service';
 import { createSocialConnection, linkBrandConnection } from './social-connections-service';
 import { approveSocialPiece, createSocialPiece, renderSocialPieceById } from './social-pieces-service';
-import { socialRhythm } from './social-rhythm';
+import { socialRhythm, targetMet } from './social-rhythm';
 import { createScheduleItem, socialCalendar, updateScheduleItem } from './social-schedule-service';
 
 const STORE: StoreConfig = {
@@ -32,7 +32,7 @@ const BRAND_SOCIAL: Readonly<Record<string, Record<string, unknown>>> = {
     planLabel: 'Display Ads',
     closingOffer: 'Primer mes gratis',
     crossPost: [{ from: 'instagram', to: 'facebook' }],
-    weeklyTargets: [{ network: 'instagram', count: 3, formats: ['reel'] }],
+    weeklyTargets: [{ network: 'instagram', count: 3, videos: 2, formats: ['reel'] }],
     rules: { never: ['Smart TV', '24/7', 'revolucionario'] },
   },
   'iagestion-webs': {
@@ -313,7 +313,7 @@ function view(overrides: Partial<SocialBriefView>): SocialBriefView & { readonly
 
 describe('plan export', () => {
   it('labels status, cast, date and links the way the plan reads them', () => {
-    expect(toPlanExportRecord(view({ desiredDate: '2027-01-08' }))).toEqual({ id: 'da-reel-01', est: 'Idea', fecha: '2027-01-08', vm: '', pub: '', cast: '' });
+    expect(toPlanExportRecord(view({ desiredDate: '2027-01-08' }))).toEqual({ id: 'da-reel-01', fecha: '2027-01-08', vm: '', pub: '', cast: '' });
     expect(
       toPlanExportRecord(
         view({
@@ -326,7 +326,7 @@ describe('plan export', () => {
         }),
       ),
     ).toEqual({ id: 'da-reel-01', est: 'Publicada', fecha: '2027-01-05', vm: 'Video Maker · Reel promo', pub: 'https://instagram.com/p/abc', cast: 'Prueba de concepto' });
-    expect(toPlanExportRecord(view({ status: 'script-ready', cast: 'terminado' }))).toMatchObject({ est: 'Guion listo', cast: 'Terminado' });
+    expect(toPlanExportRecord(view({ status: 'script-ready', cast: 'terminado' }))).not.toHaveProperty('est');
     expect(toPlanExportRecord(view({ status: 'in-production', cast: 'descartado' }))).toMatchObject({ est: 'En producción', cast: 'Descartado' });
     expect(toPlanExportRecord(view({ status: 'approved', cast: 'finalista' }))).toMatchObject({ est: 'Aprobada', cast: 'Finalista' });
     expect(toPlanExportRecord(view({ status: 'scheduled' }))).toMatchObject({ est: 'Programada' });
@@ -338,7 +338,7 @@ describe('plan export', () => {
     await createSocialBrief(deps, STORE, context(deps), REEL_BRIEF);
 
     expect(await exportSocialBriefs(deps, context(deps), {})).toEqual({
-      records: [{ id: 'da-reel-01', est: 'Idea', fecha: '', vm: '', pub: '', cast: 'Finalista' }],
+      records: [{ id: 'da-reel-01', fecha: '', vm: '', pub: '', cast: 'Finalista' }],
     });
   });
 });
@@ -399,13 +399,22 @@ describe('weekly rhythm', () => {
 
     expect(rhythm).toMatchObject({ weekStart: '2027-01-04', weekEnd: '2027-01-10' });
     expect(rhythm.rows.filter((row) => row.brand === 'displayads')).toEqual([
-      { brand: 'displayads', brandName: 'DISPLAYADS', network: 'instagram', target: 3, count: 2, met: false, active: true },
-      { brand: 'displayads', brandName: 'DISPLAYADS', network: 'facebook', target: 3, count: 3, met: true, active: true },
+      { brand: 'displayads', brandName: 'DISPLAYADS', network: 'instagram', target: 3, count: 2, videosTarget: 2, videosCount: 2, met: false, active: true },
+      { brand: 'displayads', brandName: 'DISPLAYADS', network: 'facebook', target: 3, count: 3, videosTarget: 2, videosCount: 3, met: true, active: true },
     ]);
     expect(rhythm.rows.filter((row) => row.brand === 'iagestion-webs').map((row) => [row.network, row.target])).toEqual([
       ['instagram', 3],
       ['facebook', 1],
     ]);
+  });
+
+  it('asks for the reels and videos of the target besides the total', () => {
+    const target = { network: 'linkedin' as const, count: 10, videos: 2 };
+
+    expect(targetMet(target, { total: 10, videos: 1 })).toBe(false);
+    expect(targetMet(target, { total: 10, videos: 2 })).toBe(true);
+    expect(targetMet(target, { total: 9, videos: 5 })).toBe(false);
+    expect(targetMet({ ...target, videos: null }, { total: 10, videos: 0 })).toBe(true);
   });
 
   it('marks a brand inactive in the weeks before it starts publishing and defaults to the current week', async () => {
