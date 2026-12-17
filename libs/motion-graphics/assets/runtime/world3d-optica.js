@@ -1,7 +1,8 @@
 import * as THREE from './three.module.min.js';
 import { ACCENT, clamp01, easeInOut, easeOutBack, lerp, window01 } from './world3d-kit.js';
+import { screenPainter } from './world3d-screens.js';
 
-export const OPTICA_PROPS = new Set(['receta', 'sobres', 'estuche', 'armazones']);
+export const OPTICA_PROPS = new Set(['receta', 'sobres', 'estuche', 'armazones', 'computadora']);
 
 const OAK = '#d9b98c';
 const OAK_DARK = '#b8925f';
@@ -519,15 +520,81 @@ function buildArmazones(tools, o, dur) {
   return { group, paints: [animate], switches: pick ? [0, pickAt] : [0], prop: true, frame: 0.2 * cols + 0.08, tilt: 0.7 };
 }
 
-const PROP_BUILDERS = { receta: buildReceta, sobres: buildSobres, estuche: buildEstuche, armazones: buildArmazones };
+function monitorScreen(tools, screen, dur) {
+  const width = 1600;
+  const height = 1000;
+  const surface = tools.canvasTexture(width, height);
+  const painter = screenPainter(screen || { kind: 'pos', items: [{ name: 'Armazón carey' }] }, dur);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.625), new THREE.MeshBasicMaterial({ map: surface.texture, toneMapped: false }));
+  const paint = (t) => {
+    painter(surface.ctx, width, height, t);
+    surface.texture.needsUpdate = true;
+  };
+  return { mesh, paint, switches: painter.switches || [] };
+}
+
+function keyboard(tools) {
+  const group = new THREE.Group();
+  const base = tools.shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.018, 0.16), tools.mat('#e5e7eb', 0.5, 0.3)));
+  base.position.y = 0.009;
+  group.add(base);
+  const keys = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.13), tools.mat('#cbd5e1', 0.6));
+  keys.rotation.x = -Math.PI / 2;
+  keys.position.y = 0.0185;
+  group.add(keys);
+  return group;
+}
+
+function buildComputadora(tools, o, dur, spec) {
+  const group = new THREE.Group();
+  const shellMat = tools.mat('#e5e7eb', 0.35, 0.6);
+  const foot = tools.slab(0.3, 0.2, 0.014, 0.05, 0.006, shellMat);
+  foot.rotation.x = -Math.PI / 2;
+  foot.position.set(0, 0.007, -0.12);
+  const neck = tools.shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.32, 0.03), shellMat));
+  neck.position.set(0, 0.17, -0.16);
+  neck.rotation.x = -0.12;
+  const monitor = new THREE.Group();
+  monitor.position.set(0, 0.48, -0.12);
+  monitor.rotation.x = -0.06;
+  monitor.add(tools.slab(1.06, 0.72, 0.035, 0.025, 0.008, tools.mat('#111827', 0.3, 0.5)));
+  const chin = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.06), tools.mat('#e5e7eb', 0.35, 0.6));
+  chin.position.set(0, -0.33, 0.029);
+  monitor.add(chin);
+  const live = monitorScreen(tools, spec.screen, dur);
+  live.mesh.position.set(0, 0.025, 0.03);
+  monitor.add(live.mesh);
+  const keys = keyboard(tools);
+  keys.position.set(-0.05, 0, 0.22);
+  const mouse = tools.shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.03, 6, 12), tools.mat('#e5e7eb', 0.4, 0.3)));
+  mouse.rotation.x = Math.PI / 2;
+  mouse.scale.set(1, 1, 0.5);
+  mouse.position.set(0.32, 0.012, 0.24);
+  group.add(foot, neck, monitor, keys, mouse);
+  return { group, paints: [live.paint], switches: live.switches, prop: true, monitor: true, frame: 1.0, focusY: 0.5, glow: true };
+}
+
+const PROP_BUILDERS = { receta: buildReceta, sobres: buildSobres, estuche: buildEstuche, armazones: buildArmazones, computadora: buildComputadora };
 
 export function buildOpticaProp(tools, spec, dur) {
-  return PROP_BUILDERS[spec.kind](tools, spec[spec.kind] || {}, dur);
+  return PROP_BUILDERS[spec.kind](tools, spec[spec.kind] || {}, dur, spec);
 }
 
 const HALF_FOV = Math.atan(Math.tan((50 * Math.PI) / 360) * (9 / 16));
 
+function monitorPose(shot, main, t, dur) {
+  const p = easeInOut(clamp01(t / dur));
+  const focus = main.group.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, main.focusY, -0.1));
+  const base = (main.frame / 2 / Math.tan(HALF_FOV)) * 1.02;
+  const pull = shot === 'dolly-in' ? lerp(1.4, 1.0, p) : lerp(1.04, 0.98, p);
+  const angle = shot === 'orbit' ? lerp(-0.35, 0.35, p) : lerp(0.08, 0.02, p);
+  const distance = base * pull;
+  const position = new THREE.Vector3(focus.x + Math.sin(angle) * distance, focus.y + 0.06, focus.z + Math.cos(angle) * distance);
+  return { position, look: focus };
+}
+
 export function opticaPropPose(shot, main, t, dur) {
+  if (main.monitor) return monitorPose(shot, main, t, dur);
   const p = easeInOut(clamp01(t / dur));
   const focus = main.group.getWorldPosition(new THREE.Vector3());
   const base = (main.frame / 2 / Math.tan(HALF_FOV)) * 1.05;

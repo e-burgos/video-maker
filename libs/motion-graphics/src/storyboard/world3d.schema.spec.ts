@@ -108,6 +108,19 @@ describe('world3d scenes', () => {
     expect(parseMotionStoryboard(storyboard([lost, bench, tray, ready, record])).scenes).toHaveLength(5);
   });
 
+  it('accept the shop cash register: a desktop computer whose pos adds products to the sale and charges by transfer, without prices', () => {
+    const pos = { kind: 'pos', title: 'Caja · Óptica Mirada', client: 'Laura Méndez', items: [{ name: 'Armazón carey', detail: 'Con lentes graduados' }, { name: 'Estuche' }], payment: 'Transferencia' };
+    const sale = { id: 'venta', kind: 'world3d', vo: 'Cada venta, a la caja.', props: { title: 'Cada venta', set: 'optica', shot: 'dolly-in', objects: [{ kind: 'computadora', screen: pos }] } };
+    expect(parseMotionStoryboard(storyboard([sale, menuScene])).scenes).toHaveLength(2);
+  });
+
+  it('reject a pos with no products or a payment method the register does not have', () => {
+    const empty = { id: 'venta', kind: 'world3d', vo: 'Caja.', props: { title: 'Caja', set: 'optica', shot: 'dolly-in', objects: [{ kind: 'computadora', screen: { kind: 'pos', items: [] } }] } };
+    const crypto = { id: 'venta', kind: 'world3d', vo: 'Caja.', props: { title: 'Caja', set: 'optica', shot: 'dolly-in', objects: [{ kind: 'computadora', screen: { kind: 'pos', items: [{ name: 'Estuche' }], payment: 'Bitcoin' } }] } };
+    expect(() => parseMotionStoryboard(storyboard([empty, menuScene]))).toThrow();
+    expect(() => parseMotionStoryboard(storyboard([crypto, menuScene]))).toThrow();
+  });
+
   it('reject a prescription with a single eye and a frame style the shop does not have', () => {
     const oneEye = { id: 'receta', kind: 'world3d', vo: 'La receta.', props: { title: 'Receta', set: 'optica', shot: 'hero-object', objects: [{ kind: 'receta', receta: { rows: [{ eye: 'OD', sph: '-1', cyl: '0', axis: '0' }] } }] } };
     const oddFrame = { id: 'bandeja', kind: 'world3d', vo: 'Armazones.', props: { title: 'Bandeja', set: 'optica', shot: 'orbit', objects: [{ kind: 'armazones', armazones: { frames: ['carey', 'violeta'] } }] } };

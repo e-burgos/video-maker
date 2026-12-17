@@ -5,7 +5,7 @@ const Text = z.string().trim().min(1);
 export const WORLD3D_SETS = ['cafe', 'store', 'office', 'studio', 'butcher', 'window', 'checkout', 'branch', 'dev-desk', 'dev-team', 'optica', 'optica-taller', 'optica-gabinete', 'webs-calle', 'webs-mostrador', 'webs-taller', 'webs-escenario'] as const;
 export const WORLD3D_SHOTS = ['dolly-in', 'orbit', 'over-shoulder', 'hero-object', 'crane-down', 'hand-off', 'plug-in'] as const;
 export const WORLD3D_POWER = ['off', 'turn-on'] as const;
-export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map', 'receta', 'sobres', 'estuche', 'armazones', 'burbujas', 'carrito', 'pedido', 'paquetes'] as const;
+export const WORLD3D_OBJECTS = ['tv', 'phone', 'laptop', 'tablet', 'chalkboard', 'screen-wall', 'poster', 'map', 'receta', 'sobres', 'estuche', 'armazones', 'computadora', 'burbujas', 'carrito', 'pedido', 'paquetes'] as const;
 export const WORLD3D_FRAMES = ['carey', 'negro', 'dorado', 'cristal', 'verde'] as const;
 export const WORLD3D_ACTIONS = ['wait', 'look-phone', 'turn', 'celebrate'] as const;
 export const WORLD3D_FOODS = ['coffee', 'croissant', 'toast', 'salad', 'milanesa', 'cake', 'juice', 'pizza', 'burger', 'pasta', 'icecream'] as const;
@@ -194,7 +194,19 @@ const PipelineScreen = z.strictObject({
   fail: z.number().int().min(0).max(5).describe('Index of the stage that fails in red and stops the rest: the pain before the fix').optional(),
   done: Text.describe('Green pill when every stage passed, for example En producción').optional(),
 });
-export const World3dScreenSchema = z.discriminatedUnion('kind', [MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen, FichaScreen, CodeScreen, TerminalScreen, AgentScreen, DiffScreen, PipelineScreen]);
+const PosScreen = z.strictObject({
+  kind: z.literal('pos'),
+  title: Text.describe('Top bar of the cash register, for example Caja · Óptica Mirada').optional(),
+  shift: Text.describe('Right of the top bar, for example Turno tarde').optional(),
+  client: Text.describe('Client of the sale, on the ticket header').optional(),
+  items: z.array(z.strictObject({ name: Text.describe('Product tile that is tapped and added to the ticket, for example Armazón carey'), detail: Text.describe('Second line on the ticket, for example Con lentes graduados').optional(), price: Text.describe('Amount on its ticket line; omit it when the brand shows no prices and the line reads x1').optional() })).min(1).max(5).describe('Products added to the sale one by one'),
+  catalog: z.array(Text).max(6).describe('Other product tiles on the grid; defaults to optical products').optional(),
+  payment: z.enum(['Efectivo', 'Tarjeta', 'Transferencia']).describe('Payment method chosen before charging').optional(),
+  total: Text.describe('Total line above the button; omit it when the brand shows no prices').optional(),
+  button: Text.describe('Charge button, defaults to Cobrar').optional(),
+  done: Text.describe('Green confirmation after the press, defaults to Venta registrada').optional(),
+});
+export const World3dScreenSchema = z.discriminatedUnion('kind', [PosScreen, MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen, FichaScreen, CodeScreen, TerminalScreen, AgentScreen, DiffScreen, PipelineScreen]);
 
 const PosterSchema = z.strictObject({
   title: Text.describe('Red band on top of each card, for example Oferta').optional(),
@@ -255,7 +267,7 @@ const MapSchema = z.strictObject({
 });
 
 export const World3dObjectSchema = z.strictObject({
-  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready)'),
+  kind: z.enum(WORLD3D_OBJECTS).describe('tv (wall-mounted screen), phone, laptop and tablet (on the counter or in the hand of the camera), chalkboard (a hand-written board, the pain before), screen-wall (a wall of 3 x 2 screens that change together), poster (printed price cards stuck one over the other on the wall, the pain of reprinting), map (a raised map of Argentina on the wall with branch pins that turn green one by one and a counter); optical shop props that lie on the counter and the camera looks down at: receta (a real eye prescription with letterhead, OD/OI grid, signature and stamp), sobres (work order envelopes piling up), estuche (an open glasses case with the glasses and a «Listo para retirar» tag with the client name), armazones (a velvet tray of frames), computadora (a desktop computer on the counter, its monitor showing the screen, usually pos: the shop cash register); online shop props for the IA Gestión Webs world that lie on the counter: burbujas (chat bubbles with question marks piling up, the pain of selling by chat), carrito (a shopping cart that fills with products), pedido (an amber order card that arrives with a ringing bell), paquetes (kraft boxes with violet tape that pile up and get an amber check when ready)'),
   screen: World3dScreenSchema.describe('What its screen shows; a chalkboard only takes chalk').optional(),
   power: z.enum(WORLD3D_POWER).describe('off (a dusty switched-off screen that never turns on) or turn-on (starts switched off and lights up halfway through the scene). Omit it and the screen is on').optional(),
   cells: z.array(World3dScreenSchema).min(2).max(20).describe('Only on a screen-wall: what each of its screens shows on its own (a promo each, or off), so they look different; up to 6 builds a 3 x 2 wall, more builds a large 4 x 5 wall of twenty smaller screens; when a phone or laptop of the scene publishes, every screen switches to the wall\'s `screen`').optional(),

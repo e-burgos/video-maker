@@ -65,6 +65,8 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
     «Listo para retirar» (`status`) drops beside it: the order is ready.
   - `armazones`: a velvet tray of `frames` (`carey`, `negro`, `dorado`, `cristal`, `verde`); `pick` lifts
     one toward the camera.
+  - `computadora`: a desktop computer on the counter (monitor on its stand, keyboard and mouse); its
+    `screen` is usually `pos`.
   Never use a `poster` for a prescription: it is a price card. Online shop props (IA Gestión Webs), also
   on the counter:
   - `burbujas`: chat bubbles that pop and pile up (`count` 6 to 24, `messages` like `?` or `¿precio?`),
@@ -82,6 +84,10 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
     `shot: "hand-off"`, every cell switches to the wall's `screen` in a cascade.
   - `flip` on a chalkboard: the board turns around and its back is a tv showing that screen.
 - `screen` kinds:
+  - `pos`: the shop cash register (`title`, `shift`, `client`). Product tiles are tapped and each of the
+    `items` (`name`, `detail`, `price` only when the brand shows prices) lands on the ticket, then the
+    `payment` chip (`Efectivo`, `Tarjeta`, `Transferencia`) lights up and `button` («Cobrar») turns into
+    `done` («Venta registrada»). Show it on a `computadora` with `dolly-in`; any till or sale story.
   - `menu`: 1 to 4 pages (`name`, `hours` like "07 a 12 h", `tone`, up to 4 `rows` with `text` and
     `detail`). Each next page slides in when the clock chip reaches its start hour.
   - `schedule`: blocks with `name`, `hours` and `tone` that grow in order, and an optional `toggle`.
