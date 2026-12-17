@@ -37,6 +37,14 @@ import {
   handleRenderSocialPiece,
   handleUpdateScheduleItem,
   handleUpdateSocialConnection,
+  handleCreateSocialBrief,
+  handleDeleteSocialBrief,
+  handleExportSocialBriefs,
+  handleGetSocialBrief,
+  handleGetSocialRhythm,
+  handleImportSocialBriefs,
+  handleListSocialBriefs,
+  handlePatchSocialBrief,
 } from './handlers/social-handler';
 import { handleGetGenerated } from './handlers/generated-handler';
 import { handleDeleteAsset, handleListAssets, handleUploadAsset } from './handlers/assets-handler';
@@ -539,27 +547,27 @@ async function dispatchRoute(
       case 'social.brands.links.put':
         return await handlePutBrandSocialLink(deps, params, request);
       case 'social.pieces.list':
-        return handleListSocialPieces(deps, request);
+        return await handleListSocialPieces(deps, store, request);
       case 'social.pieces.create':
         return await handleCreateSocialPiece(deps, store, request);
       case 'social.pieces.detail':
-        return handleGetSocialPiece(deps, params);
+        return await handleGetSocialPiece(deps, store, params);
       case 'social.pieces.patch':
-        return await handlePatchSocialPiece(deps, params, request);
+        return await handlePatchSocialPiece(deps, store, params, request);
       case 'social.pieces.delete':
         return await handleDeleteSocialPiece(deps, store, params);
       case 'social.pieces.render':
         return await handleRenderSocialPiece(deps, store, params);
       case 'social.pieces.approve':
-        return await handleApproveSocialPiece(deps, params, request);
+        return await handleApproveSocialPiece(deps, store, params, request);
       case 'social.pieces.files.get':
         return await handleGetSocialPieceFile(deps, store, params);
       case 'social.videos.list':
         return await handleListPublishableVideos(deps, store, request, runtime);
       case 'social.schedule.list':
-        return handleGetSocialCalendar(deps, request);
+        return await handleGetSocialCalendar(deps, store, request);
       case 'social.schedule.create':
-        return await handleCreateScheduleItem(deps, request);
+        return await handleCreateScheduleItem(deps, store, request);
       case 'social.schedule.update':
         return await handleUpdateScheduleItem(deps, params, request);
       case 'social.schedule.delete':
@@ -568,6 +576,22 @@ async function dispatchRoute(
         return handleGetScheduleHandoff(deps, store, params);
       case 'social.schedule.confirm':
         return await handleConfirmScheduleItem(deps, params, request);
+      case 'social.briefs.list':
+        return await handleListSocialBriefs(deps, store, request, runtime);
+      case 'social.briefs.create':
+        return await handleCreateSocialBrief(deps, store, request, runtime);
+      case 'social.briefs.import':
+        return await handleImportSocialBriefs(deps, store, request, runtime);
+      case 'social.briefs.export':
+        return await handleExportSocialBriefs(deps, store, request, runtime);
+      case 'social.briefs.detail':
+        return await handleGetSocialBrief(deps, store, params, runtime);
+      case 'social.briefs.patch':
+        return await handlePatchSocialBrief(deps, store, params, request, runtime);
+      case 'social.briefs.delete':
+        return handleDeleteSocialBrief(deps, params);
+      case 'social.rhythm.get':
+        return await handleGetSocialRhythm(deps, store, request);
       case 'publishQueue.get':
         return await handleGetPublishQueue(deps, runtime);
       case 'publishQueue.items.create':

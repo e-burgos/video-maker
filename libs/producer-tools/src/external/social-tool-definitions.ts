@@ -16,6 +16,12 @@ export const SOCIAL_TOOL_NAMES = [
   'update_social_schedule_item',
   'get_social_handoff',
   'confirm_social_scheduled',
+  'list_social_briefs',
+  'create_social_brief',
+  'update_social_brief',
+  'import_social_briefs',
+  'export_social_briefs',
+  'get_social_rhythm',
 ] as const;
 
 export type SocialToolName = (typeof SOCIAL_TOOL_NAMES)[number];
@@ -31,6 +37,34 @@ const IdSchema = z.string().trim().min(1);
 const BrandIdSchema = IdSchema.describe('Brand id from list_brands (one brand per project or product line)');
 const IsoDateSchema = z.string().min(1).describe('ISO 8601 date-time with offset, for example 2027-01-05T19:00:00-03:00');
 const AnyObject = z.looseObject({});
+const IsoDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).describe('A day as YYYY-MM-DD');
+const NullableText = z.string().nullable().optional();
+
+const BriefFieldsSchema = {
+  externalId: IdSchema.nullable().optional().describe('Id of the piece in the sales plan (for example da-reel-01); unique'),
+  brand: BrandIdSchema,
+  title: z.string().min(1).max(200),
+  format: z.enum(['reel', 'video', 'carousel', 'post', 'story', 'short']),
+  networks: z.array(z.enum(['instagram', 'facebook', 'linkedin', 'youtube'])).min(1),
+  audience: NullableText.describe('Who the piece talks to'),
+  pain: NullableText.describe('The concrete pain the piece starts from'),
+  hook: NullableText.describe('Opening line or first seconds'),
+  scenes: z.array(z.string().min(1)).optional().describe('Script: one scene or slide per entry'),
+  cta: NullableText,
+  caption: NullableText.describe('Post text'),
+  abTitles: z.array(z.string().min(1)).optional().describe('Alternative titles to test'),
+  aiRequest: NullableText.describe('What to ask the AI for (shots, photos)'),
+  attachments: z
+    .array(z.strictObject({ name: z.string().min(1), url: z.string().min(1), type: z.string().nullable().optional(), poster: z.string().nullable().optional() }))
+    .optional(),
+  author: NullableText.describe('Who wrote the brief (Agustín, Xime, Esteban)'),
+  desiredDate: IsoDaySchema.nullable().optional(),
+  stage: z.enum(['idea', 'script-ready']).optional().describe('Only these two are set by hand; the rest of the status comes from the linked piece or video and the planner'),
+  cast: z.enum(['terminado', 'finalista', 'prueba-de-concepto', 'descartado']).nullable().optional().describe('Casting of a reel'),
+  pieceId: IdSchema.nullable().optional().describe('Social piece (carousel, post) that produces the brief'),
+  videoSlug: IdSchema.nullable().optional().describe('Video project (reel, short) that produces the brief'),
+  notes: NullableText,
+};
 
 const TemplateSlideSchema = z.strictObject({
   kind: z.literal('template'),
@@ -155,7 +189,7 @@ export const SOCIAL_TOOLS: Readonly<Record<SocialToolName, SocialToolDefinition>
   },
   schedule_social_item: {
     description:
-      'Put a piece (or a rendered video, with video {slug, file, network}) in the brand planner at a date and time. The connection is the one linked to the brand for that network unless connectionId says otherwise. This only plans it in the studio: nothing is published.',
+      'Put a piece (or a rendered video, with video {slug, file, network}) in the brand planner at a date and time. The connection is the one linked to the brand for that network unless connectionId says otherwise. When the brand cross-posts that network (Instagram to Facebook) and has the other account linked, the twin item is planned at the same time and comes back in `crossPosted`. This only plans it in the studio: nothing is published.',
     input: z.strictObject({
       pieceId: IdSchema.optional(),
       video: z.strictObject({ slug: IdSchema, file: IdSchema.describe('Project-relative file, for example out/reel.mp4'), network: SocialNetworkSchema }).optional(),
@@ -194,6 +228,39 @@ export const SOCIAL_TOOLS: Readonly<Record<SocialToolName, SocialToolDefinition>
     description:
       'Record that the item is now scheduled in the network (after you saw it in the Business Suite planner or in LinkedIn scheduled posts). The studio remembers the version and time it scheduled and flags the item when either changes.',
     input: z.strictObject({ itemId: IdSchema, externalUrl: z.string().url().nullable().optional() }),
+    output: AnyObject,
+  },
+  list_social_briefs: {
+    description:
+      'List the briefs (planning cards of the sales plan) of a brand or all brands, with the computed status (idea, script-ready, in-production, approved, scheduled, published), whose turn it is, the planned date, the published URL and the linked piece or video. `unscheduled: true` keeps the briefs without a live planner item that are not published yet.',
+    input: z.strictObject({ brand: BrandIdSchema.optional(), unscheduled: z.boolean().optional() }),
+    output: AnyObject,
+  },
+  create_social_brief: {
+    description: 'Create a brief for a brand: title, format, networks and the script fields. Link the piece or video that produces it with pieceId or videoSlug when it exists.',
+    input: z.strictObject(BriefFieldsSchema),
+    output: AnyObject,
+  },
+  update_social_brief: {
+    description: 'Change part of a brief: script fields, stage (idea or script-ready), casting, or the linked pieceId / videoSlug (null unlinks).',
+    input: z.strictObject({ briefId: IdSchema, ...BriefFieldsSchema }).partial().required({ briefId: true }),
+    output: AnyObject,
+  },
+  import_social_briefs: {
+    description:
+      'Import the pieces of the sales plan artifact (raw records of its `piezas` collection, each with its `id`). The brand comes from `ml` (or `marca` + `linea`) matched against the planLabel of each brand; upserts by id and never touches the linked piece or video. Returns created, updated and skipped with the reason.',
+    input: z.strictObject({ records: z.array(z.looseObject({ id: z.union([z.string(), z.number()]) })).min(1).max(2000) }),
+    output: AnyObject,
+  },
+  export_social_briefs: {
+    description: 'Export the status of the briefs that came from the plan as records for the artifact: {id, est, fecha, vm, pub, cast}, labels in Spanish.',
+    input: z.strictObject({ brand: BrandIdSchema.optional() }),
+    output: AnyObject,
+  },
+  get_social_rhythm: {
+    description:
+      'Weekly rhythm: for each brand and network with a weekly target, how many live planner items fall in the Buenos Aires week (Monday to Sunday) against the target. A cross-posted network inherits the target of its source; `active` is false before the brand publishFrom day.',
+    input: z.strictObject({ week: IsoDaySchema.optional().describe('Any day of the week; defaults to the current week') }),
     output: AnyObject,
   },
 };

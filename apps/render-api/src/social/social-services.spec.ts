@@ -107,7 +107,7 @@ describe('social connections', () => {
     const { deps } = setup();
     const id = sharedInstagram(deps);
     const pieceId = await approvedCarousel(deps);
-    createScheduleItem(deps, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
+    await createScheduleItem(deps, STORE, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
 
     expect(() => deleteSocialConnection(deps, id)).toThrow(expect.objectContaining({ code: 'SOCIAL_CONNECTION_IN_USE' }));
   });
@@ -201,16 +201,14 @@ describe('social schedule', () => {
   it('needs a linked connection for the brand network', async () => {
     const { deps } = setup();
     const pieceId = await approvedCarousel(deps);
-    expect(() => createScheduleItem(deps, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' })).toThrow(
-      expect.objectContaining({ code: 'SOCIAL_CONNECTION_NOT_FOUND' }),
-    );
+    await expect(createScheduleItem(deps, STORE, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' })).rejects.toMatchObject({ code: 'SOCIAL_CONNECTION_NOT_FOUND' });
   });
 
   it('hands off an approved piece in local time, confirms it and flags it when the time moves', async () => {
     const { deps } = setup();
     sharedInstagram(deps);
     const pieceId = await approvedCarousel(deps);
-    const item = createScheduleItem(deps, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
+    const item = await createScheduleItem(deps, STORE, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
     expect(item).toMatchObject({ status: 'planned', network: 'instagram', ready: true, outOfSync: false });
 
     const handoff = scheduleHandoff(deps, STORE, item.id);
@@ -227,26 +225,26 @@ describe('social schedule', () => {
     expect(updateScheduleItem(deps, item.id, { scheduledAt: '2027-01-06T22:00:00.000Z' }).outOfSync).toBe(true);
   });
 
-  it('plans a video as an Instagram story and hands it off with that post type', () => {
+  it('plans a video as an Instagram story and hands it off with that post type', async () => {
     const { deps } = setup();
     sharedInstagram(deps);
     deps.localStore.projects.insert('reel-fichas', null, 'motion', 'iagestion-webs', 'Reel');
     const video = { slug: 'reel-fichas', file: 'out/video.mp4', network: 'instagram' as const, placement: 'story' as const };
-    const item = createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z', notes: 'Las fichas en un minuto' });
+    const item = await createScheduleItem(deps, STORE, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z', notes: 'Las fichas en un minuto' });
 
     expect(scheduleHandoff(deps, STORE, item.id)).toMatchObject({ postType: 'story', caption: 'Las fichas en un minuto' });
   });
 
-  it('refuses a placement the network does not have', () => {
+  it('refuses a placement the network does not have', async () => {
     const { deps } = setup();
     sharedInstagram(deps);
     deps.localStore.projects.insert('reel-fichas', null, 'motion', 'iagestion-webs', 'Reel');
     const video = { slug: 'reel-fichas', file: 'out/video.mp4', network: 'instagram' as const, placement: 'short' as const };
 
-    expect(() => createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z' })).toThrow();
+    await expect(createScheduleItem(deps, STORE, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z' })).rejects.toThrow();
   });
 
-  it('refuses an account of another brand even when the network matches', () => {
+  it('refuses an account of another brand even when the network matches', async () => {
     const { deps } = setup();
     const other = createSocialConnection(deps, {
       network: 'instagram',
@@ -259,23 +257,23 @@ describe('social schedule', () => {
     deps.localStore.projects.insert('reel-fichas', null, 'motion', 'iagestion-webs', 'Reel');
     const video = { slug: 'reel-fichas', file: 'out/video.mp4', network: 'instagram' as const, placement: 'reel' as const };
 
-    expect(() => createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z', connectionId: other.id })).toThrow('SOCIAL_SCHEDULE_INVALID');
+    await expect(createScheduleItem(deps, STORE, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z', connectionId: other.id })).rejects.toThrow('SOCIAL_SCHEDULE_INVALID');
   });
 
-  it('takes the brand of a video from its project, not from the request', () => {
+  it('takes the brand of a video from its project, not from the request', async () => {
     const { deps } = setup();
     sharedInstagram(deps);
     deps.localStore.projects.insert('reel-cafe', null, 'motion', 'cafe-aroma', 'Reel');
     const video = { slug: 'reel-cafe', file: 'out/video.mp4', network: 'instagram' as const, placement: 'reel' as const };
 
-    expect(() => createScheduleItem(deps, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z' })).toThrow('SOCIAL_SCHEDULE_INVALID');
+    await expect(createScheduleItem(deps, STORE, { brand: 'iagestion-webs', video, scheduledAt: '2027-01-05T22:00:00.000Z' })).rejects.toThrow('SOCIAL_SCHEDULE_INVALID');
   });
 
   it('refuses to hand off a piece that changed after approval', async () => {
     const { deps } = setup();
     sharedInstagram(deps);
     const pieceId = await approvedCarousel(deps);
-    const item = createScheduleItem(deps, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
+    const item = await createScheduleItem(deps, STORE, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
     patchSocialPiece(deps, pieceId, { caption: 'Otro texto' });
 
     expect(() => scheduleHandoff(deps, STORE, item.id)).toThrow(expect.objectContaining({ code: 'SOCIAL_PIECE_NOT_APPROVED' }));
@@ -285,7 +283,7 @@ describe('social schedule', () => {
     const { deps } = setup();
     sharedInstagram(deps);
     const pieceId = await approvedCarousel(deps);
-    const item = createScheduleItem(deps, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
+    const item = await createScheduleItem(deps, STORE, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
     confirmScheduled(deps, item.id, {});
 
     await expect(deleteSocialPiece(deps, STORE, pieceId)).rejects.toMatchObject({ code: 'SOCIAL_SCHEDULE_INVALID' });
@@ -295,7 +293,7 @@ describe('social schedule', () => {
     const { deps } = setup();
     sharedInstagram(deps);
     const pieceId = await approvedCarousel(deps);
-    createScheduleItem(deps, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
+    await createScheduleItem(deps, STORE, { pieceId, scheduledAt: '2027-01-05T22:00:00.000Z' });
     deps.localStore.projects.insert('tutorial-webs', null, 'motion', 'iagestion-webs', 'Tutorial');
     deps.localStore.projects.insert('otra', null, 'motion', 'otra-marca', 'Otra');
     deps.localStore.publications.insert({
@@ -314,7 +312,7 @@ describe('social schedule', () => {
       createdAt: '2026-12-15T10:00:00.000Z',
     });
 
-    const { entries } = socialCalendar(deps, { brand: 'iagestion-webs', from: '2027-01-01T00:00:00.000Z', to: '2027-02-01T00:00:00.000Z' });
+    const { entries } = await socialCalendar(deps, STORE, { brand: 'iagestion-webs', from: '2027-01-01T00:00:00.000Z', to: '2027-02-01T00:00:00.000Z' });
 
     expect(entries.map((entry) => entry.kind)).toEqual(['youtube', 'social']);
     expect(entries[0]).toMatchObject({ title: 'Tutorial Webs', status: 'scheduled', scheduledAt: '2027-01-03T13:00:00.000Z' });

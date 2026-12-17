@@ -12,13 +12,20 @@ import {
   parseSocialHandoff,
   parseSocialPiece,
   parseSocialPieces,
+  parseCreatedScheduleItem,
   parseSocialScheduleItem,
 } from './parse-social';
+import { parseBrandSocial, parseSocialBriefEnvelope, parseSocialBriefs, parseSocialRhythm } from './parse-social-briefs';
 import type {
   CalendarEntry,
+  CreatedSocialScheduleItem,
+  NewSocialBrief,
   NewSocialConnection,
   NewSocialScheduleItem,
   PublishableVideo,
+  SocialBrief,
+  SocialBriefPatch,
+  SocialBriefQuery,
   SocialConnection,
   SocialConnections,
   SocialFormat,
@@ -26,6 +33,7 @@ import type {
   SocialNetwork,
   SocialPiece,
   SocialPieceText,
+  SocialRhythm,
   SocialScheduleItem,
   SocialScheduleItemPatch,
   SocialScheduleQuery,
@@ -326,7 +334,12 @@ export type RenderApiClient = {
   deleteSocialConnection: (id: string) => Promise<void>;
   linkSocialBrandConnection: (brand: string, network: string, connectionId: string | null) => Promise<SocialConnections>;
   listSocialCalendar: (query: SocialScheduleQuery) => Promise<CalendarEntry[]>;
-  createSocialScheduleItem: (input: NewSocialScheduleItem) => Promise<SocialScheduleItem>;
+  createSocialScheduleItem: (input: NewSocialScheduleItem) => Promise<CreatedSocialScheduleItem>;
+  listSocialBriefs: (query: SocialBriefQuery) => Promise<SocialBrief[]>;
+  createSocialBrief: (input: NewSocialBrief) => Promise<SocialBrief>;
+  updateSocialBrief: (id: string, patch: SocialBriefPatch) => Promise<SocialBrief>;
+  deleteSocialBrief: (id: string) => Promise<void>;
+  getSocialRhythm: (week?: string) => Promise<SocialRhythm>;
   listPublishableVideos: (folderId: string) => Promise<PublishableVideo[]>;
   updateSocialScheduleItem: (id: string, patch: SocialScheduleItemPatch) => Promise<SocialScheduleItem>;
   deleteSocialScheduleItem: (id: string) => Promise<void>;
@@ -372,6 +385,11 @@ export type UploadInboxInput = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function withParsedSocial(brand: BrandSummary & { social?: unknown }): BrandSummary {
+  const social = parseBrandSocial(brand.social);
+  return { ...brand, social };
 }
 
 function isVoiceDirectionDocument(value: unknown): boolean {
@@ -1413,7 +1431,7 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       const body = await requestJson('/brands', undefined, 'a brand array', (value) =>
         Array.isArray(value),
       );
-      return body as BrandSummary[];
+      return (body as (BrandSummary & { social?: unknown })[]).map(withParsedSocial);
     },
 
     async getBrand(id: string): Promise<BrandDetail> {
@@ -1923,14 +1941,58 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       return parsePublishableVideos(body);
     },
 
-    async createSocialScheduleItem(input: NewSocialScheduleItem): Promise<SocialScheduleItem> {
+    async createSocialScheduleItem(input: NewSocialScheduleItem): Promise<CreatedSocialScheduleItem> {
       const body = await requestJson(
         '/social/schedule',
         { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) },
         'a social schedule item',
         isRecord,
       );
-      return parseSocialScheduleItem(body);
+      return parseCreatedScheduleItem(body);
+    },
+
+    async listSocialBriefs(query: SocialBriefQuery): Promise<SocialBrief[]> {
+      const params = new URLSearchParams();
+      if (query.brand !== undefined) {
+        params.set('brand', query.brand);
+      }
+      if (query.unscheduled === true) {
+        params.set('unscheduled', '1');
+      }
+      const queryString = params.toString();
+      const suffix = queryString === '' ? '' : `?${queryString}`;
+      const body = await requestJson(`/social/briefs${suffix}`, undefined, 'a social brief listing', isRecord);
+      return parseSocialBriefs(body);
+    },
+
+    async createSocialBrief(input: NewSocialBrief): Promise<SocialBrief> {
+      const body = await requestJson(
+        '/social/briefs',
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) },
+        'a social brief',
+        isRecord,
+      );
+      return parseSocialBriefEnvelope(body);
+    },
+
+    async updateSocialBrief(id: string, patch: SocialBriefPatch): Promise<SocialBrief> {
+      const body = await requestJson(
+        `/social/briefs/${encodeURIComponent(id)}`,
+        { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch) },
+        'a social brief',
+        isRecord,
+      );
+      return parseSocialBriefEnvelope(body);
+    },
+
+    async deleteSocialBrief(id: string): Promise<void> {
+      await sendDelete(`/social/briefs/${encodeURIComponent(id)}`);
+    },
+
+    async getSocialRhythm(week?: string): Promise<SocialRhythm> {
+      const suffix = week === undefined ? '' : `?week=${encodeURIComponent(week)}`;
+      const body = await requestJson(`/social/rhythm${suffix}`, undefined, 'a social rhythm', isRecord);
+      return parseSocialRhythm(body);
     },
 
     async updateSocialScheduleItem(id: string, patch: SocialScheduleItemPatch): Promise<SocialScheduleItem> {

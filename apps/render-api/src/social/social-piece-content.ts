@@ -106,9 +106,29 @@ function slideTexts(slide: SocialSlide): readonly string[] {
   return [slide.eyebrow ?? '', slide.title, slide.body ?? '', ...slide.items, slide.footer ?? ''];
 }
 
+function pieceTexts(content: SocialPieceContent): readonly string[] {
+  return [...content.slides.flatMap(slideTexts), content.caption, content.firstComment ?? ''];
+}
+
 export function contentWarnings(content: SocialPieceContent): readonly string[] {
-  const texts = [...content.slides.flatMap(slideTexts), content.caption, content.firstComment ?? ''];
-  return texts.some((text) => PRICE_PATTERN.test(text)) ? ['The piece mentions a price; the brands publish without prices.'] : [];
+  return pieceTexts(content).some((text) => PRICE_PATTERN.test(text)) ? ['The piece mentions a price; the brands publish without prices.'] : [];
+}
+
+export function foldedText(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+function escapedForPattern(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&');
+}
+
+function containsPhrase(folded: string, phrase: string): boolean {
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escapedForPattern(foldedText(phrase.trim()))}(?![\\p{L}\\p{N}])`, 'u').test(folded);
+}
+
+export function neverPhraseWarnings(content: SocialPieceContent, never: readonly string[]): readonly string[] {
+  const folded = foldedText(pieceTexts(content).join('\n'));
+  return never.filter((phrase) => containsPhrase(folded, phrase)).map((phrase) => `Dice "${phrase}", que la marca no usa`);
 }
 
 export function composeCaption(content: SocialPieceContent): string {

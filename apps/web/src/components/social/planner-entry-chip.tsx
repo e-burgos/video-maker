@@ -62,6 +62,11 @@ export function ScheduleFlags({ item }: { item: SocialScheduleItem }) {
           {t('planner.outOfSync')}
         </StateBadge>
       )}
+      {item.missingCrossPost !== null && (
+        <StateBadge tone="orange" size="sm" data-testid="planner-entry-missing-cross-post">
+          {t('planner.crossPost.missing', { network: t(NETWORK_LABEL[item.missingCrossPost]) })}
+        </StateBadge>
+      )}
     </>
   );
 }

@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { applyMigrations } from '../database/migrations';
 import * as schema from '../schema/studio-schema';
+import { createSocialBriefsRepository } from './social-briefs-repository';
+import type { NewSocialBriefRecord } from './social-briefs-repository';
 import { createSocialConnectionsRepository } from './social-connections-repository';
 import { createSocialPiecesRepository } from './social-pieces-repository';
 import { createSocialScheduleRepository } from './social-schedule-repository';
@@ -103,4 +105,76 @@ describe('social repositories', () => {
     expect(schedule.listForPiece('p1')).toEqual([]);
     expect(schedule.list().map((item) => item.id)).toEqual(['s3', 's2']);
   });
+
+  function brief(overrides: Partial<NewSocialBriefRecord> = {}): NewSocialBriefRecord {
+    return {
+      id: 'brief_1',
+      externalId: 'da-reel-01',
+      brand: 'displayads',
+      title: 'La promo de mañana',
+      format: 'reel',
+      networks: ['instagram', 'facebook'],
+      audience: 'Comercios',
+      pain: 'Cambiar precios a mano',
+      hook: '¿Otra vez el cartel?',
+      scenes: ['Cartel viejo', 'Pantalla nueva'],
+      cta: 'Escribinos',
+      caption: null,
+      abTitles: ['A', 'B'],
+      aiRequest: null,
+      attachments: [{ name: 'toma.mp4', url: 'https://example.com/toma.mp4', type: 'video', poster: null }],
+      author: 'Agustín',
+      desiredDate: '2027-01-05',
+      stage: 'idea',
+      cast: null,
+      pieceId: null,
+      videoSlug: null,
+      notes: null,
+      createdAt: CREATED_AT,
+      ...overrides,
+    };
+  }
+
+  it('round-trips a brief with its lists and finds it by external id', () => {
+    const briefs = createSocialBriefsRepository(db);
+    briefs.insert(brief());
+
+    briefs.update('brief_1', { stage: 'script-ready', cast: 'finalista', scenes: ['Una sola'], updatedAt: '2026-12-16T10:00:00.000Z' });
+
+    expect(briefs.getByExternalId('da-reel-01')).toMatchObject({
+      id: 'brief_1',
+      stage: 'script-ready',
+      cast: 'finalista',
+      networks: ['instagram', 'facebook'],
+      scenes: ['Una sola'],
+      abTitles: ['A', 'B'],
+      attachments: [{ name: 'toma.mp4', type: 'video' }],
+      updatedAt: '2026-12-16T10:00:00.000Z',
+    });
+    expect(briefs.list('otra-marca')).toEqual([]);
+  });
+
+  it('keeps external ids unique but allows many briefs without one', () => {
+    const briefs = createSocialBriefsRepository(db);
+    briefs.insert(brief());
+    briefs.insert(brief({ id: 'brief_2', externalId: null }));
+    briefs.insert(brief({ id: 'brief_3', externalId: null }));
+
+    expect(() => briefs.insert(brief({ id: 'brief_4' }))).toThrow();
+    expect(briefs.list('displayads')).toHaveLength(3);
+  });
+
+  it('unlinks the piece of a brief when the piece is removed', () => {
+    const pieces = createSocialPiecesRepository(db);
+    const briefs = createSocialBriefsRepository(db);
+    pieces.insert({ id: 'p1', brand: 'displayads', format: 'instagram-feed', title: 'x', content: {}, createdAt: CREATED_AT });
+    briefs.insert(brief({ pieceId: 'p1' }));
+
+    pieces.remove('p1');
+
+    expect(briefs.get('brief_1')?.pieceId).toBeNull();
+    briefs.remove('brief_1');
+    expect(briefs.get('brief_1')).toBeNull();
+  });
 });
+

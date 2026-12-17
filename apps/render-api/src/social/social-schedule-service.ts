@@ -6,6 +6,8 @@ import type {
 import { join } from 'node:path/posix';
 import { z } from 'zod';
 
+import { brandSocialOf } from '../brands/brand-library';
+import type { BrandCrossPost } from '../brands/brand-social';
 import type { StoreConfig } from '../config/store-config';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { PipelineStageError } from '../errors/pipeline-stage-error';
@@ -84,6 +86,11 @@ export interface ScheduleItemView extends SocialScheduleRecord {
   };
   readonly ready: boolean;
   readonly outOfSync: boolean;
+  readonly missingCrossPost: SocialNetwork | null;
+}
+
+export interface CreatedScheduleItem extends ScheduleItemView {
+  readonly crossPosted: ScheduleItemView | null;
 }
 
 export interface YoutubeCalendarEntry {
@@ -165,9 +172,36 @@ function pieceOf(
     : toPieceView(deps, requirePiece(deps, item.pieceId));
 }
 
+function sameContent(left: SocialScheduleRecord, right: SocialScheduleRecord): boolean {
+  return left.pieceId !== null
+    ? left.pieceId === right.pieceId
+    : left.videoSlug !== null && left.videoSlug === right.videoSlug && left.videoFile === right.videoFile;
+}
+
+function isLive(item: SocialScheduleRecord): boolean {
+  return item.status !== 'cancelled';
+}
+
+export function missingCrossPostOf(
+  item: SocialScheduleRecord,
+  crossPost: readonly BrandCrossPost[],
+  schedule: readonly SocialScheduleRecord[],
+): SocialNetwork | null {
+  if (!isLive(item)) {
+    return null;
+  }
+  const missing = crossPost.find(
+    (rule) =>
+      rule.from === item.network &&
+      !schedule.some((other) => other.network === rule.to && isLive(other) && sameContent(item, other)),
+  );
+  return missing?.to ?? null;
+}
+
 export function toScheduleItemView(
   deps: RenderApiDependencies,
   item: SocialScheduleRecord,
+  crossPost: readonly BrandCrossPost[] = [],
 ): ScheduleItemView {
   const piece = pieceOf(deps, item);
   const connection = requireConnection(deps, item.connectionId);
@@ -196,6 +230,10 @@ export function toScheduleItemView(
     outOfSync:
       item.status === 'scheduled' &&
       item.handedOffHash !== syncHash(deps, item, piece),
+    missingCrossPost:
+      crossPost.length === 0
+        ? null
+        : missingCrossPostOf(item, crossPost, deps.localStore.socialSchedule.list({ brand: item.brand })),
   };
 }
 
@@ -240,10 +278,59 @@ function resolveConnectionId(
   return linked.id;
 }
 
-export function createScheduleItem(
+function placementOn(network: SocialNetwork, placement: string | null): string | null {
+  return PLACEMENT_RULES.some((rule) => rule.network === network && rule.placement === placement) ? placement : null;
+}
+
+function crossPostPair(
+  deps: RenderApiDependencies,
+  record: SocialScheduleRecord,
+  crossPost: readonly BrandCrossPost[],
+): SocialScheduleRecord | null {
+  const rule = crossPost.find((candidate) => candidate.from === record.network);
+  const connection = rule === undefined ? null : brandConnection(deps, record.brand, rule.to);
+  if (rule === undefined || connection === null) {
+    return null;
+  }
+  const taken = deps.localStore.socialSchedule
+    .list({ brand: record.brand })
+    .some((other) => other.network === rule.to && isLive(other) && other.scheduledAt === record.scheduledAt && sameContent(record, other));
+  if (taken) {
+    return null;
+  }
+  return deps.localStore.socialSchedule.insert({
+    id: deps.randomId(),
+    brand: record.brand,
+    network: rule.to,
+    connectionId: connection.id,
+    pieceId: record.pieceId,
+    videoSlug: record.videoSlug,
+    videoFile: record.videoFile,
+    videoPlacement: placementOn(rule.to, record.videoPlacement),
+    scheduledAt: record.scheduledAt,
+    notes: record.notes,
+    createdAt: deps.clock.nowIso(),
+  });
+}
+
+export async function createScheduleItem(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  raw: unknown,
+): Promise<CreatedScheduleItem> {
+  const record = insertScheduleItem(deps, raw);
+  const { crossPost } = await brandSocialOf(deps, store, record.brand);
+  const pair = crossPostPair(deps, record, crossPost);
+  return {
+    ...toScheduleItemView(deps, record, crossPost),
+    crossPosted: pair === null ? null : toScheduleItemView(deps, pair, crossPost),
+  };
+}
+
+function insertScheduleItem(
   deps: RenderApiDependencies,
   raw: unknown,
-): ScheduleItemView {
+): SocialScheduleRecord {
   const input = parseWith(NewScheduleItemSchema, raw);
   const piece =
     input.pieceId === undefined
@@ -293,7 +380,7 @@ export function createScheduleItem(
       piece.id,
     );
   }
-  const record = deps.localStore.socialSchedule.insert({
+  return deps.localStore.socialSchedule.insert({
     id: deps.randomId(),
     brand,
     network,
@@ -306,7 +393,6 @@ export function createScheduleItem(
     notes: input.notes,
     createdAt: deps.clock.nowIso(),
   });
-  return toScheduleItemView(deps, record);
 }
 
 export function updateScheduleItem(
@@ -375,6 +461,10 @@ function localDateTime(iso: string): string {
   return `${value('year')}-${value('month')}-${value('day')} ${value('hour')}:${value('minute')}`;
 }
 
+export function buenosAiresDay(iso: string): string {
+  return localDateTime(iso).slice(0, 10);
+}
+
 export function scheduleHandoff(
   deps: RenderApiDependencies,
   store: StoreConfig,
@@ -441,7 +531,7 @@ function inRange(
   );
 }
 
-function youtubeEntries(
+export function youtubeEntries(
   deps: RenderApiDependencies,
   brand: string | undefined,
   from: string | undefined,
@@ -507,22 +597,32 @@ function youtubeEntries(
   return [...published, ...queued];
 }
 
-export function socialCalendar(
+async function crossPostByBrand(
   deps: RenderApiDependencies,
+  store: StoreConfig,
+  brands: readonly string[],
+): Promise<ReadonlyMap<string, readonly BrandCrossPost[]>> {
+  const unique = [...new Set(brands)];
+  return new Map(await Promise.all(unique.map(async (brand) => [brand, (await brandSocialOf(deps, store, brand)).crossPost] as const)));
+}
+
+export async function socialCalendar(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
   raw: unknown,
-): { readonly entries: readonly CalendarEntry[] } {
+): Promise<{ readonly entries: readonly CalendarEntry[] }> {
   const query = parseWith(CalendarQuerySchema, raw);
   const from =
     query.from === undefined ? undefined : new Date(query.from).toISOString();
   const to =
     query.to === undefined ? undefined : new Date(query.to).toISOString();
-  const social = deps.localStore.socialSchedule
-    .list({
-      ...(query.brand === undefined ? {} : { brand: query.brand }),
-      ...(from === undefined ? {} : { from }),
-      ...(to === undefined ? {} : { to }),
-    })
-    .map((item) => toScheduleItemView(deps, item));
+  const items = deps.localStore.socialSchedule.list({
+    ...(query.brand === undefined ? {} : { brand: query.brand }),
+    ...(from === undefined ? {} : { from }),
+    ...(to === undefined ? {} : { to }),
+  });
+  const crossPost = await crossPostByBrand(deps, store, items.map((item) => item.brand));
+  const social = items.map((item) => toScheduleItemView(deps, item, crossPost.get(item.brand) ?? []));
   const entries: CalendarEntry[] = [
     ...social,
     ...youtubeEntries(deps, query.brand, from, to),

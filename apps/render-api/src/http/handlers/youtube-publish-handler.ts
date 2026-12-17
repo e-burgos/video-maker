@@ -99,13 +99,17 @@ function versionRank(path: string): number {
   return versionPresetOfFile(path) === null ? 0 : 1;
 }
 
+export function isPublishCandidate(entry: { readonly name: string; readonly isFile: boolean }, isSample: SampleFileClassifier): boolean {
+  return entry.isFile && !entry.name.startsWith('.') && entry.name.endsWith('.mp4') && !isSample(`${OUT_DIRECTORY}/${entry.name}`);
+}
+
 export async function listPublishFiles(
   deps: RenderApiDependencies,
   project: MediaProject,
   isSample: SampleFileClassifier,
 ): Promise<PublishFileOption[]> {
   const entries = (await deps.storage.listDirectory(project.outDir)) ?? [];
-  const candidates = entries.filter((entry) => entry.isFile && !entry.name.startsWith('.') && entry.name.endsWith('.mp4') && !isSample(`${OUT_DIRECTORY}/${entry.name}`));
+  const candidates = entries.filter((entry) => isPublishCandidate(entry, isSample));
   const files: (Omit<PublishFileOption, 'modifiedAt'> & { readonly modifiedAtMs: number })[] = [];
 
   for (const entry of candidates) {

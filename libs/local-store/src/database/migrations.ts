@@ -237,6 +237,39 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 15,
     statements: [`ALTER TABLE projects ADD COLUMN target_networks TEXT`],
   },
+  {
+    version: 16,
+    statements: [
+      `CREATE TABLE social_briefs (
+        id TEXT PRIMARY KEY,
+        external_id TEXT,
+        brand TEXT NOT NULL,
+        title TEXT NOT NULL,
+        format TEXT NOT NULL,
+        networks TEXT NOT NULL,
+        audience TEXT,
+        pain TEXT,
+        hook TEXT,
+        scenes TEXT NOT NULL,
+        cta TEXT,
+        caption TEXT,
+        ab_titles TEXT NOT NULL,
+        ai_request TEXT,
+        attachments TEXT NOT NULL,
+        author TEXT,
+        desired_date TEXT,
+        stage TEXT NOT NULL,
+        casting TEXT,
+        piece_id TEXT REFERENCES social_pieces(id) ON DELETE SET NULL,
+        video_slug TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE UNIQUE INDEX social_briefs_external_id_idx ON social_briefs (external_id) WHERE external_id IS NOT NULL`,
+      `CREATE INDEX social_briefs_brand_idx ON social_briefs (brand, updated_at)`,
+    ],
+  },
 ];
 
 export function currentUserVersion(sqlite: Database.Database): number {

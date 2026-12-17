@@ -3,7 +3,9 @@ import type {
   SocialConnection,
   SocialFormat,
   SocialHandoff,
+  SocialBrief,
   SocialPiece,
+  SocialRhythm,
   SocialScheduleItem,
   YoutubeScheduleEntry,
 } from '../social-types';
@@ -85,6 +87,7 @@ export function scheduleItem(overrides: Partial<SocialScheduleItem> = {}): Socia
     connection: { id: 'c1', label: 'Acme Instagram', handle: '@acme' },
     ready: true,
     outOfSync: false,
+    missingCrossPost: null,
     ...overrides,
   };
 }
@@ -118,6 +121,54 @@ export function handoff(overrides: Partial<SocialHandoff> = {}): SocialHandoff {
     altText: null,
     documentTitle: null,
     files: ['/media/social/p1/abc/lamina-01.jpg'],
+    ...overrides,
+  };
+}
+
+export function socialBrief(overrides: Partial<SocialBrief> = {}): SocialBrief {
+  return {
+    id: 'brief_1',
+    externalId: 'da-reel-01',
+    brand: 'acme',
+    title: 'El cartel que vende solo',
+    format: 'reel',
+    networks: ['instagram', 'facebook'],
+    audience: 'Dueños de comercios',
+    pain: 'El cartel de papel se desactualiza',
+    hook: 'Tu vidriera trabaja de noche',
+    scenes: ['Vidriera de noche', 'Cambio de promo'],
+    cta: 'Escribinos por WhatsApp',
+    caption: 'Promos al instante',
+    abTitles: ['Vidriera viva', 'Promos sin imprenta'],
+    aiRequest: null,
+    attachments: [],
+    author: 'Agustín',
+    desiredDate: null,
+    stage: 'script-ready',
+    cast: null,
+    pieceId: null,
+    videoSlug: null,
+    notes: null,
+    createdAt: '2026-12-10T10:00:00.000Z',
+    updatedAt: '2026-12-10T10:00:00.000Z',
+    status: 'script-ready',
+    turn: 'Esteban',
+    scheduledAt: null,
+    publishedUrl: null,
+    linkedTitle: null,
+    ...overrides,
+  };
+}
+
+export function socialRhythm(overrides: Partial<SocialRhythm> = {}): SocialRhythm {
+  return {
+    weekStart: '2026-12-14',
+    weekEnd: '2026-12-20',
+    rows: [
+      { brand: 'acme', brandName: 'Acme', network: 'instagram', target: 3, count: 3, met: true, active: true },
+      { brand: 'acme', brandName: 'Acme', network: 'facebook', target: 3, count: 1, met: false, active: true },
+      { brand: 'acme', brandName: 'Acme', network: 'linkedin', target: 1, count: 0, met: false, active: false },
+    ],
     ...overrides,
   };
 }

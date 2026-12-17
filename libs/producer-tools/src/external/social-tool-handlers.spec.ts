@@ -121,4 +121,36 @@ describe('social tools', () => {
       ['POST', '/social/pieces', { brand: 'optica-gestion', format: 'instagram-feed', title: 'Post', content: { slides: [{ kind: 'image', source: 'img-1.png' }] } }],
     ]);
   });
+
+  it('sends the brief, plan and rhythm tools to their studio routes', async () => {
+    const requests: RecordedRequest[] = [];
+    const client = await connect(requests);
+    const brief = { brand: 'displayads', title: 'La promo', format: 'reel', networks: ['instagram', 'facebook'] };
+
+    await client.callTool({ name: 'list_social_briefs', arguments: { brand: 'displayads', unscheduled: true } });
+    await client.callTool({ name: 'create_social_brief', arguments: brief });
+    await client.callTool({ name: 'update_social_brief', arguments: { briefId: 'brief_1', stage: 'script-ready', cast: 'finalista' } });
+    await client.callTool({ name: 'import_social_briefs', arguments: { records: [{ id: 'da-reel-01', ml: 'Display Ads' }] } });
+    await client.callTool({ name: 'export_social_briefs', arguments: { brand: 'displayads' } });
+    await client.callTool({ name: 'get_social_rhythm', arguments: { week: '2027-01-04' } });
+
+    expect(requests.map((request) => [request.method, request.url.slice(API.length), request.body])).toEqual([
+      ['GET', '/social/briefs?brand=displayads&unscheduled=1', null],
+      ['POST', '/social/briefs', brief],
+      ['PATCH', '/social/briefs/brief_1', { stage: 'script-ready', cast: 'finalista' }],
+      ['POST', '/social/briefs/import', { records: [{ id: 'da-reel-01', ml: 'Display Ads' }] }],
+      ['GET', '/social/briefs/export?brand=displayads', null],
+      ['GET', '/social/rhythm?week=2027-01-04', null],
+    ]);
+  });
+
+  it('refuses a brief without networks before calling the studio', async () => {
+    const requests: RecordedRequest[] = [];
+    const client = await connect(requests);
+
+    const result = await client.callTool({ name: 'create_social_brief', arguments: { brand: 'displayads', title: 'x', format: 'reel', networks: [] } });
+
+    expect(result.isError).toBe(true);
+    expect(requests).toEqual([]);
+  });
 });

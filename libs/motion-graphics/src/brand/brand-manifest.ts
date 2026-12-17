@@ -8,6 +8,8 @@ import { BrandTrackSchema } from './brand-music';
 
 const Text = z.string().trim().min(1);
 const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/u);
+const IsoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
+const SocialNetwork = z.enum(['instagram', 'facebook', 'linkedin', 'whatsapp', 'google-business', 'youtube']);
 const Point = z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]);
 
 const BrandPaletteSchema = z.strictObject({
@@ -82,6 +84,39 @@ const BrandManifestShape = z.strictObject({
         .optional(),
       closingContact: Text.max(120)
         .describe('How the audience reaches the brand, written as it goes in the closing slide and at the end of the caption (for example "WhatsApp 11 3802-5216 · displayads.com.ar")')
+        .optional(),
+      planLabel: Text.max(80).describe('Name of the brand in the sales plan (the "ml" value of its pieces, for example "IA Gestión · Webs")').optional(),
+      slogan: Text.max(120).describe('Brand slogan for the social pieces').optional(),
+      whatsapp: z.strictObject({ number: Text.max(40), link: Text.max(200) }).describe('WhatsApp number as written and its wa.me link').optional(),
+      website: Text.max(200).describe('Website of the brand').optional(),
+      publishFrom: IsoDay.describe('Day (YYYY-MM-DD) the brand starts publishing; earlier weeks do not count for the weekly targets').optional(),
+      crossPost: z
+        .array(z.strictObject({ from: SocialNetwork, to: SocialNetwork }))
+        .describe('Every item planned on "from" is also planned on "to" at the same time (for example Instagram to Facebook)')
+        .optional(),
+      weeklyTargets: z
+        .array(z.strictObject({ network: SocialNetwork, count: z.number().int().min(0).max(50), formats: z.array(Text.max(40)).optional() }))
+        .describe('Posts per week the brand aims for on each network')
+        .optional(),
+      rules: z
+        .strictObject({
+          never: z.array(Text.max(120)).describe('Words or phrases the pieces never use; a piece that says one gets a warning').optional(),
+          noPromise: z.array(Text.max(160)).describe('Things the pieces never promise').optional(),
+          notes: z.array(Text.max(300)).describe('Other rules of the brand for its pieces').optional(),
+        })
+        .optional(),
+      reels: z
+        .strictObject({
+          maxSeconds: z.number().int().positive().max(600).optional(),
+          structure: z.array(Text.max(80)).optional(),
+          voice: Text.max(120).optional(),
+          visuals: Text.max(200).optional(),
+        })
+        .describe('How the brand reels are made')
+        .optional(),
+      utm: z
+        .strictObject({ medium: Text.max(60), campaign: Text.max(80).optional(), content: Text.max(80).optional() })
+        .describe('UTM tags for the links of the brand pieces')
         .optional(),
     })
     .describe('Rules for the social pieces of the brand')

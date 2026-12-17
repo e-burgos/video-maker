@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { hasBrandRules } from '../api/brand-rules-view';
 import { ErrorNotice } from '../components/error-notice';
+import { BrandRulesPanel } from '../components/social/brand-rules-panel';
 import { SocialApproveModal } from '../components/social/social-approve-modal';
 import { SocialBrandSelect } from '../components/social/social-brand-select';
 import { SocialConfirmModal } from '../components/social/social-confirm-modal';
@@ -34,6 +36,7 @@ export function SocialPage({ brandIds, refreshSignal = 0, folderId }: SocialPage
   const [network, setNetwork] = useState<SocialNetwork | null>(null);
   const selection = useSocialBrand(brandIds);
   const { brand } = selection;
+  const brandSocial = selection.brands.find((entry) => entry.id === brand)?.social;
   const loadPieces = useCallback(
     () => (brand === null ? Promise.resolve<SocialPiece[]>([]) : client.listSocialPieces(brand)),
     [client, brand],
@@ -124,6 +127,8 @@ export function SocialPage({ brandIds, refreshSignal = 0, folderId }: SocialPage
               onChange={setNetwork}
             />
           </div>
+
+          {hasBrandRules(brandSocial) && <BrandRulesPanel social={brandSocial} />}
 
           {pieces.status === 'loading' && pieces.data === null && <LoadingState message={t('social.loading')} />}
           {pieces.status === 'error' && pieces.error !== null && <ErrorNotice error={pieces.error} onRetry={pieces.reload} />}

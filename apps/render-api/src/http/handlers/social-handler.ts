@@ -15,11 +15,12 @@ import {
   approveSocialPiece,
   createSocialPiece,
   deleteSocialPiece,
+  getSocialPiece,
   listSocialPieces,
   patchSocialPiece,
   renderSocialPieceById,
   requirePiece,
-  toPieceView,
+  withBrandWarnings,
 } from '../../social/social-pieces-service';
 import { listPublishableVideos } from '../../social/publishable-videos';
 import { saveSocialImage } from '../../social/social-images';
@@ -41,6 +42,11 @@ import { queryValue } from '../query-value';
 import { readJsonObjectBody } from '../read-json-object-body';
 import type { RouteParams } from '../router';
 import { generatePiecePhoto, parsePiecePhotoInput } from '../../gemini/generate-piece-photo';
+import { exportSocialBriefs } from '../../social/social-brief-export';
+import { importSocialBriefs } from '../../social/social-brief-import';
+import { briefViewContext, createSocialBrief, deleteSocialBrief, getSocialBrief, listSocialBriefs, patchSocialBrief } from '../../social/social-briefs-service';
+import type { BriefViewContext } from '../../social/social-briefs-service';
+import { socialRhythm } from '../../social/social-rhythm';
 
 function json(status: number, body: unknown): HttpResponse {
   return { status, headers: { 'content-type': JSON_CONTENT_TYPE }, body };
@@ -96,21 +102,21 @@ export async function handlePutBrandSocialLink(deps: RenderApiDependencies, para
   return json(200, linkBrandConnection(deps, params.brand ?? '', params.network ?? '', connectionId));
 }
 
-export function handleListSocialPieces(deps: RenderApiDependencies, request: HttpRequestLine): HttpResponse {
+export async function handleListSocialPieces(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine): Promise<HttpResponse> {
   const brand = queryValue(request.path, 'brand');
-  return json(200, { pieces: listSocialPieces(deps, brand === null || brand === '' ? undefined : brand) });
+  return json(200, { pieces: await listSocialPieces(deps, store, brand === null || brand === '' ? undefined : brand) });
 }
 
 export async function handleCreateSocialPiece(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine): Promise<HttpResponse> {
   return json(201, await createSocialPiece(deps, store, await readJsonObjectBody(request)));
 }
 
-export function handleGetSocialPiece(deps: RenderApiDependencies, params: RouteParams): HttpResponse {
-  return json(200, toPieceView(deps, requirePiece(deps, params.pieceId ?? '')));
+export async function handleGetSocialPiece(deps: RenderApiDependencies, store: StoreConfig, params: RouteParams): Promise<HttpResponse> {
+  return json(200, await getSocialPiece(deps, store, params.pieceId ?? ''));
 }
 
-export async function handlePatchSocialPiece(deps: RenderApiDependencies, params: RouteParams, request: HttpRequestLine): Promise<HttpResponse> {
-  return json(200, patchSocialPiece(deps, params.pieceId ?? '', await readJsonObjectBody(request)));
+export async function handlePatchSocialPiece(deps: RenderApiDependencies, store: StoreConfig, params: RouteParams, request: HttpRequestLine): Promise<HttpResponse> {
+  return json(200, await withBrandWarnings(deps, store, patchSocialPiece(deps, params.pieceId ?? '', await readJsonObjectBody(request))));
 }
 
 export async function handleDeleteSocialPiece(deps: RenderApiDependencies, store: StoreConfig, params: RouteParams): Promise<HttpResponse> {
@@ -122,8 +128,8 @@ export async function handleRenderSocialPiece(deps: RenderApiDependencies, store
   return json(200, await renderSocialPieceById(deps, store, params.pieceId ?? ''));
 }
 
-export async function handleApproveSocialPiece(deps: RenderApiDependencies, params: RouteParams, request: HttpRequestLine): Promise<HttpResponse> {
-  return json(200, approveSocialPiece(deps, params.pieceId ?? '', await readJsonObjectBody(request)));
+export async function handleApproveSocialPiece(deps: RenderApiDependencies, store: StoreConfig, params: RouteParams, request: HttpRequestLine): Promise<HttpResponse> {
+  return json(200, await withBrandWarnings(deps, store, approveSocialPiece(deps, params.pieceId ?? '', await readJsonObjectBody(request))));
 }
 
 export async function handleGetSocialPieceFile(deps: RenderApiDependencies, store: StoreConfig, params: RouteParams): Promise<HttpResponse> {
@@ -146,12 +152,12 @@ export async function handleGetSocialPieceFile(deps: RenderApiDependencies, stor
   };
 }
 
-export function handleGetSocialCalendar(deps: RenderApiDependencies, request: HttpRequestLine): HttpResponse {
-  return json(200, socialCalendar(deps, { ...optionalQuery(request, 'brand'), ...optionalQuery(request, 'from'), ...optionalQuery(request, 'to') }));
+export async function handleGetSocialCalendar(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine): Promise<HttpResponse> {
+  return json(200, await socialCalendar(deps, store, { ...optionalQuery(request, 'brand'), ...optionalQuery(request, 'from'), ...optionalQuery(request, 'to') }));
 }
 
-export async function handleCreateScheduleItem(deps: RenderApiDependencies, request: HttpRequestLine): Promise<HttpResponse> {
-  return json(201, createScheduleItem(deps, await readJsonObjectBody(request)));
+export async function handleCreateScheduleItem(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine): Promise<HttpResponse> {
+  return json(201, await createScheduleItem(deps, store, await readJsonObjectBody(request)));
 }
 
 export async function handleUpdateScheduleItem(deps: RenderApiDependencies, params: RouteParams, request: HttpRequestLine): Promise<HttpResponse> {
@@ -182,4 +188,49 @@ export async function handleListPublishableVideos(
     throw new PipelineStageError({ code: 'INVALID_INPUT', stage: null, resource: 'folder', expected: 'the project folder id' });
   }
   return json(200, { videos: await listPublishableVideos(deps, store, folderId, (slug) => sampleFileClassifierFor(runtime.jobs, slug)) });
+}
+
+function briefContext(deps: RenderApiDependencies, store: StoreConfig, runtime: RenderApiRuntime): BriefViewContext {
+  return briefViewContext(deps, store, (slug) => sampleFileClassifierFor(runtime.jobs, slug));
+}
+
+export async function handleListSocialBriefs(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine, runtime: RenderApiRuntime): Promise<HttpResponse> {
+  const query = { ...optionalQuery(request, 'brand'), ...optionalQuery(request, 'unscheduled') };
+  return json(200, { briefs: await listSocialBriefs(deps, briefContext(deps, store, runtime), query) });
+}
+
+export async function handleCreateSocialBrief(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine, runtime: RenderApiRuntime): Promise<HttpResponse> {
+  return json(201, { brief: await createSocialBrief(deps, store, briefContext(deps, store, runtime), await readJsonObjectBody(request)) });
+}
+
+export async function handleGetSocialBrief(deps: RenderApiDependencies, store: StoreConfig, params: RouteParams, runtime: RenderApiRuntime): Promise<HttpResponse> {
+  return json(200, { brief: await getSocialBrief(deps, briefContext(deps, store, runtime), params.briefId ?? '') });
+}
+
+export async function handlePatchSocialBrief(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  params: RouteParams,
+  request: HttpRequestLine,
+  runtime: RenderApiRuntime,
+): Promise<HttpResponse> {
+  const brief = await patchSocialBrief(deps, store, briefContext(deps, store, runtime), params.briefId ?? '', await readJsonObjectBody(request));
+  return json(200, { brief });
+}
+
+export function handleDeleteSocialBrief(deps: RenderApiDependencies, params: RouteParams): HttpResponse {
+  deleteSocialBrief(deps, params.briefId ?? '');
+  return { status: 204, headers: {}, body: undefined };
+}
+
+export async function handleImportSocialBriefs(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine, runtime: RenderApiRuntime): Promise<HttpResponse> {
+  return json(200, await importSocialBriefs(deps, store, briefContext(deps, store, runtime), await readJsonObjectBody(request)));
+}
+
+export async function handleExportSocialBriefs(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine, runtime: RenderApiRuntime): Promise<HttpResponse> {
+  return json(200, await exportSocialBriefs(deps, briefContext(deps, store, runtime), optionalQuery(request, 'brand')));
+}
+
+export async function handleGetSocialRhythm(deps: RenderApiDependencies, store: StoreConfig, request: HttpRequestLine): Promise<HttpResponse> {
+  return json(200, await socialRhythm(deps, store, optionalQuery(request, 'week')));
 }

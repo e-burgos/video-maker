@@ -163,5 +163,29 @@ export function createSocialToolHandlers(clientFor: () => Promise<StudioApiClien
       const body = input('confirm_social_scheduled', raw);
       return data((client) => client.sendJson('POST', `/social/schedule/${segment(body.itemId)}/confirm`, withoutKey(body, 'itemId')));
     },
+    list_social_briefs: async (raw) => {
+      const { unscheduled, ...body } = input('list_social_briefs', raw);
+      return data((client) => client.getJson(`/social/briefs${queryString({ ...body, ...(unscheduled === true ? { unscheduled: '1' } : {}) })}`));
+    },
+    create_social_brief: async (raw) => {
+      const body = input('create_social_brief', raw);
+      return data((client) => client.sendJson('POST', '/social/briefs', body));
+    },
+    update_social_brief: async (raw) => {
+      const body = input('update_social_brief', raw);
+      return data((client) => client.sendJson('PATCH', `/social/briefs/${segment(body.briefId)}`, withoutKey(body, 'briefId')));
+    },
+    import_social_briefs: async (raw) => {
+      const body = input('import_social_briefs', raw);
+      return data((client) => client.sendJson('POST', '/social/briefs/import', body));
+    },
+    export_social_briefs: async (raw) => {
+      const body = input('export_social_briefs', raw);
+      return data((client) => client.getJson(`/social/briefs/export${queryString(body)}`));
+    },
+    get_social_rhythm: async (raw) => {
+      const body = input('get_social_rhythm', raw);
+      return data((client) => client.getJson(`/social/rhythm${queryString(body)}`));
+    },
   };
 }

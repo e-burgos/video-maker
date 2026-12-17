@@ -10,6 +10,7 @@ import type {
   SocialConnectionsRepository,
   SocialPiecesRepository,
   SocialScheduleRepository,
+  SocialBriefsRepository,
   SettingsRepository,
 } from '@video-maker/local-store';
 import type {
@@ -312,6 +313,7 @@ export interface LocalStorePort {
   readonly socialConnections: SocialConnectionsRepository;
   readonly socialPieces: SocialPiecesRepository;
   readonly socialSchedule: SocialScheduleRepository;
+  readonly socialBriefs: SocialBriefsRepository;
   readonly schemaVersion: number;
   readonly close: () => void;
 }

@@ -2,36 +2,47 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { useRenderApi } from '../api/render-api-context';
 import type { VideoFolder } from '../api/render-api-types';
-import type { CalendarEntry, SocialScheduleItem, SocialScheduleItemPatch } from '../api/social-types';
+import { isReelBrief, isUnscheduledBrief } from '../api/social-briefs-view';
+import type { CalendarEntry, SocialBrief, SocialScheduleItem, SocialScheduleItemPatch } from '../api/social-types';
 import {
   calendarRange,
   entriesByDay,
   formatRangeTitle,
   fromLocalInputValue,
+  mondayOf,
   shiftAnchor,
   toLocalInputValue,
   todayKey,
 } from '../api/social-view';
 import type { CalendarView } from '../api/social-view';
 import { ErrorNotice } from '../components/error-notice';
+import { BriefModal } from '../components/social/brief-modal';
+import { PlannerBriefList } from '../components/social/planner-brief-list';
 import { PlannerCalendar } from '../components/social/planner-calendar';
 import { PlannerDayModal } from '../components/social/planner-day-modal';
 import { PlannerFieldModal } from '../components/social/planner-field-modal';
 import { PlannerHandoffModal } from '../components/social/planner-handoff-modal';
 import { PlannerItemModal } from '../components/social/planner-item-modal';
+import { PlannerReelsBoard } from '../components/social/planner-reels-board';
+import { PlannerRhythmBar } from '../components/social/planner-rhythm-bar';
+import { PlannerTabs } from '../components/social/planner-tabs';
+import type { PlannerTab } from '../components/social/planner-tabs';
 import { PlannerToolbar } from '../components/social/planner-toolbar';
 import { SocialBrandSelect } from '../components/social/social-brand-select';
 import { SocialConfirmModal } from '../components/social/social-confirm-modal';
-import { HINT_TEXT_CLASS } from '../components/ui/cl-controls';
+import { HINT_TEXT_CLASS, PRIMARY_BUTTON_SMALL_CLASS } from '../components/ui/cl-controls';
 import { EmptyState, LoadingState } from '../components/ui/status-states';
 import { useApiAction } from '../hooks/use-api-action';
 import { useAsyncResource } from '../hooks/use-async-resource';
+import { usePlannerPlan } from '../hooks/use-planner-plan';
 import { useSocialBrand } from '../hooks/use-social-brand';
 import { useLanguage, useT } from '../i18n/language-context';
 
 type PlannerStep = { kind: 'reschedule' | 'publish' | 'cancel' | 'remove' | 'handoff'; item: SocialScheduleItem };
 
 type EntryKey = { kind: CalendarEntry['kind']; id: string };
+
+type BriefTarget = SocialBrief | 'new';
 
 const ALL_BRANDS = '__all__';
 
@@ -59,6 +70,8 @@ export function SocialPlannerPage({ brandIds, folders = [], folderId = null }: S
   const [openKey, setOpenKey] = useState<EntryKey | null>(null);
   const [step, setStep] = useState<PlannerStep | null>(null);
   const [planDay, setPlanDay] = useState<string | null>(null);
+  const [tab, setTab] = useState<PlannerTab>('calendar');
+  const [briefTarget, setBriefTarget] = useState<BriefTarget | null>(null);
 
   const range = useMemo(() => calendarRange(view, anchor), [view, anchor]);
   const loadCalendar = useCallback(
@@ -73,6 +86,16 @@ export function SocialPlannerPage({ brandIds, folders = [], folderId = null }: S
     [client, brand, allowed, range.from, range.to],
   );
   const calendar = useAsyncResource<CalendarEntry[]>(loadCalendar, `social-calendar-${brand ?? 'none'}-${range.from}-${range.to}`);
+  const plan = usePlannerPlan({ brand: brand === ALL_BRANDS ? null : brand, allowed, week: mondayOf(anchor) });
+  const reloadPlan = plan.reload;
+  const reloadCalendar = calendar.reload;
+  const reloadAll = useCallback(() => {
+    reloadCalendar();
+    reloadPlan();
+  }, [reloadCalendar, reloadPlan]);
+  const brandNames = useMemo(() => new Map(selection.brands.map((entry) => [entry.id, entry.name])), [selection.brands]);
+  const unscheduledBriefs = useMemo(() => plan.briefs.filter(isUnscheduledBrief), [plan.briefs]);
+  const reelBriefs = useMemo(() => plan.briefs.filter(isReelBrief), [plan.briefs]);
 
   const update = useApiAction((id: string, patch: SocialScheduleItemPatch) => client.updateSocialScheduleItem(id, patch));
   const remove = useApiAction((id: string) => client.deleteSocialScheduleItem(id));
@@ -87,7 +110,7 @@ export function SocialPlannerPage({ brandIds, folders = [], folderId = null }: S
     const result = await update.run(item.id, patch);
     setStep(null);
     if (result !== null) {
-      calendar.reload();
+      reloadAll();
     }
   }
 
@@ -96,7 +119,7 @@ export function SocialPlannerPage({ brandIds, folders = [], folderId = null }: S
     setStep(null);
     if (result !== null) {
       setOpenKey(null);
-      calendar.reload();
+      reloadAll();
     }
   }
 
@@ -120,13 +143,23 @@ export function SocialPlannerPage({ brandIds, folders = [], folderId = null }: S
       {selection.resource.data !== null && selection.brands.length > 0 && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span />
-            {allowed.length > 1 && (
-              <SocialBrandSelect brands={selection.brands} value={brandFilter} onChange={setChosenBrand} allLabel={t('planner.allBrands')} allValue={ALL_BRANDS} />
-            )}
+            <PlannerTabs tab={tab} counts={{ unscheduled: unscheduledBriefs.length, reels: reelBriefs.length }} onChange={setTab} />
+            <div className="flex flex-wrap items-center gap-3">
+              {allowed.length > 1 && (
+                <SocialBrandSelect brands={selection.brands} value={brandFilter} onChange={setChosenBrand} allLabel={t('planner.allBrands')} allValue={ALL_BRANDS} />
+              )}
+              <button type="button" data-testid="planner-brief-new" onClick={() => setBriefTarget('new')} className={PRIMARY_BUTTON_SMALL_CLASS}>
+                {t('brief.new')}
+              </button>
+            </div>
           </div>
 
-          {brand !== null && (
+          <PlannerRhythmBar rows={plan.rhythm} showBrand={brandFilter === ALL_BRANDS && allowed.length > 1} />
+
+          {tab === 'unscheduled' && <PlannerBriefList briefs={unscheduledBriefs} brandNames={brandNames} onOpen={setBriefTarget} />}
+          {tab === 'reels' && <PlannerReelsBoard briefs={reelBriefs} brandNames={brandNames} onOpen={setBriefTarget} />}
+
+          {brand !== null && tab === 'calendar' && (
             <>
               <PlannerToolbar
                 view={view}
@@ -239,8 +272,20 @@ export function SocialPlannerPage({ brandIds, folders = [], folderId = null }: S
           onClose={() => setPlanDay(null)}
           onPlanned={() => {
             setPlanDay(null);
-            calendar.reload();
+            reloadAll();
           }}
+        />
+      )}
+
+      {briefTarget !== null && (
+        <BriefModal
+          key={briefTarget === 'new' ? 'new' : briefTarget.id}
+          brief={briefTarget === 'new' ? null : briefTarget}
+          brands={selection.brands}
+          defaultBrand={brand === null || brand === ALL_BRANDS ? (allowed[0] ?? '') : brand}
+          language={language}
+          onClose={() => setBriefTarget(null)}
+          onChanged={plan.reload}
         />
       )}
 

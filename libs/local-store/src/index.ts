@@ -112,3 +112,21 @@ export type {
   SocialScheduleRepository,
   SocialScheduleUpdate,
 } from './repositories/social-schedule-repository';
+
+export {
+  SOCIAL_BRIEF_CASTS,
+  SOCIAL_BRIEF_FORMATS,
+  SOCIAL_BRIEF_STAGES,
+  createSocialBriefsRepository,
+} from './repositories/social-briefs-repository';
+export type {
+  NewSocialBriefRecord,
+  SocialBriefAttachment,
+  SocialBriefCast,
+  SocialBriefFields,
+  SocialBriefFormat,
+  SocialBriefRecord,
+  SocialBriefStage,
+  SocialBriefUpdate,
+  SocialBriefsRepository,
+} from './repositories/social-briefs-repository';

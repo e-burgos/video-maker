@@ -14,6 +14,7 @@ import type {
   VideoPlacementOption,
   SocialPieceSchedule,
   CalendarEntry,
+  CreatedSocialScheduleItem,
   SocialConnection,
   SocialConnectionAccount,
   SocialConnectionMethod,
@@ -31,32 +32,32 @@ import type {
 
 const PROJECT_MODES: readonly ProjectMode[] = ['footage', 'motion', '3d', 'generative'];
 
-type JsonObject = Record<string, unknown>;
+export type JsonObject = Record<string, unknown>;
 
-function isRecord(value: unknown): value is JsonObject {
+export function isRecord(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isStringArray(value: unknown): value is string[] {
+export function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 }
 
-function stringOrNull(value: unknown): string | null {
+export function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-function oneOf<T extends string>(options: readonly T[], value: unknown): value is T {
+export function oneOf<T extends string>(options: readonly T[], value: unknown): value is T {
   return typeof value === 'string' && (options as readonly string[]).includes(value);
 }
 
-function requireRecord(value: unknown, context: string): JsonObject {
+export function requireRecord(value: unknown, context: string): JsonObject {
   if (!isRecord(value)) {
     throw responseShapeUnexpected(200, context);
   }
   return value;
 }
 
-function requireString(source: JsonObject, key: string, context: string): string {
+export function requireString(source: JsonObject, key: string, context: string): string {
   const value = source[key];
   if (typeof value !== 'string') {
     throw responseShapeUnexpected(200, context);
@@ -244,6 +245,16 @@ export function parseSocialScheduleItem(value: unknown): SocialScheduleItem {
     },
     ready: source['ready'],
     outOfSync: source['outOfSync'],
+    missingCrossPost: oneOf(SOCIAL_NETWORKS, source['missingCrossPost']) ? source['missingCrossPost'] : null,
+  };
+}
+
+export function parseCreatedScheduleItem(value: unknown): CreatedSocialScheduleItem {
+  const source = requireRecord(value, 'a social schedule item');
+  const crossPosted = source['crossPosted'];
+  return {
+    ...parseSocialScheduleItem(source),
+    crossPosted: isRecord(crossPosted) ? parseSocialScheduleItem(crossPosted) : null,
   };
 }
 
@@ -347,7 +358,7 @@ function parsePublishableVideo(value: unknown): PublishableVideo {
   };
 }
 
-function knownNetworks(value: unknown): SocialNetwork[] {
+export function knownNetworks(value: unknown): SocialNetwork[] {
   return isStringArray(value)
     ? value.filter((network): network is SocialNetwork => (SOCIAL_NETWORKS as readonly string[]).includes(network))
     : [];

@@ -116,6 +116,8 @@ const MESSAGE_BY_CODE: Readonly<Record<RenderApiErrorCode, string>> = {
   SOCIAL_SCHEDULE_INVALID: 'The schedule item does not match the piece network or the brand connections.',
   SOCIAL_CONNECTION_IN_USE: 'The connection still has schedule items; cancel or remove them first.',
   SOCIAL_RENDER_FAILED: 'The social piece could not be rendered to images.',
+  SOCIAL_BRIEF_NOT_FOUND: 'No social brief with that id exists.',
+  SOCIAL_BRIEF_INVALID: 'The social brief does not match its brand, piece or video, or its external id is taken.',
   FOLDER_CATEGORY_NOT_FOUND: 'That folder has no category with that id.',
   VIDEO_PLACEMENT_INVALID: 'The requested placement for the video is not a valid folder and category pair.',
   INVALID_INPUT: 'The request body or query parameters did not pass validation.',

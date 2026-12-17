@@ -7,6 +7,7 @@ import { scheduleItem, socialBrand, socialConnection, socialPiece } from '../api
 import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
 import type { RenderApiClient } from '../api/render-api-client';
+import type { BrandSocial } from '../api/brand-types';
 import type { PublishableVideo, SocialPiece } from '../api/social-types';
 
 function publishableVideo(overrides: Partial<PublishableVideo> = {}): PublishableVideo {
@@ -260,5 +261,57 @@ describe('SocialPage', () => {
     fireEvent.click(screen.getByTestId('network-filter-facebook'));
     await waitFor(() => expect(screen.getByTestId('social-video-card')).toBeTruthy());
     expect(screen.queryAllByTestId('social-piece-card')).toHaveLength(0);
+  });
+});
+
+describe('SocialPage brand rules', () => {
+  const social: BrandSocial = {
+    slogan: 'Tu vidriera, siempre viva',
+    whatsapp: { number: '11 3802-5216', link: 'https://wa.me/5491138025216' },
+    crossPost: [{ from: 'instagram', to: 'facebook' }],
+    weeklyTargets: [{ network: 'instagram', count: 3, formats: [] }],
+    rules: { never: ['gratis para siempre'], noPromise: ['resultados garantizados'], notes: ['Hablar de vos'] },
+    reels: { maxSeconds: 30, structure: ['Gancho', 'Dolor', 'Cierre'], voice: 'Malena' },
+  };
+
+  function renderWithRules(brandSocial: BrandSocial | undefined) {
+    return renderPage([], { listBrands: vi.fn().mockResolvedValue([socialBrand({ social: brandSocial })]) });
+  }
+
+  it('shows the rules of the brand: slogan, whatsapp, targets, cross-post, never say, no promise, notes and reels', async () => {
+    renderWithRules(social);
+
+    const panel = await screen.findByTestId('brand-rules-panel');
+
+    expect(within(panel).getByTestId('brand-rules-slogan').textContent).toContain('Tu vidriera, siempre viva');
+    expect(within(panel).getByRole('link', { name: '11 3802-5216' }).getAttribute('href')).toBe('https://wa.me/5491138025216');
+    expect(within(panel).getByTestId('brand-rules-weekly').textContent).toContain('Instagram: 3 per week');
+    expect(within(panel).getByTestId('brand-rules-cross-post').textContent).toContain('Instagram → Facebook');
+    expect(within(panel).getByTestId('brand-rules-never').textContent).toContain('gratis para siempre');
+    expect(within(panel).getByTestId('brand-rules-no-promise').textContent).toContain('resultados garantizados');
+    expect(within(panel).getByTestId('brand-rules-notes').textContent).toContain('Hablar de vos');
+    expect(within(panel).getByTestId('brand-rules-reels').textContent).toContain('Up to 30 seconds');
+    expect(within(panel).queryByTestId('brand-rules-toggle')).toBeNull();
+  });
+
+  it('collapses a long list of rules and expands it on demand', async () => {
+    renderWithRules({ ...social, rules: { ...social.rules, never: ['a', 'b', 'c', 'd', 'e', 'f'] } });
+
+    const panel = await screen.findByTestId('brand-rules-panel');
+    expect(panel.getAttribute('data-expanded')).toBe('false');
+    expect(within(panel).queryByTestId('brand-rules-never')).toBeNull();
+
+    fireEvent.click(within(panel).getByTestId('brand-rules-toggle'));
+
+    expect(panel.getAttribute('data-expanded')).toBe('true');
+    expect(within(panel).getByTestId('brand-rules-never').textContent).toContain('f');
+  });
+
+  it('shows no panel when the brand has no rules', async () => {
+    renderWithRules(undefined);
+
+    await screen.findByTestId('social-empty');
+
+    expect(screen.queryByTestId('brand-rules-panel')).toBeNull();
   });
 });

@@ -35,6 +35,7 @@ import {
   createSocialConnectionsRepository,
   createSocialPiecesRepository,
   createSocialScheduleRepository,
+  createSocialBriefsRepository,
   currentUserVersion,
   openStudioDatabase,
 } from '@video-maker/local-store';
@@ -466,6 +467,7 @@ export function createNodeRenderApiDependencies(
         socialConnections: createSocialConnectionsRepository(database.db),
         socialPieces: createSocialPiecesRepository(database.db),
         socialSchedule: createSocialScheduleRepository(database.db),
+        socialBriefs: createSocialBriefsRepository(database.db),
         schemaVersion: currentUserVersion(database.sqlite),
         close: () => database.close(),
       };

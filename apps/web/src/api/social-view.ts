@@ -72,7 +72,7 @@ export function addDays(key: string, days: number): string {
   return dateToKey(new Date(keyToDate(key).getTime() + days * DAY_MS));
 }
 
-function mondayOf(key: string): string {
+export function mondayOf(key: string): string {
   const weekday = keyToDate(key).getUTCDay();
   return addDays(key, -((weekday + 6) % 7));
 }

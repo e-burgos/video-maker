@@ -117,7 +117,10 @@ export type SocialScheduleItem = {
   connection: { id: string; label: string; handle: string | null };
   ready: boolean;
   outOfSync: boolean;
+  missingCrossPost: SocialNetwork | null;
 };
+
+export type CreatedSocialScheduleItem = SocialScheduleItem & { crossPosted: SocialScheduleItem | null };
 
 export type YoutubeScheduleEntry = {
   kind: 'youtube';
@@ -208,3 +211,99 @@ export type PublishableVideo = {
 export const VIDEO_SCHEDULE_STATUSES = ['published', 'scheduled', 'unscheduled'] as const;
 
 export type VideoScheduleStatus = (typeof VIDEO_SCHEDULE_STATUSES)[number];
+
+export const SOCIAL_BRIEF_FORMATS = ['reel', 'video', 'carousel', 'post', 'story', 'short'] as const;
+
+export type SocialBriefFormat = (typeof SOCIAL_BRIEF_FORMATS)[number];
+
+export const SOCIAL_BRIEF_STAGES = ['idea', 'script-ready'] as const;
+
+export type SocialBriefStage = (typeof SOCIAL_BRIEF_STAGES)[number];
+
+export const SOCIAL_BRIEF_STATUSES = ['idea', 'script-ready', 'in-production', 'approved', 'scheduled', 'published'] as const;
+
+export type SocialBriefStatus = (typeof SOCIAL_BRIEF_STATUSES)[number];
+
+export const SOCIAL_BRIEF_CASTS = ['terminado', 'finalista', 'prueba-de-concepto', 'descartado'] as const;
+
+export type SocialBriefCast = (typeof SOCIAL_BRIEF_CASTS)[number];
+
+export type SocialBriefAttachment = {
+  name: string;
+  url: string;
+  type: string | null;
+  poster: string | null;
+};
+
+export type SocialBrief = {
+  id: string;
+  externalId: string | null;
+  brand: string;
+  title: string;
+  format: SocialBriefFormat;
+  networks: SocialNetwork[];
+  audience: string | null;
+  pain: string | null;
+  hook: string | null;
+  scenes: string[];
+  cta: string | null;
+  caption: string | null;
+  abTitles: string[];
+  aiRequest: string | null;
+  attachments: SocialBriefAttachment[];
+  author: string | null;
+  desiredDate: string | null;
+  stage: SocialBriefStage;
+  cast: SocialBriefCast | null;
+  pieceId: string | null;
+  videoSlug: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  status: SocialBriefStatus;
+  turn: string;
+  scheduledAt: string | null;
+  publishedUrl: string | null;
+  linkedTitle: string | null;
+};
+
+export type SocialBriefQuery = {
+  brand?: string;
+  unscheduled?: boolean;
+};
+
+export type NewSocialBrief = {
+  brand: string;
+  title: string;
+  format: SocialBriefFormat;
+  networks: SocialNetwork[];
+  audience?: string | null;
+  pain?: string | null;
+  hook?: string | null;
+  scenes?: string[];
+  cta?: string | null;
+  caption?: string | null;
+  abTitles?: string[];
+  aiRequest?: string | null;
+  author?: string | null;
+  desiredDate?: string | null;
+  stage?: SocialBriefStage;
+};
+
+export type SocialBriefPatch = Partial<NewSocialBrief> & { cast?: SocialBriefCast | null };
+
+export type SocialRhythmRow = {
+  brand: string;
+  brandName: string;
+  network: SocialNetwork;
+  target: number;
+  count: number;
+  met: boolean;
+  active: boolean;
+};
+
+export type SocialRhythm = {
+  weekStart: string;
+  weekEnd: string;
+  rows: SocialRhythmRow[];
+};

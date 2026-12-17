@@ -1,7 +1,7 @@
 import type { SocialPieceRecord } from '@video-maker/local-store';
 import { z } from 'zod';
 
-import { locateBrand } from '../brands/brand-library';
+import { brandSocialOf, locateBrand } from '../brands/brand-library';
 import type { StoreConfig } from '../config/store-config';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { PipelineStageError } from '../errors/pipeline-stage-error';
@@ -10,7 +10,7 @@ import { loadSocialBrandStyle } from './social-brand-style';
 import { parseWith } from './social-connections-service';
 import { requireSocialFormat } from './social-formats';
 import type { SocialFormat } from './social-formats';
-import { assertFitsFormat, composeCaption, contentWarnings, formatProblems, parseSocialPieceContent } from './social-piece-content';
+import { assertFitsFormat, composeCaption, contentWarnings, formatProblems, neverPhraseWarnings, parseSocialPieceContent } from './social-piece-content';
 import type { SocialPieceContent } from './social-piece-content';
 import { assertSocialImagesExist } from './social-images';
 import { renderSocialPiece, socialPieceDirectory } from './social-piece-renderer';
@@ -120,8 +120,20 @@ export function isApprovedAndCurrent(view: SocialPieceView): boolean {
   return view.status === 'approved' && view.renderUpToDate && view.approval?.contentHash === view.contentHash;
 }
 
-export function listSocialPieces(deps: RenderApiDependencies, brand: string | undefined): readonly SocialPieceView[] {
-  return deps.localStore.socialPieces.list(brand).map((piece) => toPieceView(deps, piece));
+export async function withBrandWarnings(deps: RenderApiDependencies, store: StoreConfig, view: SocialPieceView): Promise<SocialPieceView> {
+  const { rules } = await brandSocialOf(deps, store, view.brand);
+  return { ...view, warnings: [...view.warnings, ...neverPhraseWarnings(view.content, rules.never)] };
+}
+
+export async function listSocialPieces(deps: RenderApiDependencies, store: StoreConfig, brand: string | undefined): Promise<readonly SocialPieceView[]> {
+  const views = deps.localStore.socialPieces.list(brand).map((piece) => toPieceView(deps, piece));
+  const brands = [...new Set(views.map((view) => view.brand))];
+  const neverByBrand = new Map(await Promise.all(brands.map(async (id) => [id, (await brandSocialOf(deps, store, id)).rules.never] as const)));
+  return views.map((view) => ({ ...view, warnings: [...view.warnings, ...neverPhraseWarnings(view.content, neverByBrand.get(view.brand) ?? [])] }));
+}
+
+export async function getSocialPiece(deps: RenderApiDependencies, store: StoreConfig, id: string): Promise<SocialPieceView> {
+  return withBrandWarnings(deps, store, toPieceView(deps, requirePiece(deps, id)));
 }
 
 function uniquePieceId(deps: RenderApiDependencies, title: string): string {
@@ -147,7 +159,7 @@ export async function createSocialPiece(deps: RenderApiDependencies, store: Stor
     content,
     createdAt: deps.clock.nowIso(),
   });
-  return toPieceView(deps, record);
+  return withBrandWarnings(deps, store, toPieceView(deps, record));
 }
 
 function slideAt(slides: readonly unknown[], index: number): Record<string, unknown> {
@@ -230,7 +242,7 @@ export async function renderSocialPieceById(deps: RenderApiDependencies, store: 
     status: keepsApproval ? 'approved' : 'in-review',
     updatedAt: deps.clock.nowIso(),
   });
-  return toPieceView(deps, requirePiece(deps, id));
+  return getSocialPiece(deps, store, id);
 }
 
 export function approveSocialPiece(deps: RenderApiDependencies, id: string, raw: unknown): SocialPieceView {

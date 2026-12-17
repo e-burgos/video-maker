@@ -1,6 +1,6 @@
 ---
 name: video-maker-social
-description: Create, review, approve and plan social media pieces (Instagram feed, carousel and story; Facebook feed, multi-photo and story; LinkedIn image and PDF document) with Video Maker, and load the approved plan into Meta Business Suite and LinkedIn from the user's Chrome. Use it when the user asks for posts, carousels, stories or LinkedIn documents for a brand, for a content calendar or publication plan, or to schedule pieces or videos in Instagram, Facebook or LinkedIn.
+description: Create, review, approve and plan social media pieces (Instagram feed, carousel and story; Facebook feed, multi-photo and story; LinkedIn image and PDF document) with Video Maker, and load the approved plan into Meta Business Suite and LinkedIn from the user's Chrome. Use it when the user asks for posts, carousels, stories or LinkedIn documents for a brand, for a content calendar or publication plan, to schedule pieces or videos in Instagram, Facebook or LinkedIn, to plan the weekly rhythm of a brand with briefs, or to sync briefs with an external sales-plan artifact.
 ---
 
 # Video Maker social pieces and planner
@@ -10,6 +10,32 @@ next to that brand's YouTube videos) and hands each approved item to the network
 publishes by itself and it never stores passwords or tokens.
 
 Talk to the user in their language. Show pieces as images, never as JSON.
+
+## 0. Brand rules, briefs and weekly rhythm
+
+Every brand keeps its social rules in `brand.json` → `social` (`get_brand` shows them): slogan, WhatsApp
+and its wa.me link, closing, `social.rules.never` (phrases the brand never uses), `social.rules.noPromise`,
+`social.rules.notes`, reel rules (`reels`: length, structure, voice, visuals), UTM, `crossPost` (for example
+everything on Instagram also goes to Facebook), `weeklyTargets` per network and `publishFrom` (a line that
+does not publish before that date). Read them before writing any brief, script or caption, and apply them
+without the user having to repeat them. All pieces of every brand are produced with AI in Video Maker
+(images, video, motion, voice and music): never add a rule against AI images. WhatsApp is the destination
+of every closing, not a network where statuses are published.
+
+A **brief** is the planning card of one piece: brand, format (`reel`, `video`, `carousel`, `post`, `story`,
+`short`), networks, audience, pain, hook, scenes, closing, caption, A/B titles, the request for the AI,
+attachments, author, desired date, stage (`idea` or `script-ready`) and casting (`terminado`, `finalista`,
+`prueba-de-concepto`, `descartado`). Tools: `list_social_briefs`, `create_social_brief`,
+`update_social_brief`, `delete_social_brief`.
+
+- When production starts, link the brief to what produces it: `update_social_brief` with `pieceId` (a
+  carousel or post) or `videoSlug` (a reel, short or video project).
+- Its status is computed, never typed: Idea → Guion listo → En producción (linked) → Aprobada (piece
+  approved or video rendered) → Programada (schedule item confirmed) → Publicada (URL recorded).
+- `get_social_rhythm` gives, for a week, scheduled vs target per brand and network. When planning a week,
+  fill what is missing first and say what still falls short.
+- `schedule_social_item` on a network that has a `crossPost` rule also creates the twin item (for example
+  Facebook at the same time) and reports it as `crossPosted`. Load both in Business Suite.
 
 ## 1. Accounts (once per business)
 
@@ -74,3 +100,18 @@ something fails (upload, date picker, text), stop, leave the item as planned and
 An item marked `outOfSync` changed after it was scheduled in the network: edit or recreate that post in the
 network (ask the user first), then confirm it again. When a post is live, record its URL with
 `update_social_schedule_item` (status `published`).
+
+## 5. Sync with an external sales plan (artifact)
+
+Some businesses plan their pieces in a shared Claude artifact (a sales plan whose `piezas` collection is
+written by the commercial team). Video Maker is the source of truth from production on; the artifact only
+owns the brief.
+
+1. Read the collection with the artifact tools (`db_list` on `piezas`) and pass the raw records to
+   `import_social_briefs`. Each record's `ml` (or `marca` + `linea`) is matched against
+   `social.planLabel`; records that do not match come back in `skipped` with the reason. Import never
+   touches the links to pieces or videos.
+2. `export_social_briefs` returns, per artifact id, `est`, `fecha`, `vm`, `pub` and `cast` as the studio
+   computes them.
+3. Writing those values back to the artifact is visible to the other people who share it: show the user
+   what changes and write it only after their explicit yes in the chat, touching only those five fields.

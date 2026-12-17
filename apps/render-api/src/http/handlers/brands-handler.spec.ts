@@ -43,9 +43,9 @@ const BRAND_JSON = readFileSync(`${REAL_BRAND}brand.json`, 'utf8');
 const BRAND_CSS = readFileSync(`${REAL_BRAND}brand.css`, 'utf8');
 const BUILT_IN = '/assets/brands/displayads';
 
-const DETAIL_KEYS = ['files', 'id', 'manifest', 'source', 'tokens'];
+const DETAIL_KEYS = ['files', 'id', 'manifest', 'social', 'source', 'tokens'];
 const FILES_KEYS = ['fonts', 'images', 'logos', 'music'];
-const LIST_ITEM_KEYS = ['closingContact', 'closingOffer', 'id', 'logo', 'name', 'palette', 'source', 'updatedAt'];
+const LIST_ITEM_KEYS = ['closingContact', 'closingOffer', 'id', 'logo', 'name', 'palette', 'social', 'source', 'updatedAt'];
 
 const BUILT_IN_FILES: FakeObjectStorageFileSeed[] = [
   { path: `${BUILT_IN}/brand.json`, contents: BRAND_JSON },

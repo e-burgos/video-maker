@@ -5,7 +5,7 @@ import { join } from 'node:path/posix';
 import type { StoreConfig } from '../config/store-config';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import { PipelineStageError } from '../errors/pipeline-stage-error';
-import { listPublishFiles } from '../http/handlers/youtube-publish-handler';
+import { isPublishCandidate, listPublishFiles } from '../http/handlers/youtube-publish-handler';
 import type { SampleFileClassifier } from '../jobs/sample-files';
 import { networksOf, placementsForVideo } from './video-placements';
 import type { VideoPlacementOption } from './video-placements';
@@ -144,4 +144,15 @@ export async function listPublishableVideos(
     ),
   );
   return lists.flat();
+}
+
+export async function hasPublishableFile(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  slug: string,
+  isSample: SampleFileClassifier,
+): Promise<boolean> {
+  const project = resolveMediaProject(join(store.mediaRoot, slug));
+  const entries = (await deps.storage.listDirectory(project.outDir)) ?? [];
+  return entries.some((entry) => isPublishCandidate(entry, isSample));
 }

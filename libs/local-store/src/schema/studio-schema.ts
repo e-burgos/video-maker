@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 import type { PieceType } from './piece-type';
@@ -239,4 +240,38 @@ export const socialSchedule = sqliteTable(
     updatedAt: text('updated_at').notNull(),
   },
   (table) => [index('social_schedule_brand_time_idx').on(table.brand, table.scheduledAt)],
+);
+
+export const socialBriefs = sqliteTable(
+  'social_briefs',
+  {
+    id: text('id').primaryKey(),
+    externalId: text('external_id'),
+    brand: text('brand').notNull(),
+    title: text('title').notNull(),
+    format: text('format').notNull(),
+    networks: text('networks').notNull(),
+    audience: text('audience'),
+    pain: text('pain'),
+    hook: text('hook'),
+    scenes: text('scenes').notNull(),
+    cta: text('cta'),
+    caption: text('caption'),
+    abTitles: text('ab_titles').notNull(),
+    aiRequest: text('ai_request'),
+    attachments: text('attachments').notNull(),
+    author: text('author'),
+    desiredDate: text('desired_date'),
+    stage: text('stage').notNull(),
+    cast: text('casting'),
+    pieceId: text('piece_id').references(() => socialPieces.id, { onDelete: 'set null' }),
+    videoSlug: text('video_slug'),
+    notes: text('notes'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('social_briefs_external_id_idx').on(table.externalId).where(sql`external_id IS NOT NULL`),
+    index('social_briefs_brand_idx').on(table.brand, table.updatedAt),
+  ],
 );

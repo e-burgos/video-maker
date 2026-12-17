@@ -140,7 +140,7 @@ describe('POST /brands/:id/fonts', () => {
     const body = response.body as BrandDetail;
 
     expect(response.status).toBe(200);
-    expect(Object.keys(body).sort()).toEqual(['files', 'id', 'manifest', 'source', 'tokens']);
+    expect(Object.keys(body).sort()).toEqual(['files', 'id', 'manifest', 'social', 'source', 'tokens']);
     expect(body.manifest.fonts).toEqual([
       { family: 'Outfit', file: 'fonts/outfit.woff2' },
       { family: 'Poppins', file: 'fonts/poppins-latin-ext.woff2', weight: '100 900', unicodeRange: 'U+0100-02BA, U+02BD-02C5' },
