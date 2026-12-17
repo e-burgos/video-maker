@@ -10796,6 +10796,46 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-17"
       }
+    },
+    {
+      "id": "FIX-e-burgos-154",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-154.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-17",
+      "resolved_at": "2026-12-17",
+      "title": "Video 3D Webs: objetos que muestran webs reales (sitio, vitrina y dispositivos) con capturas que se deslizan",
+      "estimation_hours": 1,
+      "description": "Video 3D Webs: objetos que muestran webs reales (sitio, vitrina y dispositivos) con capturas que se deslizan",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/world3d-sitios.js",
+        "libs/motion-graphics/assets/runtime/world3d.js",
+        "libs/motion-graphics/src/auto/build-auto-storyboard-request.ts",
+        "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts",
+        "libs/motion-graphics/src/storyboard/world3d.schema.ts",
+        "plugins/video-maker/skills/video-maker-3d/SKILL.md",
+        "plugins/video-maker/skills/video-maker/references/motion-storyboard.md",
+        "plugins/video-maker/skills/video-maker/references/schemas/motion-storyboard.schema.json"
+      ],
+      "test_reference": "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 153000,
+        "tokens_out": 27000,
+        "tokens_total": 180000,
+        "duration_minutes": 40,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-17"
+      }
     }
   ]
 }
