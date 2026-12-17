@@ -558,7 +558,7 @@ function buildPago(tools, o, dur) {
     card.rotation.set(-0.2, lerp(-0.6, -0.15, p), lerp(0.3, 0.05, p));
     device.position.y = H / 2 + 0.02 + Math.sin(t * 1.5) * 0.002;
   };
-  return { group, paints: [animate], switches: [0, doneAt], prop: true, frame: 0.5, tilt: 0.16 };
+  return { group, paints: [animate], switches: [0, doneAt], prop: true, frame: 0.54, tilt: 0.16, lift: 0.17 };
 }
 
 function chatBubblePanel(tools, w, h, color, paint) {
@@ -629,7 +629,7 @@ function buildChatPago(tools, o, dur) {
       pressed = isPressed;
     }
   };
-  return { group, paints: [animate], switches: [0, rows[3].at], prop: true, frame: 0.56, tilt: 0.14 };
+  return { group, paints: [animate], switches: [0, rows[3].at], prop: true, frame: 0.62, tilt: 0.14, lift: 0.22 };
 }
 
 const STEP_ICONS = {
@@ -732,7 +732,7 @@ function buildCheckout(tools, o, dur) {
     pulse.position.set(lerp(-gap, gap, travel), 0.13, 0.012);
   };
   const doneAt = nodes[2].userData.at + step * 0.6;
-  return { group, paints: [animate], switches: [0, doneAt], prop: true, frame: 0.52, tilt: 0.12 };
+  return { group, paints: [animate], switches: [0, doneAt], prop: true, frame: 0.52, tilt: 0.12, lift: 0.08 };
 }
 
 function paintPage(ctx, w, h, state, blocks) {
@@ -816,7 +816,7 @@ function buildEditorWeb(tools, o, dur) {
       last = key;
     }
   };
-  return { group, paints: [animate], switches: [0, publishAt], prop: true, frame: 0.62, tilt: 0.14 };
+  return { group, paints: [animate], switches: [0, publishAt], prop: true, frame: 0.62, tilt: 0.14, lift: 0.12 };
 }
 
 const PROP_BUILDERS = { burbujas: buildBurbujas, carrito: buildCarrito, pedido: buildPedido, paquetes: buildPaquetes, pago: buildPago, 'chat-pago': buildChatPago, checkout: buildCheckout, 'editor-web': buildEditorWeb };

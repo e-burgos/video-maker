@@ -596,7 +596,7 @@ function monitorPose(shot, main, t, dur) {
 export function opticaPropPose(shot, main, t, dur) {
   if (main.monitor) return monitorPose(shot, main, t, dur);
   const p = easeInOut(clamp01(t / dur));
-  const focus = main.group.getWorldPosition(new THREE.Vector3());
+  const focus = main.group.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, main.lift || 0, 0));
   const base = (main.frame / 2 / Math.tan(HALF_FOV)) * 1.05;
   const pull = shot === 'dolly-in' ? lerp(1.55, 1.0, p) : lerp(1.08, 0.98, p);
   const angle = shot === 'orbit' ? lerp(-0.5, 0.5, p) : lerp(0.12, 0.02, p);
