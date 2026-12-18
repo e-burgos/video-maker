@@ -186,7 +186,8 @@ function buildVitrina(tools, o, dur) {
       item.device.group.rotation.y = lerp(-item.home * 1.2, 0, active);
       item.device.group.scale.setScalar(Math.max(0.001, enter * lerp(0.86, 1.12, active)));
       const local = swipeProgress(t, at + 0.35, slot - 0.6, 2);
-      item.device.screen.draw(t < at ? 0 : local.progress, i === focus ? local.finger : null);
+      const backToTop = i === items.length - 1 ? 0 : easeInOut(window01(t, at + slot - 0.2, 0.7));
+      item.device.screen.draw(t < at ? 0 : local.progress * (1 - backToTop), i === focus ? local.finger : null);
     });
   };
   return { group, paints: [animate], switches: [0, start], prop: true, frame: 0.22 + items.length * 0.14, tilt: 0.06, lift: 0.2 };
