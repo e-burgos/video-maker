@@ -8,9 +8,11 @@ import {
   SOCIAL_PIECE_STATUSES,
   SOCIAL_SCHEDULE_STATUSES,
   VIDEO_SCHEDULE_STATUSES,
+  YOUTUBE_VIDEO_STATUSES,
 } from './social-types';
 import type {
   PublishableVideo,
+  YoutubeVideoState,
   VideoPlacementOption,
   SocialPieceSchedule,
   CalendarEntry,
@@ -238,6 +240,7 @@ export function parseSocialScheduleItem(value: unknown): SocialScheduleItem {
     externalUrl: stringOrNull(source['externalUrl']),
     notes: stringOrNull(source['notes']),
     piece: parseSchedulePiece(source['piece'], context),
+    video: parseScheduleVideo(source['video']),
     connection: {
       id: requireString(connection, 'id', context),
       label: requireString(connection, 'label', context),
@@ -256,6 +259,13 @@ export function parseCreatedScheduleItem(value: unknown): CreatedSocialScheduleI
     ...parseSocialScheduleItem(source),
     crossPosted: isRecord(crossPosted) ? parseSocialScheduleItem(crossPosted) : null,
   };
+}
+
+export function parseScheduleVideo(value: unknown): SocialScheduleItem['video'] {
+  if (!isRecord(value) || typeof value['slug'] !== 'string' || value['slug'] === '') {
+    return null;
+  }
+  return { slug: value['slug'], title: optionalText(value['title']) ?? value['slug'], file: optionalText(value['file']) };
 }
 
 function parseSchedulePiece(value: unknown, context: string): SocialScheduleItem['piece'] {
@@ -355,7 +365,21 @@ function parsePublishableVideo(value: unknown): PublishableVideo {
     mode: PROJECT_MODES.find((mode) => mode === source['mode']) ?? null,
     targetNetworks: knownNetworks(source['targetNetworks']),
     scheduleStatus: parseVideoScheduleStatus(source['scheduleStatus']),
+    youtube: parseYoutubeVideoState(source['youtube']),
   };
+}
+
+function optionalText(value: unknown): string | null {
+  return typeof value === 'string' && value !== '' ? value : null;
+}
+
+export function parseYoutubeVideoState(value: unknown): YoutubeVideoState | null {
+  if (typeof value !== 'object' || value === null) {
+    return null;
+  }
+  const source = value as Record<string, unknown>;
+  const status = YOUTUBE_VIDEO_STATUSES.find((candidate) => candidate === source['status']);
+  return status === undefined ? null : { status, at: optionalText(source['at']), url: optionalText(source['url']) };
 }
 
 export function knownNetworks(value: unknown): SocialNetwork[] {

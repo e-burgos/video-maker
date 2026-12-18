@@ -59,7 +59,7 @@ describe('SocialPlannerPage calendar', () => {
     renderPage([youtubeEntry()]);
     fireEvent.click(await screen.findByTestId('planner-entry-youtube'));
     const video = await screen.findByTestId('planner-item-modal');
-    expect(within(video).getByTestId('planner-entry-video').getAttribute('src')).toBe('/api/projects/demo/files/out/video.mp4');
+    expect(within(video).getByTestId('planner-entry-video').getAttribute('src')).toBe('/api/projects/demo/files/out/video.mp4#t=3');
   });
 
   it('asks for the week of the brand and says when nothing is planned', async () => {

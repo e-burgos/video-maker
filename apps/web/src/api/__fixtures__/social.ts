@@ -84,6 +84,7 @@ export function scheduleItem(overrides: Partial<SocialScheduleItem> = {}): Socia
     externalUrl: null,
     notes: null,
     piece: { id: 'p1', title: 'Launch carousel', format: 'instagram-feed', status: 'approved', thumbnail: 'social/p1/abc/lamina-01.jpg', files: ['social/p1/abc/lamina-01.jpg', 'social/p1/abc/lamina-02.jpg'] },
+    video: null,
     connection: { id: 'c1', label: 'Acme Instagram', handle: '@acme' },
     ready: true,
     outOfSync: false,

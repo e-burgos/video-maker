@@ -2,17 +2,18 @@ import { StateBadge } from '@e-burgos/tucu-ui';
 
 import type { CalendarEntry, SocialScheduleItem, SocialScheduleStatus } from '../../api/social-types';
 import { buenosAiresTime, socialFileUrl } from '../../api/social-view';
+import { EntryVideoThumbnail } from './planner-entry-media';
 import { useT } from '../../i18n/language-context';
 import type { TranslationKey } from '../../i18n/messages-en';
 
-const STATUS_LABEL: Readonly<Record<SocialScheduleStatus, TranslationKey>> = {
+export const PLANNER_STATUS_LABEL: Readonly<Record<SocialScheduleStatus, TranslationKey>> = {
   planned: 'planner.status.planned',
   scheduled: 'planner.status.scheduled',
   published: 'planner.status.published',
   cancelled: 'planner.status.cancelled',
 };
 
-const STATUS_TONE: Readonly<Record<SocialScheduleStatus, 'neutral' | 'teal' | 'green' | 'orange'>> = {
+export const PLANNER_STATUS_TONE: Readonly<Record<SocialScheduleStatus, 'neutral' | 'teal' | 'green' | 'orange'>> = {
   planned: 'neutral',
   scheduled: 'teal',
   published: 'green',
@@ -36,14 +37,14 @@ export function youtubeStatusKey(status: string): TranslationKey | null {
 }
 
 export function entryTitle(entry: CalendarEntry, fallback: string): string {
-  return entry.kind === 'youtube' ? entry.title : (entry.piece?.title ?? fallback);
+  return entry.kind === 'youtube' ? entry.title : (entry.piece?.title ?? entry.video?.title ?? fallback);
 }
 
 export function ScheduleStatusBadge({ status }: { status: SocialScheduleStatus }) {
   const t = useT();
   return (
-    <StateBadge tone={STATUS_TONE[status]} dot size="sm" data-testid="planner-entry-status">
-      {t(STATUS_LABEL[status])}
+    <StateBadge tone={PLANNER_STATUS_TONE[status]} dot size="sm" data-testid="planner-entry-status">
+      {t(PLANNER_STATUS_LABEL[status])}
     </StateBadge>
   );
 }
@@ -86,6 +87,7 @@ function SocialChip({ item }: { item: SocialScheduleItem }) {
             loading="lazy"
           />
         )}
+        {item.piece === null && item.video !== null && <EntryVideoThumbnail slug={item.video.slug} file={item.video.file} />}
         <div className="min-w-0">
           <p className="font-data m-0 truncate text-[11px] text-[var(--cl-ink-2)]">
             {buenosAiresTime(item.scheduledAt)} · {t(NETWORK_LABEL[item.network])}
@@ -122,6 +124,7 @@ export function PlannerEntryChip({ entry, onOpen }: PlannerEntryChipProps) {
         <SocialChip item={entry} />
       ) : (
         <>
+          <EntryVideoThumbnail slug={entry.slug} file={entry.file} />
           <p className="font-data m-0 truncate text-[11px] text-[var(--cl-ink-2)]">
             {buenosAiresTime(entry.scheduledAt)} · {t('planner.youtube')}
           </p>

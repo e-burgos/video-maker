@@ -11,7 +11,8 @@ import { SocialPieceCard } from '../components/social/social-piece-card';
 import { SocialPieceViewer } from '../components/social/social-piece-viewer';
 import { NetworkFilter } from '../components/social/network-filter';
 import { SocialVideoCard } from '../components/social/social-video-card';
-import { countByNetwork, matchesNetwork, socialNetworksOf, socialVideoCards } from '../api/network-filter';
+import { SocialVideoViewer } from '../components/social/social-video-viewer';
+import { countByNetwork, matchesNetwork, socialVideoCards, videoNetworksOf } from '../api/network-filter';
 import { projectHref } from '../api/project-mode';
 import { EmptyState, LoadingState } from '../components/ui/status-states';
 import { useRenderApi } from '../api/render-api-context';
@@ -54,6 +55,7 @@ export function SocialPage({ brandIds, refreshSignal = 0, folderId }: SocialPage
     }
   }, [refreshSignal, reloadPieces]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [openVideo, setOpenVideo] = useState<PublishableVideo | null>(null);
   const [step, setStep] = useState<PendingStep>(null);
 
   const render = useApiAction((id: string) => client.renderSocialPiece(id));
@@ -64,11 +66,11 @@ export function SocialPage({ brandIds, refreshSignal = 0, folderId }: SocialPage
   const list = pieces.data ?? [];
   const videoCards = useMemo(() => socialVideoCards(videos.data ?? [], brand), [videos.data, brand]);
   const networkCounts = useMemo(
-    () => countByNetwork([...list.map((piece) => [piece.format.network]), ...videoCards.map(socialNetworksOf)]),
+    () => countByNetwork([...list.map((piece) => [piece.format.network]), ...videoCards.map(videoNetworksOf)]),
     [list, videoCards],
   );
   const shownPieces = list.filter((piece) => matchesNetwork([piece.format.network], network));
-  const shownVideos = videoCards.filter((video) => matchesNetwork(socialNetworksOf(video), network));
+  const shownVideos = videoCards.filter((video) => matchesNetwork(videoNetworksOf(video), network));
   const open = list.find((piece) => piece.id === openId) ?? null;
   const busy = saveText.status === 'pending' || render.status === 'pending' || approve.status === 'pending' || remove.status === 'pending';
   const actionError = saveText.error ?? render.error ?? approve.error ?? remove.error;
@@ -149,7 +151,7 @@ export function SocialPage({ brandIds, refreshSignal = 0, folderId }: SocialPage
           {shownPieces.length + shownVideos.length > 0 && (
             <div data-testid="social-piece-grid" className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
               {shownVideos.map((video) => (
-                <SocialVideoCard key={video.slug} video={video} onOpen={(selected) => void navigate(projectHref({ slug: selected.slug, mode: selected.mode ?? 'footage' }))} />
+                <SocialVideoCard key={video.slug} video={video} onOpen={setOpenVideo} />
               ))}
               {shownPieces.map((piece) => (
                 <SocialPieceCard key={piece.id} piece={piece} onOpen={(selected) => setOpenId(selected.id)} />
@@ -157,6 +159,14 @@ export function SocialPage({ brandIds, refreshSignal = 0, folderId }: SocialPage
             </div>
           )}
         </>
+      )}
+
+      {openVideo !== null && (
+        <SocialVideoViewer
+          video={openVideo}
+          onClose={() => setOpenVideo(null)}
+          onOpenStudio={(selected) => void navigate(projectHref({ slug: selected.slug, mode: selected.mode ?? 'footage' }))}
+        />
       )}
 
       {open !== null && (

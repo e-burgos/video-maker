@@ -101,6 +101,12 @@ export type SocialSchedulePiece = {
   files: string[];
 };
 
+export type SocialScheduleVideo = {
+  slug: string;
+  title: string;
+  file: string | null;
+};
+
 export type SocialScheduleItem = {
   kind: 'social';
   id: string;
@@ -114,6 +120,7 @@ export type SocialScheduleItem = {
   externalUrl: string | null;
   notes: string | null;
   piece: SocialSchedulePiece | null;
+  video: SocialScheduleVideo | null;
   connection: { id: string; label: string; handle: string | null };
   ready: boolean;
   outOfSync: boolean;
@@ -206,6 +213,17 @@ export type PublishableVideo = {
   mode: ProjectMode | null;
   targetNetworks: SocialNetwork[];
   scheduleStatus: VideoScheduleStatus;
+  youtube: YoutubeVideoState | null;
+};
+
+export const YOUTUBE_VIDEO_STATUSES = ['published', 'scheduled', 'uploading', 'queued', 'failed'] as const;
+
+export type YoutubeVideoStatus = (typeof YOUTUBE_VIDEO_STATUSES)[number];
+
+export type YoutubeVideoState = {
+  status: YoutubeVideoStatus;
+  at: string | null;
+  url: string | null;
 };
 
 export const VIDEO_SCHEDULE_STATUSES = ['published', 'scheduled', 'unscheduled'] as const;

@@ -25,6 +25,7 @@ function publishableVideo(overrides: Partial<PublishableVideo> = {}): Publishabl
     mode: '3d',
     targetNetworks: ['instagram', 'facebook'],
     scheduleStatus: 'unscheduled',
+    youtube: null,
     ...overrides,
   };
 }
@@ -233,25 +234,40 @@ describe('SocialPage', () => {
     expect(await screen.findByText('There are no brands yet. Create one in "Brands" first.')).toBeTruthy();
   });
 
-  it('shows the social videos of the folder as cards and filters cards by network (FIX-e-burgos-143)', async () => {
+  it('shows the social videos of the folder as cards and filters cards by network, YouTube included (FIX-e-burgos-157)', async () => {
     const client = renderPage(
       [socialPiece(), socialPiece({ id: 'li', title: 'LinkedIn post', format: { ...socialPiece().format, network: 'linkedin' } })],
       {
         listPublishableVideos: vi.fn().mockResolvedValue([
           publishableVideo(),
-          publishableVideo({ slug: 'solo-youtube', targetNetworks: ['youtube'] }),
+          publishableVideo({
+            slug: 'solo-youtube',
+            title: 'Short de YouTube',
+            targetNetworks: [],
+            youtube: { status: 'queued', at: '2026-12-23T22:00:00.000Z', url: null },
+          }),
           publishableVideo({ slug: 'otra-marca', brand: 'beta' }),
         ]),
       },
       'esteban-burgos',
     );
 
-    const videoCard = await screen.findByTestId('social-video-card');
+    await screen.findAllByTestId('social-video-card');
     expect(client.listPublishableVideos).toHaveBeenCalledWith('esteban-burgos');
-    expect(screen.getAllByTestId('social-video-card')).toHaveLength(1);
-    expect(videoCard.textContent).toContain('Instagram · Facebook · 9:16 · 24 s');
-    expect(videoCard.textContent).toContain('Not scheduled');
-    await waitFor(() => expect(screen.getByTestId('network-filter-all').textContent).toContain('3'));
+    const [socialCard, youtubeCard] = screen.getAllByTestId('social-video-card') as [HTMLElement, HTMLElement];
+    expect(screen.getAllByTestId('social-video-card')).toHaveLength(2);
+    expect(socialCard.textContent).toContain('Instagram · Facebook · 9:16 · 24 s');
+    expect(socialCard.textContent).toContain('Not scheduled');
+    expect(within(socialCard).queryByTestId('social-video-youtube')).toBeNull();
+    expect(youtubeCard.textContent).toContain('YouTube · 9:16 · 24 s');
+    expect(youtubeCard.textContent).not.toContain('Not scheduled');
+    expect(within(youtubeCard).getByTestId('social-video-youtube').textContent).toContain('YouTube · Queued');
+    await waitFor(() => expect(screen.getByTestId('network-filter-all').textContent).toContain('4'));
+
+    fireEvent.click(screen.getByTestId('network-filter-youtube'));
+    await waitFor(() => expect(screen.getAllByTestId('social-video-card')).toHaveLength(1));
+    expect(screen.getByText('Short de YouTube')).toBeTruthy();
+    expect(screen.queryAllByTestId('social-piece-card')).toHaveLength(0);
 
     fireEvent.click(screen.getByTestId('network-filter-linkedin'));
     await waitFor(() => expect(screen.queryByTestId('social-video-card')).toBeNull());
@@ -261,6 +277,63 @@ describe('SocialPage', () => {
     fireEvent.click(screen.getByTestId('network-filter-facebook'));
     await waitFor(() => expect(screen.getByTestId('social-video-card')).toBeTruthy());
     expect(screen.queryAllByTestId('social-piece-card')).toHaveLength(0);
+  });
+
+  it('opens a video in a viewer with its networks, its YouTube queue and a way to the studio (FIX-e-burgos-157)', async () => {
+    const queued = {
+      id: 'queue-1',
+      slug: 'reel-3d',
+      file: 'out/video.mp4',
+      metadata: { title: 'Reel en YouTube', description: '', tags: [], privacy: 'public', publishAt: '2026-12-23T22:00:00.000Z' },
+      position: 1,
+      status: 'queued',
+      attempts: 0,
+      lastError: null,
+      nextAttemptAt: null,
+      jobId: null,
+      url: null,
+      channel: { id: 'c1', title: 'IA Gestión', handle: '@ia.gestion' },
+    };
+    const client = renderPage([], {
+      listPublishableVideos: vi.fn().mockResolvedValue([publishableVideo({ youtube: { status: 'queued', at: '2026-12-23T22:00:00.000Z', url: null } })]),
+      listSocialCalendar: vi.fn().mockResolvedValue([
+        scheduleItem({ id: 'ig', network: 'instagram', videoSlug: 'reel-3d', pieceId: null, scheduledAt: '2026-12-22T22:00:00.000Z' }),
+        scheduleItem({ id: 'other', network: 'facebook', videoSlug: 'otro-video', pieceId: null }),
+      ]),
+      getPublishQueue: vi.fn().mockResolvedValue({ settings: { paused: true, dailyLimit: 50 }, publishedLast24h: 0, nextAttemptAt: null, items: [queued, { ...queued, id: 'queue-2', slug: 'otro-video' }] }),
+      listPublications: vi.fn().mockResolvedValue([]),
+    }, 'esteban-burgos');
+
+    fireEvent.click(await screen.findByTestId('social-video-card'));
+    const viewer = await screen.findByTestId('social-video-viewer');
+    expect(within(viewer).getByTestId('social-video-player').getAttribute('src')).toContain('out/video.mp4');
+    await within(viewer).findByTestId('social-video-schedule-row');
+    expect(client.listSocialCalendar).toHaveBeenCalledWith({ brand: 'acme' });
+    expect(client.listPublications).toHaveBeenCalledWith('reel-3d');
+    expect(within(viewer).getAllByTestId('social-video-schedule-row')).toHaveLength(1);
+    expect(within(viewer).getByTestId('social-video-schedule-row').textContent).toContain('Instagram');
+    const youtubeRows = within(viewer).getAllByTestId('social-video-youtube-row');
+    expect(youtubeRows).toHaveLength(1);
+    expect(youtubeRows[0]?.textContent).toContain('Reel en YouTube');
+    expect(youtubeRows[0]?.textContent).toContain('IA Gestión (@ia.gestion)');
+    expect(youtubeRows[0]?.textContent).toContain('Queued');
+    expect(within(viewer).getByTestId('social-video-queue-paused')).toBeTruthy();
+    expect(within(viewer).getByTestId('social-video-open-studio').textContent).toBe('Go to the studio');
+  });
+
+  it('tells when a video is not on any schedule nor on YouTube (FIX-e-burgos-157)', async () => {
+    renderPage([], {
+      listPublishableVideos: vi.fn().mockResolvedValue([publishableVideo()]),
+      listSocialCalendar: vi.fn().mockResolvedValue([]),
+      getPublishQueue: vi.fn().mockResolvedValue({ settings: { paused: false, dailyLimit: 50 }, publishedLast24h: 0, nextAttemptAt: null, items: [] }),
+      listPublications: vi.fn().mockResolvedValue([]),
+    }, 'esteban-burgos');
+
+    fireEvent.click(await screen.findByTestId('social-video-card'));
+    const viewer = await screen.findByTestId('social-video-viewer');
+    expect(await within(viewer).findByText("Not on any network's schedule yet.")).toBeTruthy();
+    expect(within(viewer).getByText('Not queued or published on YouTube.')).toBeTruthy();
+    expect(within(viewer).queryByTestId('social-video-queue-paused')).toBeNull();
   });
 });
 

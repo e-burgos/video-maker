@@ -1,25 +1,26 @@
 import { StateBadge } from '@e-burgos/tucu-ui';
 
 import { artifactUrl } from '../../api/artifact-url';
-import { socialNetworksOf } from '../../api/network-filter';
+import { socialNetworksOf, videoNetworksOf } from '../../api/network-filter';
 import type { PublishableVideo, VideoScheduleStatus } from '../../api/social-types';
 import { useT } from '../../i18n/language-context';
+import { YoutubeStateBadge } from './youtube-state-badge';
 import type { TranslationKey } from '../../i18n/messages-en';
 import { NETWORK_LABEL_KEY } from './network-label';
 
-const STATUS_LABEL: Readonly<Record<VideoScheduleStatus, TranslationKey>> = {
+export const VIDEO_STATUS_LABEL: Readonly<Record<VideoScheduleStatus, TranslationKey>> = {
   published: 'socialVideo.status.published',
   scheduled: 'socialVideo.status.scheduled',
   unscheduled: 'socialVideo.status.unscheduled',
 };
 
-const STATUS_TONE: Readonly<Record<VideoScheduleStatus, 'neutral' | 'teal' | 'green'>> = {
+export const VIDEO_STATUS_TONE: Readonly<Record<VideoScheduleStatus, 'neutral' | 'teal' | 'green'>> = {
   published: 'green',
   scheduled: 'teal',
   unscheduled: 'neutral',
 };
 
-const POSTER_SECOND = 1;
+export const POSTER_SECOND = 3;
 
 export function aspectLabel(width: number, height: number): string {
   const ratio = width / height;
@@ -45,7 +46,8 @@ export type SocialVideoCardProps = {
 
 export function SocialVideoCard({ video, onOpen }: SocialVideoCardProps) {
   const t = useT();
-  const networks = socialNetworksOf(video)
+  const hasSocialNetworks = socialNetworksOf(video).length > 0;
+  const networks = videoNetworksOf(video)
     .map((network) => t(NETWORK_LABEL_KEY[network]))
     .join(' · ');
 
@@ -76,9 +78,12 @@ export function SocialVideoCard({ video, onOpen }: SocialVideoCardProps) {
         {networks} · {t('socialVideo.format', { aspect: aspectLabel(video.width, video.height), seconds: String(Math.round(video.durationSec)) })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <StateBadge tone={STATUS_TONE[video.scheduleStatus]} size="sm">
-          {t(STATUS_LABEL[video.scheduleStatus])}
-        </StateBadge>
+        {hasSocialNetworks && (
+          <StateBadge tone={VIDEO_STATUS_TONE[video.scheduleStatus]} size="sm">
+            {t(VIDEO_STATUS_LABEL[video.scheduleStatus])}
+          </StateBadge>
+        )}
+        {video.youtube !== null && <YoutubeStateBadge state={video.youtube} />}
       </div>
     </button>
   );

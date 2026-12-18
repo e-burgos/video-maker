@@ -79,6 +79,7 @@ export interface ScheduleItemView extends SocialScheduleRecord {
     readonly thumbnail: string | null;
     readonly files: readonly string[];
   } | null;
+  readonly video: ScheduleVideoView | null;
   readonly connection: {
     readonly id: string;
     readonly label: string;
@@ -87,6 +88,20 @@ export interface ScheduleItemView extends SocialScheduleRecord {
   readonly ready: boolean;
   readonly outOfSync: boolean;
   readonly missingCrossPost: SocialNetwork | null;
+}
+
+export interface ScheduleVideoView {
+  readonly slug: string;
+  readonly title: string;
+  readonly file: string | null;
+}
+
+export function scheduleVideoOf(deps: RenderApiDependencies, item: SocialScheduleRecord): ScheduleVideoView | null {
+  if (item.videoSlug === null) {
+    return null;
+  }
+  const title = deps.localStore.projects.get(item.videoSlug)?.title ?? null;
+  return { slug: item.videoSlug, title: title ?? item.videoSlug, file: item.videoFile };
 }
 
 export interface CreatedScheduleItem extends ScheduleItemView {
@@ -220,6 +235,7 @@ export function toScheduleItemView(
               piece.files.find((file) => !file.endsWith('.pdf')) ?? null,
             files: piece.files,
           },
+    video: scheduleVideoOf(deps, item),
     connection: {
       id: connection.id,
       label: connection.label,

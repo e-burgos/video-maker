@@ -1,5 +1,5 @@
 import { resolveMediaProject } from '@video-maker/auto-montage';
-import type { ProjectMode, SocialNetwork, SocialScheduleRecord } from '@video-maker/local-store';
+import type { ProjectMode, PublicationRecord, PublishQueueRecord, SocialNetwork, SocialScheduleRecord } from '@video-maker/local-store';
 import { join } from 'node:path/posix';
 
 import type { StoreConfig } from '../config/store-config';
@@ -24,23 +24,73 @@ export interface PublishableVideo {
   readonly placements: readonly VideoPlacementOption[];
   readonly targetNetworks: readonly SocialNetwork[];
   readonly scheduleStatus: VideoScheduleStatus;
+  readonly youtube: YoutubeVideoState | null;
 }
 
 export type VideoScheduleStatus = 'published' | 'scheduled' | 'unscheduled';
 
+export type YoutubeVideoStatus = 'published' | 'scheduled' | 'uploading' | 'queued' | 'failed';
+
+export interface YoutubeVideoState {
+  readonly status: YoutubeVideoStatus;
+  readonly at: string | null;
+  readonly url: string | null;
+}
+
 export interface VideoDestination {
   readonly targetNetworks: readonly SocialNetwork[];
   readonly scheduleStatus: VideoScheduleStatus;
+  readonly youtube: YoutubeVideoState | null;
+}
+
+const WAITING_QUEUE_STATUSES: ReadonlySet<PublishQueueRecord['status']> = new Set(['queued', 'publishing']);
+
+function publicationState(publication: PublicationRecord, nowIso: string): YoutubeVideoState {
+  if (publication.status === 'uploading') {
+    return { status: 'uploading', at: publication.publishAt, url: publication.url };
+  }
+  if (publication.publishAt !== null && publication.publishAt > nowIso) {
+    return { status: 'scheduled', at: publication.publishAt, url: publication.url };
+  }
+  return { status: 'published', at: publication.publishAt ?? publication.publishedAt, url: publication.url };
+}
+
+function queueState(item: PublishQueueRecord): YoutubeVideoState {
+  return {
+    status: item.status === 'failed' ? 'failed' : 'queued',
+    at: item.metadata.publishAt ?? null,
+    url: item.url,
+  };
+}
+
+export function youtubeVideoState(
+  publications: readonly PublicationRecord[],
+  queueItems: readonly PublishQueueRecord[],
+  nowIso: string,
+): YoutubeVideoState | null {
+  const live = publications
+    .filter((publication) => publication.platform === 'youtube' && publication.status !== 'failed')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const latest = live[0];
+  if (latest !== undefined) {
+    return publicationState(latest, nowIso);
+  }
+  const waiting = queueItems.find((item) => WAITING_QUEUE_STATUSES.has(item.status));
+  if (waiting !== undefined) {
+    return queueState(waiting);
+  }
+  const failed = queueItems.find((item) => item.status === 'failed');
+  return failed === undefined ? null : queueState(failed);
 }
 
 export function videoDestination(
   declared: readonly SocialNetwork[],
   scheduleItems: readonly SocialScheduleRecord[],
-  publishedOnYoutube: boolean,
+  youtube: YoutubeVideoState | null,
 ): VideoDestination {
   const live = scheduleItems.filter((item) => item.status !== 'cancelled');
   const networks = new Set<SocialNetwork>([...declared, ...live.map((item) => item.network)]);
-  if (publishedOnYoutube) {
+  if (youtube !== null) {
     networks.add('youtube');
   }
   const scheduleStatus: VideoScheduleStatus = live.some((item) => item.status === 'published')
@@ -48,13 +98,15 @@ export function videoDestination(
     : live.length > 0
       ? 'scheduled'
       : 'unscheduled';
-  return { targetNetworks: [...networks], scheduleStatus };
+  return { targetNetworks: [...networks], scheduleStatus, youtube };
 }
 
-function youtubePublished(deps: RenderApiDependencies, slug: string): boolean {
-  return deps.localStore.publications
-    .listByProject(slug)
-    .some((publication) => publication.platform === 'youtube' && publication.status !== 'failed');
+function youtubeStateOf(deps: RenderApiDependencies, slug: string): YoutubeVideoState | null {
+  return youtubeVideoState(
+    deps.localStore.publications.listByProject(slug),
+    deps.localStore.publishQueue.list().filter((item) => item.slug === slug),
+    deps.clock.nowIso(),
+  );
 }
 
 export type SampleClassifierFor = (slug: string) => SampleFileClassifier;
@@ -92,7 +144,7 @@ async function videosOfProject(
   const destination = videoDestination(
     record.targetNetworks,
     deps.localStore.socialSchedule.list().filter((item) => item.videoSlug === slug),
-    youtubePublished(deps, slug),
+    youtubeStateOf(deps, slug),
   );
   const files = await listPublishFiles(
     deps,

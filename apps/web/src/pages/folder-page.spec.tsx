@@ -140,7 +140,7 @@ describe('FolderPage', () => {
         project('guardado-viejo'),
       ]),
       listPublishableVideos: vi.fn().mockResolvedValue([
-        { slug: 'linea-de-tiempo', title: 'Línea', brand: null, file: 'out/video.mp4', width: 1080, height: 1920, durationSec: 30, renderedAt: null, networks: [], placements: [], mode: 'footage', targetNetworks: ['linkedin'], scheduleStatus: 'scheduled' },
+        { slug: 'linea-de-tiempo', title: 'Línea', brand: null, file: 'out/video.mp4', width: 1080, height: 1920, durationSec: 30, renderedAt: null, networks: [], placements: [], mode: 'footage', targetNetworks: ['linkedin'], scheduleStatus: 'scheduled', youtube: null },
       ]),
     });
     await ready();

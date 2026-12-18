@@ -25,11 +25,19 @@ export function socialNetworksOf(video: PublishableVideo): SocialNetwork[] {
   return video.targetNetworks.filter((network) => network !== 'youtube');
 }
 
+export function videoNetworksOf(video: PublishableVideo): SocialNetwork[] {
+  const networks = new Set<SocialNetwork>(video.targetNetworks);
+  if (video.youtube !== null) {
+    networks.add('youtube');
+  }
+  return [...networks];
+}
+
 export function socialVideoCards(videos: readonly PublishableVideo[], brand: string | null): PublishableVideo[] {
   const newestFirst = [...videos].sort((a, b) => (b.renderedAt ?? '').localeCompare(a.renderedAt ?? ''));
   const bySlug = new Map<string, PublishableVideo>();
   for (const video of newestFirst) {
-    if (!bySlug.has(video.slug) && video.brand === brand && socialNetworksOf(video).length > 0) {
+    if (!bySlug.has(video.slug) && video.brand === brand && videoNetworksOf(video).length > 0) {
       bySlug.set(video.slug, video);
     }
   }
