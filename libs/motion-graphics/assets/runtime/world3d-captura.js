@@ -3,6 +3,7 @@ import { fitFont, roundRect } from './world3d-draw.js';
 
 const FADE = 0.35;
 const BACKDROP = '#0b1020';
+const SAFE_MARGIN = 0.035;
 let imageOf = () => null;
 
 export function useCapturaImages(lookup) {
@@ -31,15 +32,8 @@ export function capturaTimeline(screen, dur) {
   return screen.shots.map((shot, i) => ({ shot, from: i * slot, to: (i + 1) * slot }));
 }
 
-function baseView(img, w, h) {
-  const imageAspect = img.width / img.height;
-  const screenAspect = w / h;
-  const ratio = imageAspect / screenAspect;
-  if (ratio > 1.3 || ratio < 1 / 1.3) {
-    const scale = Math.min(w / img.width, h / img.height);
-    return { scale, x: (w - img.width * scale) / 2, y: (h - img.height * scale) / 2 };
-  }
-  const scale = Math.max(w / img.width, h / img.height);
+export function wholeView(img, w, h) {
+  const scale = Math.min((w * (1 - 2 * SAFE_MARGIN)) / img.width, (h * (1 - 2 * SAFE_MARGIN)) / img.height);
   return { scale, x: (w - img.width * scale) / 2, y: (h - img.height * scale) / 2 };
 }
 
@@ -60,7 +54,7 @@ function clampOffset(offset, screenSize, drawnSize) {
 }
 
 function viewAt(img, w, h, shot, p) {
-  const base = baseView(img, w, h);
+  const base = wholeView(img, w, h);
   if (!shot.focus) return base;
   const zoom = easeInOut(clamp01((p - 0.12) / 0.5));
   const target = focusView(img, w, h, shot.focus);
