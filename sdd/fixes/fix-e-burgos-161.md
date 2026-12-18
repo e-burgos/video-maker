@@ -8,4 +8,6 @@ Skills: programar YouTube en la red y cambiar de canal en YouTube Studio
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `plugins/video-maker/skills/video-maker-social/SKILL.md`
+- `plugins/video-maker/skills/video-maker-social/references/youtube-studio.md`
+- `plugins/video-maker/skills/video-maker/SKILL.md`

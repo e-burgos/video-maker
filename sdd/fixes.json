@@ -11079,16 +11079,31 @@
       "type": "IMPROVEMENT",
       "severity": "low",
       "created_at": "2026-12-18",
-      "resolved_at": null,
+      "resolved_at": "2026-12-18",
       "title": "Skills: programar YouTube en la red y cambiar de canal en YouTube Studio",
       "estimation_hours": 1,
       "description": "Skills: programar YouTube en la red y cambiar de canal en YouTube Studio",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
+      "affected_files": [
+        "plugins/video-maker/skills/video-maker-social/SKILL.md",
+        "plugins/video-maker/skills/video-maker-social/references/youtube-studio.md",
+        "plugins/video-maker/skills/video-maker/SKILL.md"
+      ],
       "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "low",
+        "agent": "implementor-front",
+        "tokens_in": 34000,
+        "tokens_out": 6000,
+        "tokens_total": 40000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-18"
+      }
     }
   ]
 }
