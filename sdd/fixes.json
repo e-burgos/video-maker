@@ -10961,6 +10961,47 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-18"
       }
+    },
+    {
+      "id": "FIX-e-burgos-158",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-158.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-18",
+      "resolved_at": "2026-12-18",
+      "title": "Pantalla captura del mundo 3D: capturas reales del sistema en notebook, tablet, monitor o TV",
+      "estimation_hours": 1,
+      "description": "Pantalla captura del mundo 3D: capturas reales del sistema en notebook, tablet, monitor o TV",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/world3d-captura.js",
+        "libs/motion-graphics/assets/runtime/world3d-screens.js",
+        "libs/motion-graphics/assets/runtime/world3d.js",
+        "libs/motion-graphics/src/auto/build-auto-storyboard-request.ts",
+        "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts",
+        "libs/motion-graphics/src/storyboard/world3d.schema.ts",
+        "plugins/video-maker/skills/video-maker-3d/SKILL.md",
+        "plugins/video-maker/skills/video-maker/references/motion-storyboard.md",
+        "plugins/video-maker/skills/video-maker/references/schemas/motion-storyboard.schema.json"
+      ],
+      "test_reference": "libs/motion-graphics/src/storyboard/world3d.schema.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 153000,
+        "tokens_out": 27000,
+        "tokens_total": 180000,
+        "duration_minutes": 50,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-18"
+      }
     }
   ]
 }
