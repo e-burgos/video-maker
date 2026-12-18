@@ -8,4 +8,5 @@ Acento del título encimado con entrada split-words
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `libs/motion-graphics/assets/runtime/scenes.css`
+- `libs/motion-graphics/src/scenes/split-title-accent.spec.ts`

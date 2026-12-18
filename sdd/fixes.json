@@ -11011,16 +11011,31 @@
       "type": "BUGFIX",
       "severity": "medium",
       "created_at": "2026-12-18",
-      "resolved_at": null,
+      "resolved_at": "2026-12-18",
       "title": "Acento del título encimado con entrada split-words",
       "estimation_hours": 1,
       "description": "Acento del título encimado con entrada split-words",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
-      "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/scenes.css",
+        "libs/motion-graphics/src/scenes/split-title-accent.spec.ts"
+      ],
+      "test_reference": "vitest split-title-accent.spec.ts + render visual",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 51000,
+        "tokens_out": 9000,
+        "tokens_total": 60000,
+        "duration_minutes": 25,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-18"
+      }
     }
   ]
 }
