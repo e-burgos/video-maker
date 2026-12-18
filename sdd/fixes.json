@@ -10908,6 +10908,59 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-17"
       }
+    },
+    {
+      "id": "FIX-e-burgos-157",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-157.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-18",
+      "resolved_at": "2026-12-18",
+      "title": "Redes: modal de video con Ir al estudio y YouTube como red",
+      "estimation_hours": 1,
+      "description": "Redes: modal de video con Ir al estudio y YouTube como red",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "apps/render-api/src/social/publishable-videos.spec.ts",
+        "apps/render-api/src/social/publishable-videos.ts",
+        "apps/render-api/src/social/schedule-video.spec.ts",
+        "apps/render-api/src/social/social-schedule-service.ts",
+        "apps/web/src/api/__fixtures__/social.ts",
+        "apps/web/src/api/network-filter.ts",
+        "apps/web/src/api/parse-social.ts",
+        "apps/web/src/api/social-types.ts",
+        "apps/web/src/api/social-video-view.spec.ts",
+        "apps/web/src/api/social-video-view.ts",
+        "apps/web/src/components/social/planner-entry-chip.tsx",
+        "apps/web/src/components/social/planner-entry-media.tsx",
+        "apps/web/src/components/social/planner-entry-video.spec.tsx",
+        "apps/web/src/components/social/social-video-card.tsx",
+        "apps/web/src/components/social/social-video-viewer.tsx",
+        "apps/web/src/components/social/youtube-state-badge.tsx",
+        "apps/web/src/i18n/messages-en.ts",
+        "apps/web/src/i18n/messages-es.ts",
+        "apps/web/src/pages/folder-page.spec.tsx",
+        "apps/web/src/pages/social-page.spec.tsx",
+        "apps/web/src/pages/social-page.tsx",
+        "apps/web/src/pages/social-planner-page.spec.tsx"
+      ],
+      "test_reference": "apps/web/src/components/social/planner-entry-video.spec.tsx",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 765000,
+        "tokens_out": 135000,
+        "tokens_total": 900000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-18"
+      }
     }
   ]
 }
