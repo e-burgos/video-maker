@@ -95,6 +95,8 @@ For each item with `ready: true`, in date order:
 2. Follow the recipe of the network:
    - Instagram and Facebook: `references/meta-business-suite.md`.
    - LinkedIn: `references/linkedin.md`.
+   - YouTube: it is not loaded by hand; it is uploaded scheduled through the studio queue and checked in
+     YouTube Studio, switching channel from the avatar: `references/youtube-studio.md`.
 3. Check in the network's calendar that the post is there at the right day and time, then
    `confirm_social_scheduled`.
 

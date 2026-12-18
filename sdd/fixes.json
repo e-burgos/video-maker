@@ -11070,6 +11070,25 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-18"
       }
+    },
+    {
+      "id": "FIX-e-burgos-161",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-161.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-18",
+      "resolved_at": null,
+      "title": "Skills: programar YouTube en la red y cambiar de canal en YouTube Studio",
+      "estimation_hours": 1,
+      "description": "Skills: programar YouTube en la red y cambiar de canal en YouTube Studio",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [],
+      "test_reference": null,
+      "status": "in-progress",
+      "cycle": null
     }
   ]
 }

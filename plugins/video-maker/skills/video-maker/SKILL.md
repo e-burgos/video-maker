@@ -204,6 +204,11 @@ The studio can have several YouTube channels connected, each from its own Google
   channel for that video there.
 - **Only with the user's yes.** Nothing is queued without the user's explicit yes to the exact proposal,
   channel included; the producer quotes it in `queue_publication`. You never publish.
+- **Scheduling means uploading now.** A video scheduled for a future date is uploaded right away as
+  private with `publishAt`; YouTube itself publishes it at that time, even with Video Maker closed. The
+  queue item carries a future `publishAt` in its metadata, and the queue of that channel must not be paused:
+  an item waiting in a paused queue never goes out. Details in the `video-maker-social` skill,
+  `references/youtube-studio.md`.
 
 ## Sales or promo video for a business audience
 
