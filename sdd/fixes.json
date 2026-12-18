@@ -11002,6 +11002,25 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-18"
       }
+    },
+    {
+      "id": "FIX-e-burgos-159",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-159.md",
+      "type": "BUGFIX",
+      "severity": "medium",
+      "created_at": "2026-12-18",
+      "resolved_at": null,
+      "title": "Acento del título encimado con entrada split-words",
+      "estimation_hours": 1,
+      "description": "Acento del título encimado con entrada split-words",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [],
+      "test_reference": null,
+      "status": "in-progress",
+      "cycle": null
     }
   ]
 }

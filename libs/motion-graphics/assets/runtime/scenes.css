@@ -415,6 +415,7 @@ body { margin: 0; background: var(--mg-bg); color: var(--mg-text); font-family: 
 .mg-anim-editor .pill.live { position: absolute; left: 0; background: var(--mg-ok); color: #052e16; opacity: 0; }
 .mg-h .mg-split-char, .mg-h .mg-split-word { will-change: transform, opacity; }
 .mg-grad .mg-split-char, .mg-grad .mg-split-word { background: var(--mg-highlight-text, var(--mg-accent-grad-text)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mg-h .mg-grad:has(> .mg-split-word, .mg-split-char) { background: none; }
 .mg-anim-tv { position: relative; width: 100%; aspect-ratio: 9 / 8; display: flex; flex-direction: column; align-items: center; justify-content: center; perspective: 1800px; }
 .mg-anim-tv .tv-body { position: relative; width: 86%; aspect-ratio: 16 / 10; padding: 4%; border-radius: 22px; background: linear-gradient(160deg, #3f3f46, #18181b 55%, #0f0f11); box-shadow: 0 40px 90px rgba(0,0,0,0.7), inset 0 2px 0 rgba(255,255,255,0.12); transform-style: preserve-3d; }
 .mg-anim-tv .tv-stand { width: 34%; height: 11%; margin-top: -1px; background: linear-gradient(#27272a, #0f0f11); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
