@@ -173,6 +173,19 @@ describe('world3d scenes', () => {
     expect(() => parseMotionStoryboard(storyboard([blind, menuScene]))).toThrow();
   });
 
+  it('accept real captures of the panel on a laptop and a tablet: a zoom to the order, a click on the button and a chip that names the step', () => {
+    const laptop = { id: 'panel', kind: 'world3d', vo: 'Y lo ves en tu panel.', props: { title: 'Pedidos en tu panel', set: 'webs-taller', shot: 'hero-object', objects: [{ kind: 'laptop', screen: { kind: 'captura', shots: [{ image: 'images/tienda-catalogo.png', label: 'Tu catálogo' }, { image: 'images/pedido-panel.png', focus: { x: 0.6, y: 0.1, w: 0.4, h: 0.6 }, tap: { x: 0.8, y: 0.5 }, label: 'Pedido en el panel' }] } }] } };
+    const tablet = { id: 'asistente', kind: 'world3d', vo: 'El asistente te responde.', props: { title: 'Asistente IA', set: 'webs-escenario', shot: 'dolly-in', objects: [{ kind: 'tablet', screen: { kind: 'captura', shots: [{ image: 'images/asistente-pregunta.png' }] } }] } };
+    expect(parseMotionStoryboard(storyboard([laptop, tablet])).scenes).toHaveLength(2);
+  });
+
+  it('reject a captura without shots, with more than four or with a zoom outside the capture', () => {
+    const empty = { id: 'a', kind: 'world3d', vo: 'Panel.', props: { title: 'Panel', set: 'webs-taller', shot: 'orbit', objects: [{ kind: 'laptop', screen: { kind: 'captura', shots: [] } }] } };
+    const many = { id: 'b', kind: 'world3d', vo: 'Panel.', props: { title: 'Panel', set: 'webs-taller', shot: 'orbit', objects: [{ kind: 'laptop', screen: { kind: 'captura', shots: Array.from({ length: 5 }, () => ({ image: 'images/a.png' })) } }] } };
+    const outside = { id: 'c', kind: 'world3d', vo: 'Panel.', props: { title: 'Panel', set: 'webs-taller', shot: 'orbit', objects: [{ kind: 'laptop', screen: { kind: 'captura', shots: [{ image: 'images/a.png', focus: { x: 0.5, y: 0.5, w: 1.4, h: 0.5 } }] } }] } };
+    [empty, many, outside].forEach((scene) => expect(() => parseMotionStoryboard(storyboard([scene, menuScene]))).toThrow());
+  });
+
   it('reject a pile of boxes without clients and an order card with more lines than it can show', () => {
     const empty = { id: 'paquetes', kind: 'world3d', vo: 'Paquetes.', props: { title: 'Paquetes', set: 'webs-mostrador', shot: 'hero-object', objects: [{ kind: 'paquetes', paquetes: { items: [] } }] } };
     const long = { id: 'pedido', kind: 'world3d', vo: 'Pedido.', props: { title: 'Pedido', set: 'webs-taller', shot: 'dolly-in', objects: [{ kind: 'pedido', pedido: { items: ['A', 'B', 'C', 'D'] } }] } };

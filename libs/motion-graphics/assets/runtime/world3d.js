@@ -9,6 +9,7 @@ import { buildDevDesk, buildDevTeam } from './world3d-dev-sets.js';
 import { WEBS_PROPS, buildWebsCalle, buildWebsEscenarioMovil, buildWebsMostrador, buildWebsProp, buildWebsTaller } from './world3d-webs.js';
 import { buildPosterWall } from './world3d-poster-wall.js';
 import { SITE_PROPS, buildSiteProp, collectSiteImages, loadSiteImages } from './world3d-sitios.js';
+import { collectCapturaImages, useCapturaImages } from './world3d-captura.js';
 import { OPTICA_PROPS, buildOpticaGabinete, buildOpticaProp, buildOpticaSalon, buildOpticaTaller, opticaPropPose } from './world3d-optica.js';
 
 const canvas = document.getElementById('w3d-canvas');
@@ -461,7 +462,8 @@ function buildBranch(scene) {
   return { env: { room: '#e0e7ff', top: '#ffffff', side: '#a5b4fc' }, counterTop: new THREE.Vector3(2.15, 1.05, -1.85) };
 }
 
-const siteLoad = loadSiteImages(collectSiteImages(DATA.scenes));
+const siteLoad = loadSiteImages([...new Set([...collectSiteImages(DATA.scenes), ...collectCapturaImages(DATA.scenes)])]);
+useCapturaImages((ref) => siteLoad.images.get(ref) || null);
 const DEV_TOOLS = { canvasTexture, floor, keyLight, mat, shadowed, slab, wall, siteImage: (ref) => siteLoad.images.get(ref) || null };
 const opticaBuilders = Object.fromEntries([...OPTICA_PROPS].map((kind) => [kind, (o, dur) => buildOpticaProp(DEV_TOOLS, o, dur)]));
 const websBuilders = Object.fromEntries([...WEBS_PROPS].map((kind) => [kind, (o, dur) => buildWebsProp(DEV_TOOLS, o, dur)]));

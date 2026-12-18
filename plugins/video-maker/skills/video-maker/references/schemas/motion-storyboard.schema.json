@@ -8113,6 +8113,100 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
+                                  "const": "captura"
+                                },
+                                "shots": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "image": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A real capture of the system panel or of a website made by the brand, uploaded as a project image (images/<file>.png); shown as it is, never redrawn"
+                                      },
+                                      "focus": {
+                                        "type": "object",
+                                        "properties": {
+                                          "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "w": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "h": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "x",
+                                          "y",
+                                          "w",
+                                          "h"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "Zone of the capture, as 0 to 1 fractions of its width and height, that the screen slowly zooms into so the viewer reads it, for example the assistant answer or the order card"
+                                      },
+                                      "tap": {
+                                        "type": "object",
+                                        "properties": {
+                                          "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "x",
+                                          "y"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "Point of the capture, as 0 to 1 fractions, where a pointer arrives and clicks with an accent ring, for example the Enviar por WhatsApp button"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 28,
+                                        "description": "Short accent chip at the bottom of the screen that names what it shows, for example Pedido por WhatsApp"
+                                      }
+                                    },
+                                    "required": [
+                                      "image"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Captures shown one after another with a soft fade, each for an equal part of the scene; use it on a laptop, tablet, tv or computadora to show the real system explaining a step"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "shots"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
                                   "const": "pos"
                                 },
                                 "title": {
@@ -9483,6 +9577,100 @@
                                 "properties": {
                                   "kind": {
                                     "type": "string",
+                                    "const": "captura"
+                                  },
+                                  "shots": {
+                                    "minItems": 1,
+                                    "maxItems": 4,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "image": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "A real capture of the system panel or of a website made by the brand, uploaded as a project image (images/<file>.png); shown as it is, never redrawn"
+                                        },
+                                        "focus": {
+                                          "type": "object",
+                                          "properties": {
+                                            "x": {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 1
+                                            },
+                                            "y": {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 1
+                                            },
+                                            "w": {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 1
+                                            },
+                                            "h": {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 1
+                                            }
+                                          },
+                                          "required": [
+                                            "x",
+                                            "y",
+                                            "w",
+                                            "h"
+                                          ],
+                                          "additionalProperties": false,
+                                          "description": "Zone of the capture, as 0 to 1 fractions of its width and height, that the screen slowly zooms into so the viewer reads it, for example the assistant answer or the order card"
+                                        },
+                                        "tap": {
+                                          "type": "object",
+                                          "properties": {
+                                            "x": {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 1
+                                            },
+                                            "y": {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 1
+                                            }
+                                          },
+                                          "required": [
+                                            "x",
+                                            "y"
+                                          ],
+                                          "additionalProperties": false,
+                                          "description": "Point of the capture, as 0 to 1 fractions, where a pointer arrives and clicks with an accent ring, for example the Enviar por WhatsApp button"
+                                        },
+                                        "label": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 28,
+                                          "description": "Short accent chip at the bottom of the screen that names what it shows, for example Pedido por WhatsApp"
+                                        }
+                                      },
+                                      "required": [
+                                        "image"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "Captures shown one after another with a soft fade, each for an equal part of the scene; use it on a laptop, tablet, tv or computadora to show the real system explaining a step"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "shots"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
                                     "const": "pos"
                                   },
                                   "title": {
@@ -10837,6 +11025,100 @@
                         },
                         "flip": {
                           "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "captura"
+                                },
+                                "shots": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "image": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A real capture of the system panel or of a website made by the brand, uploaded as a project image (images/<file>.png); shown as it is, never redrawn"
+                                      },
+                                      "focus": {
+                                        "type": "object",
+                                        "properties": {
+                                          "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "w": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "h": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "x",
+                                          "y",
+                                          "w",
+                                          "h"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "Zone of the capture, as 0 to 1 fractions of its width and height, that the screen slowly zooms into so the viewer reads it, for example the assistant answer or the order card"
+                                      },
+                                      "tap": {
+                                        "type": "object",
+                                        "properties": {
+                                          "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "x",
+                                          "y"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "Point of the capture, as 0 to 1 fractions, where a pointer arrives and clicks with an accent ring, for example the Enviar por WhatsApp button"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 28,
+                                        "description": "Short accent chip at the bottom of the screen that names what it shows, for example Pedido por WhatsApp"
+                                      }
+                                    },
+                                    "required": [
+                                      "image"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Captures shown one after another with a soft fade, each for an equal part of the scene; use it on a laptop, tablet, tv or computadora to show the real system explaining a step"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "shots"
+                              ],
+                              "additionalProperties": false
+                            },
                             {
                               "type": "object",
                               "properties": {
@@ -12882,6 +13164,100 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
+                                  "const": "captura"
+                                },
+                                "shots": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "image": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A real capture of the system panel or of a website made by the brand, uploaded as a project image (images/<file>.png); shown as it is, never redrawn"
+                                      },
+                                      "focus": {
+                                        "type": "object",
+                                        "properties": {
+                                          "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "w": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "h": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "x",
+                                          "y",
+                                          "w",
+                                          "h"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "Zone of the capture, as 0 to 1 fractions of its width and height, that the screen slowly zooms into so the viewer reads it, for example the assistant answer or the order card"
+                                      },
+                                      "tap": {
+                                        "type": "object",
+                                        "properties": {
+                                          "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "x",
+                                          "y"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "Point of the capture, as 0 to 1 fractions, where a pointer arrives and clicks with an accent ring, for example the Enviar por WhatsApp button"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 28,
+                                        "description": "Short accent chip at the bottom of the screen that names what it shows, for example Pedido por WhatsApp"
+                                      }
+                                    },
+                                    "required": [
+                                      "image"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Captures shown one after another with a soft fade, each for an equal part of the scene; use it on a laptop, tablet, tv or computadora to show the real system explaining a step"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "shots"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
                                   "const": "pos"
                                 },
                                 "title": {
@@ -14235,6 +14611,100 @@
                         },
                         "screen": {
                           "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "captura"
+                                },
+                                "shots": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "image": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A real capture of the system panel or of a website made by the brand, uploaded as a project image (images/<file>.png); shown as it is, never redrawn"
+                                      },
+                                      "focus": {
+                                        "type": "object",
+                                        "properties": {
+                                          "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "w": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "h": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "x",
+                                          "y",
+                                          "w",
+                                          "h"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "Zone of the capture, as 0 to 1 fractions of its width and height, that the screen slowly zooms into so the viewer reads it, for example the assistant answer or the order card"
+                                      },
+                                      "tap": {
+                                        "type": "object",
+                                        "properties": {
+                                          "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          },
+                                          "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "x",
+                                          "y"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "Point of the capture, as 0 to 1 fractions, where a pointer arrives and clicks with an accent ring, for example the Enviar por WhatsApp button"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 28,
+                                        "description": "Short accent chip at the bottom of the screen that names what it shows, for example Pedido por WhatsApp"
+                                      }
+                                    },
+                                    "required": [
+                                      "image"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "Captures shown one after another with a soft fade, each for an equal part of the scene; use it on a laptop, tablet, tv or computadora to show the real system explaining a step"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "shots"
+                              ],
+                              "additionalProperties": false
+                            },
                             {
                               "type": "object",
                               "properties": {

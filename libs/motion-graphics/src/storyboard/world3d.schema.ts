@@ -194,6 +194,17 @@ const PipelineScreen = z.strictObject({
   fail: z.number().int().min(0).max(5).describe('Index of the stage that fails in red and stops the rest: the pain before the fix').optional(),
   done: Text.describe('Green pill when every stage passed, for example En producción').optional(),
 });
+const Fraction = z.number().min(0).max(1);
+const CapturaShot = z.strictObject({
+  image: Text.describe('A real capture of the system panel or of a website made by the brand, uploaded as a project image (images/<file>.png); shown as it is, never redrawn'),
+  focus: z.strictObject({ x: Fraction, y: Fraction, w: Fraction, h: Fraction }).describe('Zone of the capture, as 0 to 1 fractions of its width and height, that the screen slowly zooms into so the viewer reads it, for example the assistant answer or the order card').optional(),
+  tap: z.strictObject({ x: Fraction, y: Fraction }).describe('Point of the capture, as 0 to 1 fractions, where a pointer arrives and clicks with an accent ring, for example the Enviar por WhatsApp button').optional(),
+  label: Text.max(28).describe('Short accent chip at the bottom of the screen that names what it shows, for example Pedido por WhatsApp').optional(),
+});
+const CapturaScreen = z.strictObject({
+  kind: z.literal('captura'),
+  shots: z.array(CapturaShot).min(1).max(4).describe('Captures shown one after another with a soft fade, each for an equal part of the scene; use it on a laptop, tablet, tv or computadora to show the real system explaining a step'),
+});
 const PosScreen = z.strictObject({
   kind: z.literal('pos'),
   title: Text.describe('Top bar of the cash register, for example Caja · Óptica Mirada').optional(),
@@ -206,7 +217,7 @@ const PosScreen = z.strictObject({
   button: Text.describe('Charge button, defaults to Cobrar').optional(),
   done: Text.describe('Green confirmation after the press, defaults to Venta registrada').optional(),
 });
-export const World3dScreenSchema = z.discriminatedUnion('kind', [PosScreen, MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen, FichaScreen, CodeScreen, TerminalScreen, AgentScreen, DiffScreen, PipelineScreen]);
+export const World3dScreenSchema = z.discriminatedUnion('kind', [CapturaScreen, PosScreen, MenuScreen, ScheduleScreen, PromoScreen, AiPromoScreen, ListScreen, ChalkScreen, ChatScreen, PublishScreen, OffScreen, PricesScreen, PriceEditScreen, BeforeAfterScreen, StaleScreen, FichaScreen, CodeScreen, TerminalScreen, AgentScreen, DiffScreen, PipelineScreen]);
 
 const POSTER_WEAR = ['sun', 'corner', 'crossed'] as const;
 const PosterNoteSchema = z.strictObject({

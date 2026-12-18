@@ -1,3 +1,4 @@
+import { capturaPainter } from './world3d-captura.js';
 import { ACCENT, HIGHLIGHT, clamp01, clockText, easeInOut, easeOut, easeOutBack, font, hoursOf, lerp, tone, window01 } from './world3d-kit.js';
 import { drawFood, foodFor } from './world3d-food.js';
 import { changeMoment, paintBeforeAfter, paintPriceEdit, paintPrices, paintStale, priceEditTimeline } from './world3d-prices.js';
@@ -805,6 +806,7 @@ export function screenPainter(screen, dur, world = { publishAt: null }) {
   }
   if (DEV_SCREENS.has(screen.kind)) return devScreenPainter(screen, dur, world);
   if (screen.kind === 'pos') return posPainter(screen, dur);
+  if (screen.kind === 'captura') return capturaPainter(screen, dur);
   if (screen.kind === 'off') return (ctx, w, h) => paintOff(ctx, w, h);
   if (screen.kind === 'prices') {
     const at = changeMoment(screen, world, dur);

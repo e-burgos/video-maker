@@ -128,6 +128,12 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
     the camera travels to the phone and the chat starts after the press. A laptop in `hero-object` now
     sits under the title; a tablet still reads best for a long record.
   - `chat` takes `large: true` for a short conversation the viewer has to read (the message to one client).
+  - `captura` (laptop, tablet, tv or computadora): real captures of the system panel or of a website, uploaded
+    as project images and shown as they are. 1 to 4 `shots` play one after another with a soft fade, each
+    with an optional `focus` (a 0–1 box of the capture the screen zooms into so the viewer reads it), `tap`
+    (a 0–1 point where a pointer clicks with an accent ring) and `label` (a short accent chip that names the
+    step). Use it whenever the user has real captures: they explain the product better than anything drawn.
+    Give about 2 s per shot.
   - `stale` (faded old content) and `off` (a black screen).
 - Programming screens (any tv, laptop, tablet or screen-wall; dark editor look with the brand accent
   and the brand mono font). Keep code lines under 40 characters so they read on a phone:
@@ -192,6 +198,8 @@ Every scene except `brand-reveal` and `cta` is `world3d`. Its props:
   shop is closed and still sells), the `checkout` on `webs-mostrador`, and the `editor-web` on `webs-taller`.
   To show the finished product (our websites): the `vitrina` on `webs-escenario`, one `sitio` scrolled on
   `webs-calle` and `dispositivos` on `webs-taller`. `minSec` 6 for a `vitrina` of three sites.
+  To explain a plan or a feature with the real panel: a `laptop` (or a `tablet` held to the camera with
+  `hero-object`) with a `captura` that zooms into the step and clicks the button, one idea per scene.
   No people: the props carry the story.
 - Titles over light sets keep their accent legible on their own; brands without a highlight get a light
   accent gradient in 3D titles.
