@@ -8,4 +8,5 @@ La captura del mundo 3D recorta los costados de la web en la vista general
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `libs/motion-graphics/assets/runtime/world3d-captura.js`
+- `libs/motion-graphics/src/scenes/captura-whole-view.spec.ts`

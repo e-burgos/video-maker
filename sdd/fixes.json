@@ -11045,16 +11045,31 @@
       "type": "BUGFIX",
       "severity": "medium",
       "created_at": "2026-12-18",
-      "resolved_at": null,
+      "resolved_at": "2026-12-18",
       "title": "La captura del mundo 3D recorta los costados de la web en la vista general",
       "estimation_hours": 1,
       "description": "La captura del mundo 3D recorta los costados de la web en la vista general",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
-      "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/world3d-captura.js",
+        "libs/motion-graphics/src/scenes/captura-whole-view.spec.ts"
+      ],
+      "test_reference": "vitest captura-whole-view.spec.ts 3/3 + render de los 5 reels de Planes",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "high",
+        "agent": "implementor-front",
+        "tokens_in": 51000,
+        "tokens_out": 9000,
+        "tokens_total": 60000,
+        "duration_minutes": 40,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-18"
+      }
     }
   ]
 }
