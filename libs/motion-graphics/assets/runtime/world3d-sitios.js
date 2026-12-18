@@ -166,7 +166,7 @@ function buildVitrina(tools, o, dur) {
   const sites = (o.sites && o.sites.length ? o.sites : [{ name: 'Tu web' }]).slice(0, 4);
   const gap = 0.23;
   const items = sites.map((site, i) => {
-    const device = phone(tools, 0.32, site.image, site.name);
+    const device = phone(tools, 0.34, site.image, site.name);
     const tag = nameTag(tools, site.name || 'Tu web', 0.17);
     tag.position.set(0, -device.height / 2 - 0.035, 0.01);
     device.group.add(tag);
@@ -189,7 +189,7 @@ function buildVitrina(tools, o, dur) {
       item.device.screen.draw(t < at ? 0 : local.progress, i === focus ? local.finger : null);
     });
   };
-  return { group, paints: [animate], switches: [0, start], prop: true, frame: 0.74, tilt: 0.06, lift: 0.2 };
+  return { group, paints: [animate], switches: [0, start], prop: true, frame: 0.22 + items.length * 0.14, tilt: 0.06, lift: 0.2 };
 }
 
 function buildDispositivos(tools, o, dur) {
