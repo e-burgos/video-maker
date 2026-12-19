@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { scheduleItem } from '../../api/__fixtures__/social';
 import { parseScheduleVideo } from '../../api/parse-social';
 import type { YoutubeScheduleEntry } from '../../api/social-types';
-import { PlannerEntryChip } from './planner-entry-chip';
+import { PlannerEntryChip, youtubeStatusKey } from './planner-entry-chip';
 import { PlannerItemModal } from './planner-item-modal';
 
 const VIDEO_ITEM = scheduleItem({
@@ -44,6 +44,27 @@ describe('scheduled videos in the agenda (FIX-e-burgos-157)', () => {
   it('shows a frame of the video on a YouTube chip', () => {
     render(<PlannerEntryChip entry={YOUTUBE_ENTRY} onOpen={vi.fn()} />);
     expect(screen.getByTestId('planner-entry-video-thumbnail').getAttribute('src')).toContain('reel-short');
+  });
+
+  it('shows the whole frame of a video thumbnail without cropping it (FIX-e-burgos-162)', () => {
+    render(<PlannerEntryChip entry={YOUTUBE_ENTRY} onOpen={vi.fn()} />);
+    const thumbnail = screen.getByTestId('planner-entry-video-thumbnail');
+    expect(thumbnail.className).toContain('object-contain');
+    expect(thumbnail.className).not.toContain('object-cover');
+  });
+
+  it('shows the whole image of a piece thumbnail without cropping it (FIX-e-burgos-162)', () => {
+    const pieceItem = scheduleItem({});
+    render(<PlannerEntryChip entry={pieceItem} onOpen={vi.fn()} />);
+    const thumbnail = screen.getByTestId('planner-entry-piece-thumbnail');
+    expect(thumbnail.className).toContain('object-contain');
+    expect(thumbnail.className).not.toContain('object-cover');
+  });
+
+  it('names a YouTube publication scheduled in the network like the other networks (FIX-e-burgos-162)', () => {
+    expect(youtubeStatusKey('scheduled')).toBe('planner.status.scheduled');
+    expect(youtubeStatusKey('queue-queued')).toBe('publishQueue.status.queued');
+    expect(youtubeStatusKey('published')).toBe('publishQueue.status.published');
   });
 
   it('plays the video in the item modal', () => {

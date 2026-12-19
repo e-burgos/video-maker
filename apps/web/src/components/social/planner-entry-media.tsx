@@ -6,6 +6,8 @@ import { POSTER_SECOND } from './social-video-card';
 
 const MEDIA_FRAME_CLASS = 'max-h-[360px] rounded-[10px] border border-[var(--cl-line)] bg-black object-contain';
 
+export const ENTRY_THUMBNAIL_CLASS = 'pointer-events-none h-24 w-full rounded-[6px] bg-black object-contain';
+
 function isImage(file: string): boolean {
   return /\.(png|jpe?g|webp)$/iu.test(file);
 }
@@ -43,7 +45,7 @@ export function EntryVideoThumbnail({ slug, file }: { slug: string; file: string
       playsInline
       preload="metadata"
       aria-hidden="true"
-      className="pointer-events-none h-16 w-full rounded-[6px] bg-black object-cover"
+      className={ENTRY_THUMBNAIL_CLASS}
     />
   );
 }

@@ -2,7 +2,7 @@ import { StateBadge } from '@e-burgos/tucu-ui';
 
 import type { CalendarEntry, SocialScheduleItem, SocialScheduleStatus } from '../../api/social-types';
 import { buenosAiresTime, socialFileUrl } from '../../api/social-view';
-import { EntryVideoThumbnail } from './planner-entry-media';
+import { ENTRY_THUMBNAIL_CLASS, EntryVideoThumbnail } from './planner-entry-media';
 import { useT } from '../../i18n/language-context';
 import type { TranslationKey } from '../../i18n/messages-en';
 
@@ -32,6 +32,9 @@ const NETWORK_LABEL = {
 const YOUTUBE_STATUSES = ['queued', 'publishing', 'published', 'alreadyPublished', 'failed'] as const;
 
 export function youtubeStatusKey(status: string): TranslationKey | null {
+  if (status === 'scheduled') {
+    return 'planner.status.scheduled';
+  }
   const bare = status.replace(/^queue-/u, '');
   return (YOUTUBE_STATUSES as readonly string[]).includes(bare) ? (`publishQueue.status.${bare}` as TranslationKey) : null;
 }
@@ -83,7 +86,8 @@ function SocialChip({ item }: { item: SocialScheduleItem }) {
           <img
             src={socialFileUrl(item.piece.id, thumbnail)}
             alt=""
-            className="h-16 w-full rounded-[6px] object-cover object-top"
+            data-testid="planner-entry-piece-thumbnail"
+            className={ENTRY_THUMBNAIL_CLASS}
             loading="lazy"
           />
         )}
