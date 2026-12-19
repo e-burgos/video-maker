@@ -11113,16 +11113,31 @@
       "type": "IMPROVEMENT",
       "severity": "low",
       "created_at": "2026-12-18",
-      "resolved_at": null,
+      "resolved_at": "2026-12-18",
       "title": "Miniaturas enteras en el Planificador y la Agenda",
       "estimation_hours": 1,
       "description": "Miniaturas enteras en el Planificador y la Agenda",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
+      "affected_files": [
+        "apps/web/src/components/social/planner-entry-chip.tsx",
+        "apps/web/src/components/social/planner-entry-media.tsx",
+        "apps/web/src/components/social/planner-entry-video.spec.tsx"
+      ],
       "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-front",
+        "tokens_in": 51000,
+        "tokens_out": 9000,
+        "tokens_total": 60000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-18"
+      }
     }
   ]
 }

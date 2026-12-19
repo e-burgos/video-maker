@@ -8,4 +8,6 @@ Miniaturas enteras en el Planificador y la Agenda
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `apps/web/src/components/social/planner-entry-chip.tsx`
+- `apps/web/src/components/social/planner-entry-media.tsx`
+- `apps/web/src/components/social/planner-entry-video.spec.tsx`
