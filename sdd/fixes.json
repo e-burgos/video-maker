@@ -7280,6 +7280,50 @@
           }
         ]
       }
+    },
+    {
+      "id": "FIX-e-burgos-163",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-163.md",
+      "type": "IMPROVEMENT",
+      "severity": "low",
+      "created_at": "2026-12-21",
+      "resolved_at": "2026-12-21",
+      "validated_at": null,
+      "title": "Fundir la marca iagestion-webs en iagestion (alias)",
+      "estimation_hours": 0.5,
+      "description": "La línea IA Gestión Webs pasa a llamarse IA Gestión (Tu negocio, conectado.). La marca local iagestion toma el eslogan, la url sin /webs, la paleta violeta, el footer de YouTube y el bloque social; iagestion-webs queda como alias con el mismo contenido visible y los logos llevan la bajada TU NEGOCIO, CONECTADO. brands/ está gitignoreado: los datos viven en la carpeta local y esta PR sólo lleva el registro.",
+      "justification": "Decisión del dev (spec-107 de opticagestion). Sólo datos de marca locales; no crea contratos ni entidades.",
+      "related_modules": [],
+      "affected_files": [
+        "sdd/fixes.json",
+        "sdd/fixes/fix-e-burgos-163.md"
+      ],
+      "test_reference": "apps/render-api/src/brands (vitest, 38 tests)",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "claude/sonnet",
+        "effort": "low",
+        "tokens_in": 150000,
+        "tokens_out": 12000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-21",
+        "by_agent": [
+          {
+            "provider_model": "claude/sonnet",
+            "effort": "low",
+            "tokens_in": 150000,
+            "tokens_out": 12000,
+            "approx": true,
+            "source": "declared-estimate",
+            "recorded_at": "2026-12-21",
+            "agent": "orchestrator"
+          }
+        ]
+      }
     }
   ]
 }
