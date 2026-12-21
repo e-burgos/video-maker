@@ -1,7 +1,61 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "studio", "runtimeExecutable": "pnpm", "runtimeArgs": ["studio"], "port": 4200 },
-    { "name": "docs-site-dist", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4610", "-d", "dist/apps/docs-site"], "port": 4610 }
+    {
+      "name": "studio",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "studio"
+      ],
+      "port": 4200
+    },
+    {
+      "name": "docs-site-dist",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4610",
+        "-d",
+        "dist/apps/docs-site"
+      ],
+      "port": 4610
+    },
+    {
+      "name": "lab-optica-3d",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4620",
+        "-d",
+        "media/zz-lab-optica-3d"
+      ],
+      "port": 4620
+    },
+    {
+      "name": "lab-webs-3d",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4621",
+        "-d",
+        "media/zz-lab-webs-3d"
+      ],
+      "port": 4621
+    },
+    {
+      "name": "lab-poster-3d",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4622",
+        "-d",
+        "media/zz-lab-poster-3d"
+      ],
+      "port": 4622
+    }
   ]
 }
