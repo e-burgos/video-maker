@@ -415,6 +415,41 @@ describe('handleUploadAsset', () => {
     ).rejects.toMatchObject({ code: 'ASSET_ALREADY_EXISTS' });
     expect(callLog.ports()).not.toContain('writeTemporary');
   });
+
+  it('with replace=true keeps the old take in work/replaced and leaves only the new one in the catalog', async () => {
+    const callLog = createCallLog();
+    const oldEntry = buildCatalogAssetFixture({ assetId: 'raw/aroll/clip01.mp4' });
+    const storage = createFakeObjectStorage(callLog, {
+      directories: [`${STORE.mediaRoot}/smoke-ingest`],
+      files: [
+        { path: `${STORE.mediaRoot}/smoke-ingest/raw/aroll/clip01.mp4`, contents: 'old take' },
+        { path: `${STORE.mediaRoot}/smoke-ingest/work/catalog.json`, contents: JSON.stringify(buildCatalogFixture('smoke-ingest', [oldEntry])) },
+      ],
+    });
+    const deps = createFakeRenderApiDependencies(callLog, { storage });
+    const runtime = createRenderApiRuntime(deps);
+    const bytes = new TextEncoder().encode('new take');
+    const request = uploadRequest('/projects/smoke-ingest/assets/aroll/clip01.mp4?replace=true', bytes);
+
+    const response = await handleUploadAsset(
+      deps,
+      STORE,
+      { slug: 'smoke-ingest', role: 'aroll', filename: 'clip01.mp4' },
+      request,
+      runtime,
+    );
+
+    expect((response.body as { replacedPath?: string }).replacedPath).toBe('work/replaced/clip01.mp4');
+    const copy = callLog.entries().find((entry) => entry.port === 'copyFile');
+    expect(copy?.input).toMatchObject({ to: `${STORE.mediaRoot}/smoke-ingest/work/replaced/clip01.mp4` });
+    const catalogWrites = callLog
+      .entries()
+      .filter((entry) => entry.port === 'writeTextFile' && (entry.input as { path: string }).path.endsWith('work/catalog.json'));
+    const lastCatalog = JSON.parse((catalogWrites.at(-1)?.input as { contents: string }).contents) as {
+      assets: readonly { asset: { id: string } }[];
+    };
+    expect(lastCatalog.assets.map((entry) => entry.asset.id)).toEqual(['raw/aroll/clip01.mp4']);
+  });
 });
 
 const AROLL_ASSET_ID = 'raw/aroll/clip01.mp4';

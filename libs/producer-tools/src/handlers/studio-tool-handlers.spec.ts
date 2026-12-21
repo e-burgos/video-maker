@@ -879,19 +879,37 @@ describe('createStudioToolHandlers', () => {
       expect((saved as Timeline).tracks.captions).toEqual(current.tracks.captions);
     });
 
+    it('adds a logo already uploaded to the project that the timeline does not list yet', async () => {
+      const media = { id: 'raw/logo/oscuro.png', kind: 'image', path: 'raw/logo/oscuro.png', durationMs: 0, width: 1780, height: 299, hasAudio: false, probedAt: '2026-12-19T00:00:00.000Z' };
+      let saved: unknown = null;
+      const { handlers } = handlersWith({
+        getTimeline: async () => buildMinimalTimeline(),
+        listProjectAssets: async () => [{ path: media.id, role: 'logo', media }],
+        putTimeline: async (timeline) => {
+          saved = timeline;
+        },
+      });
+      const intro = { enabled: true, durationMs: 2000, backgroundColor: '#ffffff', animation: 'zoom' as const, logoWidthRatio: 0.4, logoAssetId: media.id };
+
+      await handlers.patch_timeline({ bumpers: { intro } });
+
+      expect((saved as Timeline).assets.map((asset) => asset.id)).toContain(media.id);
+      expect((saved as Timeline).bumpers?.intro?.logoAssetId).toBe(media.id);
+    });
+
     it('rejects a logo whose asset is not in timeline.assets and saves nothing', async () => {
-      const { handlers, client } = handlersWith({ getTimeline: async () => buildMinimalTimeline() });
+      const { handlers, client } = handlersWith({ getTimeline: async () => buildMinimalTimeline(), listProjectAssets: async () => [] });
       const logo = { assetId: 'raw/logo/isotipo.png', position: 'bottom-left' as const, widthRatio: 0.4, marginRatio: 0.035, opacity: 1 };
 
       await expect(handlers.patch_timeline({ logo })).rejects.toMatchObject({
         code: 'INVALID_INPUT',
         hint: expect.stringContaining('LOGO_ASSET_NOT_FOUND'),
       });
-      expect(client.calls.map((call) => call.method)).toEqual(['getTimeline']);
+      expect(client.calls.map((call) => call.method)).toEqual(['getTimeline', 'listProjectAssets']);
     });
 
     it('rejects a bumper logo whose asset is not in timeline.assets', async () => {
-      const { handlers } = handlersWith({ getTimeline: async () => buildMinimalTimeline() });
+      const { handlers } = handlersWith({ getTimeline: async () => buildMinimalTimeline(), listProjectAssets: async () => [] });
       const intro = { enabled: true, durationMs: 2000, backgroundColor: '#ffffff', animation: 'zoom' as const, logoWidthRatio: 0.4, logoAssetId: 'missing-logo' };
 
       await expect(handlers.patch_timeline({ bumpers: { intro } })).rejects.toMatchObject({

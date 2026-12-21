@@ -110,12 +110,13 @@ export const EXTERNAL_ONLY_TOOLS: Readonly<Record<ExternalOnlyToolName, External
   },
   upload_asset: {
     description:
-      'Upload a local file into a project as raw material: it lands in raw/<role>/<filename> and is cataloged. `role` is aroll (main footage or screen recording), broll, image, audio (music), voice (narration), logo or reference. Fails when that filename already exists in the project.',
+      'Upload a local file into a project as raw material: it lands in raw/<role>/<filename> and is cataloged. `role` is aroll (main footage or screen recording), broll, image, audio (music), voice (narration), logo or reference. Fails when that filename already exists in the project, unless `replace` is true: then the old file moves to work/replaced/ and leaves the catalog, so the next montage uses only the new one (a new take of the same recording).',
     input: z.strictObject({
       slug: ProjectSlugSchema,
       role: z.enum(EXTERNAL_ASSET_ROLES),
       filePath: LocalFilePathSchema,
       filename: FileNameSchema.describe('Name to store it under; defaults to the local file name'),
+      replace: z.boolean().optional().describe('Replace a file with the same name: the old one is kept in work/replaced/ and removed from the catalog'),
     }),
     output: AnyObject,
   },

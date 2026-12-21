@@ -102,7 +102,8 @@ node <this skill>/scripts/record.mjs .video-maker/flows/<slug>.mjs
 ## 5. Hand it to the studio
 
 1. Project in footage mode (`create_project`, see the entry skill).
-2. `upload_asset` role `aroll` with the absolute path of `<slug>.mp4`.
+2. `upload_asset` role `aroll` with the absolute path of `<slug>.mp4`. For a new take of a video that
+   already has one, the same filename with `replace: true`.
 3. `write_project_text` to `work/producer/script.txt` with the content of `script.txt`.
 4. Continue with the entry skill's footage steps (voice → montage with `subtle-lower` captions →
    logo and intro/outro → proposal → render → review).

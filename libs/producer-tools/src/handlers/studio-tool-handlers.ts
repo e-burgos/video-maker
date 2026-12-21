@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { TimelineSchema, assetReferenceIssues, canonicalMaterialPath } from '@video-maker/timeline-core';
-import type { MaterialReview, SceneVisualReview, Timeline, TimelineBumpers } from '@video-maker/timeline-core';
+import { MediaAssetSchema, TimelineSchema, assetReferenceIssues, canonicalMaterialPath } from '@video-maker/timeline-core';
+import type { MaterialReview, MediaAsset, SceneVisualReview, Timeline, TimelineBumpers } from '@video-maker/timeline-core';
 import type { RenderApiQueuePublicationRequest, RenderApiRenderReview } from '../client/render-api-client';
 
 import { PATCH_TIMELINE_SECTIONS, STUDIO_TOOLS } from '../contract/tool-schemas';
@@ -188,6 +188,25 @@ async function getExistingTimelineOrNull(client: RenderApiClient): Promise<Timel
   }
   const result = TimelineSchema.safeParse(existing);
   return result.success ? result.data : null;
+}
+
+function referencedLogoAssetIds(timeline: Timeline): string[] {
+  const ids = [timeline.logo?.assetId, timeline.bumpers?.intro?.logoAssetId, timeline.bumpers?.outro?.logoAssetId];
+  return ids.filter((id): id is string => id !== undefined && !timeline.assets.some((asset) => asset.id === id));
+}
+
+async function withMissingProjectLogos(client: RenderApiClient, timeline: Timeline): Promise<Timeline> {
+  const missing = [...new Set(referencedLogoAssetIds(timeline))];
+  if (missing.length === 0) {
+    return timeline;
+  }
+  const entries = await client.listProjectAssets();
+  const found = missing.flatMap((id): MediaAsset[] => {
+    const entry = entries.find((candidate) => candidate.role === 'logo' && candidate.path === id);
+    const parsed = MediaAssetSchema.safeParse(entry?.media);
+    return parsed.success ? [parsed.data] : [];
+  });
+  return found.length === 0 ? timeline : { ...timeline, assets: [...timeline.assets, ...found] };
 }
 
 function patchTimelineSummary(sections: readonly PatchTimelineSection[]): string {
@@ -473,17 +492,18 @@ export function createStudioToolHandlers(
         throw new StudioToolRuntimeError('INVALID_INPUT', z.prettifyError(validated.error));
       }
 
-      const referenceIssues = assetReferenceIssues(validated.data);
+      const withProjectLogos = await withMissingProjectLogos(client, validated.data);
+      const referenceIssues = assetReferenceIssues(withProjectLogos);
       if (referenceIssues.length > 0) {
         throw new StudioToolRuntimeError(
           'INVALID_INPUT',
           `patch_timeline would leave the timeline invalid: ${referenceIssues
             .map((issue) => `${issue.code} (${issue.path}): ${issue.message}`)
-            .join(' ')} Add the asset to the project first (upload_asset or import_media) and rebuild the timeline so it lists it in assets.`,
+            .join(' ')} Upload the logo to the project first (upload_asset with role logo); a logo already uploaded is added to the timeline by itself.`,
         );
       }
 
-      await client.putTimeline(validated.data);
+      await client.putTimeline(withProjectLogos);
 
       const changed = PATCH_TIMELINE_SECTIONS.filter((section) => input[section] !== undefined);
       return withOutput('patch_timeline', { changed, summary: patchTimelineSummary(changed) });

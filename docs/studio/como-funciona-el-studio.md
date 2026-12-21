@@ -77,6 +77,14 @@ historial). El saldo real de la clave solo se ve en Google AI Studio.
 | `3d` | Igual que motion; escenas `world3d`, `brand-reveal` y `cta` con three.js | Igual que motion | Video 3D |
 | `generative` | Tomas realistas generadas con Gemini, que caen en `raw/broll/gemini-*.mp4` | Timeline, como footage | mp4 en `out/` |
 
+En `footage`, el montaje (`libs/auto-montage`) decide así:
+
+- **Logo:** usa el logo subido al proyecto (cualquiera de `raw/logo` que no sea `brand-<id>`) antes que el de la marca.
+- **Lo editado a mano se conserva** al rehacer el montaje: logo, marca de agua quitada, entrada y cierre.
+- **Música:** si `raw/audio` está vacío, copia el tema del banco de la marca (o del que hereda con `musicFrom`) usado hace más tiempo, sin tomar música local no publicable, y registra el crédito (`apps/render-api/src/music/provision-montage-music.ts`).
+- **`patch_timeline`:** acepta cualquier logo ya subido al proyecto.
+- **Tomas nuevas:** `upload_asset` con `replace: true` reemplaza una toma y deja la vieja en `work/replaced/`.
+
 ### El chat del productor (`apps/render-api/src/producer/run-producer-turn.ts`)
 
 Cada turno reserva el turno, guarda el mensaje, arma el contexto (material, guion, modo, marca) y el prompt de

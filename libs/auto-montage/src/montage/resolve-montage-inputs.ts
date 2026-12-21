@@ -106,7 +106,15 @@ function resolveLogoAsset(
 
   const brandLogo =
     options.brandLogoStem === undefined ? undefined : brandLogoAsset(catalog, options.brandLogoStem);
-  return brandLogo ?? firstAssetByRole(catalog, 'logo');
+  return projectOwnLogoAsset(catalog) ?? brandLogo ?? firstAssetByRole(catalog, 'logo');
+}
+
+const BRAND_LOGO_PREFIX = 'raw/logo/brand-';
+
+function projectOwnLogoAsset(catalog: Catalog): MediaAsset | undefined {
+  return [...catalog.assets]
+    .filter((entry) => entry.role === 'logo' && !entry.asset.id.startsWith(BRAND_LOGO_PREFIX))
+    .sort(compareAssetIdAscending)[0]?.asset;
 }
 
 function brandLogoAsset(catalog: Catalog, stem: string): MediaAsset | undefined {

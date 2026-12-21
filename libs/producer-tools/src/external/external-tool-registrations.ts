@@ -108,11 +108,19 @@ function createExternalOnlyHandlers(
       return { data: asRecord(await (await studioFor()).client.createProject(body)) };
     },
     upload_asset: async (raw) => {
-      const { slug, role, filePath, filename } = input<{ slug: string; role: string; filePath: string; filename?: string }>('upload_asset', raw);
-      const uploaded = await (await studioFor()).client.uploadProjectAsset(slug, role, {
-        filePath,
-        ...(filename === undefined ? {} : { fileName: filename }),
-      });
+      const { slug, role, filePath, filename, replace } = input<{
+        slug: string;
+        role: string;
+        filePath: string;
+        filename?: string;
+        replace?: boolean;
+      }>('upload_asset', raw);
+      const uploaded = await (await studioFor()).client.uploadProjectAsset(
+        slug,
+        role,
+        { filePath, ...(filename === undefined ? {} : { fileName: filename }) },
+        { replace: replace === true },
+      );
       return { data: asRecord(uploaded) };
     },
     list_brands: async (raw) => {

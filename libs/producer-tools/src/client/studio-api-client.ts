@@ -50,7 +50,7 @@ export interface StudioApiClient {
   listFolders(): Promise<unknown>;
   placeProject(slug: string, body: Readonly<Record<string, unknown>>): Promise<unknown>;
   putProjectNetworks(slug: string, networks: readonly string[]): Promise<unknown>;
-  uploadProjectAsset(slug: string, role: string, upload: StudioFileUpload): Promise<unknown>;
+  uploadProjectAsset(slug: string, role: string, upload: StudioFileUpload, options?: { readonly replace?: boolean }): Promise<unknown>;
   listBrands(): Promise<unknown>;
   getBrand(id: string): Promise<unknown>;
   createBrand(body: Readonly<Record<string, unknown>>): Promise<unknown>;
@@ -160,8 +160,11 @@ export function createStudioApiClient(options: StudioApiClientOptions): StudioAp
     listFolders: () => getJson('/folders'),
     placeProject: (slug, body) => sendJson('PUT', `/projects/${encodeURIComponent(slug)}/placement`, body),
     putProjectNetworks: (slug, networks) => sendJson('PUT', `/projects/${encodeURIComponent(slug)}/networks`, { networks }),
-    uploadProjectAsset: (slug, role, upload) =>
-      putFile(`/projects/${encodeURIComponent(slug)}/assets/${encodeURIComponent(role)}/${encodeURIComponent(upload.fileName ?? basename(upload.filePath))}`, upload),
+    uploadProjectAsset: (slug, role, upload, options) =>
+      putFile(
+        `/projects/${encodeURIComponent(slug)}/assets/${encodeURIComponent(role)}/${encodeURIComponent(upload.fileName ?? basename(upload.filePath))}${options?.replace === true ? '?replace=true' : ''}`,
+        upload,
+      ),
     listBrands: () => getJson('/brands'),
     getBrand: (id) => getJson(`/brands/${encodeURIComponent(id)}`),
     createBrand: (body) => sendJson('POST', '/brands', body),

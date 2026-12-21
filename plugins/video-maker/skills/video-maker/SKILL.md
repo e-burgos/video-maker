@@ -148,8 +148,21 @@ names, compositing that keeps hands and rain in front, shot sound, cards and the
    `captionStyle` (`subtle-lower` for any recorded UI, `bold-impact` for reels). Do not send `seed`.
 4. Logo and intro/outro: `patch_timeline` with `logo` (the uploaded logo, which must have alpha) and
    `bumpers` with intro and outro enabled, 2000 ms, and nothing else: the studio rotates their look.
-5. On-screen texts, music level and caption style are also `patch_timeline` sections; never `put_timeline`
+   - The montage prefers a logo uploaded to the project (any file in `raw/logo` other than
+     `brand-<id>`) over the brand's. Upload a version that reads on the video's background (dark text
+     over a light UI) instead of fighting the brand file.
+   - `patch_timeline` can point at any logo already uploaded to the project; it adds it to the timeline.
+   - `logo: null` removes the corner watermark. Remove it when it covers figures or the button the
+     tutorial uses; a recorded UI usually shows the logo already, and the bumpers carry it.
+   - Logo, watermark and intro/outro edited by hand survive a new montage: re-running the montage
+     after a new take or a new voice keeps them.
+5. Music: when `raw/audio` is empty, the montage copies the least recently used publishable track of the
+   brand's music bank (also the one it inherits with `musicFrom`) and records its credit. To choose
+   another, `import_music` before the montage. For no music at all, `audioMix.levels.musicDb: -30`.
+6. On-screen texts, music level and caption style are also `patch_timeline` sections; never `put_timeline`
    unless the user changes caption words.
+7. A new take of the same recording: `upload_asset` with the same filename and `replace: true`. The old
+   take moves to `work/replaced/` and leaves the catalog, so the next montage uses only the new one.
 
 **Both modes, before the full render:**
 
@@ -174,7 +187,16 @@ names, compositing that keeps hands and rain in front, shot sound, cards and the
 3. Motion videos list `sceneFrames`: look at all of them with `view_images` (6 per call) and send
    `record_visual_review` with an honest verdict per scene. Footage: `extract_frames` at the start, the
    key moments and the end, and look at them.
-4. If something fails twice at the same point, stop and show the user the literal error.
+4. Recorded tutorials, before calling one done (frames every few seconds plus the ending):
+   - Nothing overlaid (watermark, captions) covers a figure, a total or the control being used.
+   - The screen shows what the narration says: right record, right row, stock and states as described.
+     A product bug seen on camera is reported, never hidden with framing.
+   - No still ending: more than about 5 s of the same screen after the last line is cut, or gets a slow
+     zoom on the result (raise `scale` in the `transform` of the last A-roll clips).
+   - Loudness is checked on every render (−14 LUFS for YouTube) and the voice stays well above the music.
+5. Voices that spend credits (ElevenLabs): record every test render with a free local voice and switch
+   to the brand's paid voice only after the reviewer approved that exact render.
+6. If something fails twice at the same point, stop and show the user the literal error.
 
 ## 8. Deliver
 

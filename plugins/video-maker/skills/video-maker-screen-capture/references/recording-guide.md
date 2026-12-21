@@ -25,6 +25,28 @@ forty minutes and a single take.
 | Final take | video length + 2 min |
 | Frames, upload, handover | 10 min |
 
+## Demo data between rehearsal and take
+
+- A rehearsal that saves records (a sale, a form, a payment) changes what the take will show. Reset the
+  demo data between the last rehearsal and the take; a rehearsal that failed before saving changed
+  nothing.
+- Date-dependent screens ("today", open cash register, due dates) need the data anchored to the recording
+  day before the take.
+- When other people or sessions share the demo environment, agree a window before recording. A reset of
+  the data during a take means recording that take again.
+- Record what the take created (ids, names) in the handover, so whoever owns the data can clean it up.
+
+## Selectors that cost a rehearsal
+
+| Situation | Selector |
+| --- | --- |
+| Custom select of a UI library (button that opens a listbox) | the trigger by its `id` (often the field name, `role="combobox"`), then `getByRole('option', { name, exact: true })` |
+| The same control twice on one screen (one per cart row, per eye, per item) | scope to the row (`filter({ hasText })`) or pick `.first()`/`.last()` on purpose, and verify which row opened |
+| A search that keeps the previous results while typing | wait for the expected result text, not for a loader |
+
+When a selector fails, probe once with a rehearsal that prints roles, ids and texts of that area; do not
+guess again.
+
 ## Traps already handled by the recorder
 
 | Trap | Handled by |

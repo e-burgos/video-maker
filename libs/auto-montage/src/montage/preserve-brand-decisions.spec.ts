@@ -109,4 +109,35 @@ describe('preserveBrandDecisions', () => {
     expect(preserved).not.toHaveProperty('logo');
     expect(preserved).not.toHaveProperty('bumpers');
   });
+
+  it('revive el logo elegido a mano si el asset sigue en el proyecto aunque el montaje elija otro', () => {
+    const ownLogo: MediaAsset = { ...LOGO_ASSET, id: 'raw/logo/oscuro.png', path: 'raw/logo/oscuro.png' };
+    const chosen = { assetId: ownLogo.id, position: 'top-left' as const, widthRatio: 0.12, marginRatio: 0.035, opacity: 1 };
+    const previous = timeline({ assets: [LOGO_ASSET, ownLogo], logo: chosen });
+
+    const preserved = preserveBrandDecisions(timeline(), previous, [LOGO_ASSET, ownLogo]);
+
+    expect(preserved.logo).toEqual(chosen);
+    expect(preserved.assets.map((asset) => asset.id)).toEqual([LOGO_ASSET.id, ownLogo.id]);
+  });
+
+  it('respeta la marca de agua quitada a mano cuando el logo ya estaba disponible', () => {
+    const offered = timeline({
+      logo: { assetId: LOGO_ASSET.id, position: 'bottom-right', widthRatio: 0.12, marginRatio: 0.035, opacity: 1 },
+    });
+
+    const preserved = preserveBrandDecisions(offered, timeline(), [LOGO_ASSET]);
+
+    expect(preserved).not.toHaveProperty('logo');
+  });
+
+  it('pone la marca de agua si el logo no existía en el montaje anterior', () => {
+    const offered = timeline({
+      logo: { assetId: LOGO_ASSET.id, position: 'bottom-right', widthRatio: 0.12, marginRatio: 0.035, opacity: 1 },
+    });
+
+    const preserved = preserveBrandDecisions(offered, timeline({ assets: [] }), [LOGO_ASSET]);
+
+    expect(preserved.logo?.assetId).toBe(LOGO_ASSET.id);
+  });
 });

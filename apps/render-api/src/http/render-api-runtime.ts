@@ -1,6 +1,7 @@
 import { tmpdir } from 'node:os';
 
 import { createProjectBrandResolver } from '../brands/project-brand-resolver';
+import { createMontageMusicProvisioner } from '../music/provision-montage-music';
 import type { StoreConfig } from '../config/store-config';
 import { DEFAULT_HOST, DEFAULT_PORT } from '../config/server-config';
 import { readProducerConfig } from '../config/producer-config';
@@ -54,6 +55,10 @@ export function createRenderApiRuntime(
     deps,
     store === undefined ? undefined : createProjectBrandResolver(deps, store),
     youtube.clientFor,
+    {},
+    {},
+    {},
+    store === undefined ? undefined : createMontageMusicProvisioner(deps, store),
   );
   const publishQueue = createPublishQueueScheduler({
     localStore: deps.localStore,

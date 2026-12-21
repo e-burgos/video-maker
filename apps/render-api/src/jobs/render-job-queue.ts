@@ -28,6 +28,7 @@ import { mergePhotoArollJobProgress, startPhotoArollJobStage } from './photo-aro
 import { isPhotoArollPipelineCanceled } from './photo-aroll-pipeline-observer';
 import type { PhotoArollPipelineObserver } from './photo-aroll-pipeline-observer';
 import { runPhotoArollPipeline } from './run-photo-aroll-pipeline';
+import type { MontageMusicProvisioner } from '../music/provision-montage-music';
 import type { RenderPipelineObserver } from '../pipeline/render-pipeline-observer';
 import { isRenderPipelineCanceled } from '../pipeline/render-pipeline-observer';
 import type { RenderPipelineReport } from '../pipeline/run-render-pipeline';
@@ -268,6 +269,7 @@ export function createRenderJobQueue(
   publishOptions: Omit<PublishPipelineOptions, 'youtube'> = {},
   reviewOptions: ReviewPipelineOptions = {},
   referenceOptions: ReferencePipelineOptions = {},
+  provisionMontageMusic: MontageMusicProvisioner = async () => null,
 ): RenderJobQueue {
   const jobsStore = deps.localStore.jobs;
   const records = new Map<string, JobRecord>();
@@ -371,6 +373,7 @@ export function createRenderJobQueue(
     let failure: RenderApiErrorPayload | null = null;
 
     try {
+      await provisionMontageMusic(record.slug, record.projectRoot, record.format);
       report = await runMontagePipeline(
         {
           project: resolveMediaProject(record.projectRoot),

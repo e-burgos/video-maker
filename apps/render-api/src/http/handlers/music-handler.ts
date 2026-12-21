@@ -1,7 +1,5 @@
 import { join } from 'node:path';
 
-import { toAbsolutePath } from '@video-maker/auto-montage';
-import type { MediaProject } from '@video-maker/auto-montage';
 import { MUSIC_VIDEO_TYPES } from '@video-maker/motion-graphics';
 import type { MusicVideoType } from '@video-maker/motion-graphics';
 import { MAX_SEARCH_FREE_MUSIC_RESULTS, MIN_SEARCH_FREE_MUSIC_RESULTS } from '@video-maker/producer-tools';
@@ -11,7 +9,8 @@ import type { StoreConfig } from '../../config/store-config';
 import type { RenderApiDependencies } from '../../deps/render-api-dependencies';
 import { PipelineStageError } from '../../errors/pipeline-stage-error';
 import { resolveUniqueFileName } from '../../media-search/download-shared';
-import { brandBankFileName, searchBrandMusicBank } from '../../music/brand-music-bank';
+import { searchBrandMusicBank } from '../../music/brand-music-bank';
+import { copyBrandBankTrack } from '../../music/copy-brand-bank-track';
 import type { FreeMusicResult } from '../../music/brand-music-bank';
 import { downloadCommonsAudioFile } from '../../music/import-music';
 import { searchCommonsMusic } from '../../music/commons-music-search';
@@ -190,23 +189,6 @@ export async function handleImportMusic(
 
     return jsonResponse(200, { path: downloaded.relativePath, credit });
   });
-}
-
-async function copyBrandBankTrack(
-  deps: RenderApiDependencies,
-  project: MediaProject,
-  result: FreeMusicResult,
-): Promise<{ readonly relativePath: string; readonly absolutePath: string }> {
-  if (result.localPath === undefined || (await deps.storage.stat(result.localPath))?.kind !== 'file') {
-    throw new PipelineStageError({ code: 'MUSIC_RESULT_UNKNOWN', stage: null, resource: result.resultId, expected: 'a brand music track that is still on disk' });
-  }
-  const audioDirectory = toAbsolutePath(project, 'raw/audio');
-  await deps.storage.ensureDirectory(audioDirectory);
-  const fileName = await resolveUniqueFileName(deps.storage, audioDirectory, brandBankFileName(result));
-  const relativePath = `raw/audio/${fileName}`;
-  const absolutePath = toAbsolutePath(project, relativePath);
-  await deps.storage.copyFile(result.localPath, absolutePath);
-  return { relativePath, absolutePath };
 }
 
 const BRAND_MUSIC_EXTENSIONS = ['mp3', 'wav', 'm4a'] as const;
