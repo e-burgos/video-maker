@@ -11138,6 +11138,61 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-18"
       }
+    },
+    {
+      "id": "FIX-e-burgos-163",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-163.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-21",
+      "resolved_at": "2026-12-21",
+      "title": "Montaje de footage: logo del proyecto, marca conservada, música de la marca automática y reemplazo de tomas",
+      "estimation_hours": 1,
+      "description": "Montaje de footage: logo del proyecto, marca conservada, música de la marca automática y reemplazo de tomas",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "apps/render-api/src/http/handlers/assets-handler.spec.ts",
+        "apps/render-api/src/http/handlers/assets-handler.ts",
+        "apps/render-api/src/http/handlers/music-handler.spec.ts",
+        "apps/render-api/src/http/handlers/music-handler.ts",
+        "apps/render-api/src/http/render-api-runtime.ts",
+        "apps/render-api/src/jobs/render-job-queue.ts",
+        "apps/render-api/src/music/copy-brand-bank-track.ts",
+        "apps/render-api/src/music/provision-montage-music.ts",
+        "docs/studio/como-funciona-el-studio.md",
+        "libs/auto-montage/src/auto-montage.spec.ts",
+        "libs/auto-montage/src/auto-montage.ts",
+        "libs/auto-montage/src/montage/preserve-brand-decisions.spec.ts",
+        "libs/auto-montage/src/montage/preserve-brand-decisions.ts",
+        "libs/auto-montage/src/montage/resolve-montage-inputs.ts",
+        "libs/producer-tools/src/client/studio-api-client.ts",
+        "libs/producer-tools/src/external/external-tool-definitions.ts",
+        "libs/producer-tools/src/external/external-tool-registrations.ts",
+        "libs/producer-tools/src/external/studio-guide.generated.ts",
+        "libs/producer-tools/src/handlers/studio-tool-handlers.spec.ts",
+        "libs/producer-tools/src/handlers/studio-tool-handlers.ts",
+        "plugins/video-maker/skills/video-maker-screen-capture/SKILL.md",
+        "plugins/video-maker/skills/video-maker-screen-capture/references/recording-guide.md",
+        "plugins/video-maker/skills/video-maker/SKILL.md",
+        "plugins/video-maker/skills/video-maker/references/studio-guide.md"
+      ],
+      "test_reference": "auto-montage 385, producer-tools 518, render-api 2541, plugin-references 24",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-back",
+        "tokens_in": 180000,
+        "tokens_out": 30000,
+        "duration_minutes": 90,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-21"
+      }
     }
   ]
 }
