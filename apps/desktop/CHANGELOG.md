@@ -4,8 +4,27 @@ Historial de versiones de la app de escritorio, en español, pensado para los am
 instalan. `apps/desktop/scripts/release-desktop.mjs` toma la sección de la versión que publica
 y la usa como notas del release.
 
-## 0.5.2 — Videos en 3D, varios canales de YouTube y videos siempre ordenados
+## 0.6.0 — Video 3D, piezas para redes con su planificador y videos con Gemini
 
+- **Modo Video 3D.** Un mundo 3D real: el producto vive en las pantallas de un lugar (la tele de un café, un muro de
+  pantallas, el celular sobre el mostrador o la notebook), con personas, sets por rubro y una cámara que recorre la
+  escena. Las pantallas pueden mostrar capturas reales de tu sistema o de tu web, que se deslizan solas.
+- **Piezas para redes.** Posts, carruseles, historias y documentos de LinkedIn con el catálogo completo de formatos de
+  Instagram, Facebook y LinkedIn, hechos por el productor con tu marca.
+- **Planificador y Agenda.** Cada marca tiene su ritmo semanal (cuántos reels, videos y piezas), sus reglas y sus
+  cuentas de redes. La Agenda muestra todo lo programado en un solo lugar, con miniaturas, red y fecha, y YouTube
+  también cuenta como red.
+- **Proyectos con su panel.** Cada carpeta junta sus videos, su marca, sus piezas de redes, sus publicaciones y su
+  planificación. Mis videos es una tabla por carpeta, con filtros por red y reproducción directa.
+- **Gemini para imágenes y video.** Con tu API key de Gemini el productor genera fotos y tomas realistas, y arma spots
+  publicitarios con ellas. Antes de gastar te muestra el precio de cada toma.
+- **Aprobar desde el chat.** Decirle «sí» al productor alcanza para aprobar la propuesta y pasar al render.
+- **Mejor sonido.** La mezcla tiene tres canales (voz, música y videos), con niveles propios, y el audio de los clips
+  que no silenciaste entra en el video.
+- **Tutoriales grabados más prolijos.** El montaje usa el logo propio del proyecto, respeta lo que cambiaste a mano
+  en la marca, pone sola la música de la marca si el video no tiene, y una toma regrabada reemplaza a la anterior.
+- **Reels de 30 a 40 segundos**, sin recortar el guion para llegar a 30, y tarjetas de texto que entran enteras en
+  vertical.
 - **Todos los videos animados salen en 3D.** Cada escena tiene profundidad y una cámara que se mueve, los
   textos entran y salen girando, y hay objetos 3D reales (una tarjeta, una caja, un teléfono, un monitor o
   una moneda) con la imagen que quieras o el logo de tu marca.
