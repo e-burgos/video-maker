@@ -10,4 +10,5 @@ Versión 0.6.0 con la sección del CHANGELOG que absorbe la 0.5.2 (nunca publica
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `apps/desktop/CHANGELOG.md`
+- `apps/desktop/package.json`
