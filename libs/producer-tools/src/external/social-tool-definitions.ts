@@ -140,12 +140,13 @@ export const SOCIAL_TOOLS: Readonly<Record<SocialToolName, SocialToolDefinition>
   },
   generate_piece_photo: {
     description:
-      'Generate ONE realistic photo for a piece with the owner Gemini API key and return its absolute path, to use as an image slide. It spends real money: call it ONLY after telling the user how many photos and their price and after their yes, copying their last message whole in `userConfirmation`. The photo carries no text; the slide fields set the words over it.',
+      'Generate ONE realistic photo for a piece with the owner Gemini API key and return its absolute path, to use as an image slide. It spends real money: call it ONLY after telling the user how many photos and their price and after their yes, copying their last message whole in `userConfirmation`. The photo carries no text; the slide fields set the words over it. When a real product must look like itself, pass its photos in `referenceImages` and say in the prompt what to copy from them.',
     input: z.strictObject({
       folderId: IdSchema.describe('The project id given in your instructions'),
       prompt: z.string().min(1).max(4000).describe('What the photo shows: scene, people, light, brand colors in props; never text or logos'),
       aspectRatio: z.enum(['1:1', '4:5', '3:4', '9:16', '16:9', '4:3', '3:2', '2:3', '21:9', '5:4', '4:1', '1:4']).describe('The aspect ratio of the piece format'),
       size: z.enum(['1K', '2K', '4K']).optional().describe('1K (default) is enough for social pieces'),
+      referenceImages: z.array(z.string().min(1)).max(4).optional().describe('Absolute paths of up to 4 local photos (png, jpg, webp) Gemini must follow, such as the real product'),
       approvedUsd: z.number().positive().describe('Price of this photo the user approved'),
       userConfirmation: z.string().min(1).max(500),
     }),

@@ -61,10 +61,12 @@ base: nunca correr las dos a la vez.
 | Música y media libre | Openverse y Wikimedia Commons (música); Commons y NASA (imágenes y video); banco por marca | — | — |
 | Render | Remotion 4 con Chrome headless, HyperFrames, ffmpeg | — | — |
 
-**Precios de Gemini por API** (`apps/render-api/src/gemini/gemini-catalog.ts`): fotos 1K a US$ 0,0336 (Nano
+**Precios de Gemini por API** (`apps/render-api/src/gemini/gemini-catalog.ts`): fotos 1K a US$ 0,0336 y 2K a US$ 0,0504 (Nano
 Banana 3 y Lite) o US$ 0,134 (Pro); video a US$ 0,023/s en 360p, 0,07/s en 720p y 0,104/s en 1080p. Tope
 diario configurable (default US$ 5) en `gemini.config`; lo gastado del día en `gemini.spend` (solo el día, sin
 historial). El saldo real de la clave solo se ve en Google AI Studio.
+Una foto puede llevar hasta 4 imágenes de referencia (`referenceImages` en `generate_piece_photo`), por ejemplo
+las fotos reales del producto que tiene que salir igual.
 
 ## 3. Cómo se hace un video
 

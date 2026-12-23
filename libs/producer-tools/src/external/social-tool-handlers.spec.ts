@@ -62,6 +62,24 @@ describe('social tools', () => {
     expect(fromStudio[0]?.body).toMatchObject({ approvedIn: 'chat' });
   });
 
+  it('uploads the reference photos and sends their stored sources with the photo request', async () => {
+    const requests: RecordedRequest[] = [];
+    const product = join(await mkdtemp(join(tmpdir(), 'photo-reference-')), 'equipo.png');
+    await writeFile(product, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+
+    await (await connect(requests)).callTool({
+      name: 'generate_piece_photo',
+      arguments: { folderId: 'f1', prompt: 'El equipo en una pared', aspectRatio: '4:5', approvedUsd: 0.05, userConfirmation: 'Sí, generala por US$ 0,05', referenceImages: [product] },
+    });
+
+    expect(requests.map((request) => [request.method, request.url.slice(API.length)])).toEqual([
+      ['PUT', '/social/images/equipo.png'],
+      ['POST', '/social/images/generate'],
+    ]);
+    expect(requests[1]?.body).toMatchObject({ references: ['img-1.png'] });
+    expect(requests[1]?.body).not.toHaveProperty('referenceImages');
+  });
+
   it('returns the rendered slides as images the model can see', async () => {
     const requests: RecordedRequest[] = [];
     const client = await connect(requests);

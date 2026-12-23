@@ -88,6 +88,12 @@ async function uploadedSlides(client: StudioApiClient, slides: unknown): Promise
   return Array.isArray(slides) ? Promise.all(slides.map((slide) => uploadedSlide(client, slide))) : slides;
 }
 
+async function withUploadedReferences(client: StudioApiClient, body: Body): Promise<Body> {
+  if (!Array.isArray(body.referenceImages)) return body;
+  const uploads = await Promise.all(body.referenceImages.map((filePath) => client.uploadSocialImage({ filePath: String(filePath) })));
+  return { ...withoutKey(body, 'referenceImages'), references: uploads.map((upload) => asRecord(upload).source) };
+}
+
 async function withUploadedImages(client: StudioApiClient, body: Body): Promise<Body> {
   const content = asRecord(body.content);
   const insertSlides = Array.isArray(body.insertSlides)
@@ -134,7 +140,7 @@ export function createSocialToolHandlers(clientFor: () => Promise<StudioApiClien
     },
     generate_piece_photo: async (raw) => {
       const body = { ...input('generate_piece_photo', raw), approvedIn: approvalChannel };
-      return data((client) => client.sendJson('POST', '/social/images/generate', body, PHOTO_TIMEOUT_MS));
+      return data(async (client) => client.sendJson('POST', '/social/images/generate', await withUploadedReferences(client, body), PHOTO_TIMEOUT_MS));
     },
     create_social_piece: async (raw) => {
       const body = input('create_social_piece', raw);

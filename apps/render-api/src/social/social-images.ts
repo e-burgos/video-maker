@@ -8,7 +8,7 @@ import type { SocialPieceContent } from './social-piece-content';
 
 export const SOCIAL_IMAGES_DIRECTORY = 'social-images';
 export const SOCIAL_IMAGE_SOURCE_PATTERN = /^[a-z0-9-]+\.(png|jpe?g|webp)$/u;
-const MAX_SOCIAL_IMAGE_BYTES = 25 * 1024 * 1024;
+export const MAX_SOCIAL_IMAGE_BYTES = 25 * 1024 * 1024;
 const UPLOADS_DIRECTORY = '.uploads';
 
 export interface SocialImageUpload {

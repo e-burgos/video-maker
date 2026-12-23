@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createCallLog } from '../__fixtures__/call-log';
+import { createFakeObjectStorage } from '../__fixtures__/fake-object-storage';
 import { createFakeRenderApiDependencies } from '../__fixtures__/fake-render-api-dependencies';
 import type { StoreConfig } from '../config/store-config';
 import { toErrorPayload } from '../errors/to-error-payload';
@@ -90,6 +91,36 @@ describe('generatePiecePhoto from an outside client', () => {
     const failure = await failureOf(generatePiecePhoto(deps, STORE, parsePiecePhotoInput({ ...PHOTO, userConfirmation: YES, approvedIn: 'external' })));
 
     expect(failure?.code).toBe('GEMINI_NOT_CONFIGURED');
+  });
+
+  it('sends the uploaded reference photos to Gemini next to the prompt', async () => {
+    const bodies: string[] = [];
+    const log = createCallLog();
+    const deps = createFakeRenderApiDependencies(log, {
+      storage: createFakeObjectStorage(log, { directories: ['/media/social-images'], files: [{ path: '/media/social-images/equipo.png', contents: 'EASY' }] }),
+      secretStore: { ...createFakeRenderApiDependencies(log).secretStore, get: async () => 'clave-de-prueba' },
+      fetchRemote: async (_url, init) => {
+        bodies.push(String(init?.body));
+        throw new Error('stop before downloading');
+      },
+    });
+
+    await failureOf(generatePiecePhoto(deps, STORE, parsePiecePhotoInput({ ...PHOTO, references: ['equipo.png'], userConfirmation: YES, approvedIn: 'external' })));
+
+    expect((JSON.parse(bodies[0] ?? '{}') as { input: unknown }).input).toEqual([
+      { type: 'text', text: PHOTO.prompt },
+      { type: 'image', mime_type: 'image/png', data: Buffer.from('EASY').toString('base64') },
+    ]);
+  });
+
+  it('refuses a reference that is not in the studio before calling Gemini', async () => {
+    const log = createCallLog();
+    const deps = createFakeRenderApiDependencies(log, { secretStore: { ...createFakeRenderApiDependencies(log).secretStore, get: async () => 'clave-de-prueba' } });
+
+    const failure = await failureOf(generatePiecePhoto(deps, STORE, parsePiecePhotoInput({ ...PHOTO, references: ['falta.png'], userConfirmation: YES, approvedIn: 'external' })));
+
+    expect(failure?.code).toBe('INVALID_INPUT');
+    expect(() => parsePiecePhotoInput({ ...PHOTO, references: ['../../secreto.png'], userConfirmation: YES })).toThrow();
   });
 
   it('refuses words that do not approve the cost', async () => {
