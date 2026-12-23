@@ -11279,16 +11279,37 @@
       "type": "IMPROVEMENT",
       "severity": "medium",
       "created_at": "2026-12-23",
-      "resolved_at": null,
+      "resolved_at": "2026-12-23",
       "title": "Fotos de piezas con Gemini: imágenes de referencia",
       "estimation_hours": 1,
       "description": "Fotos de piezas con Gemini: imágenes de referencia",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
-      "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "affected_files": [
+        "apps/render-api/src/gemini/generate-piece-photo.spec.ts",
+        "apps/render-api/src/gemini/generate-piece-photo.ts",
+        "apps/render-api/src/social/social-images.ts",
+        "docs/studio/como-funciona-el-studio.md",
+        "libs/producer-tools/src/external/social-tool-definitions.ts",
+        "libs/producer-tools/src/external/social-tool-handlers.spec.ts",
+        "libs/producer-tools/src/external/social-tool-handlers.ts",
+        "libs/producer-tools/src/external/studio-guide.generated.ts",
+        "plugins/video-maker/skills/video-maker/references/studio-guide.md"
+      ],
+      "test_reference": "vitest render-api, producer-tools y plugin-references; lint en verde",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "medium",
+        "agent": "implementor-back",
+        "tokens_in": 120000,
+        "tokens_out": 12000,
+        "duration_minutes": 20,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-23"
+      }
     }
   ]
 }

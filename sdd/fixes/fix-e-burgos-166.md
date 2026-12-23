@@ -10,4 +10,12 @@ La herramienta acepta `referenceImages` (hasta 4 rutas locales), las sube con la
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `apps/render-api/src/gemini/generate-piece-photo.spec.ts`
+- `apps/render-api/src/gemini/generate-piece-photo.ts`
+- `apps/render-api/src/social/social-images.ts`
+- `docs/studio/como-funciona-el-studio.md`
+- `libs/producer-tools/src/external/social-tool-definitions.ts`
+- `libs/producer-tools/src/external/social-tool-handlers.spec.ts`
+- `libs/producer-tools/src/external/social-tool-handlers.ts`
+- `libs/producer-tools/src/external/studio-guide.generated.ts`
+- `plugins/video-maker/skills/video-maker/references/studio-guide.md`
