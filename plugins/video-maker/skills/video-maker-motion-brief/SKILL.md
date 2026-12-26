@@ -38,6 +38,12 @@ From `get_capabilities` → `motion`:
   the brand: it works for any business.
 - **Title entrances** (`titleStyles`) and **scene exits** (`sceneExits`): the studio rotates them so no two
   neighbor scenes repeat; set one only when the user asks for a look.
+- **Presentation of the whole video** (`look`, optional; without it nothing changes): light theme, large captures,
+  centered opening, scenes that push each other, a last scene that stays on screen. For a video that presents a
+  software product with real captures, this approved set works in 16:9 and 9:16:
+  `{"theme":"light","captures":"large","opening":"centered","transition":"push","ending":"hold","cornerLogo":"auto","beatDots":false}`.
+  `light` needs the `-light` files of the brand logo and isotipo. Approve still frames of each format before
+  rendering, and show exactly the plan or package the video names.
 - **Sound effects**: whooshes on scene changes and an impact on the music drop are automatic and measured
   against the voice.
 - **Intro and outro with the logo** come from the brand.

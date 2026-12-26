@@ -11310,6 +11310,123 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-23"
       }
+    },
+    {
+      "id": "FIX-e-burgos-167",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-167.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-23",
+      "resolved_at": "2026-12-26",
+      "title": "Motion: tema claro y opciones de presentación desde el storyboard",
+      "estimation_hours": 1,
+      "description": "Motion: tema claro y opciones de presentación desde el storyboard",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "libs/motion-graphics/assets/runtime/look.css",
+        "libs/motion-graphics/assets/runtime/motion-runtime.js",
+        "libs/motion-graphics/src/brand/light-theme.spec.ts",
+        "libs/motion-graphics/src/brand/light-theme.ts",
+        "libs/motion-graphics/src/compose/compose-storyboard.ts",
+        "libs/motion-graphics/src/compose/storyboard-look.spec.ts",
+        "libs/motion-graphics/src/compose/storyboard-look.ts",
+        "libs/motion-graphics/src/pipeline/compose-from-storyboard.spec.ts",
+        "libs/motion-graphics/src/pipeline/compose-from-storyboard.ts",
+        "libs/motion-graphics/src/pipeline/project-files.ts",
+        "libs/motion-graphics/src/scenes/product-backdrop.spec.ts",
+        "libs/motion-graphics/src/scenes/render-scene.ts",
+        "libs/motion-graphics/src/scenes/scene-html.ts",
+        "libs/motion-graphics/src/scenes/ui-walkthrough-html.ts",
+        "libs/motion-graphics/src/storyboard/look.schema.ts",
+        "libs/motion-graphics/src/storyboard/motion-storyboard.schema.ts",
+        "libs/motion-graphics/src/template/compose-template.spec.ts",
+        "libs/motion-graphics/src/template/compose-template.ts",
+        "plugins/video-maker/skills/video-maker/references/motion-storyboard.md",
+        "plugins/video-maker/skills/video-maker/references/schemas/motion-storyboard.schema.json"
+      ],
+      "test_reference": "vitest motion-graphics: light-theme, storyboard-look, product-backdrop, compose-template",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "low",
+        "agent": "orchestrator",
+        "tokens_in": 153000,
+        "tokens_out": 27000,
+        "tokens_total": 180000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-26"
+      }
+    },
+    {
+      "id": "FIX-e-burgos-168",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-168.md",
+      "type": "BUGFIX",
+      "severity": "medium",
+      "created_at": "2026-12-23",
+      "resolved_at": "2026-12-26",
+      "title": "El grabador adelanta la voz: las marcas del guion se redondean para abajo",
+      "estimation_hours": 1,
+      "description": "mmss escribe la marca de cada frase con Math.floor, así la voz arranca hasta 0,9 s antes que su escena en todos los tutoriales grabados.",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "plugins/video-maker/skills/video-maker-screen-capture/scripts/record.mjs",
+        "tools/plugin-references/src/recorder-marks.spec.ts"
+      ],
+      "test_reference": "vitest plugin-references: recorder-marks.spec.ts",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "low",
+        "agent": "orchestrator",
+        "tokens_in": 17000,
+        "tokens_out": 3000,
+        "tokens_total": 20000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-26"
+      }
+    },
+    {
+      "id": "FIX-esteban-burgos-001",
+      "author": "esteban-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-esteban-burgos-001.md",
+      "type": "BUGFIX",
+      "severity": "high",
+      "created_at": "2026-12-24",
+      "resolved_at": "2026-12-24",
+      "title": "La mezcla falla en videos con más de 94 puntos de volumen",
+      "estimation_hours": 1,
+      "description": "ffmpeg rechaza la curva de volumen de la música cuando suma más de 94 términos; el render termina con MEDIA_COMMAND_FAILED en la mezcla.",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "libs/media-local/src/mix/serialize-gain-automation-curve.ts",
+        "libs/media-local/src/mix/serialize-gain-automation-curve.spec.ts"
+      ],
+      "test_reference": "vitest libs/media-local src/mix, 103 verdes",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "low",
+        "agent": "orchestrator",
+        "tokens_in": 25500,
+        "tokens_out": 4500,
+        "tokens_total": 30000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-24"
+      }
     }
   ]
 }
