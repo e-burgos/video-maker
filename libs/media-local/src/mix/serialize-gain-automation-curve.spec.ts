@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+
 import { describe, expect, it } from 'vitest';
 
 import { buildGainAutomationCurve } from './gain-automation-curve';
@@ -31,5 +33,17 @@ describe('serializeGainAutomationCurve', () => {
 
     expect(serializeGainAutomationCurve(curve)).toBe(expected);
     expect(serializeGainAutomationCurve(curve)).toHaveLength(148);
+  });
+
+  it('ffmpeg acepta una curva larga, de un video con muchas pausas', () => {
+    const automation = Array.from({ length: 300 }, (_, index) => ({ frame: index * 3, gainDb: index % 2 === 0 ? -10 : -21 }));
+    const filter = serializeGainAutomationCurve(buildGainAutomationCurve(automation, 30));
+
+    const result = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=d=0.1', '-af', filter, '-f', 'null', '-'], {
+      encoding: 'utf8',
+    });
+
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
   });
 });
