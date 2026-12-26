@@ -10,7 +10,7 @@
       "name": "video-maker",
       "source": "./plugins/video-maker",
       "description": "Skills and MCP server to make tutorials, promos, sales videos, explainers and reels of the project you are working on, with the local Video Maker studio.",
-      "version": "0.2.20",
+      "version": "0.2.21",
       "author": {
         "name": "e-burgos"
       },
