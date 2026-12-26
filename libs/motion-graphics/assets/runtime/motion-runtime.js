@@ -437,6 +437,19 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
 
   tl.fromTo('#mg-bug', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.3);
 
+  const HOLDS_ENDING = document.getElementById('root')?.dataset.ending === 'hold';
+  const PUSHES = document.getElementById('root')?.dataset.transition === 'push';
+  const PUSH_SEC = 0.45;
+  const arrivesComposed = (el) => PUSHES && !el.dataset.cue && !el.dataset.beat && !el.dataset.slot && !(Number(el.dataset.at) > 1);
+  let cornerLogoVisible = true;
+  document.querySelectorAll('[data-scene]').forEach((section) => {
+    const visible = section.dataset.cornerLogo !== 'off';
+    if (visible === cornerLogoVisible) return;
+    const start = scenes.get(section.dataset.scene).start;
+    tl.to('#mg-bug', { autoAlpha: visible ? 1 : 0, duration: 0.2, ease: 'power2.out', overwrite: false }, Math.max(0.81, start));
+    cornerLogoVisible = visible;
+  });
+
   const SCENE_EXITS = {
     'blur-up': (inner, end) => tl.to(inner, { opacity: 0, y: -24, filter: 'blur(8px)', duration: 0.35, ease: 'power2.in' }, end - 0.35),
     'slide-left': (inner, end) => tl.to(inner, { opacity: 0, x: -140, duration: 0.4, ease: 'power3.in' }, end - 0.4),
@@ -473,6 +486,7 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
     return names.map((name) => (TITLE_ENTRANCES.has(name) ? titleStyle : name));
   };
 
+  const firstSection = document.querySelector('[data-scene]');
   document.querySelectorAll('[data-scene]').forEach((section) => {
     const id = section.dataset.scene;
     let order = 0;
@@ -484,7 +498,13 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
       const t = !timed && previousSibling !== undefined ? Math.max(natural, previousSibling + L / 2) : natural;
       if (!el.dataset.parallel) lastSiblingTime.set(el.parentElement, t);
       if (!timed && !el.dataset.parallel) order += 1;
-      animNamesFor(el, section.dataset.titleStyle).forEach((name) => ANIMS[name] && ANIMS[name](el, t, id));
+      const composed = section !== firstSection && arrivesComposed(el);
+      const moment = PUSHES && el.dataset.at ? S(id) + Number(el.dataset.at) / 2 : t;
+      el.dataset.anim.split(' ').forEach((name, index) => {
+        if (composed && TITLE_ENTRANCES.has(name)) return;
+        const styled = animNamesFor(el, section.dataset.titleStyle)[index];
+        if (ANIMS[styled]) ANIMS[styled](el, moment, id);
+      });
     });
     if (section.dataset.flash) {
       tl.fromTo('#mg-flash', { opacity: 0 }, { opacity: 0.85, duration: 0.06 }, S(id));
@@ -498,12 +518,15 @@ window.createMotionRuntime = function createMotionRuntime(T, W, compositionId) {
     const inner = section.querySelector('.scene-in');
     const previous = section.previousElementSibling;
     const previousExit = previous && previous.dataset && previous.dataset.scene ? previous.dataset.exit : undefined;
-    if (previousExit && SCENE_ENTRANCES[previousExit]) SCENE_ENTRANCES[previousExit](inner, S(id));
+    if (PUSHES && section !== firstSection) tl.fromTo(inner, { xPercent: 100 }, { xPercent: 0, duration: PUSH_SEC, ease: 'power3.inOut' }, S(id));
+    else if (previousExit && SCENE_ENTRANCES[previousExit]) SCENE_ENTRANCES[previousExit](inner, S(id));
     const isLast = T.scenes[T.scenes.length - 1].id === id;
-    if (isLast) tl.to(inner, { opacity: 0, duration: 1.1, ease: 'power2.in' }, E(id) - 1.2);
+    if (isLast && HOLDS_ENDING) return;
+    if (!isLast && PUSHES) tl.fromTo(inner, { xPercent: 0 }, { xPercent: -100, duration: PUSH_SEC, ease: 'power3.inOut', immediateRender: false }, E(id));
+    else if (isLast) tl.to(inner, { opacity: 0, duration: 1.1, ease: 'power2.in' }, E(id) - 1.2);
     else (SCENE_EXITS[section.dataset.exit] || SCENE_EXITS['blur-up'])(inner, E(id));
   });
-  tl.to('#mg-hud', { opacity: 0, duration: 1 }, T.duration - 1.2);
+  if (!HOLDS_ENDING) tl.to('#mg-hud', { opacity: 0, duration: 1 }, T.duration - 1.2);
 
   const onFrame = () => {
     drawLinks();

@@ -6,6 +6,7 @@ import { impactTrack, IMPACT_VOICE_LEAD_IN_SEC } from './impact-sfx';
 import { isDepthOn, planSceneCameras } from './plan-scene-cameras';
 import { planSceneExits } from './plan-scene-exits';
 import { planTitleStyles } from './plan-title-styles';
+import { lookMarkup } from './storyboard-look';
 import { MotionStudioError } from '../errors/motion-studio-error';
 import { renderScene } from '../scenes/render-scene';
 import { animationSfxCues } from '../scenes/animations';
@@ -140,11 +141,13 @@ function animationEventSfx(storyboard: MotionStoryboard): Array<{ id: string; sc
   });
 }
 
-export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandManifest): ComposedStoryboard {
-  if (storyboard.brand !== brand.id) throw new MotionStudioError('BRAND_INVALID', `storyboard asks for brand "${storyboard.brand}" but "${brand.id}" was given`);
+export function composeStoryboard(storyboard: MotionStoryboard, baseBrand: BrandManifest): ComposedStoryboard {
+  if (storyboard.brand !== baseBrand.id) throw new MotionStudioError('BRAND_INVALID', `storyboard asks for brand "${storyboard.brand}" but "${baseBrand.id}" was given`);
+  const look = lookMarkup(storyboard, baseBrand, `${RUNTIME_ASSET_DIR}/look.css`);
+  const { brand } = look;
   assertBrandPhotosExist(storyboard, brand);
   const vertical = storyboard.format === '9:16';
-  const ctx: SceneContext = { brand, format: storyboard.format, imageUrl: (ref) => brandImageUrl(ref, brand) };
+  const ctx: SceneContext = { brand, format: storyboard.format, imageUrl: (ref) => brandImageUrl(ref, brand), highlightPointer: look.highlightPointer };
   const track = resolveMusic(storyboard, brand);
   const dropScene = storyboard.scenes.find((s) => s.anchor === 'drop');
   const exits = planSceneExits(storyboard);
@@ -155,13 +158,13 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
   const usesObject3d = storyboard.scenes.some((scene) => JSON.stringify(scene.props).includes('"kind":"object3d"'));
 
   const sections = storyboard.scenes
-    .map((scene) => {
+    .map((scene, index) => {
       const flash = scene.anchor === 'drop' && storyboard.beatSync ? ' data-flash="1"' : '';
       const chapter = scene.chapter ? ` data-chapter="${esc(scene.chapter)}"` : scene.kind === 'cta' ? ' data-chapter-end="1"' : '';
       const exit = exits.get(scene.id);
       const exitAttr = exit === undefined ? '' : ` data-exit="${exit}"`;
-      const titleAttr = ` data-title-style="${titleStyles.get(scene.id) ?? 'split-words'}" data-camera="${cameras.get(scene.id) ?? 'still'}"`;
-      return `<section id="s-${scene.id}" class="clip scene" data-scene="${scene.id}"${chapter}${flash}${exitAttr}${titleAttr} data-start="{{start:${scene.id}}}" data-duration="{{dur:${scene.id}}}" data-track-index="1">
+      const titleAttr = ` data-title-style="${titleStyles.get(scene.id) ?? 'split-words'}" data-camera="${cameras.get(scene.id) ?? 'still'}"${look.sceneAttributes(scene)}`;
+      return `<section id="s-${scene.id}" class="clip scene" data-scene="${scene.id}"${chapter}${flash}${exitAttr}${titleAttr} data-start="{{start:${scene.id}}}" data-duration="{{${look.overlapsScenes ? 'stay' : 'dur'}:${scene.id}}}" data-track-index="${look.overlapsScenes ? 1 + (index % 2) : 1}">
         <div class="scene-in"><div class="mg-stage">${renderScene(scene, ctx)}</div></div>
       </section>`;
     })
@@ -186,14 +189,14 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
     ${usesObject3d ? `<script type="module" src="${RUNTIME_ASSET_DIR}/motion-three.js"></script>` : ''}
     ${usesWorld3d ? `<script type="module" src="${RUNTIME_ASSET_DIR}/world3d.js"></script>` : ''}
     <link rel="stylesheet" href="${BRAND_ASSET_DIR}/${brandCssFile(brand)}" />
-    <link rel="stylesheet" href="${RUNTIME_ASSET_DIR}/scenes.css" />
+    <link rel="stylesheet" href="${RUNTIME_ASSET_DIR}/scenes.css" />${look.headTags}
     <style>
       ${fontFaces(brand)}
     </style>
   </head>
   <body>
     ${iconSprite()}
-    <div id="root" class="fmt-${vertical ? '9x16' : '16x9'}${depth ? ' mg-depth' : ''}" data-composition-id="${MOTION_COMPOSITION_ID}" data-start="0" data-width="${width}" data-height="${height}" data-duration="{{duration}}">
+    <div id="root" class="fmt-${vertical ? '9x16' : '16x9'}${depth ? ' mg-depth' : ''}${look.rootClasses}"${look.rootAttributes} data-composition-id="${MOTION_COMPOSITION_ID}" data-start="0" data-width="${width}" data-height="${height}" data-duration="{{duration}}">
       <div class="mg-layer" data-layout-allow-overflow>
         <div class="mg-bg"></div>
         <div class="mg-dots" id="mg-dots"></div>
@@ -204,8 +207,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
       ${sections}
       <div class="mg-layer" id="mg-hud">
         <div id="mg-bug">${cornerBug(brand)}</div>
-        <div id="mg-chapter"></div>
-        <div id="mg-ticks"><i></i><i></i><i></i><i></i></div>
+        <div id="mg-chapter"></div>${look.beatDots}
       </div>
       <div id="mg-flash"></div>
       <div class="mg-layer mg-vignette"></div>

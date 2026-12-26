@@ -20,6 +20,14 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `voice.id` | string | yes |  |  |  |  |
 | `voice.lengthScale` | number (min 0.7, max 1.4) | yes |  |  |  |  |
 | `depth` | boolean | no |  |  |  | 3D staging (depth planes, camera moves, 3D entrances and exits). On by default; false gives a flat video |
+| `look` | object | no |  |  |  | Optional presentation of the whole video; without it the video looks as always |
+| `look.theme` | enum | no | `dark`, `light` |  |  | Background of the video: dark (default, the brand colors as they are) or light (white background and dark text derived from the brand palette). light needs the "-light" version of the brand logo and isotipo files |
+| `look.beatDots` | boolean | no |  |  |  | Four dots that blink with the beat in the bottom right corner. On by default; false removes them |
+| `look.cornerLogo` | enum | no | `always`, `auto` |  |  | Small brand logo in the top left corner: always (default) or auto, hidden in the scenes that already show the big logo (cta, brand-reveal) or a large capture |
+| `look.ending` | enum | no | `fade`, `hold` |  |  | How the last scene ends: fade (default) or hold, which keeps it on screen until the last frame |
+| `look.captures` | enum | no | `default`, `large` |  |  | Size of the ui-walkthrough captures without title: default or large, about 86% of the frame width. large also rests the pointer on the bottom right corner of each highlight, so it does not cover the highlighted figure |
+| `look.transition` | enum | no | `default`, `push` |  |  | Change of scene: default (each scene leaves before the next one enters) or push, where the next scene arrives already composed and pushes the previous one out, so the frame is never empty |
+| `look.opening` | enum | no | `default`, `centered` |  |  | hook scenes without screen: default (text on the left half) or centered, one large line in the middle of the frame |
 | `scenes` | object[] (minItems 2, maxItems 16) | yes |  |  |  |  |
 | `scenes[].id` | string (pattern ^[a-z][a-z0-9-]*$) | yes |  |  |  |  |
 | `scenes[].chapter` | string | no |  |  |  |  |
@@ -49,6 +57,9 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.screen.stamp` | string | no |  |  | `kind=hook` |  |
 | `scenes[].props.screen.offCue` | string | no |  |  | `kind=hook` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
 | `scenes[].props.screen.stampCue` | string | no |  |  | `kind=hook` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
+| `scenes[].props.backdrop` | object | no |  |  | `kind=hook`, `kind=brand-reveal`, `kind=cta` | Large image that rises from the bottom edge and fills the lower half of the frame, under the text |
+| `scenes[].props.backdrop.image` | string | yes |  |  | `kind=hook`, `kind=brand-reveal`, `kind=cta` | Photo or screen of the product |
+| `scenes[].props.backdrop.frame` | enum | no | `photo`, `phone`, `browser` |  | `kind=hook`, `kind=brand-reveal`, `kind=cta` | How it is framed; default photo |
 | `scenes[].props.kicker` | string | no |  |  | `kind=problem`, `kind=feature`, `kind=product` |  |
 | `scenes[].props.items` | object[] (minItems 2, maxItems 4) | yes |  |  | `kind=problem` |  |
 | `scenes[].props.items[].icon` | enum | yes | `alert`, `bell`, `box`, `cable`, `calendar`, `chart`, `check`, `clock`, `cloud`, `dollar`, `image`, `lock`, `message`, `monitor-off`, `phone`, `pin`, `play`, `plug`, `router`, `shield`, `signal`, `sparkles`, `sun`, `trending-up`, `tv`, `usb`, `users`, `wifi`, `wifi-off`, `x`, `zap` |  | `kind=problem` |  |
@@ -210,6 +221,7 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.tv[].screen.src` | string | yes |  |  | `type=image` | Project image path like images/photo.jpg, or brand asset like brand:counter-15 |
 | `scenes[].props.tv[].screen.scroll` | boolean | no |  |  | `type=image` | Scroll the capture from its top to its bottom during the scene; use a full-page capture |
 | `scenes[].props.tv[].cue` | string | no |  |  | `kind=connections` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
+| `scenes[].props.note` | string | no |  |  | `kind=ui-walkthrough` | Small line under the title, for a condition or a clarification; only with title |
 | `scenes[].props.image` | string | yes |  |  | `kind=ui-walkthrough` | Capture of the interface: project image path or brand asset. All step coordinates are fractions of this image |
 | `scenes[].props.frame` | enum | no | `browser`, `phone`, `none` |  | `kind=ui-walkthrough` | Frame around the capture; default browser |
 | `scenes[].props.url` | string | no |  |  | `kind=ui-walkthrough`, `kind=cta` | Address shown in the browser bar; only with frame browser |
@@ -223,7 +235,10 @@ Machine-readable schema: `schemas/motion-storyboard.schema.json`.
 | `scenes[].props.boxes[].measuredBy` | string | no |  |  | `kind=ui-walkthrough` | Who measured the box, only when source is measured |
 | `scenes[].props.boxes[].measuredAt` | string | no |  |  | `kind=ui-walkthrough` | ISO instant of the measurement, only when source is measured |
 | `scenes[].props.autoZoom` | boolean | no |  |  | `kind=ui-walkthrough` | The studio camera follows the steps (zooms into each one and pans between them) when the scene has no zoom step; set false to keep the full capture in view |
-| `scenes[].props.steps` | object[] (minItems 1, maxItems 8) | yes |  |  | `kind=ui-walkthrough` |  |
+| `scenes[].props.swaps` | object[] (maxItems 3) | no |  |  | `kind=ui-walkthrough` | Other captures of the same size that replace the first one, each on its spoken word |
+| `scenes[].props.swaps[].image` | string | yes |  |  | `kind=ui-walkthrough` | Project image path like images/photo.jpg, or brand asset like brand:counter-15 |
+| `scenes[].props.swaps[].cue` | string | yes |  |  | `kind=ui-walkthrough` | Prefix of a word spoken in this scene voice line; the element appears when the voice says it |
+| `scenes[].props.steps` | object[] (maxItems 8) | yes |  |  | `kind=ui-walkthrough` | What the pointer does over the capture, in order; only a scene with swaps may leave it empty |
 | `scenes[].props.steps[].action` | enum | yes | `move`, `click`, `type`, `highlight`, `callout`, `zoom` |  | `kind=ui-walkthrough` | move: cursor travels to x,y. click: cursor clicks at x,y. type: text is typed inside the field box. highlight: outlines the box. callout: speech bubble with text anchored at x,y. zoom: magnifies the region and returns |
 | `scenes[].props.steps[].box` | string | no |  |  | `kind=ui-walkthrough` | Name of a measured box of the capture (see boxes). Use it instead of x,y,w,h whenever the brief gives the box: move, click and callout go to its center, type, highlight and zoom cover it |
 | `scenes[].props.steps[].x` | number (min 0, max 1) | no |  |  | `kind=ui-walkthrough` | Horizontal position over the capture, 0 = left edge, 1 = right edge. For boxes (type, highlight, zoom) it is the left edge of the box. Omit when box is set |

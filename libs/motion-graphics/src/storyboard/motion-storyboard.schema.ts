@@ -2,6 +2,7 @@ import { VoiceDirectionSchema } from '@video-maker/timeline-core';
 import { z } from 'zod';
 
 import { ImageBoxListSchema } from './image-box';
+import { StoryboardLookSchema } from './look.schema';
 import { hasWorld3dContent, world3dFields } from './world3d.schema';
 
 export const ICON_NAMES = [
@@ -132,12 +133,20 @@ export const VisualSchema = z.discriminatedUnion('kind', [VisualImage, VisualDev
 
 const Chip = z.strictObject({ text: Text, icon: Icon.optional(), tone: z.enum(['ok', 'no', 'warn']).optional(), cue: Cue.optional() });
 
+const Backdrop = z
+  .strictObject({
+    image: ImageRef.describe('Photo or screen of the product'),
+    frame: z.enum(['photo', 'phone', 'browser']).describe('How it is framed; default photo').optional(),
+  })
+  .describe('Large image that rises from the bottom edge and fills the lower half of the frame, under the text')
+  .optional();
 const HookProps = z.strictObject({
   lines: z.array(z.strictObject({ ...Headline, cue: Cue.optional() })).min(1).max(2),
   screen: z.strictObject({ kicker: Text.optional(), text: Text, stamp: Text.optional(), offCue: Cue.optional(), stampCue: Cue.optional() }).optional(),
+  backdrop: Backdrop,
 });
 const ProblemProps = z.strictObject({ kicker: Text.optional(), items: z.array(z.strictObject({ icon: Icon, label: Text, cue: Cue.optional() })).min(2).max(4), strike: z.boolean() });
-const BrandRevealProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), accentColor: AccentColor.optional(), chips: z.array(Text).max(3).optional() });
+const BrandRevealProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), accentColor: AccentColor.optional(), chips: z.array(Text).max(3).optional(), backdrop: Backdrop });
 const World3dProps = z.strictObject({ ...Headline, ...world3dFields }).refine(hasWorld3dContent, { message: 'A world3d scene takes either objects or stations, not both', path: ['objects'] });
 const FeatureProps = z.strictObject({ ...Headline, kicker: Text.optional(), text: Text.optional(), bullets: z.array(Chip).max(5), visual: VisualSchema.optional() });
 const RemoteUpdateProps = z.strictObject({
@@ -187,7 +196,7 @@ const ConnectionsProps = z.strictObject({
   tv: ScreenStates.optional(),
 });
 const DoDontProps = z.strictObject({ ...Headline, bad: z.strictObject({ title: Text, items: z.array(Text).min(1).max(3), cue: Cue.optional() }), good: z.strictObject({ title: Text, items: z.array(Text).min(1).max(3), cue: Cue.optional() }) });
-const CtaProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), accentColor: AccentColor.optional(), button: Text, url: Text.optional(), buttonCue: Cue.optional() });
+const CtaProps = z.strictObject({ tagline: Text.optional(), accent: Accent.optional(), accentColor: AccentColor.optional(), button: Text, url: Text.optional(), buttonCue: Cue.optional(), backdrop: Backdrop });
 
 const Unit = z.number().min(0).max(1);
 const UnitSize = z.number().gt(0).max(1);
@@ -221,17 +230,25 @@ const WalkthroughStep = z
     if (step.y !== undefined && step.h !== undefined && step.y + step.h > 1 + OVERFLOW_TOLERANCE) ctx.addIssue({ code: 'custom', path: ['h'], message: `box leaves the capture: y + h = ${step.y + step.h} must be at most 1` });
   });
 
-const UiWalkthroughProps = z.strictObject({
-  title: Text.optional(),
-  accent: Accent.optional(),
-  accentColor: AccentColor.optional(),
-  image: ImageRef.describe('Capture of the interface: project image path or brand asset. All step coordinates are fractions of this image'),
-  frame: z.enum(['browser', 'phone', 'none']).describe('Frame around the capture; default browser').optional(),
-  url: Text.describe('Address shown in the browser bar; only with frame browser').optional(),
-  boxes: ImageBoxListSchema.describe('Measured boxes of the capture, copied from the brief image; steps point at them by name with box').optional(),
-  autoZoom: z.boolean().describe('The studio camera follows the steps (zooms into each one and pans between them) when the scene has no zoom step; set false to keep the full capture in view').optional(),
-  steps: z.array(WalkthroughStep).min(1).max(8),
-});
+const UiWalkthroughProps = z
+  .strictObject({
+    title: Text.optional(),
+    note: Text.describe('Small line under the title, for a condition or a clarification; only with title').optional(),
+    accent: Accent.optional(),
+    accentColor: AccentColor.optional(),
+    image: ImageRef.describe('Capture of the interface: project image path or brand asset. All step coordinates are fractions of this image'),
+    frame: z.enum(['browser', 'phone', 'none']).describe('Frame around the capture; default browser').optional(),
+    url: Text.describe('Address shown in the browser bar; only with frame browser').optional(),
+    boxes: ImageBoxListSchema.describe('Measured boxes of the capture, copied from the brief image; steps point at them by name with box').optional(),
+    autoZoom: z.boolean().describe('The studio camera follows the steps (zooms into each one and pans between them) when the scene has no zoom step; set false to keep the full capture in view').optional(),
+    swaps: z
+      .array(z.strictObject({ image: ImageRef, cue: Cue }))
+      .max(3)
+      .describe('Other captures of the same size that replace the first one, each on its spoken word')
+      .optional(),
+    steps: z.array(WalkthroughStep).max(8).describe('What the pointer does over the capture, in order; only a scene with swaps may leave it empty'),
+  })
+  .refine((props) => props.steps.length > 0 || props.swaps !== undefined, { message: 'A walkthrough without swaps needs at least one step', path: ['steps'] });
 
 export const SCENE_EXITS = ['blur-up', 'slide-left', 'scale-down', 'wipe', 'iris', 'drop', 'fold', 'push-back', 'tumble', 'whip', 'zoom-through'] as const;
 export const SceneExitSchema = z.enum(SCENE_EXITS);
@@ -299,6 +316,7 @@ export const MotionStoryboardSchema = z
       .nullable(),
     voice: z.strictObject({ id: Text, lengthScale: z.number().min(0.7).max(1.4) }).optional(),
     depth: z.boolean().describe('3D staging (depth planes, camera moves, 3D entrances and exits). On by default; false gives a flat video').optional(),
+    look: StoryboardLookSchema.describe('Optional presentation of the whole video; without it the video looks as always').optional(),
     scenes: z.array(MotionSceneSchema).min(2).max(16),
   })
   .superRefine((storyboard, ctx) => {

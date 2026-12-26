@@ -9,7 +9,10 @@ export interface SceneContext {
   brand: BrandManifest;
   format: '16:9' | '9:16';
   imageUrl: (ref: string) => string;
+  highlightPointer?: HighlightPointer;
 }
+
+export type HighlightPointer = 'center' | 'corner';
 
 export interface Anim {
   anim: string;

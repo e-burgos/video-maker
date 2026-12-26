@@ -42,6 +42,13 @@ async function requireBrandDir(ports: MotionPipelinePorts, brand: string): Promi
   throw new MotionStudioError('ASSET_MISSING', `brand "${brand}" not found in ${roots.join(' nor in ')}`);
 }
 
+export async function requireBrandFiles(ports: MotionPipelinePorts, brand: string, files: readonly string[]): Promise<void> {
+  const brandDir = await requireBrandDir(ports, brand);
+  for (const file of files) {
+    if (!(await ports.exists(joinPath(brandDir, file)))) throw new MotionStudioError('ASSET_MISSING', `brand "${brand}" has no "${file}", needed by the light theme`);
+  }
+}
+
 async function readOwnBrandManifest(ports: MotionPipelinePorts, brandId: string): Promise<BrandManifest> {
   const brandDir = await requireBrandDir(ports, brandId);
   return parseBrandManifest(JSON.parse(await ports.readText(joinPath(brandDir, BRAND_MANIFEST))));

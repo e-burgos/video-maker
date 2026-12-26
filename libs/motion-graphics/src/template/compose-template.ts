@@ -9,6 +9,7 @@ import { normalizeWords } from '../voice/intelligibility-score';
 import type { MotionTimeline, SceneWords } from './motion-timeline';
 
 export const WHOOSH_LEAD = 0.28;
+export const PUSH_OVERLAP_SEC = 0.5;
 const WHOOSH_VOLUME = 0.35;
 const PLACEHOLDER = /\{\{([a-z_:0-9-]+)\}\}/gu;
 
@@ -107,7 +108,9 @@ export function templateValues(rawScript: MotionScript, timeline: MotionTimeline
     ['timeline_json', JSON.stringify(withSceneText(timeline, script))],
     ['words_json', JSON.stringify(words)],
   ]);
+  const last = timeline.scenes.at(-1)?.id;
   for (const slot of timeline.scenes) {
+    values.set(`stay:${slot.id}`, String(round(slot.end - slot.start + (slot.id === last ? 0 : PUSH_OVERLAP_SEC))));
     values.set(`start:${slot.id}`, String(slot.start));
     values.set(`dur:${slot.id}`, String(round(slot.end - slot.start)));
   }

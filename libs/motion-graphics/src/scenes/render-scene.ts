@@ -8,10 +8,18 @@ import { world3dScene } from './world3d-html';
 type Renderer<K extends MotionStoryboardScene['kind']> = (scene: SceneOf<K>, ctx: SceneContext) => string;
 
 const frame = (body: string, modifier = '') => `<div class="mg-frame${modifier}">${body}</div>`;
+type Backdrop = SceneOf<'cta'>['props']['backdrop'];
+
+function framed(body: string, backdrop: Backdrop, ctx: SceneContext): string {
+  if (backdrop === undefined) return frame(body);
+  const image = `<div class="mg-backdrop ${backdrop.frame ?? 'photo'}"${animAttrs({ anim: 'rise', parallel: true })}><img src="${esc(ctx.imageUrl(backdrop.image))}" alt="" /></div>`;
+  return frame(`${body}${image}`, ' with-backdrop');
+}
+
 const split = (copy: string, side: string, wide = false) => `<div class="mg-split${wide ? ' wide-visual' : ''}"><div class="mg-copy">${copy}</div><div class="mg-visual">${side}</div></div>`;
 const kicker = (text: string | undefined) => (text ? `<span class="mg-kicker"${animAttrs({ anim: 'fade' })}>${esc(text)}</span>` : '');
 
-const hook: Renderer<'hook'> = ({ props }) => {
+const hook: Renderer<'hook'> = ({ props }, ctx) => {
   const [first, second] = props.lines;
   const line = (l: NonNullable<typeof first>, a: string, cue?: string) => `<div class="mg-swap-line"><h1 class="mg-h xl"${animAttrs({ anim: a, cue })}>${esc(l.title)}${l.accent ? ` <span class="mg-grad">${esc(l.accent)}</span>` : ''}</h1></div>`;
   const firstLine = first ? line(first, 'rise', first.cue) : '';
@@ -25,7 +33,7 @@ const hook: Renderer<'hook'> = ({ props }) => {
           : ''
       }</div>${props.screen.stamp ? `<div class="mg-stamp"${animAttrs({ anim: 'pop', cue: props.screen.stampCue })}>${esc(props.screen.stamp)}</div>` : ''}</div>`
     : '';
-  return frame(split(lines, screen));
+  return framed(split(lines, screen), props.backdrop, ctx);
 };
 
 const problem: Renderer<'problem'> = ({ props }) => {
@@ -39,7 +47,7 @@ const brandReveal: Renderer<'brand-reveal'> = ({ props }, ctx) => {
   const tagline = props.tagline ?? ctx.brand.tagline;
   const accent = props.tagline ? props.accent : ctx.brand.taglineAccent;
   const chips = (props.chips ?? []).map((c) => `<span class="mg-chip"${animAttrs({ anim: 'rise' })}>${esc(c)}</span>`).join('');
-  return frame(`<div class="mg-center"><div class="mg-ring"${animAttrs({ anim: 'pop', at: 0, dur: 1.6 })}></div><img class="mg-logo" src="${esc(ctx.imageUrl(`brand:${ctx.brand.logo}`))}" alt="${esc(ctx.brand.name)}"${animAttrs({ anim: 'blur', at: 0 })} />${headline(tagline, accent, '', { anim: 'rise', at: 0.9 }, props.accentColor)}${chips ? `<div class="mg-chips" style="justify-content:center">${chips}</div>` : ''}</div>`);
+  return framed(`<div class="mg-center"><div class="mg-ring"${animAttrs({ anim: 'pop', at: 0, dur: 1.6 })}></div><img class="mg-logo" src="${esc(ctx.imageUrl(`brand:${ctx.brand.logo}`))}" alt="${esc(ctx.brand.name)}"${animAttrs({ anim: 'blur', at: 0 })} />${headline(tagline, accent, '', { anim: 'rise', at: 0.9 }, props.accentColor)}${chips ? `<div class="mg-chips" style="justify-content:center">${chips}</div>` : ''}</div>`, props.backdrop, ctx);
 };
 
 const feature: Renderer<'feature'> = ({ props }, ctx) => {
@@ -185,7 +193,7 @@ const cta: Renderer<'cta'> = ({ props }, ctx) => {
   const tagline = props.tagline ?? ctx.brand.tagline;
   const accent = props.tagline ? props.accent : ctx.brand.taglineAccent;
   const url = props.url ?? ctx.brand.url;
-  return frame(`<div class="mg-center"><img class="mg-logo" style="width:min(900px,88%)" src="${esc(ctx.imageUrl(`brand:${ctx.brand.logo}`))}" alt="${esc(ctx.brand.name)}"${animAttrs({ anim: 'blur', at: 0 })} />${headline(tagline, accent, '', { anim: 'rise', at: 1 }, props.accentColor)}<div class="mg-cta-row"${animAttrs({ anim: 'rise', cue: props.buttonCue, at: props.buttonCue ? undefined : 2 })}><span class="mg-btn"${animAttrs({ anim: 'glow', cue: props.buttonCue, at: props.buttonCue ? undefined : 2.5, parallel: true })}>${esc(props.button)}</span>${url ? `<span class="mg-url-chip">${esc(url)}</span>` : ''}</div></div>`);
+  return framed(`<div class="mg-center"><img class="mg-logo" style="width:min(900px,88%)" src="${esc(ctx.imageUrl(`brand:${ctx.brand.logo}`))}" alt="${esc(ctx.brand.name)}"${animAttrs({ anim: 'blur', at: 0 })} />${headline(tagline, accent, '', { anim: 'rise', at: 1 }, props.accentColor)}<div class="mg-cta-row"${animAttrs({ anim: 'rise', cue: props.buttonCue, at: props.buttonCue ? undefined : 2 })}><span class="mg-btn"${animAttrs({ anim: 'glow', cue: props.buttonCue, at: props.buttonCue ? undefined : 2.5, parallel: true })}>${esc(props.button)}</span>${url ? `<span class="mg-url-chip">${esc(url)}</span>` : ''}</div></div>`, props.backdrop, ctx);
 };
 
 const RENDERERS: { [K in MotionStoryboardScene['kind']]: Renderer<K> } = {

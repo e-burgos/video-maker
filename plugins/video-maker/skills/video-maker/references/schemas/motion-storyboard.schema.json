@@ -87,6 +87,65 @@
       "type": "boolean",
       "description": "3D staging (depth planes, camera moves, 3D entrances and exits). On by default; false gives a flat video"
     },
+    "look": {
+      "type": "object",
+      "properties": {
+        "theme": {
+          "type": "string",
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "description": "Background of the video: dark (default, the brand colors as they are) or light (white background and dark text derived from the brand palette). light needs the \"-light\" version of the brand logo and isotipo files"
+        },
+        "beatDots": {
+          "type": "boolean",
+          "description": "Four dots that blink with the beat in the bottom right corner. On by default; false removes them"
+        },
+        "cornerLogo": {
+          "type": "string",
+          "enum": [
+            "always",
+            "auto"
+          ],
+          "description": "Small brand logo in the top left corner: always (default) or auto, hidden in the scenes that already show the big logo (cta, brand-reveal) or a large capture"
+        },
+        "ending": {
+          "type": "string",
+          "enum": [
+            "fade",
+            "hold"
+          ],
+          "description": "How the last scene ends: fade (default) or hold, which keeps it on screen until the last frame"
+        },
+        "captures": {
+          "type": "string",
+          "enum": [
+            "default",
+            "large"
+          ],
+          "description": "Size of the ui-walkthrough captures without title: default or large, about 86% of the frame width. large also rests the pointer on the bottom right corner of each highlight, so it does not cover the highlighted figure"
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "default",
+            "push"
+          ],
+          "description": "Change of scene: default (each scene leaves before the next one enters) or push, where the next scene arrives already composed and pushes the previous one out, so the frame is never empty"
+        },
+        "opening": {
+          "type": "string",
+          "enum": [
+            "default",
+            "centered"
+          ],
+          "description": "hook scenes without screen: default (text on the left half) or centered, one large line in the middle of the frame"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Optional presentation of the whole video; without it the video looks as always"
+    },
     "scenes": {
       "minItems": 2,
       "maxItems": 16,
@@ -291,6 +350,30 @@
                       "text"
                     ],
                     "additionalProperties": false
+                  },
+                  "backdrop": {
+                    "type": "object",
+                    "properties": {
+                      "image": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Photo or screen of the product"
+                      },
+                      "frame": {
+                        "type": "string",
+                        "enum": [
+                          "photo",
+                          "phone",
+                          "browser"
+                        ],
+                        "description": "How it is framed; default photo"
+                      }
+                    },
+                    "required": [
+                      "image"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Large image that rises from the bottom edge and fills the lower half of the frame, under the text"
                   }
                 },
                 "required": [
@@ -678,6 +761,30 @@
                       "type": "string",
                       "minLength": 1
                     }
+                  },
+                  "backdrop": {
+                    "type": "object",
+                    "properties": {
+                      "image": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Photo or screen of the product"
+                      },
+                      "frame": {
+                        "type": "string",
+                        "enum": [
+                          "photo",
+                          "phone",
+                          "browser"
+                        ],
+                        "description": "How it is framed; default photo"
+                      }
+                    },
+                    "required": [
+                      "image"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Large image that rises from the bottom edge and fills the lower half of the frame, under the text"
                   }
                 },
                 "additionalProperties": false
@@ -7296,6 +7403,11 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Small line under the title, for a condition or a clarification; only with title"
+                  },
                   "accent": {
                     "type": "string",
                     "minLength": 1,
@@ -7399,8 +7511,32 @@
                     "type": "boolean",
                     "description": "The studio camera follows the steps (zooms into each one and pans between them) when the scene has no zoom step; set false to keep the full capture in view"
                   },
+                  "swaps": {
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "image": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Project image path like images/photo.jpg, or brand asset like brand:counter-15"
+                        },
+                        "cue": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Prefix of a word spoken in this scene voice line; the element appears when the voice says it"
+                        }
+                      },
+                      "required": [
+                        "image",
+                        "cue"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Other captures of the same size that replace the first one, each on its spoken word"
+                  },
                   "steps": {
-                    "minItems": 1,
                     "maxItems": 8,
                     "type": "array",
                     "items": {
@@ -7467,7 +7603,8 @@
                         "action"
                       ],
                       "additionalProperties": false
-                    }
+                    },
+                    "description": "What the pointer does over the capture, in order; only a scene with swaps may leave it empty"
                   }
                 },
                 "required": [
@@ -7868,6 +8005,30 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Prefix of a word spoken in this scene voice line; the element appears when the voice says it"
+                  },
+                  "backdrop": {
+                    "type": "object",
+                    "properties": {
+                      "image": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Photo or screen of the product"
+                      },
+                      "frame": {
+                        "type": "string",
+                        "enum": [
+                          "photo",
+                          "phone",
+                          "browser"
+                        ],
+                        "description": "How it is framed; default photo"
+                      }
+                    },
+                    "required": [
+                      "image"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Large image that rises from the bottom edge and fills the lower half of the frame, under the text"
                   }
                 },
                 "required": [
