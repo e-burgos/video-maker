@@ -163,10 +163,10 @@ describe('PublishQueuePage', () => {
     expect(screen.getByTestId('publish-queue-state').textContent).toBe('Paused');
     fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
     await waitFor(() => expect(client.updatePublishQueueSettings).toHaveBeenCalledWith({ paused: false }));
-    fireEvent.change(screen.getByLabelText('Daily limit'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Daily limit'), { target: { value: '300' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save limit' }));
 
-    await waitFor(() => expect(client.updatePublishQueueSettings).toHaveBeenCalledWith({ dailyLimit: 4 }));
+    await waitFor(() => expect(client.updatePublishQueueSettings).toHaveBeenCalledWith({ dailyLimit: 300 }));
   });
 
   it('moves an item to its neighbour position and disables the edges', async () => {

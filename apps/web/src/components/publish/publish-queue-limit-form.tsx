@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { useT } from '../../i18n/language-context';
 import { FIELD_LABEL_CLASS, FIELD_SMALL_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from '../ui/cl-controls';
 
+const MAX_DAILY_LIMIT = 500;
+
 export type PublishQueueLimitFormProps = {
   dailyLimit: number;
   busy: boolean;
@@ -18,7 +20,7 @@ export function PublishQueueLimitForm({ dailyLimit, busy, onSave }: PublishQueue
   }, [dailyLimit]);
 
   const parsed = Number(draft);
-  const valid = Number.isInteger(parsed) && parsed >= 1 && parsed <= 100;
+  const valid = Number.isInteger(parsed) && parsed >= 1 && parsed <= MAX_DAILY_LIMIT;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -29,7 +31,7 @@ export function PublishQueueLimitForm({ dailyLimit, busy, onSave }: PublishQueue
         id="publish-queue-limit"
         type="number"
         min={1}
-        max={100}
+        max={MAX_DAILY_LIMIT}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         className={`${FIELD_SMALL_CLASS} font-data w-20`}

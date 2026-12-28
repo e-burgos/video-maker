@@ -242,7 +242,9 @@ describe('publish queue endpoints', () => {
 
     const code = async (body: Record<string, unknown>) => (await errorOf(call(h, 'PUT', '/publish-queue/settings', body))).code;
     expect(await code({ dailyLimit: 0 })).toBe('INVALID_INPUT');
-    expect(await code({ dailyLimit: 101 })).toBe('INVALID_INPUT');
+    expect(await code({ dailyLimit: 501 })).toBe('INVALID_INPUT');
+    const highest = await call(h, 'PUT', '/publish-queue/settings', { dailyLimit: 500 });
+    expect(highest.body).toEqual({ paused: false, dailyLimit: 500 });
     expect(await code({ dailyLimit: 2.5 })).toBe('INVALID_INPUT');
     expect(await code({ paused: 'yes' })).toBe('INVALID_INPUT');
   });

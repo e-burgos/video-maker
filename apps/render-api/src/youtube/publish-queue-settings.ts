@@ -8,7 +8,7 @@ export const GENERAL_PLAYLISTS_SETTINGS_KEY = 'youtube.generalPlaylists';
 
 export const DEFAULT_DAILY_PUBLISH_LIMIT = 10;
 export const MIN_DAILY_PUBLISH_LIMIT = 1;
-export const MAX_DAILY_PUBLISH_LIMIT = 100;
+export const MAX_DAILY_PUBLISH_LIMIT = 500;
 
 export interface PublishQueueSettings {
   readonly paused: boolean;
