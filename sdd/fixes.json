@@ -11427,6 +11427,43 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-24"
       }
+    },
+    {
+      "id": "FIX-e-burgos-169",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-169.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-28",
+      "resolved_at": "2026-12-28",
+      "title": "Tope diario de la cola de YouTube hasta 500",
+      "estimation_hours": 1,
+      "description": "Tope diario de la cola de YouTube hasta 500",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "apps/render-api/src/http/handlers/publish-queue-handler.spec.ts",
+        "apps/render-api/src/youtube/publish-queue-settings.ts",
+        "apps/web/src/components/publish/publish-queue-limit-form.tsx",
+        "apps/web/src/pages/publish-queue-page.spec.tsx",
+        "docs/studio/como-funciona-el-studio.md",
+        "plugins/video-maker/skills/video-maker/references/studio-guide.md"
+      ],
+      "test_reference": "vitest render-api: publish-queue-handler.spec.ts; web: publish-queue-page.spec.tsx",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "low",
+        "agent": "orchestrator",
+        "tokens_in": 21250,
+        "tokens_out": 3750,
+        "tokens_total": 25000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-28"
+      }
     }
   ]
 }
