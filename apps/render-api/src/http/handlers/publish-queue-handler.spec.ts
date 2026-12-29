@@ -88,7 +88,7 @@ describe('publish queue endpoints', () => {
 
     const body = response.body as PublishQueueBody;
     expect(Object.keys(body).sort()).toEqual(['channels', 'items', 'nextAttemptAt', 'publishedLast24h', 'settings']);
-    expect(body.settings).toEqual({ paused: true, dailyLimit: 10 });
+    expect(body.settings).toEqual({ paused: true });
     expect(body.publishedLast24h).toBe(0);
     expect(body.nextAttemptAt).toBeNull();
     expect(Object.keys(body.items[0] as object).sort()).toEqual(ITEM_KEYS);
@@ -232,20 +232,15 @@ describe('publish queue endpoints', () => {
     expect(h.deps.localStore.publishQueue.list().map((item) => item.id)).toEqual([busy.id]);
   });
 
-  it('PUT settings updates paused and dailyLimit independently and validates them', async () => {
+  it('PUT settings updates paused and validates it', async () => {
     const h = harness();
 
     const resumed = await call(h, 'PUT', '/publish-queue/settings', { paused: false });
-    expect(resumed.body).toEqual({ paused: false, dailyLimit: 10 });
-    const limited = await call(h, 'PUT', '/publish-queue/settings', { dailyLimit: 4 });
-    expect(limited.body).toEqual({ paused: false, dailyLimit: 4 });
+    expect(resumed.body).toEqual({ paused: false });
+    const paused = await call(h, 'PUT', '/publish-queue/settings', { paused: true });
+    expect(paused.body).toEqual({ paused: true });
 
     const code = async (body: Record<string, unknown>) => (await errorOf(call(h, 'PUT', '/publish-queue/settings', body))).code;
-    expect(await code({ dailyLimit: 0 })).toBe('INVALID_INPUT');
-    expect(await code({ dailyLimit: 501 })).toBe('INVALID_INPUT');
-    const highest = await call(h, 'PUT', '/publish-queue/settings', { dailyLimit: 500 });
-    expect(highest.body).toEqual({ paused: false, dailyLimit: 500 });
-    expect(await code({ dailyLimit: 2.5 })).toBe('INVALID_INPUT');
     expect(await code({ paused: 'yes' })).toBe('INVALID_INPUT');
   });
 

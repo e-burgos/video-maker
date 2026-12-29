@@ -2216,7 +2216,7 @@
         "required_headers": [],
         "request_body": {},
         "responses": {
-          "200": "application/json: { settings: { paused, dailyLimit }, publishedLast24h, nextAttemptAt, items: [{ id, slug, file, metadata, position, status, attempts, lastError, nextAttemptAt, jobId, url }] }"
+          "200": "application/json: { settings: { paused }, publishedLast24h, nextAttemptAt, items: [{ id, slug, file, metadata, position, status, attempts, lastError, nextAttemptAt, jobId, url }] }"
         },
         "changelog": [
           {
@@ -2332,11 +2332,10 @@
         "path_params": [],
         "required_headers": [],
         "request_body": {
-          "paused": "boolean?",
-          "dailyLimit": "number?"
+          "paused": "boolean?"
         },
         "responses": {
-          "200": "application/json: { paused, dailyLimit }"
+          "200": "application/json: { paused }"
         },
         "changelog": [
           {

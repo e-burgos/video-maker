@@ -641,7 +641,6 @@ export function createStudioToolHandlers(
         publications: publications.filter((publication) => inChannel(publication.channel ?? null)),
         queue: {
           paused: queue.settings.paused,
-          dailyLimit: queue.settings.dailyLimit,
           publishedLast24h: queue.publishedLast24h,
           nextAttemptAt: queue.nextAttemptAt,
           items: queue.items.filter((item) => inChannel(item.channel ?? null)).map((item) => ({

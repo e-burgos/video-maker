@@ -20,7 +20,7 @@ export function PublishQueueStats({ queue }: { queue: PublishQueue }) {
     <div data-testid="publish-queue-header" className="grid gap-3 sm:grid-cols-3">
       <StatTile
         testId="publish-queue-stat-last24h"
-        value={`${queue.publishedLast24h} / ${queue.settings.dailyLimit}`}
+        value={String(queue.publishedLast24h)}
         label={t('publishQueue.stats.last24h')}
       />
       <StatTile testId="publish-queue-stat-queued" value={String(pending)} label={t('publishQueue.stats.queued')} />

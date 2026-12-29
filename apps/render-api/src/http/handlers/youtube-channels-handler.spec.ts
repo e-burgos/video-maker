@@ -245,11 +245,11 @@ describe('publishing to the resolved channel', () => {
   it('pauses and limits one channel through the settings endpoint without touching the global settings', async () => {
     const h = await harness();
 
-    const response = await call(h, 'PUT', '/publish-queue/settings', { channelId: '@ia.gestion', paused: false, dailyLimit: 3 });
+    const response = await call(h, 'PUT', '/publish-queue/settings', { channelId: '@ia.gestion', paused: false });
 
-    expect(response.body).toEqual({ paused: false, dailyLimit: 3 });
-    expect(readPublishQueueSettings(h.deps.localStore.settings, 'UCgestion')).toEqual({ paused: false, dailyLimit: 3 });
-    expect(readPublishQueueSettings(h.deps.localStore.settings)).toEqual({ paused: true, dailyLimit: 10 });
+    expect(response.body).toEqual({ paused: false });
+    expect(readPublishQueueSettings(h.deps.localStore.settings, 'UCgestion')).toEqual({ paused: false });
+    expect(readPublishQueueSettings(h.deps.localStore.settings)).toEqual({ paused: true });
   });
 
   it('uploads with the token of the brand channel and records the channel on the publication', async () => {

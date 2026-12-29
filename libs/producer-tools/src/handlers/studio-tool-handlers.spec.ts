@@ -1365,7 +1365,7 @@ describe('createStudioToolHandlers', () => {
   describe('publicación en YouTube', () => {
     const QUEUED_ITEM = { id: 'q1', slug: 'pitch-deck', file: 'out/a.mp4', metadata: { title: 'Mi video' }, status: 'queued', url: null, nextAttemptAt: null, lastError: { message: 'cuota' } };
     const QUEUE = {
-      settings: { paused: true, dailyLimit: 6 },
+      settings: { paused: true },
       publishedLast24h: 2,
       nextAttemptAt: null,
       items: [QUEUED_ITEM],
@@ -1403,7 +1403,6 @@ describe('createStudioToolHandlers', () => {
         publications: [{ file: 'out/a.mp4', url: 'https://youtu.be/x' }],
         queue: {
           paused: true,
-          dailyLimit: 6,
           publishedLast24h: 2,
           nextAttemptAt: null,
           items: [{ id: 'q1', file: 'out/a.mp4', title: 'Mi video', status: 'queued', url: null, nextAttemptAt: null, lastError: 'cuota', channel: null }],

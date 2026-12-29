@@ -57,14 +57,14 @@ describe('parse publish queue', () => {
 
   it('parses the queue document', () => {
     const queue = parsePublishQueue({
-      settings: { paused: true, dailyLimit: 5 },
+      settings: { paused: true },
       publishedLast24h: 2,
       nextAttemptAt: null,
       items: [RAW_ITEM],
     });
 
     expect(Object.keys(queue).sort()).toEqual(['items', 'nextAttemptAt', 'publishedLast24h', 'settings']);
-    expect(Object.keys(queue.settings).sort()).toEqual(['dailyLimit', 'paused']);
+    expect(Object.keys(queue.settings).sort()).toEqual(['paused']);
     expect(queue.items).toHaveLength(1);
   });
 

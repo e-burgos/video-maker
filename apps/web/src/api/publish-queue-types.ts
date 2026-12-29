@@ -37,7 +37,6 @@ export type PublishQueueItem = {
 
 export type PublishQueueSettings = {
   paused: boolean;
-  dailyLimit: number;
 };
 
 export type PublishQueue = {
@@ -74,7 +73,6 @@ export type PublishQueueItemPatch = {
 
 export type PublishQueueSettingsPatch = {
   paused?: boolean;
-  dailyLimit?: number;
 };
 
 export type CategoryPlaylists = {

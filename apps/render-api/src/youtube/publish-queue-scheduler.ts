@@ -102,7 +102,7 @@ export function createPublishQueueScheduler(deps: PublishQueueSchedulerDeps): Pu
   const isoAfter = (delayMs: number): string => new Date(nowMs() + delayMs).toISOString();
 
   function pause(channelId: string | null): void {
-    writePublishQueueSettings(settings, { ...readPublishQueueSettings(settings, channelId), paused: true }, channelId);
+    writePublishQueueSettings(settings, { paused: true }, channelId);
   }
 
   function resolvePlaylistIds(item: PublishQueueRecord): readonly string[] {
@@ -182,8 +182,7 @@ export function createPublishQueueScheduler(deps: PublishQueueSchedulerDeps): Pu
   }
 
   function channelIsOpen(channelId: string | null): boolean {
-    const queueSettings = readPublishQueueSettings(settings, channelId);
-    return !queueSettings.paused && countPublishedInLastDay(publications, nowMs(), channelId) < queueSettings.dailyLimit;
+    return !readPublishQueueSettings(settings, channelId).paused;
   }
 
   async function withChannel(item: PublishQueueRecord): Promise<PublishQueueRecord | null> {

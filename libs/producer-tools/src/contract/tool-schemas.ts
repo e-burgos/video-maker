@@ -755,7 +755,6 @@ const ListPublicationsOutputSchema = z.strictObject({
   publications: z.array(z.looseObject({})),
   queue: z.strictObject({
     paused: z.boolean(),
-    dailyLimit: z.number(),
     publishedLast24h: z.number(),
     nextAttemptAt: z.string().nullable(),
     items: z.array(
@@ -1031,7 +1030,7 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
   },
   list_publications: {
     description:
-      'List what this project already published on YouTube, its items waiting in the publish queue (status, url, nextAttemptAt, lastError) and the queue state (paused, dailyLimit, publishedLast24h), each publication and item with its channel. `channel` keeps only those of one channel. Call it before proposing a publication.',
+      'List what this project already published on YouTube, its items waiting in the publish queue (status, url, nextAttemptAt, lastError) and the queue state (paused, publishedLast24h), each publication and item with its channel. `channel` keeps only those of one channel. Call it before proposing a publication.',
     input: ListPublicationsInputSchema,
     output: ListPublicationsOutputSchema,
   },

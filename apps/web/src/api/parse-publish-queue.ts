@@ -115,11 +115,11 @@ function channelFields(value: Record<string, unknown>): Pick<PublishQueueItem, '
 }
 
 export function parsePublishQueueSettings(value: unknown): PublishQueueSettings {
-  if (!isRecord(value) || typeof value['paused'] !== 'boolean' || typeof value['dailyLimit'] !== 'number') {
+  if (!isRecord(value) || typeof value['paused'] !== 'boolean') {
     throw responseShapeUnexpected(200, 'publish queue settings');
   }
 
-  return { paused: value['paused'], dailyLimit: value['dailyLimit'] };
+  return { paused: value['paused'] };
 }
 
 export function parsePublishQueue(value: unknown): PublishQueue {

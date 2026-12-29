@@ -10,8 +10,6 @@ import { assertValidProjectSlug, resolveExistingProject } from '../../store/proj
 import { assertPublishableVideo } from '../../youtube/publish-preconditions';
 import { countPublishedInLastDay, findExistingPublication } from '../../youtube/publish-queue-scheduler';
 import {
-  MAX_DAILY_PUBLISH_LIMIT,
-  MIN_DAILY_PUBLISH_LIMIT,
   readCategoryPlaylistSettings,
   readGeneralPlaylists,
   readPublishQueueSettings,
@@ -345,18 +343,8 @@ export async function handlePutPublishQueueSettings(
   if (body.paused !== undefined && typeof body.paused !== 'boolean') {
     throw invalid('paused', 'a boolean');
   }
-  const limit = body.dailyLimit;
-  if (
-    limit !== undefined &&
-    (typeof limit !== 'number' || !Number.isInteger(limit) || limit < MIN_DAILY_PUBLISH_LIMIT || limit > MAX_DAILY_PUBLISH_LIMIT)
-  ) {
-    throw invalid('dailyLimit', `an integer from ${String(MIN_DAILY_PUBLISH_LIMIT)} to ${String(MAX_DAILY_PUBLISH_LIMIT)}`);
-  }
 
-  const next: PublishQueueSettings = {
-    paused: body.paused ?? current.paused,
-    dailyLimit: (limit as number | undefined) ?? current.dailyLimit,
-  };
+  const next: PublishQueueSettings = { paused: body.paused ?? current.paused };
   writePublishQueueSettings(deps.localStore.settings, next, channelId);
   void runtime.publishQueue.poke();
   return jsonResponse(200, next);

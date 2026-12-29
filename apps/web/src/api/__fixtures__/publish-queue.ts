@@ -19,7 +19,7 @@ export function queueItem(overrides: Partial<PublishQueueItem> = {}): PublishQue
 
 export function publishQueue(items: PublishQueueItem[], overrides: Partial<PublishQueue> = {}): PublishQueue {
   return {
-    settings: { paused: false, dailyLimit: 10 },
+    settings: { paused: false },
     publishedLast24h: 3,
     nextAttemptAt: null,
     items,

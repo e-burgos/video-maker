@@ -300,7 +300,7 @@ describe('SocialPage', () => {
         scheduleItem({ id: 'ig', network: 'instagram', videoSlug: 'reel-3d', pieceId: null, scheduledAt: '2026-12-22T22:00:00.000Z' }),
         scheduleItem({ id: 'other', network: 'facebook', videoSlug: 'otro-video', pieceId: null }),
       ]),
-      getPublishQueue: vi.fn().mockResolvedValue({ settings: { paused: true, dailyLimit: 50 }, publishedLast24h: 0, nextAttemptAt: null, items: [queued, { ...queued, id: 'queue-2', slug: 'otro-video' }] }),
+      getPublishQueue: vi.fn().mockResolvedValue({ settings: { paused: true }, publishedLast24h: 0, nextAttemptAt: null, items: [queued, { ...queued, id: 'queue-2', slug: 'otro-video' }] }),
       listPublications: vi.fn().mockResolvedValue([]),
     }, 'esteban-burgos');
 
@@ -325,7 +325,7 @@ describe('SocialPage', () => {
     renderPage([], {
       listPublishableVideos: vi.fn().mockResolvedValue([publishableVideo()]),
       listSocialCalendar: vi.fn().mockResolvedValue([]),
-      getPublishQueue: vi.fn().mockResolvedValue({ settings: { paused: false, dailyLimit: 50 }, publishedLast24h: 0, nextAttemptAt: null, items: [] }),
+      getPublishQueue: vi.fn().mockResolvedValue({ settings: { paused: false }, publishedLast24h: 0, nextAttemptAt: null, items: [] }),
       listPublications: vi.fn().mockResolvedValue([]),
     }, 'esteban-burgos');
 

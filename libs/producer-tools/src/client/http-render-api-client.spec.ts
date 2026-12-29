@@ -540,7 +540,7 @@ describe('createHttpRenderApiClient', () => {
   it('las rutas de publicación apuntan al proyecto y a la cola', async () => {
     const ownItem = { id: 'q1', slug: 'pitch-deck', file: 'out/a.mp4', status: 'queued', url: null, nextAttemptAt: null, lastError: null };
     const otherItem = { ...ownItem, id: 'q2', slug: 'otro-proyecto' };
-    const queue = { settings: { paused: false, dailyLimit: 6 }, publishedLast24h: 0, nextAttemptAt: null, items: [ownItem, otherItem] };
+    const queue = { settings: { paused: false }, publishedLast24h: 0, nextAttemptAt: null, items: [ownItem, otherItem] };
     const fake = createFakeFetch((call) => {
       if (call.url.endsWith('/publish/youtube/options')) return jsonResponse(200, { files: [{ path: 'out/a.mp4' }, { path: 'out/b.mp4' }] });
       if (call.url.endsWith('/publish/youtube/draft')) return jsonResponse(200, { title: 'T', description: 'D', tags: [] });

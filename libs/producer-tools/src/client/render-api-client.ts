@@ -198,7 +198,7 @@ export interface RenderApiPublishQueueItem {
 }
 
 export interface RenderApiPublishQueue {
-  readonly settings: { readonly paused: boolean; readonly dailyLimit: number };
+  readonly settings: { readonly paused: boolean };
   readonly publishedLast24h: number;
   readonly nextAttemptAt: string | null;
   readonly items: readonly RenderApiPublishQueueItem[];

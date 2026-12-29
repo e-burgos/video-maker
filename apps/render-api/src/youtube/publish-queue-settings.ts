@@ -6,13 +6,8 @@ export const CATEGORY_PLAYLISTS_SETTINGS_KEY = 'youtube.categoryPlaylists';
 export const GENERAL_PLAYLIST_SETTINGS_KEY = 'youtube.generalPlaylistId';
 export const GENERAL_PLAYLISTS_SETTINGS_KEY = 'youtube.generalPlaylists';
 
-export const DEFAULT_DAILY_PUBLISH_LIMIT = 10;
-export const MIN_DAILY_PUBLISH_LIMIT = 1;
-export const MAX_DAILY_PUBLISH_LIMIT = 500;
-
 export interface PublishQueueSettings {
   readonly paused: boolean;
-  readonly dailyLimit: number;
 }
 
 export interface CategoryPlaylistSettings {
@@ -25,15 +20,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function toQueueSettings(stored: Record<string, unknown>): PublishQueueSettings {
-  return {
-    paused: stored.paused !== false,
-    dailyLimit: typeof stored.dailyLimit === 'number' ? stored.dailyLimit : DEFAULT_DAILY_PUBLISH_LIMIT,
-  };
+  return { paused: stored.paused !== false };
 }
 
 function readGlobalQueueSettings(settings: SettingsRepository): PublishQueueSettings {
   const stored = settings.get(PUBLISH_QUEUE_SETTINGS_KEY);
-  return isRecord(stored) ? toQueueSettings(stored) : { paused: true, dailyLimit: DEFAULT_DAILY_PUBLISH_LIMIT };
+  return isRecord(stored) ? toQueueSettings(stored) : { paused: true };
 }
 
 function readStoredChannelQueueSettings(settings: SettingsRepository): Record<string, PublishQueueSettings> {

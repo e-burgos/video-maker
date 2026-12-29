@@ -84,7 +84,7 @@ const TOOL_DESCRIPTIONS: Readonly<Record<StudioToolName, string>> = {
   get_reference_brief:
     'read the analysis of a reference video the user supplied (raw/reference/): pace, scenes with keyframes, voice and audio. Without a name it lists the analysed references.',
   draft_publication: 'draft the YouTube title, description and tags of a finished render and show the channel it goes to; nothing is published.',
-  list_publications: 'what the project already published on YouTube (with the channel of each), its items in the publish queue and the queue state (paused, daily limit).',
+  list_publications: 'what the project already published on YouTube (with the channel of each), its items in the publish queue and the queue state (paused, published in the last 24 hours).',
   queue_publication:
     'add a video to the YouTube publish queue (never publishes directly); requires the verbatim quote of the user explicit yes in userConfirmation.',
   quote_generative_shots: 'price the Gemini video shots you plan before generating any; show the total to the user and wait for their yes. Spends nothing.',

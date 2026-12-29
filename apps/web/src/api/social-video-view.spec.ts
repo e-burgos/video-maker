@@ -43,7 +43,7 @@ function publication(overrides: Partial<Publication>): Publication {
 }
 
 function queueOf(items: PublishQueueItem[]): PublishQueue {
-  return { settings: { paused: true, dailyLimit: 50 }, publishedLast24h: 0, nextAttemptAt: null, items };
+  return { settings: { paused: true }, publishedLast24h: 0, nextAttemptAt: null, items };
 }
 
 describe('videoYoutubeRows', () => {

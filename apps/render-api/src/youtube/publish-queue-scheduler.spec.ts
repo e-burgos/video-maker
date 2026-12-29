@@ -132,7 +132,7 @@ function build(): Harness {
 }
 
 function resume(h: Harness): void {
-  h.deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false, dailyLimit: 10 });
+  h.deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false });
 }
 
 function quotaError(): RenderApiErrorPayload {
@@ -151,7 +151,7 @@ describe('createPublishQueueScheduler', () => {
 
     await h.scheduler.poke();
 
-    expect(readPublishQueueSettings(h.deps.localStore.settings)).toEqual({ paused: true, dailyLimit: 10 });
+    expect(readPublishQueueSettings(h.deps.localStore.settings)).toEqual({ paused: true });
     expect(h.launched).toEqual([]);
   });
 
@@ -198,33 +198,26 @@ describe('createPublishQueueScheduler', () => {
     expect(h.statusOf(second)).toBe('publishing');
   });
 
-  it('stops at the daily limit counting published and scheduled publications of the last 24 hours', async () => {
-    h.deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false, dailyLimit: 2 });
-    const insertPublication = (id: string, status: 'published' | 'scheduled' | 'failed', createdAt: string) => {
+  it('keeps publishing no matter how many videos went up in the last 24 hours', async () => {
+    resume(h);
+    for (let index = 0; index < 600; index += 1) {
       h.deps.localStore.publications.insert({
-        id,
+        id: `p${String(index)}`,
         slug: 'other',
         platform: 'youtube',
-        file: `out/${id}.mp4`,
-        title: id,
+        file: `out/p${String(index)}.mp4`,
+        title: `p${String(index)}`,
         privacy: 'public',
-        status,
+        status: 'published',
         publishAt: null,
         jobId: null,
-        createdAt,
+        createdAt: new Date(START - HOUR_MS).toISOString(),
       });
-    };
-    insertPublication('p1', 'published', new Date(START - HOUR_MS).toISOString());
-    insertPublication('p2', 'scheduled', new Date(START - 2 * HOUR_MS).toISOString());
-    insertPublication('p3', 'failed', new Date(START - HOUR_MS).toISOString());
-    insertPublication('p4', 'published', new Date(START - 30 * HOUR_MS).toISOString());
+    }
     const item = h.enqueue('promo', 'out/a.mp4');
 
     await h.scheduler.poke();
-    expect(h.launched).toEqual([]);
 
-    h.advance(23 * HOUR_MS);
-    await h.scheduler.poke();
     expect(h.launched.map((entry) => entry.itemId)).toEqual([item]);
   });
 
@@ -372,26 +365,10 @@ describe('createPublishQueueScheduler with several channels', () => {
     });
   }
 
-  function publishedOn(h: Harness, id: string, channelId: string): void {
-    h.deps.localStore.publications.insert({
-      id,
-      slug: 'other',
-      platform: 'youtube',
-      file: `out/${id}.mp4`,
-      title: id,
-      privacy: 'public',
-      status: 'published',
-      publishAt: null,
-      jobId: null,
-      createdAt: h.deps.clock.nowIso(),
-      channelId,
-    });
-  }
-
   it('skips the items of a paused channel and publishes the next channel in line', async () => {
     const h = build();
     resume(h);
-    writePublishQueueSettings(h.deps.localStore.settings, { paused: true, dailyLimit: 10 }, 'UCdisplay');
+    writePublishQueueSettings(h.deps.localStore.settings, { paused: true }, 'UCdisplay');
     enqueueFor(h, 'display', 'out/a.mp4', 'UCdisplay');
     enqueueFor(h, 'gestion', 'out/b.mp4', 'UCgestion');
 
@@ -399,19 +376,6 @@ describe('createPublishQueueScheduler with several channels', () => {
 
     expect(h.launched.map((entry) => entry.itemId)).toEqual(['gestion']);
     expect(h.statusOf('display')).toBe('queued');
-  });
-
-  it('counts the daily limit per channel', async () => {
-    const h = build();
-    resume(h);
-    writePublishQueueSettings(h.deps.localStore.settings, { paused: false, dailyLimit: 1 }, 'UCdisplay');
-    publishedOn(h, 'earlier', 'UCdisplay');
-    enqueueFor(h, 'display', 'out/a.mp4', 'UCdisplay');
-    enqueueFor(h, 'gestion', 'out/b.mp4', 'UCgestion');
-
-    await h.scheduler.poke();
-
-    expect(h.launched.map((entry) => entry.itemId)).toEqual(['gestion']);
   });
 
   it('pauses only the channel whose connection is gone', async () => {
@@ -464,7 +428,7 @@ describe('createPublishQueueScheduler channel resolution', () => {
       metadata: { title: 't', description: '', tags: [], privacy: 'public' },
       createdAt: 'x',
     });
-    deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false, dailyLimit: 10 });
+    deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false });
     return { deps, scheduler, launched };
   }
 

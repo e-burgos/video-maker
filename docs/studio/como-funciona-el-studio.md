@@ -149,7 +149,7 @@ vertical (`shorts-9x16`) y aviso de producto (guion de 4 a 8 líneas, fotos a A-
 
 YouTube es la única red con publicación automática. `draft_publication` arma título, descripción y tags sin
 publicar; `queue_publication` encola con el sí del usuario citado. La cola arranca pausada, corre cada 60 s,
-respeta un límite diario por canal (default 10, máximo 500; si YouTube o Google cortan antes, reintenta cada hora) y nunca publica muestras. El canal sale de la marca
+no tiene límite diario propio (si YouTube o Google rechazan la subida por su propio límite, reintenta cada hora) y nunca publica muestras. El canal sale de la marca
 (`publish.youtube.channel`) o del proyecto. Canales hoy: @display-ads y @ia.gestion.
 
 ## 4. Cómo se hace una pieza para redes
