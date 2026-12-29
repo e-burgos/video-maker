@@ -28,7 +28,7 @@
   'footage')`) · 5 `projects.brand TEXT NULL` (`insert(slug, importedAt, mode, brand)`, `setBrand(slug, brand|null)`;
   borrar una marca no toca los proyectos que la usan) · 6 tabla `publications` (proyecto, plataforma, archivo, título,
   videoId, url, privacidad, estado uploading|published|scheduled|failed, programada, publicada, job;
-  `publications-repository.ts`, `countCreatedSince` para el límite diario) · 7 tabla `publish_queue` (slug, file,
+  `publications-repository.ts`, `countCreatedSince` para lo publicado en 24 h) · 7 tabla `publish_queue` (slug, file,
   metadata JSON, position, status queued|publishing|published|already-published|failed, attempts, last_error,
   next_attempt_at, job_id, url; `publish-queue-repository.ts`).
 - `JobsRepository.listSucceededByKinds` alimenta el estimador de la propuesta.

@@ -199,7 +199,7 @@
   `YOUTUBE_UPLOAD_FAILED` 502, `YOUTUBE_QUOTA_EXCEEDED` 429, `PUBLISH_FILE_INVALID` 422. `fetchRemote` acepta método,
   cuerpo y `redirect: 'manual'`. Cola de publicación EP-067..EP-073 (`/publish-queue*`,
   `/integrations/youtube/category-playlists`; `LocalStorePort.publishQueue`):
-  `publish-queue-scheduler.ts` (tick 60 s, un publicador, límite diario de 24 h, cuota → +1 h a toda la cola, sin
+  `publish-queue-scheduler.ts` (tick 60 s, un publicador, sin límite diario propio, cuota → +1 h a toda la cola, sin
   conexión → pausa, ya publicado → `already-published`, listas por categoría + general) arranca con el server y
   **nace pausada**; reactivarla es una acción del dev. `producer-stream-events` describe las tools de publicación y
   resume `patch_timeline`.
