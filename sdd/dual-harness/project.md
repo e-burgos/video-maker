@@ -50,5 +50,7 @@ un cambio del studio suma, cambia o quita algo que una sesión necesita saber o 
 
 - El artefacto tiene un tope de 1.074 MB y 5.000 archivos. Después de cada carga se mide (`list_assets` → `usage`) y se
   le informa el número al dev; al llegar a la mitad, se frena y se avisa.
-- La página no puede mostrar archivos de Drive, R2 ni YouTube: solo enlazarlos. Los videos van en vista liviana de
-  1 a 2 MB, nunca el original.
+- La página sí puede reproducir videos de YouTube (solo con `www.youtube-nocookie.com/embed/<id>`), Vimeo, Loom y Google
+  Drive (`drive.google.com/file/d/<id>/preview`), dentro de un marco. Probado el 2026-12-30. No ocupan espacio.
+- Instagram y las imágenes sueltas de otros sitios quedan bloqueadas: la portada va en el artefacto y la red, como enlace.
+- Un video privado o programado de YouTube no se ve hasta que sale; uno privado de Drive pide permitir cookies.
