@@ -45,3 +45,10 @@ un cambio del studio suma, cambia o quita algo que una sesión necesita saber o 
   dev), no con una API paga (`generate_piece_photo`, `generate_generative_shot`).
 - Las imágenes cuestan 0 puntos y el video, 3 puntos por segundo: antes de una tanda de video, mirar el saldo.
 - Si los puntos no alcanzan, frenar y avisar: el dev cambia de cuenta. Nunca comprar puntos ni cambiar de cuenta por él.
+
+## Espacio del artefacto del plan de ventas
+
+- El artefacto tiene un tope de 1.074 MB y 5.000 archivos. Después de cada carga se mide (`list_assets` → `usage`) y se
+  le informa el número al dev; al llegar a la mitad, se frena y se avisa.
+- La página no puede mostrar archivos de Drive, R2 ni YouTube: solo enlazarlos. Los videos van en vista liviana de
+  1 a 2 MB, nunca el original.
