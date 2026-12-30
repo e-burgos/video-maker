@@ -38,3 +38,10 @@ un cambio del studio suma, cambia o quita algo que una sesión necesita saber o 
 - **Lo aprendido produciendo videos** (criterio de prompts, composición, sonido, cierres) va a las skills del
   plugin, no solo a la memoria de una sesión: una sesión nueva arranca leyendo las skills.
 - **Lo aprendido desarrollando el studio** va a `sdd/memory/` y al contexto del módulo.
+
+## Imágenes y tomas con IA: Google Flow primero
+
+- Mientras la cuenta de Flow tenga puntos, toda imagen o toma de video con IA se genera ahí (desde el Chrome del
+  dev), no con una API paga (`generate_piece_photo`, `generate_generative_shot`).
+- Las imágenes cuestan 0 puntos y el video, 3 puntos por segundo: antes de una tanda de video, mirar el saldo.
+- Si los puntos no alcanzan, frenar y avisar: el dev cambia de cuenta. Nunca comprar puntos ni cambiar de cuenta por él.
