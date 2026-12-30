@@ -18,6 +18,8 @@ El dev es el único que trabaja este proyecto y lo usa siempre en local; lo publ
   en vivo. La API corre desde el código sin recarga: un cambio en `apps/render-api` o `libs/media-local`
   pide reiniciar el studio (antes verificar que no haya renders corriendo). `libs/composition-remotion`
   entra sola en el próximo render.
+- **Toda prueba va con la marca Café Aroma** (`cafe-aroma`) en la carpeta **Pruebas** (`demos`), nunca con una marca
+  real. Ni la marca ni la carpeta se borran, aunque la carpeta esté vacía.
 - **Commits solo locales:** sin push ni PR hasta que el dev lo ordene.
 
 ## Plugin y MCP siempre al día con el studio
