@@ -54,8 +54,12 @@ un cambio del studio suma, cambia o quita algo que una sesión necesita saber o 
   Drive (`drive.google.com/file/d/<id>/preview`), dentro de un marco. Probado el 2026-12-30. No ocupan espacio.
 - Instagram y las imágenes sueltas de otros sitios quedan bloqueadas: la portada va en el artefacto y la red, como enlace.
 - Un video privado o programado de YouTube no se ve hasta que sale; uno privado de Drive pide permitir cookies.
-- **Los videos de redes van a YouTube y se reproducen desde ahí** (decisión del dev, 2026-12-31). Las imágenes y las portadas
-  siguen en el artefacto: pesan poco. En `piezas`, cada adjunto de video lleva `y` (id de YouTube) y, si está programado, `yd`
-  (AAAA-MM-DD en que sale): hasta el día siguiente a esa fecha se usa la copia liviana `u`. Al escribir una ficha, conservar `y`, `yd` y `p`.
-- **Limpieza por antigüedad:** pasado un trimestre, se borra mes a mes la planificación más vieja (por ejemplo, la de hace 4
-  meses). Siempre con la lista a la vista y el sí del dev, porque no se deshace.
+- **Todo lo planificado va comprimido al artefacto** (decisión del dev, 2026-12-31): es solo una vista previa. Los videos van
+  como copia liviana de 1 a 3 MB (540 px de ancho, H.264 con crf 29, audio de 64 kb/s) con su portada; las imágenes, optimizadas.
+  YouTube queda para publicar. Objetivo: 150 MB por mes entre todas las marcas; máximo, 250 MB.
+- **Limpieza por antigüedad:** pasado un trimestre, al empezar cada mes se borran los archivos del mes más viejo (a principios de
+  abril, los de diciembre). Siempre con la lista a la vista y el sí del dev, porque no se deshace.
+- **La ficha no se borra: quedan los enlaces.** Antes de borrar los archivos de una pieza se comprueba que tenga el enlace de lo
+  publicado: `pub` (y las demás redes en `nota`) para carruseles, posts y reels, e `y` (id de YouTube) en el adjunto de video. En su
+  lugar queda un adjunto con el enlace (`u`) y la portada (`p`). La ficha muestra «Ver publicación» con cada red. Las historias no
+  tienen enlace: duran 24 horas. Por eso, al publicar una pieza se carga su enlace en el mismo momento.
