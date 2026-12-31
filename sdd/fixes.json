@@ -11566,16 +11566,32 @@
       "type": "BUGFIX",
       "severity": "high",
       "created_at": "2026-12-31",
-      "resolved_at": null,
+      "resolved_at": "2026-12-31",
       "title": "Build y pruebas en rojo antes de subir a main: tipos de la API, resumen de approve_production y pruebas viejas",
       "estimation_hours": 1,
       "description": "Build y pruebas en rojo antes de subir a main: tipos de la API, resumen de approve_production y pruebas viejas",
       "justification": "Change outside an open cycle, registered through the FIX GATE.",
       "related_modules": [],
-      "affected_files": [],
-      "test_reference": null,
-      "status": "in-progress",
-      "cycle": null
+      "affected_files": [
+        "apps/render-api/src/producer/producer-stream-events.spec.ts",
+        "apps/render-api/src/producer/producer-stream-events.ts",
+        "apps/render-api/src/social/social-images.ts",
+        "apps/render-api/src/social/social-piece.real.spec.ts",
+        "tools/render-cli/src/args/parse-cli-args.spec.ts"
+      ],
+      "test_reference": "pnpm ci:local",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "low",
+        "agent": "orchestrator",
+        "tokens_in": 90000,
+        "tokens_out": 9000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-31"
+      }
     }
   ]
 }

@@ -19,4 +19,8 @@ compilar los tipos, y por eso nadie lo había visto:
 
 ### Archivos modificados
 
-- _(pending: filled in by pnpm sdd:fix close)_
+- `apps/render-api/src/producer/producer-stream-events.spec.ts`
+- `apps/render-api/src/producer/producer-stream-events.ts`
+- `apps/render-api/src/social/social-images.ts`
+- `apps/render-api/src/social/social-piece.real.spec.ts`
+- `tools/render-cli/src/args/parse-cli-args.spec.ts`
