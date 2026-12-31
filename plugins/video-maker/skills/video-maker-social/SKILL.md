@@ -1,6 +1,6 @@
 ---
 name: video-maker-social
-description: Create, review, approve and plan social media pieces (Instagram feed, carousel and story; Facebook feed, multi-photo and story; LinkedIn image and PDF document) with Video Maker, and load the approved plan into Meta Business Suite and LinkedIn from the user's Chrome. Use it when the user asks for posts, carousels, stories or LinkedIn documents for a brand, for a content calendar or publication plan, to schedule pieces or videos in Instagram, Facebook or LinkedIn, to plan the weekly rhythm of a brand with briefs, or to sync briefs with an external sales-plan artifact.
+description: Create, review, approve and plan social media pieces (Instagram feed, carousel and story; Facebook feed, multi-photo and story; LinkedIn image and PDF document) with Video Maker, and load the approved plan into Meta Business Suite and LinkedIn from the user's Chrome. Use it when the user asks for posts, carousels, stories or LinkedIn documents for a brand, for a content calendar or publication plan, to schedule pieces or videos in Instagram, Facebook or LinkedIn, to plan the weekly rhythm of a brand with briefs, to sync briefs with an external sales-plan artifact, or to build or maintain a publication plan inside a Claude artifact (previews, space, monthly cleanup).
 ---
 
 # Video Maker social pieces and planner
@@ -107,7 +107,14 @@ An item marked `outOfSync` changed after it was scheduled in the network: edit o
 network (ask the user first), then confirm it again. When a post is live, record its URL with
 `update_social_schedule_item` (status `published`).
 
-## 5. Sync with an external sales plan (artifact)
+## 5. Plan inside a Claude artifact
+
+**Every brand whose plan lives in an artifact works the same way:** compressed previews of videos and images go in the
+artifact, each published piece keeps its links, and once a quarter has passed the files of the oldest month are deleted
+every month, with the user's yes, leaving the links. Read `references/plan-in-artifact.md` before uploading a file to a
+plan, cleaning it up or creating a new one.
+
+### Sync with the sales plan
 
 Some businesses plan their pieces in a shared Claude artifact (a sales plan whose `piezas` collection is
 written by the commercial team). Video Maker is the source of truth from production on; the artifact only
@@ -121,3 +128,4 @@ owns the brief.
    computes them.
 3. Writing those values back to the artifact is visible to the other people who share it: show the user
    what changes and write it only after their explicit yes in the chat, touching only those five fields.
+   Attachments follow `references/plan-in-artifact.md`.
