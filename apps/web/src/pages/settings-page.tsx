@@ -11,7 +11,9 @@ import { ErrorNotice } from '../components/error-notice';
 import { OpenRouterKeySection } from '../components/settings/openrouter-key-section';
 import { ProducerEngineSection } from '../components/settings/producer-engine-section';
 import { SettingsDraftsContext } from '../components/settings/settings-drafts-context';
+import { SocialAccountsSection } from '../components/settings/social-accounts-section';
 import { SettingsTabBar } from '../components/settings/settings-tab-bar';
+import { GeminiSettingsSection } from '../components/settings/gemini-settings-section';
 import { SettingsTabPanel } from '../components/settings/settings-tab-panel';
 import { SETTINGS_TABS } from '../components/settings/settings-tabs';
 import { useSettingsDrafts } from '../components/settings/use-settings-drafts';
@@ -63,8 +65,16 @@ export function SettingsPage() {
           <ElevenLabsSettingsSection />
         </SettingsTabPanel>
 
+        <SettingsTabPanel tab="gemini" active={tab}>
+          {tab === 'gemini' && <GeminiSettingsSection />}
+        </SettingsTabPanel>
+
         <SettingsTabPanel tab="youtube" active={tab}>
           <YouTubeSettingsSection />
+        </SettingsTabPanel>
+
+        <SettingsTabPanel tab="social" active={tab}>
+          {tab === 'social' && <SocialAccountsSection />}
         </SettingsTabPanel>
 
         <SettingsTabPanel tab="agents" active={tab}>

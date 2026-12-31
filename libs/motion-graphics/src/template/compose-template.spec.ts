@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { testSfxPicks } from '../__fixtures__/sfx-picks';
 import type { MotionScript } from '../script/motion-script';
-import { composeTemplate, wordTime } from './compose-template';
+import { PUSH_OVERLAP_SEC, composeTemplate, wordTime } from './compose-template';
 import type { MotionTimeline, SceneWords } from './motion-timeline';
 
 const script: MotionScript = {
@@ -54,6 +54,23 @@ describe('composeTemplate', () => {
     expect(html).not.toContain('sfx-whoosh-hook');
     expect(html).toContain('|6.75|0.6|Tema · CC BY 4.0|9');
     expect(html).toContain('id="sfx-whoosh-end" src="assets/sfx-bank/whoosh-1.mp3" data-start="6.22" data-duration="0.6"');
+  });
+
+  it('stretches every scene but the last so the next one can push it out', () => {
+    const html = composeTemplate('{{dur:drop}}|{{stay:drop}}|{{stay:end}}|{{dur:end}}', script, timeline, words, testSfxPicks());
+    const [dur, stay, lastStay, lastDur] = html.split('|').map(Number);
+    expect(stay).toBe(Number(dur) + PUSH_OVERLAP_SEC);
+    expect(lastStay).toBe(lastDur);
+  });
+
+  it('plays the animation events with the bank variant of their kind, peak on the event and trimmed', () => {
+    const impact = testSfxPicks().accents.impact;
+    const eventScript: MotionScript = { ...script, sfx: [{ id: 'event-impact-hook-0', scene: 'hook', word: null, offset: 1.5 }, { id: 'event-click-hook-1', scene: 'hook', word: null, offset: 2 }] };
+    const html = composeTemplate('{{event_tracks}}', eventScript, timeline, words, testSfxPicks());
+    expect(html).toContain(`id="sfx-event-impact-hook-0" src="${impact?.src ?? ''}"`);
+    expect(html).toContain('data-track-index="14"');
+    expect(html).toContain('data-duration="1"');
+    expect(html).not.toContain('event-click-hook-1');
   });
 
   it('starts the riser so its loudest moment, not its end, lands on the drop', () => {

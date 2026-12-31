@@ -2,8 +2,9 @@ import { StateBadge } from '@e-burgos/tucu-ui';
 import { Link } from 'react-router-dom';
 
 import { assetRoleCopy, isKnownAssetRole } from '../api/asset-roles';
-import { PRODUCER_RECIPES, loadRecipePrompt } from '../api/producer-recipes';
-import type { ProducerRecipeId } from '../api/producer-recipes';
+import { loadRecipePrompt, recipesForMode } from '../api/producer-recipes';
+import type { ProducerRecipe } from '../api/producer-recipes';
+import type { PieceType } from '../api/piece-type';
 import { ASSET_ROLES } from '../api/render-api-types';
 import type { AssetListing } from '../api/render-api-types';
 import { useLanguage, useT, useTn } from '../i18n/language-context';
@@ -16,7 +17,9 @@ export type ProducerWelcomeProps = {
   onDraft: (text: string) => void;
   hasTimedScript?: boolean;
   compact?: boolean;
-  mode?: 'footage' | 'motion';
+  mode?: 'footage' | 'motion' | 'generative';
+  hasVideo?: boolean;
+  onPieceType?: (pieceType: PieceType) => void;
 };
 
 export type InventoryEntry = {
@@ -43,14 +46,21 @@ export const MOTION_EXAMPLE_KEYS = [
   'motion.workspace.example.redo',
 ] as const satisfies readonly TranslationKey[];
 
-function MotionWelcome({ onDraft }: { onDraft: (text: string) => void }) {
+export const MOTION_FIRST_KEYS = [
+  'motion.workspace.example.reel',
+  'motion.workspace.example.pain',
+  'motion.workspace.example.options',
+] as const satisfies readonly TranslationKey[];
+
+function MotionWelcome({ onDraft, hasVideo }: { onDraft: (text: string) => void; hasVideo: boolean }) {
   const t = useT();
+  const examples = hasVideo ? MOTION_EXAMPLE_KEYS : MOTION_FIRST_KEYS;
 
   return (
     <div data-testid="producer-welcome" data-mode="motion" className="glass-sub space-y-3 rounded-[14px] p-4">
-      <p className="text-sm font-semibold text-[var(--cl-ink)]">{t('motion.workspace.intro')}</p>
+      <p className="text-sm font-semibold text-[var(--cl-ink)]">{t(hasVideo ? 'motion.workspace.intro' : 'motion.workspace.introNew')}</p>
       <ul data-testid="motion-examples" className="flex flex-wrap gap-2">
-        {MOTION_EXAMPLE_KEYS.map((key) => (
+        {examples.map((key) => (
           <li key={key}>
             <button
               type="button"
@@ -99,6 +109,8 @@ export function ProducerWelcome({
   hasTimedScript = false,
   compact = false,
   mode = 'footage',
+  hasVideo = true,
+  onPieceType,
 }: ProducerWelcomeProps) {
   const t = useT();
   const tn = useTn();
@@ -106,13 +118,17 @@ export function ProducerWelcome({
   const inventory = inventoryOf(assets);
   const hasMaterial = inventory.length > 0;
   const starterKeys = hasMaterial ? STARTER_KEYS_WITH_MATERIAL : STARTER_KEYS_WITHOUT_MATERIAL;
+  const recipes = recipesForMode(mode === 'motion' ? 'footage' : mode);
 
-  async function draftRecipe(id: ProducerRecipeId) {
-    onDraft(await loadRecipePrompt(id, language, { hasTimedScript }));
+  async function draftRecipe(recipe: ProducerRecipe) {
+    onDraft(await loadRecipePrompt(recipe.id, language, { hasTimedScript }));
+    if (recipe.pieceType !== undefined) {
+      onPieceType?.(recipe.pieceType);
+    }
   }
 
   if (mode === 'motion') {
-    return <MotionWelcome onDraft={onDraft} />;
+    return <MotionWelcome onDraft={onDraft} hasVideo={hasVideo} />;
   }
 
   if (compact) {
@@ -124,13 +140,13 @@ export function ProducerWelcome({
       >
         <p className="text-sm font-semibold text-[var(--cl-ink)]">{t('producer.welcomeTitle')}</p>
         <ul data-testid="producer-recipes" className="flex flex-wrap gap-2">
-          {PRODUCER_RECIPES.map((recipe) => (
+          {recipes.map((recipe) => (
             <li key={recipe.id}>
               <button
                 type="button"
                 data-recipe={recipe.id}
                 title={t(recipe.descriptionKey)}
-                onClick={() => void draftRecipe(recipe.id)}
+                onClick={() => void draftRecipe(recipe)}
                 className="focus-cl rounded-full border border-[var(--tucu-state-teal-line)] bg-[var(--tucu-state-teal-soft)] px-3 py-1 text-xs font-semibold text-[var(--tucu-state-teal-ink)]"
               >
                 {t(recipe.labelKey)}
@@ -185,7 +201,7 @@ export function ProducerWelcome({
           {t('producer.recipesHeading')}
         </p>
         <ul data-testid="producer-recipes" className="grid gap-2 sm:grid-cols-3">
-          {PRODUCER_RECIPES.map((recipe) => (
+          {recipes.map((recipe) => (
             <li
               key={recipe.id}
               className="glass-sub flex flex-col items-start gap-1.5 rounded-[14px] p-3"
@@ -194,7 +210,7 @@ export function ProducerWelcome({
                 type="button"
                 data-recipe={recipe.id}
                 title={t(recipe.descriptionKey)}
-                onClick={() => void draftRecipe(recipe.id)}
+                onClick={() => void draftRecipe(recipe)}
                 className="focus-cl rounded-full border border-[var(--tucu-state-teal-line)] bg-[var(--tucu-state-teal-soft)] px-3 py-1 text-xs font-semibold text-[var(--tucu-state-teal-ink)]"
               >
                 {t(recipe.labelKey)}

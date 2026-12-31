@@ -51,4 +51,11 @@ describe('parseBrandManifest', () => {
     expect(() => parseBrandManifest({ ...displayads, palette: { ...displayads.palette, accent: 'blue' } })).toThrow(/invalid/u);
     expect(() => parseBrandManifest({ ...displayads, typography: { display: 'Nope', body: 'Geist' } })).toThrow(/Nope/u);
   });
+
+  it('accepts the YouTube channel of the brand as a channel id or a handle and rejects anything else', () => {
+    expect(parseBrandManifest({ ...displayads, publish: { youtube: { channel: '@ia.gestion' } } }).publish?.youtube?.channel).toBe('@ia.gestion');
+    expect(parseBrandManifest({ ...displayads, publish: { youtube: { channel: 'UCabcdefghijklmnopqrstuv' } } }).publish?.youtube?.channel).toBe('UCabcdefghijklmnopqrstuv');
+    expect(() => parseBrandManifest({ ...displayads, publish: { youtube: { channel: 'display-ads' } } })).toThrow(/publish/u);
+    expect(() => parseBrandManifest({ ...displayads, publish: { tiktok: {} } })).toThrow(/publish/u);
+  });
 });

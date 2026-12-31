@@ -10,6 +10,7 @@ import { STUDIO_TOOL_NAMES } from '../contract/tool-names';
 import { createMcpServerFromRegistrations } from '../mcp/studio-mcp-server';
 import { EXTERNAL_ONLY_TOOL_NAMES } from './external-tool-definitions';
 import { createExternalToolRegistrations } from './external-tool-registrations';
+import { SOCIAL_TOOL_NAMES } from './social-tool-definitions';
 import type { StudioConnection } from './studio-connection';
 
 interface RecordedRequest {
@@ -41,10 +42,11 @@ function recordingFetch(
   }) as unknown as typeof fetch;
 }
 
-async function connect(fetchImpl: typeof fetch, connection?: StudioConnection) {
+async function connect(fetchImpl: typeof fetch, connection?: StudioConnection, model?: string) {
   const registrations = createExternalToolRegistrations({
     connection: connection ?? { endpoint: async () => ENDPOINT, invalidate: () => undefined },
     fetchImpl,
+    ...(model === undefined ? {} : { model }),
   });
   const server = createMcpServerFromRegistrations(registrations);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -74,7 +76,36 @@ describe('external tool registrations', () => {
     expect(names).not.toContain('draft_publication');
     expect(names.filter((name) => /delete|remove/u.test(name))).toEqual([]);
     expect(names).toContain('start_job');
-    expect(names.length).toBe(STUDIO_TOOL_NAMES.length - 2 + EXTERNAL_ONLY_TOOL_NAMES.length);
+    expect(names.length).toBe(STUDIO_TOOL_NAMES.length - 2 + EXTERNAL_ONLY_TOOL_NAMES.length + SOCIAL_TOOL_NAMES.length);
+  });
+
+  it('sends a generative shot from an outside client marked as approved outside the studio chat', async () => {
+    const requests: RecordedRequest[] = [];
+    const client = await connect(recordingFetch(requests, () => ({ status: 201, body: { path: 'raw/broll/gemini-1.mp4', model: 'm', costUsd: 0.56, spentTodayUsd: 0.56, dailyBudgetUsd: 5 } })));
+    const shot = { prompt: 'Una óptica luminosa vista desde la vereda', aspectRatio: '9:16', resolution: '720p', seconds: 8, approvedUsd: 0.56, userConfirmation: 'Sí, dale con los US$ 0,56' };
+
+    await client.callTool({ name: 'generate_generative_shot', arguments: { slug: 'demo', ...shot } });
+
+    expect(requests.map((request) => `${request.method} ${request.url.slice(ENDPOINT.apiUrl.length)}`)).toEqual(['POST /projects/demo/generative-shots']);
+    expect(JSON.parse(String(requests[0]?.body))).toEqual({ ...shot, approvedIn: 'external' });
+  });
+
+  it('reports a refused Gemini cost with its own code instead of a studio outage', async () => {
+    const answer = { status: 422, body: { error: { code: 'GEMINI_COST_NOT_CONFIRMED', stage: null, resource: 'userConfirmation', hint: 'no hay una cotización' } } };
+    const client = await connect(recordingFetch([], () => answer));
+
+    const result = await client.callTool({ name: 'generate_generative_shot', arguments: { slug: 'demo', prompt: 'Una óptica luminosa de noche', aspectRatio: '9:16', resolution: '720p', seconds: 8, approvedUsd: 0.56, userConfirmation: 'Sí, dale' } });
+
+    expect(result.isError).toBe(true);
+    expect((result.content as { text: string }[])[0]?.text).toContain('GEMINI_COST_NOT_CONFIRMED');
+  });
+
+  it('keeps generative shots away from the studio own piece producer', async () => {
+    const client = await connect(recordingFetch([], () => ({ status: 200, body: {} })), undefined, 'opus');
+
+    const names = (await client.listTools()).tools.map((tool) => tool.name);
+
+    expect(names).not.toContain('generate_generative_shot');
   });
 
   it('requires a slug on project tools and leaves the global ones without it', async () => {
@@ -100,6 +131,29 @@ describe('external tool registrations', () => {
     expect(missing.isError).toBe(true);
     expect(malformed.isError).toBe(true);
     expect(requests).toEqual([]);
+  });
+
+  it('places a video and stores its target networks when place_project gets them (FIX-e-burgos-143)', async () => {
+    const requests: RecordedRequest[] = [];
+    const client = await connect(
+      recordingFetch(requests, ({ url }) => {
+        if (url.endsWith('/projects/reel/placement')) return { status: 200, body: { slug: 'reel', folderId: 'eb' } };
+        if (url.endsWith('/projects/reel/networks')) return { status: 200, body: { slug: 'reel', targetNetworks: ['instagram', 'facebook'] } };
+        return { status: 404, body: { error: { code: 'UNKNOWN', message: 'nope' } } };
+      }),
+    );
+
+    const result = await client.callTool({
+      name: 'place_project',
+      arguments: { slug: 'reel', folder: 'Esteban Burgos', category: 'Reels', networks: ['instagram', 'facebook'] },
+    });
+
+    expect(result.structuredContent).toEqual({ slug: 'reel', folderId: 'eb', targetNetworks: ['instagram', 'facebook'] });
+    expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
+      'PUT http://127.0.0.1:4520/projects/reel/placement',
+      'PUT http://127.0.0.1:4520/projects/reel/networks',
+    ]);
+    expect(JSON.parse(String(requests[1]?.body))).toEqual({ networks: ['instagram', 'facebook'] });
   });
 
   it('routes a project tool to the slug it was given', async () => {
@@ -212,12 +266,12 @@ describe('external tool registrations', () => {
       }),
     );
 
-    const created = await client.callTool({ name: 'create_project', arguments: { slug: 'plugin-smoke' } });
+    const created = await client.callTool({ name: 'create_project', arguments: { slug: 'plugin-smoke', folder: 'Pruebas', category: 'Plugin' } });
     const listed = await client.callTool({ name: 'list_projects', arguments: {} });
     const status = await client.callTool({ name: 'studio_status', arguments: {} });
 
     expect(created.structuredContent).toMatchObject({ slug: 'plugin-smoke' });
-    expect(JSON.parse(String(requests[0]?.body))).toEqual({ slug: 'plugin-smoke' });
+    expect(JSON.parse(String(requests[0]?.body))).toEqual({ slug: 'plugin-smoke', folder: 'Pruebas', category: 'Plugin' });
     expect(listed.structuredContent).toEqual({ projects: [{ slug: 'plugin-smoke' }] });
     expect(status.structuredContent).toMatchObject({ apiUrl: ENDPOINT.apiUrl, source: 'dev', version: '0.4.3', status: 'ok' });
   });

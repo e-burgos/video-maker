@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption, selectTrigger } from '../test-support/select';
 import { voiceTrack } from '../api/__fixtures__/voice';
 import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
@@ -165,9 +166,7 @@ describe('VoiceSceneCard', () => {
   it('attaches the take the user picked from raw/voice/', async () => {
     const { attachVoiceTake } = renderCard();
 
-    fireEvent.change(screen.getByLabelText('Recorded take for scene-01'), {
-      target: { value: 'take-03.wav' },
-    });
+    chooseOption(screen.getByLabelText('Recorded take for scene-01'), 'take-03.wav');
     fireEvent.click(screen.getByRole('button', { name: 'Use this take' }));
 
     await waitFor(() =>
@@ -181,7 +180,7 @@ describe('VoiceSceneCard', () => {
     expect((screen.getByRole('button', { name: 'Use this take' }) as HTMLButtonElement).disabled).toBe(
       true,
     );
-    expect((screen.getByLabelText('Recorded take for scene-01') as HTMLSelectElement).disabled).toBe(
+    expect((selectTrigger(screen.getByLabelText('Recorded take for scene-01')) as HTMLButtonElement).disabled).toBe(
       true,
     );
   });

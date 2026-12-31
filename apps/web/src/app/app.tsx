@@ -10,6 +10,9 @@ import { StudioLayout } from '../components/studio-layout';
 import { ProjectsPage } from '../pages/projects-page';
 import { LoadingState } from '../components/ui/status-states';
 
+const ProducerPickerPage = lazy(async () => ({
+  default: (await import('../pages/producer-picker-page')).ProducerPickerPage,
+}));
 const AssetLibraryPage = lazy(async () => ({
   default: (await import('../pages/asset-library-page')).AssetLibraryPage,
 }));
@@ -38,13 +41,22 @@ const ProjectPreviewPage = lazy(async () => ({
   default: (await import('../pages/project-preview-page')).ProjectPreviewPage,
 }));
 
+const FolderPage = lazy(async () => ({
+  default: (await import('../pages/folder-page')).FolderPage,
+}));
+
 const MotionPage = lazy(async () => ({
   default: (await import('../pages/motion-page')).MotionPage,
 }));
 
-const PublishQueuePage = lazy(async () => ({
-  default: (await import('../pages/publish-queue-page')).PublishQueuePage,
+
+const PieceProducerPage = lazy(async () => ({
+  default: (await import('../pages/piece-producer-page')).PieceProducerPage,
 }));
+const AgendaPage = lazy(async () => ({
+  default: (await import('../pages/agenda-page')).AgendaPage,
+}));
+
 
 const SettingsPage = lazy(async () => ({
   default: (await import('../pages/settings-page')).SettingsPage,
@@ -77,6 +89,38 @@ export function App() {
           <Routes>
             <Route element={<StudioLayout />}>
               <Route path="/" element={<ProjectsPage />} />
+              <Route
+                path="/folders/:folderId"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="projects.loading" />}>
+                    <FolderPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/producer"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="projects.loading" />}>
+                    <ProducerPickerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/pieces"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="producer.loading" />}>
+                    <PieceProducerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/agenda"
+                element={
+                  <Suspense fallback={<RouteFallback messageKey="planner.loading" />}>
+                    <AgendaPage />
+                  </Suspense>
+                }
+              />
               <Route path="/guide" element={<GuideRouteRedirect />} />
               <Route
                 path="/learn"
@@ -110,14 +154,9 @@ export function App() {
                   </Suspense>
                 }
               />
-              <Route
-                path="/publish-queue"
-                element={
-                  <Suspense fallback={<RouteFallback messageKey="publishQueue.loading" />}>
-                    <PublishQueuePage />
-                  </Suspense>
-                }
-              />
+              <Route path="/publish-queue" element={<Navigate to="/agenda?tab=youtube" replace />} />
+              <Route path="/social" element={<Navigate to="/" replace />} />
+              <Route path="/social/planner" element={<Navigate to="/agenda" replace />} />
               <Route
                 path="/settings"
                 element={

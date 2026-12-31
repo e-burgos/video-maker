@@ -394,7 +394,7 @@ const OVERVIEW_KEYS = ['measuredBoxes', 'storyboard', 'timeline', 'video', 'voic
 const TIMELINE_KEYS = ['beatSync', 'bpm', 'durationSec', 'musicCredit', 'scenes'];
 const TIMELINE_SCENE_KEYS = ['endSec', 'id', 'startSec', 'voDurationSec', 'voStartSec'];
 const VOICE_SCENE_KEYS = ['durationSec', 'path', 'sceneId', 'stale', 'vo', 'voice', 'voicedText'];
-const VIDEO_KEYS = ['credits', 'creditsPath', 'modifiedAt', 'outdated', 'path'];
+const VIDEO_KEYS = ['credits', 'creditsPath', 'modifiedAt', 'outdated', 'path', 'versions'];
 
 describe('handleGetMotionOverview', () => {
   const storyboard = JSON.parse(STORYBOARD_JSON) as { scenes: { id: string; vo: string }[] };
@@ -433,6 +433,7 @@ describe('handleGetMotionOverview', () => {
       ...workFiles,
       { path: '/media/promo/out/old.mp4', contents: 'a', modifiedAtMs: 1_000 },
       { path: '/media/promo/out/video.mp4', contents: 'b', modifiedAtMs: 9_000 },
+      { path: '/media/promo/out/video-linkedin-4x5.mp4', contents: 'v', modifiedAtMs: 50_000 },
       { path: '/media/promo/out/video.credits.txt', contents: '  Tema - Autor  \n' },
       { path: '/media/promo/out/.hidden.mp4', contents: 'c', modifiedAtMs: 99_000 },
       { path: '/media/promo/out/sub/deep.mp4', contents: 'd', modifiedAtMs: 99_000 },
@@ -465,6 +466,7 @@ describe('handleGetMotionOverview', () => {
       credits: 'Tema - Autor',
       modifiedAt: new Date(9_000).toISOString(),
       outdated: false,
+      versions: [{ path: 'out/video-linkedin-4x5.mp4', preset: 'linkedin-4x5' }],
     });
   });
 

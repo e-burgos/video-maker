@@ -20,3 +20,13 @@ export function formatDateTime(timestampMs: number, language: Language): string 
     minute: '2-digit',
   }).format(new Date(timestampMs));
 }
+
+export function formatScheduleMoment(timestampMs: number, language: Language): string {
+  return new Intl.DateTimeFormat(LOCALE_BY_LANGUAGE[language], {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(timestampMs));
+}

@@ -24,7 +24,7 @@ export function PublishQueuePage() {
   const [removing, setRemoving] = useState<PublishQueueItem | null>(null);
   const [filter, setFilter] = useState<PublishQueueFilter>('queue');
 
-  const updateSettings = useApiAction((patch: { paused?: boolean; dailyLimit?: number }) =>
+  const updateSettings = useApiAction((patch: { paused?: boolean }) =>
     client.updatePublishQueueSettings(patch),
   );
   const updateItem = useApiAction((id: string, patch: { position?: number; status?: 'queued' }) =>
@@ -36,7 +36,7 @@ export function PublishQueuePage() {
     updateSettings.status === 'pending' || updateItem.status === 'pending' || removeItem.status === 'pending';
   const items = queue.data?.items ?? [];
 
-  async function changeSettings(patch: { paused?: boolean; dailyLimit?: number }) {
+  async function changeSettings(patch: { paused?: boolean }) {
     if ((await updateSettings.run(patch)) !== null) {
       queue.reload();
     }
@@ -97,7 +97,6 @@ export function PublishQueuePage() {
             language={language}
             actions={actions}
             onFilterChange={setFilter}
-            onSaveLimit={(dailyLimit) => void changeSettings({ dailyLimit })}
           />
         </>
       )}

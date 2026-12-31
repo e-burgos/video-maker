@@ -33,4 +33,11 @@ describe('safeZoneFor', () => {
     const customPortraitYoutube = { preset: 'youtube-16x9' as const, width: 1080, height: 1920, fps: 30 };
     expect(safeZoneFor(customPortraitYoutube)).toEqual({ top: 60, bottom: 60, left: 60, right: 60 });
   });
+
+  it('da las medidas y márgenes de historias y del feed de LinkedIn', () => {
+    expect(defaultFormat('story-9x16')).toEqual({ preset: 'story-9x16', width: 1080, height: 1920, fps: 30 });
+    expect(defaultFormat('linkedin-1x1')).toEqual({ preset: 'linkedin-1x1', width: 1080, height: 1080, fps: 30 });
+    expect(defaultFormat('linkedin-4x5')).toEqual({ preset: 'linkedin-4x5', width: 1080, height: 1350, fps: 30 });
+    expect(safeZoneFor(defaultFormat('story-9x16'))).toEqual({ top: 250, bottom: 340, left: 60, right: 60 });
+  });
 });

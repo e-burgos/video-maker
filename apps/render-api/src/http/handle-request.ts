@@ -1,3 +1,10 @@
+import { handleCreateGenerativeShot, handleQuoteGenerativeShots } from './handlers/generative-shot-handler';
+import {
+  handleCancelPieceProducerTurn,
+  handleCreatePieceProducerMessage,
+  handleGetPieceProducer,
+  handleGetPieceProducerTurn,
+} from './handlers/piece-producer-handler';
 import { handleOrderCategoriesByPlaylists } from './handlers/category-playlist-order-handler';
 import type { ServerConfig } from '../config/server-config';
 import type { StoreConfig } from '../config/store-config';
@@ -6,6 +13,39 @@ import { httpStatusFor } from '../errors/http-status-for';
 import { PipelineStageError } from '../errors/pipeline-stage-error';
 import { toErrorPayload } from '../errors/to-error-payload';
 import { handleGetArtifact } from './handlers/artifact-handler';
+import {
+  handleListPublishableVideos,
+  handleApproveSocialPiece,
+  handleConfirmScheduleItem,
+  handleCreateScheduleItem,
+  handleCreateSocialConnection,
+  handleCreateSocialPiece,
+  handleDeleteScheduleItem,
+  handleDeleteSocialConnection,
+  handleDeleteSocialPiece,
+  handleGetScheduleHandoff,
+  handleGetSocialCalendar,
+  handleGetSocialPiece,
+  handleGetSocialPieceFile,
+  handleListSocialConnections,
+  handleListSocialFormats,
+  handleGeneratePiecePhoto,
+  handlePutSocialImage,
+  handleListSocialPieces,
+  handlePatchSocialPiece,
+  handlePutBrandSocialLink,
+  handleRenderSocialPiece,
+  handleUpdateScheduleItem,
+  handleUpdateSocialConnection,
+  handleCreateSocialBrief,
+  handleDeleteSocialBrief,
+  handleExportSocialBriefs,
+  handleGetSocialBrief,
+  handleGetSocialRhythm,
+  handleImportSocialBriefs,
+  handleListSocialBriefs,
+  handlePatchSocialBrief,
+} from './handlers/social-handler';
 import { handleGetGenerated } from './handlers/generated-handler';
 import { handleDeleteAsset, handleListAssets, handleUploadAsset } from './handlers/assets-handler';
 import { handleCopyAsset } from './handlers/asset-copy-handler';
@@ -53,6 +93,8 @@ import {
   handleGetProject,
   handleListProjects,
   handlePutProjectBrand,
+  handlePutProjectNetworks,
+  handlePutProjectPieceType,
   handlePutProjectPlacement,
 } from './handlers/projects-handler';
 import {
@@ -60,9 +102,11 @@ import {
   handleCreateFolder,
   handleDeleteCategory,
   handleDeleteFolder,
+  handleSetFolderBrands,
   handleListFolders,
   handleRenameFolder,
 } from './handlers/folders-handler';
+import { handleFolderOverview } from './handlers/folder-overview-handler';
 import {
   handleGetStoryboard,
   handleGetStoryboardPrompts,
@@ -82,6 +126,8 @@ import {
   handleGetBrand,
   handleGetBrandFile,
   handleListBrands,
+  handleGetHiddenBuiltInBrands,
+  handlePutHiddenBuiltInBrands,
   handlePutBrand,
   handleGetBrandPreviewFile,
   handlePostBrandFont,
@@ -93,6 +139,12 @@ import { handleApproveProposal, handleGetProposal, handlePutProposal } from './h
 import { handleGetVoiceDirection, handlePutVoiceDirection } from './handlers/voice-direction-handler';
 import { handleGetVoice, handlePutVoiceScene } from './handlers/voice-handler';
 import { handleGetVoicePreview } from './handlers/voice-preview-handler';
+import {
+  handleDeleteGeminiKey,
+  handleGetGeminiSettings,
+  handlePutGeminiKey,
+  handlePutGeminiSettings,
+} from './handlers/gemini-settings-handler';
 import {
   handleDeleteElevenLabsKey,
   handleGetElevenLabsSettings,
@@ -123,6 +175,13 @@ import {
   handleGetYoutubePublishOptions,
   handleListPublications,
 } from './handlers/youtube-publish-handler';
+import {
+  handleDisconnectYoutubeChannel,
+  handleGetProjectYoutubeChannel,
+  handleListYoutubeChannels,
+  handlePutProjectYoutubeChannel,
+  handleSetDefaultYoutubeChannel,
+} from './handlers/youtube-channels-handler';
 import { handleGetReference, handleListReferences } from './handlers/references-handler';
 import { handleGetRenderReviews } from './handlers/reviews-handler';
 import { handlePutVisualReview } from './handlers/visual-review-handler';
@@ -271,6 +330,10 @@ async function dispatchRoute(
         return await handlePutProjectPlacement(deps, store, params, request);
       case 'projects.brand.put':
         return await handlePutProjectBrand(deps, store, params, request, runtime.uploadSerializer);
+      case 'projects.pieceType.put':
+        return await handlePutProjectPieceType(deps, store, params, request);
+      case 'projects.networks.put':
+        return await handlePutProjectNetworks(deps, store, params, request);
       case 'brands.list':
         return await handleListBrands(deps, store);
       case 'brands.create':
@@ -291,6 +354,10 @@ async function dispatchRoute(
         return await handleGetBrandPreviewFile(deps, store, params, request);
       case 'brands.fonts.add':
         return await handlePostBrandFont(deps, store, params, request);
+      case 'settings.brands.hiddenBuiltIn.get':
+        return await handleGetHiddenBuiltInBrands(deps);
+      case 'settings.brands.hiddenBuiltIn.put':
+        return await handlePutHiddenBuiltInBrands(deps, request);
       case 'folders.list':
         return await handleListFolders(deps);
       case 'folders.create':
@@ -299,6 +366,10 @@ async function dispatchRoute(
         return await handleRenameFolder(deps, params, request);
       case 'folders.delete':
         return await handleDeleteFolder(deps, params);
+      case 'folders.brands.put':
+        return await handleSetFolderBrands(deps, store, params, request);
+      case 'folders.overview':
+        return await handleFolderOverview(deps, params);
       case 'folders.categories.create':
         return await handleCreateCategory(deps, params, request);
       case 'folders.categories.delete':
@@ -309,6 +380,10 @@ async function dispatchRoute(
         return await handleUploadAsset(deps, store, params, request, runtime);
       case 'projects.assets.delete':
         return await handleDeleteAsset(deps, store, params, request, runtime);
+      case 'projects.generativeShots.create':
+        return await handleCreateGenerativeShot(deps, store, params, request);
+      case 'projects.generativeShots.quote':
+        return await handleQuoteGenerativeShots(deps, store, params, request);
       case 'projects.assets.copy':
         return await handleCopyAsset(deps, store, params, request, runtime);
       case 'projects.inbox.list':
@@ -405,6 +480,22 @@ async function dispatchRoute(
         return await handleDeleteElevenLabsKey(deps);
       case 'settings.voice.elevenlabsVoices.put':
         return await handlePutElevenLabsVoices(deps, request);
+      case 'settings.gemini.get':
+        return await handleGetGeminiSettings(deps);
+      case 'settings.gemini.put':
+        return await handlePutGeminiSettings(deps, request);
+      case 'settings.geminiKey.put':
+        return await handlePutGeminiKey(deps, request);
+      case 'settings.geminiKey.delete':
+        return await handleDeleteGeminiKey(deps);
+      case 'folders.pieceProducer.get':
+        return await handleGetPieceProducer(deps, store, params, runtime);
+      case 'folders.pieceProducer.messages':
+        return await handleCreatePieceProducerMessage(deps, store, params, request, runtime);
+      case 'folders.pieceProducer.turn.get':
+        return await handleGetPieceProducerTurn(params, runtime);
+      case 'folders.pieceProducer.turn.cancel':
+        return await handleCancelPieceProducerTurn(params, runtime);
       case 'projects.producer.get':
         return await handleGetProducer(deps, store, params, runtime);
       case 'projects.producer.messages':
@@ -421,20 +512,88 @@ async function dispatchRoute(
         return await handleConnectYoutube(runtime);
       case 'integrations.youtube.disconnect':
         return await handleDisconnectYoutube(runtime);
+      case 'integrations.youtube.channels.list':
+        return await handleListYoutubeChannels(runtime);
+      case 'integrations.youtube.channels.disconnect':
+        return await handleDisconnectYoutubeChannel(runtime, params);
+      case 'integrations.youtube.channels.default':
+        return await handleSetDefaultYoutubeChannel(runtime, params);
       case 'integrations.youtube.playlists.list':
-        return await handleListYoutubePlaylists(runtime);
+        return await handleListYoutubePlaylists(runtime, request);
       case 'integrations.youtube.playlists.create':
         return await handleCreateYoutubePlaylist(runtime, request);
       case 'integrations.youtube.playlists.items.add':
         return await handleAddVideoToYoutubePlaylist(runtime, params, request);
       case 'integrations.youtube.categoryPlaylists.get':
-        return handleGetCategoryPlaylists(deps);
+        return await handleGetCategoryPlaylists(deps, runtime);
       case 'integrations.youtube.categoryPlaylists.put':
-        return await handlePutCategoryPlaylists(deps, request);
+        return await handlePutCategoryPlaylists(deps, request, runtime);
       case 'integrations.youtube.categoryPlaylists.order':
         return await handleOrderCategoriesByPlaylists(deps, runtime);
+      case 'social.images.generate':
+        return await handleGeneratePiecePhoto(deps, store, request);
+      case 'social.images.put':
+        return await handlePutSocialImage(deps, store, params, request);
+      case 'social.formats.list':
+        return handleListSocialFormats();
+      case 'social.connections.list':
+        return handleListSocialConnections(deps);
+      case 'social.connections.create':
+        return await handleCreateSocialConnection(deps, request);
+      case 'social.connections.update':
+        return await handleUpdateSocialConnection(deps, params, request);
+      case 'social.connections.delete':
+        return handleDeleteSocialConnection(deps, params);
+      case 'social.brands.links.put':
+        return await handlePutBrandSocialLink(deps, params, request);
+      case 'social.pieces.list':
+        return await handleListSocialPieces(deps, store, request);
+      case 'social.pieces.create':
+        return await handleCreateSocialPiece(deps, store, request);
+      case 'social.pieces.detail':
+        return await handleGetSocialPiece(deps, store, params);
+      case 'social.pieces.patch':
+        return await handlePatchSocialPiece(deps, store, params, request);
+      case 'social.pieces.delete':
+        return await handleDeleteSocialPiece(deps, store, params);
+      case 'social.pieces.render':
+        return await handleRenderSocialPiece(deps, store, params);
+      case 'social.pieces.approve':
+        return await handleApproveSocialPiece(deps, store, params, request);
+      case 'social.pieces.files.get':
+        return await handleGetSocialPieceFile(deps, store, params);
+      case 'social.videos.list':
+        return await handleListPublishableVideos(deps, store, request, runtime);
+      case 'social.schedule.list':
+        return await handleGetSocialCalendar(deps, store, request);
+      case 'social.schedule.create':
+        return await handleCreateScheduleItem(deps, store, request);
+      case 'social.schedule.update':
+        return await handleUpdateScheduleItem(deps, params, request);
+      case 'social.schedule.delete':
+        return handleDeleteScheduleItem(deps, params);
+      case 'social.schedule.handoff':
+        return handleGetScheduleHandoff(deps, store, params);
+      case 'social.schedule.confirm':
+        return await handleConfirmScheduleItem(deps, params, request);
+      case 'social.briefs.list':
+        return await handleListSocialBriefs(deps, store, request, runtime);
+      case 'social.briefs.create':
+        return await handleCreateSocialBrief(deps, store, request, runtime);
+      case 'social.briefs.import':
+        return await handleImportSocialBriefs(deps, store, request, runtime);
+      case 'social.briefs.export':
+        return await handleExportSocialBriefs(deps, store, request, runtime);
+      case 'social.briefs.detail':
+        return await handleGetSocialBrief(deps, store, params, runtime);
+      case 'social.briefs.patch':
+        return await handlePatchSocialBrief(deps, store, params, request, runtime);
+      case 'social.briefs.delete':
+        return handleDeleteSocialBrief(deps, params);
+      case 'social.rhythm.get':
+        return await handleGetSocialRhythm(deps, store, request);
       case 'publishQueue.get':
-        return handleGetPublishQueue(deps);
+        return await handleGetPublishQueue(deps, runtime);
       case 'publishQueue.items.create':
         return await handleCreatePublishQueueItem(deps, store, request, runtime);
       case 'publishQueue.items.update':
@@ -444,9 +603,13 @@ async function dispatchRoute(
       case 'publishQueue.settings.put':
         return await handlePutPublishQueueSettings(deps, request, runtime);
       case 'projects.publish.youtube.options':
-        return await handleGetYoutubePublishOptions(deps, store, params, runtime);
+        return await handleGetYoutubePublishOptions(deps, store, params, request, runtime);
       case 'projects.publish.youtube.draft':
-        return await handleDraftYoutubeMetadata(deps, store, params, request, runtime.jobs);
+        return await handleDraftYoutubeMetadata(deps, store, params, request, runtime);
+      case 'projects.publish.youtube.channel.get':
+        return await handleGetProjectYoutubeChannel(deps, store, params, runtime);
+      case 'projects.publish.youtube.channel.put':
+        return await handlePutProjectYoutubeChannel(deps, store, params, request, runtime);
       case 'projects.publications.list':
         return await handleListPublications(deps, store, params);
       case 'projects.reviews.get':

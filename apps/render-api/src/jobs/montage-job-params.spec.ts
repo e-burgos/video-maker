@@ -190,17 +190,17 @@ describe('parseMontageFormat', () => {
     expect(parseMontageFormat(undefined)).toBe('reels-9x16');
   });
 
-  it.each(['reels-9x16', 'tiktok-9x16', 'shorts-9x16', 'youtube-16x9'])('accepts %s', (preset) => {
+  it.each(['reels-9x16', 'tiktok-9x16', 'shorts-9x16', 'youtube-16x9', 'story-9x16', 'linkedin-1x1', 'linkedin-4x5'])('accepts %s', (preset) => {
     expect(parseMontageFormat(preset)).toBe(preset);
   });
 
-  it('rejects anything else with MONTAGE_FORMAT_INVALID naming the four presets', () => {
+  it('rejects anything else with MONTAGE_FORMAT_INVALID naming every preset', () => {
     const error = captureError(() => parseMontageFormat('4k'));
 
     expect(error).toBeInstanceOf(PipelineStageError);
     expect((error as PipelineStageError).code).toBe('MONTAGE_FORMAT_INVALID');
     expect((error as PipelineStageError).expected).toBe(
-      'one of reels-9x16, tiktok-9x16, shorts-9x16, youtube-16x9',
+      'one of reels-9x16, tiktok-9x16, shorts-9x16, youtube-16x9, story-9x16, linkedin-1x1, linkedin-4x5',
     );
   });
 });

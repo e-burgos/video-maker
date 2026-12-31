@@ -5,6 +5,10 @@ export interface BrandPalette {
   accent: string;
   accent2: string;
   text: string;
+  highlight?: string | undefined;
+  cta?: string | undefined;
+  progress?: string | undefined;
+  danger?: string | undefined;
 }
 
 export interface BrandTypography {
@@ -66,7 +70,17 @@ export function deriveBrandTokens(palette: BrandPalette, typography?: BrandTypog
     '--mg-tone-warm': TONE_WARM,
     '--mg-tone-dark': `linear-gradient(135deg, ${mix(accent, background, 0.75)} 0%, ${mix(background, accent, 0.1)} 60%, ${background} 100%)`,
   };
-  return { ...tokens, ...fontTokens(typography) };
+  return { ...tokens, ...roleTokens(palette), ...fontTokens(typography) };
+}
+
+function roleTokens(palette: BrandPalette): Record<string, string> {
+  const { highlight, cta, progress, danger } = palette;
+  return {
+    ...(highlight === undefined ? {} : { '--mg-highlight': highlight, '--mg-highlight-text': `linear-gradient(${highlight}, ${highlight})` }),
+    ...(cta === undefined ? {} : { '--mg-cta': cta }),
+    ...(progress === undefined ? {} : { '--mg-progress': progress }),
+    ...(danger === undefined ? {} : { '--mg-bad': danger, '--mg-bad-line': rgba(danger, 0.45) }),
+  };
 }
 
 function fontTokens(typography?: BrandTypography): Record<string, string> {

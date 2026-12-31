@@ -29,8 +29,15 @@ function renderComposer(overrides: Partial<Parameters<typeof ProducerComposer>[0
   return { onChange, onSend, onModelChange };
 }
 
-function modelPicker(): HTMLSelectElement {
-  return screen.getByLabelText('Model') as HTMLSelectElement;
+function modelPicker(): HTMLButtonElement {
+  const picker = screen.getByTestId('producer-model-picker');
+  return (picker.tagName === 'BUTTON' ? picker : picker.querySelector('button')) as HTMLButtonElement;
+}
+
+function modelOptions(): string[] {
+  Element.prototype.scrollIntoView = () => undefined;
+  fireEvent.click(modelPicker());
+  return screen.getAllByRole('option').map((option) => option.textContent ?? '');
 }
 
 function textarea(): HTMLTextAreaElement {
@@ -90,17 +97,16 @@ describe('ProducerComposer', () => {
   it('offers every allowed model with its description and reports the choice upwards', () => {
     const { onModelChange } = renderComposer();
 
-    expect([...modelPicker().options].map((option) => option.value)).toEqual([
-      'sonnet',
-      'opus',
-      'haiku',
-    ]);
-    expect(modelPicker().value).toBe('sonnet');
+    expect(modelPicker().textContent).toContain('Sonnet');
+    const names = modelOptions();
+    expect(names.map((name) => name.split(/[—\n]/u)[0]?.trim().slice(0, 6))).toHaveLength(3);
+    expect(names.join(' ')).toContain('Opus');
+    expect(names.join(' ')).toContain('Haiku');
     expect(screen.getByTestId('producer-model-help').textContent).toBe(
       'Sonnet — Balanced, faster and cheaper',
     );
 
-    fireEvent.change(modelPicker(), { target: { value: 'haiku' } });
+    fireEvent.click(screen.getAllByRole('option').find((option) => option.textContent?.includes('Haiku')) as HTMLElement);
 
     expect(onModelChange).toHaveBeenCalledWith('haiku');
   });
@@ -108,7 +114,7 @@ describe('ProducerComposer', () => {
   it('shows the description of the model in use, not the one of the default', () => {
     renderComposer({ model: 'opus' });
 
-    expect(modelPicker().value).toBe('opus');
+    expect(modelPicker().textContent).toContain('Opus');
     expect(screen.getByTestId('producer-model-help').textContent).toBe(
       'Opus — Very capable, though slower and costlier',
     );

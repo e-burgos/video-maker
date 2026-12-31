@@ -7,6 +7,10 @@ import type {
   ProjectsRepository,
   PublicationsRepository,
   PublishQueueRepository,
+  SocialConnectionsRepository,
+  SocialPiecesRepository,
+  SocialScheduleRepository,
+  SocialBriefsRepository,
   SettingsRepository,
 } from '@video-maker/local-store';
 import type {
@@ -75,6 +79,8 @@ export interface MixTimelineAudioOutput {
 }
 
 export type MixTimelineAudioPort = (input: MixTimelineAudioInput) => Promise<MixTimelineAudioOutput>;
+
+export type MeasureVideoSoundLufsPort = (absolutePath: string) => Promise<number | undefined>;
 
 export interface MuxAudioIntoVideoInput {
   readonly videoPath: string;
@@ -151,6 +157,17 @@ export interface BuildKenBurnsClipInput {
   readonly outPath: string;
   readonly projectRoot: string;
 }
+
+export interface ReframeVideoInput {
+  readonly path: string;
+  readonly outPath: string;
+  readonly width: number;
+  readonly height: number;
+  readonly mode: 'fit-blur' | 'crop';
+  readonly projectRoot: string;
+}
+
+export type ReframeVideoPort = (input: ReframeVideoInput) => Promise<void>;
 
 export type BuildKenBurnsClipPort = (input: BuildKenBurnsClipInput) => Promise<void>;
 
@@ -293,6 +310,10 @@ export interface LocalStorePort {
   readonly assets: AssetsRepository;
   readonly publications: PublicationsRepository;
   readonly publishQueue: PublishQueueRepository;
+  readonly socialConnections: SocialConnectionsRepository;
+  readonly socialPieces: SocialPiecesRepository;
+  readonly socialSchedule: SocialScheduleRepository;
+  readonly socialBriefs: SocialBriefsRepository;
   readonly schemaVersion: number;
   readonly close: () => void;
 }
@@ -331,6 +352,26 @@ export interface RasterizeSvgInput {
 
 export type RasterizeSvgPort = (input: RasterizeSvgInput) => Promise<void>;
 
+export type HtmlCaptureMode = 'screenshot' | 'pdf' | 'dom';
+
+export interface CaptureHtmlInput {
+  readonly htmlPath: string;
+  readonly outPath: string | null;
+  readonly widthPx: number;
+  readonly heightPx: number;
+  readonly mode: HtmlCaptureMode;
+}
+
+export type CaptureHtmlPort = (input: CaptureHtmlInput) => Promise<string>;
+
+export interface EncodeJpegInput {
+  readonly pngPath: string;
+  readonly outPath: string;
+  readonly quality: number;
+}
+
+export type EncodeJpegPort = (input: EncodeJpegInput) => Promise<void>;
+
 export type OAuthLoopbackHandler = (query: Readonly<Record<string, string>>) => Promise<string>;
 
 export interface StartOAuthLoopbackInput {
@@ -350,6 +391,7 @@ export type HashTextPort = (text: string) => string;
 export interface RenderApiDependencies {
   readonly renderMutedVideo: RenderMutedVideoPort;
   readonly mixTimelineAudio: MixTimelineAudioPort;
+  readonly measureVideoSoundLufs: MeasureVideoSoundLufsPort;
   readonly muxAudioIntoVideo: MuxAudioIntoVideoPort;
   readonly verifyMixLoudness: VerifyMixLoudnessPort;
   readonly ensureDirectory: EnsureDirectoryPort;
@@ -363,6 +405,7 @@ export interface RenderApiDependencies {
   readonly resizeImage: ResizeImagePort;
   readonly fetchRemote: FetchRemotePort;
   readonly buildKenBurnsClip: BuildKenBurnsClipPort;
+  readonly reframeVideo: ReframeVideoPort;
   readonly concatVideoClips: ConcatVideoClipsPort;
   readonly randomId: RandomIdPort;
   readonly clock: Clock;
@@ -387,5 +430,7 @@ export interface RenderApiDependencies {
   readonly motionPorts: CreateMotionPortsPort;
   readonly runHyperframes: RunHyperframesPort;
   readonly rasterizeSvg: RasterizeSvgPort;
+  readonly captureHtml: CaptureHtmlPort;
+  readonly encodeJpeg: EncodeJpegPort;
   readonly startOAuthLoopback: StartOAuthLoopbackPort;
 }

@@ -1,3 +1,4 @@
+import type { OutputPreset } from '@video-maker/timeline-core';
 import type { VoiceDirection } from '@video-maker/timeline-core';
 
 import type { RenderApiErrorPayload, RenderJobState } from './render-api-types';
@@ -106,6 +107,7 @@ export type MotionOverviewVideo = {
   credits: string | null;
   modifiedAt: string;
   outdated: boolean;
+  versions?: { path: string; preset: OutputPreset }[];
 };
 
 export type MotionMeasuredBox = {

@@ -1,3 +1,4 @@
+import { Select } from '../ui/select';
 import { useState } from 'react';
 
 import { fontFamilies } from '../../api/brand-manifest-edit';
@@ -11,6 +12,7 @@ import type { SectionDraft } from '../../hooks/use-section-draft';
 import { useT } from '../../i18n/language-context';
 import type { TranslationKey } from '../../i18n/messages-en';
 import { ErrorNotice } from '../error-notice';
+import { SearchSelect } from '../ui/search-select';
 import { SECONDARY_BUTTON_CLASS } from '../ui/cl-controls';
 import { BRAND_INPUT_CLASS, BRAND_ITEM_CLASS, BRAND_ITEM_HEADING_CLASS, BRAND_SMALL_HINT_CLASS } from './brand-controls';
 import type { TypographyDraft } from './brand-draft';
@@ -27,15 +29,19 @@ const ROLE_LABEL: Readonly<Record<(typeof ROLES)[number], TranslationKey>> = {
 
 const FONT_ACCEPT = '.woff2,.ttf,.otf';
 
+const OTHER_FAMILY = '__other';
+
 function GoogleFontAdder({ editor, brandId }: { editor: BrandEditor; brandId: string }) {
   const t = useT();
   const client = useRenderApi();
+  const [choice, setChoice] = useState<string | null>(null);
   const [family, setFamily] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<RenderApiError | null>(null);
+  const typed = choice === OTHER_FAMILY;
+  const wanted = (typed ? family : (choice ?? '')).trim();
 
   async function add(): Promise<void> {
-    const wanted = family.trim();
     if (wanted === '') {
       return;
     }
@@ -45,6 +51,7 @@ function GoogleFontAdder({ editor, brandId }: { editor: BrandEditor; brandId: st
       const next = await client.addBrandGoogleFont(brandId, wanted);
       editor.applyDetail(next, true);
       setFamily('');
+      setChoice(null);
     } catch (cause) {
       setError(cause instanceof RenderApiError ? cause : serviceUnreachable(cause));
     } finally {
@@ -57,25 +64,36 @@ function GoogleFontAdder({ editor, brandId }: { editor: BrandEditor; brandId: st
       <h3 className={BRAND_ITEM_HEADING_CLASS}>{t('brands.typography.google')}</h3>
       <p className={BRAND_SMALL_HINT_CLASS}>{t('brands.typography.googleHint')}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <input
-          list="brand-google-families"
-          aria-label={t('brands.typography.googleFamily')}
-          data-testid="brand-google-font-family"
-          value={family}
-          disabled={editor.readOnly || pending}
-          onChange={(event) => setFamily(event.target.value)}
-          placeholder={t('brands.typography.googlePlaceholder')}
-          className={`${BRAND_INPUT_CLASS} max-w-xs flex-1`}
-        />
-        <datalist id="brand-google-families">
-          {GOOGLE_FONT_FAMILIES.map((name) => (
-            <option key={name} value={name} />
-          ))}
-        </datalist>
+        <div className="w-64 max-w-full">
+          <SearchSelect
+            testId="brand-google-font-pick"
+            ariaLabel={t('brands.typography.googleFamily')}
+            options={[
+              ...GOOGLE_FONT_FAMILIES.map((name) => ({ value: name, name })),
+              { value: OTHER_FAMILY, name: t('brands.typography.googleOther') },
+            ]}
+            value={choice}
+            onChange={setChoice}
+            placeholder={t('brands.typography.googlePlaceholder')}
+            noMatchesMessage={t('search.noMatches')}
+            size="sm"
+          />
+        </div>
+        {typed && (
+          <input
+            aria-label={t('brands.typography.googleFamily')}
+            data-testid="brand-google-font-family"
+            value={family}
+            disabled={editor.readOnly || pending}
+            onChange={(event) => setFamily(event.target.value)}
+            placeholder={t('brands.typography.googleOtherPlaceholder')}
+            className={`${BRAND_INPUT_CLASS} max-w-xs flex-1`}
+          />
+        )}
         <button
           type="button"
           data-testid="brand-google-font-add"
-          disabled={editor.readOnly || pending || family.trim() === ''}
+          disabled={editor.readOnly || pending || wanted === ''}
           onClick={() => void add()}
           className={SECONDARY_BUTTON_CLASS}
         >
@@ -149,20 +167,17 @@ export function BrandTypographySection({ editor, draft: { draft, setDraft } }: B
       {ROLES.map((role) => (
         <div key={role} className="flex flex-col gap-1.5">
           <BrandField label={t(ROLE_LABEL[role])}>
-            <select
+            <Select
               data-testid={`brand-typography-${role}`}
+              aria-label={t(ROLE_LABEL[role])}
               value={draft[role]}
               disabled={editor.readOnly}
-              onChange={(event) => setDraft((current) => ({ ...current, [role]: event.target.value }))}
-              className={BRAND_INPUT_CLASS}
-            >
-              {role === 'mono' && <option value="">{t('brands.typography.none')}</option>}
-              {families.map((family) => (
-                <option key={family} value={family}>
-                  {family}
-                </option>
-              ))}
-            </select>
+              onSelect={(value) => setDraft((current) => ({ ...current, [role]: value }))}
+              options={[
+                ...(role === 'mono' ? [{ value: '', name: t('brands.typography.none') }] : []),
+                ...families.map((family) => ({ value: family, name: family })),
+              ]}
+            />
           </BrandField>
           {draft[role] !== '' && (
             <p

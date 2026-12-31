@@ -26,6 +26,9 @@ export interface ProjectBrandContext {
   readonly fontFiles: readonly string[];
   readonly writtenNames: readonly BrandWrittenName[];
   readonly bumperStyle?: BrandBumperStyle;
+  readonly producerModel: string | null;
+  readonly youtubeFooter: string | null;
+  readonly youtubeTags: readonly string[];
 }
 
 export type BrandBumperStyle = NonNullable<MontageBrand['bumperStyle']>;
@@ -114,6 +117,9 @@ export function projectBrandContext(brand: LocatedBrand, manifest: BrandManifest
     fontFiles: manifest.fonts.filter((font) => families.includes(font.family)).map((font) => font.file),
     writtenNames: brandWrittenNames(manifest),
     bumperStyle: brandBumperStyle(manifest, palette),
+    producerModel: manifest.producerModel ?? null,
+    youtubeFooter: manifest.publish?.youtube?.descriptionFooter ?? null,
+    youtubeTags: manifest.publish?.youtube?.tags ?? [],
   };
 }
 

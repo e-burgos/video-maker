@@ -261,3 +261,48 @@ describe('timelineToSequenceProps — normalización de la música y capa de log
     expect(plan.bumperLogoSrc).toEqual({ intro: plan.logo?.src, outro: plan.logo?.src });
   });
 });
+
+describe('timelineToSequenceProps — niveles de los tres canales en la vista previa', () => {
+  function soundingTimeline(audioMix: Partial<Timeline['audioMix']>): Timeline {
+    const base = buildExampleTimeline('reels-9x16');
+    const aroll = base.tracks.aroll.map((clip) => ({ ...clip, muted: false }));
+    const assets = base.assets.map((asset) => (asset.kind === 'video' ? { ...asset, hasAudio: true } : asset));
+    return { ...base, assets, tracks: { ...base.tracks, aroll }, audioMix: { ...base.audioMix, ...audioMix } };
+  }
+
+  it('un clip silenciado no suena en la vista previa', () => {
+    const plan = timelineToSequenceProps(buildExampleTimeline('reels-9x16'));
+
+    expect(plan.aroll[0]?.volume).toBe(0);
+  });
+
+  it('un video que suena se lleva a la meta y recibe el nivel del canal de videos', () => {
+    const base = soundingTimeline({});
+    const assetId = base.tracks.aroll[0]?.assetId ?? '';
+    const plan = timelineToSequenceProps(
+      soundingTimeline({
+        levels: { voiceDb: 0, musicDb: 0, videosDb: -6 },
+        videos: { targetLufs: -24, measuredLufs: { [assetId]: -24 } },
+      }),
+    );
+
+    expect(plan.aroll[0]?.volume).toBeCloseTo(10 ** (-6 / 20), 9);
+  });
+
+  it('la voz baja con el nivel del canal de voz', () => {
+    const base = soundingTimeline({});
+    const plan = timelineToSequenceProps({ ...base, audioMix: { ...base.audioMix, levels: { voiceDb: -6, musicDb: 0, videosDb: 0 } } });
+    const neutral = timelineToSequenceProps(base);
+
+    expect(plan.voice[0]?.levelDb).toBe(-6);
+    expect(plan.voice[0]?.volume ?? 0).toBeLessThan(neutral.voice[0]?.volume ?? 0);
+  });
+
+  it('la voz al mínimo no suena en la vista previa', () => {
+    const base = soundingTimeline({});
+    const plan = timelineToSequenceProps({ ...base, audioMix: { ...base.audioMix, levels: { voiceDb: -30, musicDb: 0, videosDb: -30 } } });
+
+    expect(plan.voice[0]?.volume).toBe(0);
+    expect(plan.aroll[0]?.volume).toBe(0);
+  });
+});

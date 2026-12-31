@@ -80,7 +80,7 @@ describe('PublishQueuePage', () => {
 
     await waitFor(() => expect(screen.getAllByTestId('publish-queue-row')).toHaveLength(4));
     expect(screen.getByTestId('publish-queue-state').textContent).toBe('Active');
-    expect(screen.getByTestId('publish-queue-stat-last24h').textContent).toBe('3 / 10last 24 h');
+    expect(screen.getByTestId('publish-queue-stat-last24h').textContent).toBe('3last 24 h');
     expect(screen.getByTestId('publish-queue-stat-queued').textContent).toBe('3in queue');
     expect(screen.getByTestId('publish-queue-stat-failed').textContent).toBe('1with errors');
     expect(screen.getByTestId('publish-queue-next-attempt').textContent).toContain('Next attempt at');
@@ -156,17 +156,14 @@ describe('PublishQueuePage', () => {
     );
   });
 
-  it('offers Resume when paused and saves the daily limit', async () => {
-    const client = renderPage(publishQueue([], { settings: { paused: true, dailyLimit: 10 } }));
+  it('offers Resume when paused and has no daily limit', async () => {
+    const client = renderPage(publishQueue([], { settings: { paused: true } }));
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Resume' })).toBeTruthy());
     expect(screen.getByTestId('publish-queue-state').textContent).toBe('Paused');
     fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
     await waitFor(() => expect(client.updatePublishQueueSettings).toHaveBeenCalledWith({ paused: false }));
-    fireEvent.change(screen.getByLabelText('Daily limit'), { target: { value: '4' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save limit' }));
-
-    await waitFor(() => expect(client.updatePublishQueueSettings).toHaveBeenCalledWith({ dailyLimit: 4 }));
+    expect(screen.queryByLabelText('Daily limit')).toBeNull();
   });
 
   it('moves an item to its neighbour position and disables the edges', async () => {
@@ -209,5 +206,23 @@ describe('PublishQueuePage', () => {
 
     await waitFor(() => expect(client.getPublishQueue).toHaveBeenCalledTimes(2));
     vi.useRealTimers();
+  });
+
+  it('shows the channel of each item, or that it is decided when publishing', async () => {
+    renderPage(
+      publishQueue([
+        queueItem({
+          id: 'g',
+          metadata: { title: 'Gestion', description: '', tags: [], privacy: 'public' },
+          channelId: 'UCgestion',
+          channel: { id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion' },
+        }),
+        queueItem({ id: 'h', metadata: { title: 'Pending', description: '', tags: [], privacy: 'public' }, channelId: null, channel: null }),
+      ]),
+    );
+
+    await waitFor(() => expect(screen.getAllByTestId('publish-queue-row')).toHaveLength(2));
+    expect(within(rowOf('Gestion')).getByTestId('publish-queue-channel').textContent).toBe('Channel: IA Gestión (@ia.gestion)');
+    expect(within(rowOf('Pending')).getByTestId('publish-queue-channel').textContent).toBe('Channel: decided when publishing');
   });
 });

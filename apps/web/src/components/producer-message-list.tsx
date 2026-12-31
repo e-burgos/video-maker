@@ -8,6 +8,7 @@ export type ProducerMessageListProps = {
   messages: readonly ProducerMessage[];
   onPickReply: (text: string) => void;
   quickRepliesDisabled: boolean;
+  modelLabels?: Readonly<Record<string, string>>;
 };
 
 function Inlines({ inlines }: { inlines: readonly ProducerInline[] }) {
@@ -141,16 +142,14 @@ export function ProducerMarkdown({ text }: { text: string }) {
 
 export function quickRepliesOf(message: ProducerMessage): string[] {
   const suggestions = message.suggestions ?? [];
-  const options = numberedOptions(message.text).filter(
-    (option) => !suggestions.includes(option),
-  );
-  return [...suggestions, ...options];
+  return suggestions.length > 0 ? [...suggestions] : numberedOptions(message.text);
 }
 
 export function ProducerMessageList({
   messages,
   onPickReply,
   quickRepliesDisabled,
+  modelLabels = {},
 }: ProducerMessageListProps) {
   const t = useT();
   const { language } = useLanguage();
@@ -177,7 +176,7 @@ export function ProducerMessageList({
                 data-testid={`producer-message-model-${message.id}`}
                 className="font-data rounded-full border border-[var(--tucu-glass-sub-line)] px-1.5 py-0.5 text-[10px] text-[var(--cl-ink-3)]"
               >
-                {message.model}
+                {modelLabels[message.model] ?? message.model}
               </span>
             </p>
           )}
@@ -201,7 +200,7 @@ export function ProducerMessageList({
               type="button"
               disabled={quickRepliesDisabled}
               onClick={() => onPickReply(reply)}
-              className="focus-cl glass-thin rounded-full px-3 py-1.5 text-xs font-medium text-[var(--cl-ink)] hover:border-[var(--cl-ink-3)] disabled:opacity-40"
+              className="focus-cl glass-thin max-w-full whitespace-normal break-words rounded-[14px] px-3 py-1.5 text-left text-xs font-medium text-[var(--cl-ink)] hover:border-[var(--cl-ink-3)] disabled:opacity-40"
             >
               {reply}
             </button>

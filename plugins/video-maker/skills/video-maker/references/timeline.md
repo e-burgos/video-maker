@@ -9,7 +9,7 @@ Machine-readable schema: `schemas/timeline.schema.json`.
 | `schemaVersion` | const 1 | yes | `1` |  |  |  |
 | `id` | string | yes |  |  |  |  |
 | `format` | object | yes |  |  |  |  |
-| `format.preset` | enum | yes | `reels-9x16`, `tiktok-9x16`, `shorts-9x16`, `youtube-16x9` |  |  |  |
+| `format.preset` | enum | yes | `reels-9x16`, `tiktok-9x16`, `shorts-9x16`, `youtube-16x9`, `story-9x16`, `linkedin-1x1`, `linkedin-4x5` |  |  |  |
 | `format.width` | integer (min 240) | yes |  |  |  |  |
 | `format.height` | integer (min 240) | yes |  |  |  |  |
 | `format.fps` | enum | yes | `24`, `25`, `30`, `50`, `60` |  |  |  |
@@ -117,6 +117,13 @@ Machine-readable schema: `schemas/timeline.schema.json`.
 | `audioMix.automation` | object[] | yes |  |  |  |  |
 | `audioMix.automation[].frame` | integer (min 0) | yes |  |  |  |  |
 | `audioMix.automation[].gainDb` | number | yes |  |  |  |  |
+| `audioMix.levels` | object | no |  |  |  | Final level of each channel in dB, applied after normalization: voice, music and the sound of the video clips. |
+| `audioMix.levels.voiceDb` | number (min -30, max 6) | yes |  | `0` |  |  |
+| `audioMix.levels.musicDb` | number (min -30, max 6) | yes |  | `0` |  |  |
+| `audioMix.levels.videosDb` | number (min -30, max 6) | yes |  | `0` |  |  |
+| `audioMix.videos` | object | no |  |  |  | Every unmuted video clip is normalized to targetLufs before videosDb is applied. |
+| `audioMix.videos.targetLufs` | number (max 0) | yes |  | `-24` |  |  |
+| `audioMix.videos.measuredLufs` | record<string, number> | no |  |  |  | Integrated loudness of each sounding video asset, by asset id; the studio measures it when the timeline is saved. |
 | `logo` | object | no |  |  |  |  |
 | `logo.assetId` | string | yes |  |  |  |  |
 | `logo.position` | enum | yes | `bottom-right`, `bottom-left`, `top-right`, `top-left` | `bottom-right` |  |  |

@@ -8,13 +8,38 @@ import { BrandTrackSchema } from './brand-music';
 
 const Text = z.string().trim().min(1);
 const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/u);
+const IsoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
+const SocialNetwork = z.enum(['instagram', 'facebook', 'linkedin', 'whatsapp', 'google-business', 'youtube']);
 const Point = z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]);
 
-const BrandPaletteSchema = z.strictObject({ background: HexColor, accent: HexColor, accent2: HexColor, text: HexColor });
+const BrandPaletteSchema = z.strictObject({
+  background: HexColor,
+  accent: HexColor,
+  accent2: HexColor,
+  text: HexColor,
+  highlight: HexColor.describe('Highlight color for walkthrough boxes, clicks and accent words; defaults to accent2').optional(),
+  cta: HexColor.describe('Background of the call-to-action button; defaults to the accent gradient').optional(),
+  progress: HexColor.describe('Color of the progress bar; defaults to the accent gradient').optional(),
+  danger: HexColor.describe('Color for errors and the bad side of comparisons').optional(),
+});
 export const BrandBumpersSchema = z.strictObject({
   backgrounds: z.array(z.enum(LOGO_BUMPER_BACKGROUNDS)).min(1).describe('Animated backgrounds the intro and outro rotate between').optional(),
   reveals: z.array(z.enum(LOGO_BUMPER_REVEALS)).min(1).describe('Logo reveals the intro and outro rotate between').optional(),
   outroCaption: Text.max(60).describe('Text typed under the outro logo; defaults to the brand url').optional(),
+});
+export const YOUTUBE_CHANNEL_REFERENCE = /^(UC[A-Za-z0-9_-]{22}|@[A-Za-z0-9._-]{3,30})$/u;
+const BrandPublishSchema = z.strictObject({
+  youtube: z
+    .strictObject({
+      channel: z
+        .string()
+        .trim()
+        .regex(YOUTUBE_CHANNEL_REFERENCE)
+        .describe('YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…)'),
+      descriptionFooter: Text.max(1000).describe('Text appended once to every YouTube description of the brand (signature, landing links)').optional(),
+      tags: z.array(Text.max(40)).max(10).describe('Tags added first to every YouTube draft of the brand').optional(),
+    })
+    .optional(),
 });
 const BrandTypographySchema = z.strictObject({ display: Text, body: Text, mono: Text.optional() });
 export const BRAND_TOKEN_NAME = /^--mg-[a-z0-9-]+$/u;
@@ -32,6 +57,7 @@ const BrandManifestShape = z.strictObject({
   palette: BrandPaletteSchema.optional(),
   tokens: z.record(z.string().regex(BRAND_TOKEN_NAME), Text).optional(),
   typography: BrandTypographySchema.optional(),
+  producerModel: Text.describe('Model alias the studio producer uses for videos of this brand (for example opus); a model picked in the turn wins').optional(),
   fonts: z.array(z.strictObject({ family: Text, file: Text, weight: Text.optional(), unicodeRange: Text.optional() })).min(1),
   devices: z.record(
     z.string(),
@@ -50,6 +76,51 @@ const BrandManifestShape = z.strictObject({
   bumpers: BrandBumpersSchema.optional(),
   musicFrom: z.string().regex(/^[a-z][a-z0-9-]*$/u).describe('Brand whose music bank this brand also uses; only a sub-brand of the same owner, never the bank of an unrelated company').optional(),
   voice: z.strictObject({ id: Text, lengthScale: z.number().min(0.7).max(1.4) }),
+  publish: BrandPublishSchema.describe('Where the brand videos are published').optional(),
+  social: z
+    .strictObject({
+      closingOffer: Text.max(80)
+        .describe('Offer the social pieces may name only in the closing slide and at the end of the caption, never a price or a discount amount (for example "Primer mes gratis")')
+        .optional(),
+      closingContact: Text.max(120)
+        .describe('How the audience reaches the brand, written as it goes in the closing slide and at the end of the caption (for example "WhatsApp 11 3802-5216 · displayads.com.ar")')
+        .optional(),
+      planLabel: Text.max(80).describe('Name of the brand in the sales plan (the "ml" value of its pieces, for example "IA Gestión · Webs")').optional(),
+      slogan: Text.max(120).describe('Brand slogan for the social pieces').optional(),
+      whatsapp: z.strictObject({ number: Text.max(40), link: Text.max(200) }).describe('WhatsApp number as written and its wa.me link').optional(),
+      website: Text.max(200).describe('Website of the brand').optional(),
+      publishFrom: IsoDay.describe('Day (YYYY-MM-DD) the brand starts publishing; earlier weeks do not count for the weekly targets').optional(),
+      crossPost: z
+        .array(z.strictObject({ from: SocialNetwork, to: SocialNetwork }))
+        .describe('Every item planned on "from" is also planned on "to" at the same time (for example Instagram to Facebook)')
+        .optional(),
+      weeklyTargets: z
+        .array(z.strictObject({ network: SocialNetwork, count: z.number().int().min(0).max(50), videos: z.number().int().min(0).max(50).optional(), formats: z.array(Text.max(40)).optional() }))
+        .describe('Posts per week the brand aims for on each network')
+        .optional(),
+      rules: z
+        .strictObject({
+          never: z.array(Text.max(120)).describe('Words or phrases the pieces never use; a piece that says one gets a warning').optional(),
+          noPromise: z.array(Text.max(160)).describe('Things the pieces never promise').optional(),
+          notes: z.array(Text.max(300)).describe('Other rules of the brand for its pieces').optional(),
+        })
+        .optional(),
+      reels: z
+        .strictObject({
+          maxSeconds: z.number().int().positive().max(600).optional(),
+          structure: z.array(Text.max(80)).optional(),
+          voice: Text.max(120).optional(),
+          visuals: Text.max(200).optional(),
+        })
+        .describe('How the brand reels are made')
+        .optional(),
+      utm: z
+        .strictObject({ medium: Text.max(60), campaign: Text.max(80).optional(), content: Text.max(80).optional() })
+        .describe('UTM tags for the links of the brand pieces')
+        .optional(),
+    })
+    .describe('Rules for the social pieces of the brand')
+    .optional(),
 });
 
 export const BrandManifestSchema = BrandManifestShape.superRefine((brand, ctx) => {

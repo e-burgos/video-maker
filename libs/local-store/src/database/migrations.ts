@@ -154,6 +154,122 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 9,
     statements: [`ALTER TABLE placements ADD COLUMN position INTEGER`],
   },
+  {
+    version: 10,
+    statements: [
+      `ALTER TABLE publications ADD COLUMN channel_id TEXT`,
+      `ALTER TABLE publish_queue ADD COLUMN channel_id TEXT`,
+    ],
+  },
+  {
+    version: 11,
+    statements: [
+      `CREATE TABLE social_connections (
+        id TEXT PRIMARY KEY,
+        network TEXT NOT NULL,
+        label TEXT NOT NULL,
+        handle TEXT,
+        method TEXT NOT NULL,
+        account TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE brand_social_links (
+        brand TEXT NOT NULL,
+        network TEXT NOT NULL,
+        connection_id TEXT NOT NULL REFERENCES social_connections(id) ON DELETE CASCADE
+      )`,
+      `CREATE UNIQUE INDEX brand_social_links_brand_network_idx ON brand_social_links (brand, network)`,
+      `CREATE TABLE social_pieces (
+        id TEXT PRIMARY KEY,
+        brand TEXT NOT NULL,
+        format TEXT NOT NULL,
+        title TEXT NOT NULL,
+        status TEXT NOT NULL,
+        content TEXT NOT NULL,
+        render TEXT,
+        approval TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX social_pieces_brand_idx ON social_pieces (brand, updated_at)`,
+      `CREATE TABLE social_schedule (
+        id TEXT PRIMARY KEY,
+        brand TEXT NOT NULL,
+        network TEXT NOT NULL,
+        connection_id TEXT NOT NULL REFERENCES social_connections(id) ON DELETE RESTRICT,
+        piece_id TEXT REFERENCES social_pieces(id) ON DELETE CASCADE,
+        video_slug TEXT,
+        video_file TEXT,
+        scheduled_at TEXT NOT NULL,
+        status TEXT NOT NULL,
+        handed_off_hash TEXT,
+        handed_off_at TEXT,
+        external_url TEXT,
+        published_at TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX social_schedule_brand_time_idx ON social_schedule (brand, scheduled_at)`,
+    ],
+  },
+  {
+    version: 12,
+    statements: [
+      `CREATE TABLE folder_brands (
+        folder_id TEXT NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
+        brand TEXT NOT NULL,
+        position INTEGER NOT NULL
+      )`,
+      `CREATE UNIQUE INDEX folder_brands_folder_brand_idx ON folder_brands (folder_id, brand)`,
+    ],
+  },
+  {
+    version: 13,
+    statements: [`ALTER TABLE social_schedule ADD COLUMN video_placement TEXT`],
+  },
+  {
+    version: 14,
+    statements: [`ALTER TABLE projects ADD COLUMN piece_type TEXT`],
+  },
+  {
+    version: 15,
+    statements: [`ALTER TABLE projects ADD COLUMN target_networks TEXT`],
+  },
+  {
+    version: 16,
+    statements: [
+      `CREATE TABLE social_briefs (
+        id TEXT PRIMARY KEY,
+        external_id TEXT,
+        brand TEXT NOT NULL,
+        title TEXT NOT NULL,
+        format TEXT NOT NULL,
+        networks TEXT NOT NULL,
+        audience TEXT,
+        pain TEXT,
+        hook TEXT,
+        scenes TEXT NOT NULL,
+        cta TEXT,
+        caption TEXT,
+        ab_titles TEXT NOT NULL,
+        ai_request TEXT,
+        attachments TEXT NOT NULL,
+        author TEXT,
+        desired_date TEXT,
+        stage TEXT NOT NULL,
+        casting TEXT,
+        piece_id TEXT REFERENCES social_pieces(id) ON DELETE SET NULL,
+        video_slug TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE UNIQUE INDEX social_briefs_external_id_idx ON social_briefs (external_id) WHERE external_id IS NOT NULL`,
+      `CREATE INDEX social_briefs_brand_idx ON social_briefs (brand, updated_at)`,
+    ],
+  },
 ];
 
 export function currentUserVersion(sqlite: Database.Database): number {

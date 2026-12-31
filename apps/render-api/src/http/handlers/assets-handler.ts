@@ -1,10 +1,11 @@
 import { resolveMediaProject, toAbsolutePath, workPath, writeCatalog } from '@video-maker/auto-montage';
 import type { Catalog, MediaProject } from '@video-maker/auto-montage';
-import { join } from 'node:path/posix';
+import { basename, join } from 'node:path/posix';
 
 import type { StoreConfig } from '../../config/store-config';
 import type { RenderApiDependencies } from '../../deps/render-api-dependencies';
 import { PipelineStageError } from '../../errors/pipeline-stage-error';
+import { resolveUniqueFileName } from '../../media-search/download-shared';
 import type { AssetRole } from '../../store/asset-path';
 import { isAssetRole, isPortableFileName, rawDirectoryForRole } from '../../store/asset-path';
 import type { CatalogRemoval } from '../../store/catalog-merge';
@@ -102,6 +103,7 @@ export async function handleUploadAsset(
   const slug = params.slug ?? '';
   assertValidProjectSlug(slug);
   const { role, assetId } = resolveAssetTarget(params);
+  const replace = queryFlag(request.path, 'replace');
 
   const contentLengthHeader = request.headers['content-length'];
   const contentLength = contentLengthHeader === undefined ? Number.NaN : Number(contentLengthHeader);
@@ -141,7 +143,7 @@ export async function handleUploadAsset(
 
   return runtime.uploadSerializer.run(slug, async () => {
     const existing = await deps.storage.stat(absoluteDestination);
-    if (existing !== null) {
+    if (existing !== null && !replace) {
       throw new PipelineStageError({ code: 'ASSET_ALREADY_EXISTS', stage: null, resource: assetId });
     }
 
@@ -169,10 +171,11 @@ export async function handleUploadAsset(
     }
 
     const stillFree = await deps.storage.stat(absoluteDestination);
-    if (stillFree !== null) {
+    if (stillFree !== null && !replace) {
       await deps.storage.removeTemporary(outcome.temporaryPath);
       throw new PipelineStageError({ code: 'ASSET_ALREADY_EXISTS', stage: null, resource: assetId });
     }
+    const replacedPath = stillFree === null ? null : await retireReplacedAsset(deps, project, assetId);
 
     await deps.storage.promoteTemporary(outcome.temporaryPath, absoluteDestination);
 
@@ -181,9 +184,22 @@ export async function handleUploadAsset(
     return {
       status: 201,
       headers: { 'content-type': JSON_CONTENT_TYPE, location: `/projects/${slug}/files/${assetId}` },
-      body: toAssetListEntry(catalogEntry),
+      body: { ...toAssetListEntry(catalogEntry), ...(replacedPath === null ? {} : { replacedPath }) },
     };
   });
+}
+
+const REPLACED_ASSETS_DIRECTORY = 'replaced';
+
+async function retireReplacedAsset(deps: RenderApiDependencies, project: MediaProject, assetId: string): Promise<string> {
+  const directory = toAbsolutePath(project, workPath(REPLACED_ASSETS_DIRECTORY));
+  await deps.storage.ensureDirectory(directory);
+  const fileName = await resolveUniqueFileName(deps.storage, directory, basename(assetId));
+  const replacedPath = workPath(REPLACED_ASSETS_DIRECTORY, fileName);
+  await deps.storage.copyFile(toAbsolutePath(project, assetId), toAbsolutePath(project, replacedPath));
+  await deps.storage.removeFile(toAbsolutePath(project, assetId));
+  await applyCatalogRemoval(deps, project, await readCatalogOrThrow(deps, project, true), assetId);
+  return replacedPath;
 }
 
 async function applyCatalogRemoval(

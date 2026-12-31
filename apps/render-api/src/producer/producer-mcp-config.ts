@@ -3,7 +3,7 @@ import { buildStudioMcpLaunchCommand } from '@video-maker/producer-tools';
 export interface ProducerMcpConfigInput {
   readonly repoRoot: string;
   readonly apiUrl: string;
-  readonly project: string;
+  readonly project: string | null;
   readonly model: string;
   readonly accessToken?: string;
   readonly compiledEntryPath?: string;

@@ -4,6 +4,44 @@ Historial de versiones de la app de escritorio, en español, pensado para los am
 instalan. `apps/desktop/scripts/release-desktop.mjs` toma la sección de la versión que publica
 y la usa como notas del release.
 
+## 0.6.0 — Video 3D, piezas para redes con su planificador y videos con Gemini
+
+- **Modo Video 3D.** Un mundo 3D real: el producto vive en las pantallas de un lugar (la tele de un café, un muro de
+  pantallas, el celular sobre el mostrador o la notebook), con personas, sets por rubro y una cámara que recorre la
+  escena. Las pantallas pueden mostrar capturas reales de tu sistema o de tu web, que se deslizan solas.
+- **Piezas para redes.** Posts, carruseles, historias y documentos de LinkedIn con el catálogo completo de formatos de
+  Instagram, Facebook y LinkedIn, hechos por el productor con tu marca.
+- **Planificador y Agenda.** Cada marca tiene su ritmo semanal (cuántos reels, videos y piezas), sus reglas y sus
+  cuentas de redes. La Agenda muestra todo lo programado en un solo lugar, con miniaturas, red y fecha, y YouTube
+  también cuenta como red.
+- **Proyectos con su panel.** Cada carpeta junta sus videos, su marca, sus piezas de redes, sus publicaciones y su
+  planificación. Mis videos es una tabla por carpeta, con filtros por red y reproducción directa.
+- **Gemini para imágenes y video.** Con tu API key de Gemini el productor genera fotos y tomas realistas, y arma spots
+  publicitarios con ellas. Antes de gastar te muestra el precio de cada toma.
+- **Aprobar desde el chat.** Decirle «sí» al productor alcanza para aprobar la propuesta y pasar al render.
+- **Mejor sonido.** La mezcla tiene tres canales (voz, música y videos), con niveles propios, y el audio de los clips
+  que no silenciaste entra en el video.
+- **Tutoriales grabados más prolijos.** El montaje usa el logo propio del proyecto, respeta lo que cambiaste a mano
+  en la marca, pone sola la música de la marca si el video no tiene, y una toma regrabada reemplaza a la anterior.
+- **Reels de 30 a 40 segundos**, sin recortar el guion para llegar a 30, y tarjetas de texto que entran enteras en
+  vertical.
+- **Todos los videos animados salen en 3D.** Cada escena tiene profundidad y una cámara que se mueve, los
+  textos entran y salen girando, y hay objetos 3D reales (una tarjeta, una caja, un teléfono, un monitor o
+  una moneda) con la imagen que quieras o el logo de tu marca.
+- **Varios canales de YouTube.** En Configuración › YouTube podés conectar otro canal con otra cuenta de Google. Cada
+  video se publica en el canal de su marca (o en el que elijas en el diálogo de publicar); la cola y las
+  publicaciones muestran a qué canal va cada una.
+- **Cada video nace ordenado.** Al crear un video elegís carpeta y categoría (o creás una nueva desde ahí mismo), y
+  el productor también las elige antes de crearlo. Se acabaron los videos sueltos en «Sin categoría».
+- **Colores por rol en la marca.** Además del color principal, la marca puede definir el color de resaltado, el del
+  botón final, el de la barra de progreso y el de alerta. Cada título elige si su palabra destacada va en el color
+  de marca o en el de resaltado.
+- **Animaciones para cualquier negocio.** La tele vieja, el enchufe HDMI y la IA diseñando toman los colores de la
+  marca y aceptan textos e imagen propios (no solo la promo de helados).
+- **Firma de YouTube por marca.** La marca puede tener una firma y tags fijos que se suman solos a cada borrador de
+  publicación.
+- **El productor usa el modelo de la marca** cuando la marca lo pide (por ejemplo Opus).
+
 ## 0.5.1 — Videos ordenados como en YouTube y una sola biblioteca con el studio web
 
 - **Mis videos** muestra cada categoría en el orden de su lista de YouTube. En Configuración › YouTube, «Ordenar

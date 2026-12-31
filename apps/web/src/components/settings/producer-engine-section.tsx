@@ -1,4 +1,5 @@
 import { StateBadge } from '@e-burgos/tucu-ui';
+import { Select } from '../ui/select';
 import { useEffect, useMemo, useState } from 'react';
 
 import { producerEngineLabel } from '../../api/producer-engine-i18n';
@@ -9,7 +10,7 @@ import { useApiAction } from '../../hooks/use-api-action';
 import { useT } from '../../i18n/language-context';
 import { ErrorNotice } from '../error-notice';
 import { OpenRouterModelPicker } from '../openrouter-model-picker';
-import { FIELD_CLASS, FIELD_LABEL_CLASS, SECONDARY_BUTTON_CLASS } from '../ui/cl-controls';
+import { FIELD_LABEL_CLASS, SECONDARY_BUTTON_CLASS } from '../ui/cl-controls';
 import { isProducerDraftDirty, producerDraftFromSettings, producerUpdateOf } from './producer-draft';
 import type { EngineChoice, ProducerDraft } from './producer-draft';
 import { ProducerEngineStatus } from './producer-engine-status';
@@ -65,17 +66,17 @@ export function ProducerEngineSection({ settings, onSaved }: ProducerEngineSecti
         <label htmlFor="settings-engine" className={FIELD_LABEL_CLASS}>
           {t('settings.engineLabel')}
         </label>
-        <select
+        <Select
           id="settings-engine"
           aria-label={t('settings.engineLabel')}
           value={draft.engine}
-          onChange={(event) => setDraft({ ...draft, engine: event.target.value as EngineChoice })}
-          className={FIELD_CLASS}
-        >
-          <option value="auto">{t('settings.engine.auto')}</option>
-          <option value="claude-cli">{producerEngineLabel(t, 'claude-cli')}</option>
-          <option value="openrouter">{producerEngineLabel(t, 'openrouter')}</option>
-        </select>
+          onSelect={(value) => setDraft({ ...draft, engine: value as EngineChoice })}
+          options={[
+            { value: 'auto', name: t('settings.engine.auto') },
+            { value: 'claude-cli', name: producerEngineLabel(t, 'claude-cli') },
+            { value: 'openrouter', name: producerEngineLabel(t, 'openrouter') },
+          ]}
+        />
       </div>
 
       <ProducerEngineStatus settings={settings} />
@@ -84,22 +85,16 @@ export function ProducerEngineSection({ settings, onSaved }: ProducerEngineSecti
         <label htmlFor="settings-model-claude" className={FIELD_LABEL_CLASS}>
           {t('settings.defaultModel.claude')}
         </label>
-        <select
+        <Select
           id="settings-model-claude"
           aria-label={t('settings.defaultModel.claude')}
           value={draft.claudeModel}
-          onChange={(event) => setDraft({ ...draft, claudeModel: event.target.value })}
-          className={FIELD_CLASS}
-        >
-          {settings.engines.claudeCli.models.map((option) => {
+          onSelect={(value) => setDraft({ ...draft, claudeModel: value })}
+          options={settings.engines.claudeCli.models.map((option) => {
             const translated = translateProducerModel(t, option);
-            return (
-              <option key={translated.id} value={translated.id}>
-                {translated.label}
-              </option>
-            );
+            return { value: translated.id, name: translated.label };
           })}
-        </select>
+        />
       </div>
 
       {keyPresent && (

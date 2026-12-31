@@ -6,6 +6,7 @@ export interface VideoCategory {
 export interface VideoFolder {
   readonly id: string;
   readonly name: string;
+  readonly brands?: readonly string[];
   readonly categories: readonly VideoCategory[];
 }
 
@@ -47,7 +48,7 @@ export function toIdentifier(name: string): string {
     .replace(/^-+|-+$/gu, '');
 }
 
-function uniqueIdentifier(base: string, taken: ReadonlySet<string>): string {
+export function uniqueIdentifier(base: string, taken: ReadonlySet<string>): string {
   if (!taken.has(base)) {
     return base;
   }

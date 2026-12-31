@@ -30,7 +30,19 @@ describe('buildAutoStoryboardRequest', () => {
   const request = buildAutoStoryboardRequest(brief, testBrand);
 
   it('lists every scene kind in the system prompt together with its guide', () => {
-    for (const kind of SCENE_KINDS) expect(request.systemPrompt).toContain(`- ${kind}: ${SCENE_GUIDE[kind]}`);
+    for (const kind of SCENE_KINDS.filter((k) => k !== 'world3d')) expect(request.systemPrompt).toContain(`- ${kind}: ${SCENE_GUIDE[kind]}`);
+  });
+
+  it('keeps the 3d world scenes out of a motion graphics video', () => {
+    expect(request.systemPrompt).not.toContain('- world3d:');
+  });
+
+  it('builds a 3d video only from world scenes, the brand reveal and the cta', () => {
+    const prompt = buildAutoStoryboardRequest(brief, testBrand, { videoMode: '3d' }).systemPrompt;
+    expect(prompt).toContain('- world3d:');
+    expect(prompt).toContain('This is a 3D video');
+    expect(prompt).not.toContain('- hook:');
+    expect(prompt).toContain('Start with a `world3d`');
   });
 
   it('offers the ui walkthrough only when the brief brings a capture to explain', () => {

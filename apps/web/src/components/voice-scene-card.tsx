@@ -1,4 +1,5 @@
 import { StateBadge } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 import { useState } from 'react';
 
 import { artifactUrl } from '../api/artifact-url';
@@ -10,7 +11,7 @@ import type { TranslationParams } from '../i18n/translate';
 import type { AssetListEntry, VoiceSceneStatus, VoiceTrack } from '../api/render-api-types';
 import { AssetUploader } from './asset-uploader';
 import { ErrorNotice } from './error-notice';
-import { FIELD_SMALL_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
+import { SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
 
 const VOICE_ROLES = ['voice'] as const;
 
@@ -166,20 +167,15 @@ export function VoiceSceneCard({
             <label htmlFor={`take-${status.sceneId}`} className="text-xs text-[var(--cl-ink-2)]">
               {t('voiceScene.takeLabel')}
             </label>
-            <select
+            <Select
               id={`take-${status.sceneId}`}
               aria-label={t('voiceScene.takeSelect', { sceneId: status.sceneId })}
+              size="sm"
               value={selectedTake}
               disabled={takes.length === 0}
-              onChange={(event) => setPicked(event.target.value)}
-              className={`${FIELD_SMALL_CLASS} font-data`}
-            >
-              {takes.map((take) => (
-                <option key={take} value={take}>
-                  {take}
-                </option>
-              ))}
-            </select>
+              onSelect={setPicked}
+              options={takes.map((take) => ({ value: take, name: take }))}
+            />
             <button
               type="button"
               disabled={selectedTake === '' || attachAction.status === 'pending'}

@@ -48,7 +48,7 @@ export type { BrandMusicReaders, BrandMusicSource, BrandTrack, InheritedMusicFil
 export { brandCss, effectiveBrandTokens, parseCssTokens } from './brand/brand-css';
 export { deriveBrandTokens, tokensToCss } from './brand/derive-brand-tokens';
 export type { BrandPalette, BrandTypography } from './brand/derive-brand-tokens';
-export { brandCssFile, brandIsotipo, BRAND_TOKEN_NAME } from './brand/brand-manifest';
+export { brandCssFile, brandIsotipo, BRAND_TOKEN_NAME, YOUTUBE_CHANNEL_REFERENCE } from './brand/brand-manifest';
 export { BRAND_ASSET_DIR, brandImageUrl, composeStoryboard, MOTION_COMPOSITION_ID, RUNTIME_ASSET_DIR, storyboardImages, storyboardSceneImageRefs } from './compose/compose-storyboard';
 export type { ComposedStoryboard, ScriptDocument } from './compose/compose-storyboard';
 export { renderScene } from './scenes/render-scene';
@@ -56,11 +56,11 @@ export type { SceneContext } from './scenes/scene-html';
 export { formatIssuePath, motionStoryboardJsonSchema, parseMotionStoryboard } from './storyboard/parse-motion-storyboard';
 export { ImageBoxSchema, describeMeasuredBox, isMeasuredBox } from './storyboard/image-box';
 export type { ImageBox } from './storyboard/image-box';
-export { ANIMATION_NAMES, ICON_NAMES, MotionSceneSchema, MotionStoryboardSchema, SCENE_EXITS, SCENE_KINDS, TITLE_STYLES } from './storyboard/motion-storyboard.schema';
+export { ANIMATION_NAMES, ICON_NAMES, MotionSceneSchema, MotionStoryboardSchema, OBJECT3D_MOTIONS, OBJECT3D_SHAPES, SCENE_CAMERAS, SCENE_EXITS, SCENE_KINDS, TITLE_STYLES } from './storyboard/motion-storyboard.schema';
 export type { IconName, MotionChip, MotionSceneKind, MotionScreen, MotionStoryboard, MotionStoryboardScene, MotionVisual, SceneOf } from './storyboard/motion-storyboard.schema';
 
 export { buildAutoStoryboardRequest } from './auto/build-auto-storyboard-request';
-export type { AutoStoryboardOptions, AutoStoryboardRequest } from './auto/build-auto-storyboard-request';
+export type { AutoStoryboardOptions, AutoStoryboardRequest, StoryboardVideoMode } from './auto/build-auto-storyboard-request';
 export type { MeasuredBoxNotice } from './auto/brief-boxes';
 export { applyBriefBoxes, BOX_MATCH_TOLERANCE, checkStoryboardBoxes, listMeasuredBoxes } from './auto/brief-boxes';
 export { checkStoryboardAgainstBrief, enforceBrief } from './auto/check-storyboard-against-brief';

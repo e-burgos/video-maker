@@ -1,6 +1,7 @@
 import { tmpdir } from 'node:os';
 
 import { createProjectBrandResolver } from '../brands/project-brand-resolver';
+import { createMontageMusicProvisioner } from '../music/provision-montage-music';
 import type { StoreConfig } from '../config/store-config';
 import { DEFAULT_HOST, DEFAULT_PORT } from '../config/server-config';
 import { readProducerConfig } from '../config/producer-config';
@@ -16,7 +17,7 @@ import { createOpenRouterModelCatalog } from '../producer/openrouter-model-catal
 import type { OpenRouterModelCatalog } from '../producer/openrouter-model-catalog';
 import { createProducerTurnRegistry } from '../producer/producer-turn-registry';
 import type { ProducerTurnRegistry } from '../producer/producer-turn-registry';
-import { createPublishQueueJobLauncher } from '../youtube/publish-queue-job-launcher';
+import { createPublishQueueChannelResolver, createPublishQueueJobLauncher } from '../youtube/publish-queue-job-launcher';
 import { createPublishQueueScheduler, createRealPublishQueueTimer } from '../youtube/publish-queue-scheduler';
 import type { PublishQueueScheduler } from '../youtube/publish-queue-scheduler';
 import { createYoutubeServices } from '../youtube/youtube-services';
@@ -53,7 +54,11 @@ export function createRenderApiRuntime(
   const jobs = createRenderJobQueue(
     deps,
     store === undefined ? undefined : createProjectBrandResolver(deps, store),
-    youtube.client,
+    youtube.clientFor,
+    {},
+    {},
+    {},
+    store === undefined ? undefined : createMontageMusicProvisioner(deps, store),
   );
   const publishQueue = createPublishQueueScheduler({
     localStore: deps.localStore,
@@ -61,6 +66,7 @@ export function createRenderApiRuntime(
     timer: createRealPublishQueueTimer(),
     jobs,
     launchPublishJob: createPublishQueueJobLauncher(deps, store, jobs, youtube.oauth),
+    resolveItemChannelId: createPublishQueueChannelResolver(deps, store, youtube.oauth),
   });
 
   return {

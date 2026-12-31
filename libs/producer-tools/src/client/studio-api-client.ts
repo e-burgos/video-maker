@@ -47,13 +47,25 @@ export interface StudioApiClient {
   getCapabilities(): Promise<Readonly<Record<string, unknown>>>;
   listProjects(): Promise<readonly unknown[]>;
   createProject(body: Readonly<Record<string, unknown>>): Promise<unknown>;
-  uploadProjectAsset(slug: string, role: string, upload: StudioFileUpload): Promise<unknown>;
+  listFolders(): Promise<unknown>;
+  placeProject(slug: string, body: Readonly<Record<string, unknown>>): Promise<unknown>;
+  putProjectNetworks(slug: string, networks: readonly string[]): Promise<unknown>;
+  uploadProjectAsset(slug: string, role: string, upload: StudioFileUpload, options?: { readonly replace?: boolean }): Promise<unknown>;
   listBrands(): Promise<unknown>;
   getBrand(id: string): Promise<unknown>;
   createBrand(body: Readonly<Record<string, unknown>>): Promise<unknown>;
   updateBrand(id: string, manifest: Readonly<Record<string, unknown>>): Promise<unknown>;
   uploadBrandFile(id: string, kind: string, upload: StudioFileUpload): Promise<unknown>;
   importBrandMusic(id: string, body: Readonly<Record<string, unknown>>): Promise<unknown>;
+  getJson(path: string): Promise<unknown>;
+  sendJson(method: string, path: string, body: unknown, timeoutMs?: number): Promise<unknown>;
+  readBytes(path: string): Promise<StudioFileBytes>;
+  uploadSocialImage(upload: StudioFileUpload): Promise<unknown>;
+}
+
+export interface StudioFileBytes {
+  readonly mimeType: string;
+  readonly bytes: Uint8Array;
 }
 
 export function contentTypeForFile(filePath: string): string {
@@ -114,8 +126,21 @@ export function createStudioApiClient(options: StudioApiClientOptions): StudioAp
   }
 
   const getJson = (path: string) => send('GET', path, {});
-  const sendJson = (method: string, path: string, body: unknown) =>
-    send(method, path, { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const sendJson = (method: string, path: string, body: unknown, timeoutMs?: number) =>
+    send(method, path, { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), ...(timeoutMs === undefined ? {} : { timeoutMs }) });
+
+  async function readBytes(path: string): Promise<StudioFileBytes> {
+    let response: Response;
+    try {
+      response = await fetchImpl(`${apiUrl}${path}`, { method: 'GET', headers: authHeaders(), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) } as RequestInit);
+    } catch {
+      throw new StudioToolRuntimeError('STUDIO_UNAVAILABLE', 'could not reach the render API');
+    }
+    if (!response.ok) {
+      throw studioErrorFromResponse(response.status, await response.json().catch(() => null));
+    }
+    return { mimeType: response.headers.get('content-type') ?? 'application/octet-stream', bytes: new Uint8Array(await response.arrayBuffer()) };
+  }
 
   async function putFile(path: string, upload: StudioFileUpload): Promise<unknown> {
     const size = await assertReadableLocalFile(upload.filePath);
@@ -132,8 +157,14 @@ export function createStudioApiClient(options: StudioApiClientOptions): StudioAp
     getCapabilities: async () => (await getJson('/capabilities')) as Record<string, unknown>,
     listProjects: async () => (await getJson('/projects')) as readonly unknown[],
     createProject: (body) => sendJson('POST', '/projects', body),
-    uploadProjectAsset: (slug, role, upload) =>
-      putFile(`/projects/${encodeURIComponent(slug)}/assets/${encodeURIComponent(role)}/${encodeURIComponent(upload.fileName ?? basename(upload.filePath))}`, upload),
+    listFolders: () => getJson('/folders'),
+    placeProject: (slug, body) => sendJson('PUT', `/projects/${encodeURIComponent(slug)}/placement`, body),
+    putProjectNetworks: (slug, networks) => sendJson('PUT', `/projects/${encodeURIComponent(slug)}/networks`, { networks }),
+    uploadProjectAsset: (slug, role, upload, options) =>
+      putFile(
+        `/projects/${encodeURIComponent(slug)}/assets/${encodeURIComponent(role)}/${encodeURIComponent(upload.fileName ?? basename(upload.filePath))}${options?.replace === true ? '?replace=true' : ''}`,
+        upload,
+      ),
     listBrands: () => getJson('/brands'),
     getBrand: (id) => getJson(`/brands/${encodeURIComponent(id)}`),
     createBrand: (body) => sendJson('POST', '/brands', body),
@@ -141,5 +172,9 @@ export function createStudioApiClient(options: StudioApiClientOptions): StudioAp
     uploadBrandFile: (id, kind, upload) =>
       putFile(`/brands/${encodeURIComponent(id)}/files/${encodeURIComponent(kind)}/${encodeURIComponent(upload.fileName ?? basename(upload.filePath))}`, upload),
     importBrandMusic: (id, body) => sendJson('POST', `/brands/${encodeURIComponent(id)}/music/import`, body),
+    getJson,
+    sendJson,
+    readBytes,
+    uploadSocialImage: (upload) => putFile(`/social/images/${encodeURIComponent(basename(upload.fileName ?? upload.filePath))}`, upload),
   };
 }

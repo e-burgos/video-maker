@@ -18,6 +18,7 @@ export const PROPOSAL_REASON_CODES = [
   'voice-name-hint',
   'music-name-hint',
   'short-audio',
+  'generative-shot',
 ] as const;
 
 export type ProposalReasonCode = (typeof PROPOSAL_REASON_CODES)[number];
@@ -59,7 +60,10 @@ function proposeForAudio(probe: AssetProbeSummary, fileName: string): AssetRoleP
     : { role: 'voice', reason: 'short-audio' };
 }
 
-export function proposeAssetRole(probe: AssetProbeSummary, fileName: string): AssetRoleProposal {
+export function proposeAssetRole(probe: AssetProbeSummary, fileName: string, generativeProject = false): AssetRoleProposal {
+  if (probe.kind === 'video' && generativeProject) {
+    return { role: 'broll', reason: 'generative-shot' };
+  }
   if (probe.kind === 'video') {
     return proposeForVideo(probe);
   }

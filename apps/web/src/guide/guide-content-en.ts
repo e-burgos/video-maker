@@ -142,7 +142,10 @@ export const GUIDE_EN: GuideContent = {
         '| Instagram Reels · vertical 9:16 | `reels-9x16` | Vertical video for Instagram Reels, with the Instagram safe zone. |',
         '| TikTok · vertical 9:16 | `tiktok-9x16` | Vertical video for TikTok, whose interface covers more of the right edge. |',
         '| YouTube Shorts · vertical 9:16 | `shorts-9x16` | Vertical video for YouTube Shorts. |',
-        '| YouTube · horizontal 16:9 | `youtube-16x9` | Classic horizontal video for YouTube, the only preset that is not vertical. |',
+        '| YouTube · horizontal 16:9 | `youtube-16x9` | Classic horizontal video for YouTube, the only landscape preset. |',
+        '| Instagram Stories · vertical 9:16 | `story-9x16` | Vertical video for stories, with more room above and below for the controls. |',
+        '| LinkedIn and feed · square 1:1 | `linkedin-1x1` | Square video for the LinkedIn, Instagram or Facebook feed. |',
+        '| LinkedIn and feed · vertical 4:5 | `linkedin-4x5` | Short vertical video for the LinkedIn, Instagram or Facebook feed. |',
       ].join('\n'),
     },
     {

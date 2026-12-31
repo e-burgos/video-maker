@@ -1,6 +1,8 @@
+import type { StoreConfig } from '../../config/store-config';
 import type { RenderApiDependencies } from '../../deps/render-api-dependencies';
 import { PipelineStageError } from '../../errors/pipeline-stage-error';
 import { findCategory, findFolder, normalizeName, toIdentifier } from '../../store/organization';
+import { assertBrandExists } from '../../store/project-brand';
 import type { Organization, VideoFolder } from '../../store/organization';
 import { JSON_CONTENT_TYPE } from '../http-message';
 import type { HttpRequestLine, HttpResponse } from '../http-message';
@@ -125,6 +127,41 @@ export async function handleDeleteFolder(
   deps.localStore.organization.deleteFolder(folderId);
 
   return jsonResponse(200, deps.localStore.organization.getOrganization());
+}
+
+async function readBrandsFromBody(request: HttpRequestLine): Promise<readonly string[]> {
+  const bodyResult = await readJsonBody(request.body.stream(), MAX_JSON_BODY_BYTES);
+  const value = bodyResult.kind === 'parsed' ? bodyResult.value : undefined;
+  const brands =
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? (value as { brands?: unknown }).brands
+      : undefined;
+  if (!Array.isArray(brands) || !brands.every((brand) => typeof brand === 'string' && brand.length > 0)) {
+    throw new PipelineStageError({
+      code: 'REQUEST_BODY_INVALID_JSON',
+      stage: null,
+      expected: 'an object with a brands array of brand ids',
+    });
+  }
+  return [...new Set(brands as string[])];
+}
+
+export async function handleSetFolderBrands(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  params: RouteParams,
+  request: HttpRequestLine,
+): Promise<HttpResponse> {
+  const folderId = params.folderId ?? '';
+  requireFolder(deps.localStore.organization.getOrganization(), folderId);
+  const brands = await readBrandsFromBody(request);
+  for (const brand of brands) {
+    await assertBrandExists(deps, store, brand);
+  }
+
+  deps.localStore.organization.setFolderBrands(folderId, brands);
+
+  return jsonResponse(200, requireFolder(deps.localStore.organization.getOrganization(), folderId));
 }
 
 export async function handleCreateCategory(

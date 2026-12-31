@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { storyboardFixture } from '../api/__fixtures__/storyboard';
+import { chooseOption, optionNames, selectedName } from '../test-support/select';
 import { StoryboardHeaderEditor } from './storyboard-header-editor';
 import type { StoryboardDocument } from '@video-maker/timeline-core';
 
@@ -17,7 +18,7 @@ describe('StoryboardHeaderEditor', () => {
 
     expect((screen.getByLabelText('Title') as HTMLInputElement).value).toContain('Tres trucos');
     expect((screen.getByLabelText('Language') as HTMLInputElement).value).toBe('es-AR');
-    expect((screen.getByLabelText('Format') as HTMLSelectElement).value).toBe('9:16');
+    expect(selectedName(screen.getByLabelText('Format'))).toBe('9:16');
     expect((screen.getByLabelText('Music tags') as HTMLInputElement).value).toBe('upbeat, tech');
   });
 
@@ -27,7 +28,7 @@ describe('StoryboardHeaderEditor', () => {
 
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Otro título' } });
     fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en-US' } });
-    fireEvent.change(screen.getByLabelText('Format'), { target: { value: '16:9' } });
+    chooseOption(screen.getByLabelText('Format'), '16:9');
     fireEvent.change(screen.getByLabelText('Caption style'), { target: { value: 'clean white' } });
     fireEvent.change(screen.getByLabelText('Music tags'), { target: { value: 'calm, warm' } });
 
@@ -43,9 +44,7 @@ describe('StoryboardHeaderEditor', () => {
   it('offers the three formats the storyboard schema accepts', () => {
     renderEditor();
 
-    const options = Array.from(
-      (screen.getByLabelText('Format') as HTMLSelectElement).options,
-    ).map((option) => option.value);
+    const options = optionNames(screen.getByLabelText('Format'));
     expect(options).toEqual(['9:16', '16:9', '1:1']);
   });
 });

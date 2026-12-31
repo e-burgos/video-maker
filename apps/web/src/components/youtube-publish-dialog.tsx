@@ -18,11 +18,13 @@ import { useYouTubeIntegration } from '../hooks/use-youtube-integration';
 import { useLanguage, useT } from '../i18n/language-context';
 import type { TranslationKey } from '../i18n/messages-en';
 import { StateBadge } from '@e-burgos/tucu-ui';
+import { Select } from './ui/select';
 
 import { ErrorNotice } from './error-notice';
 import { Modal } from './modal';
-import { FIELD_CLASS, FIELD_LABEL_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './ui/cl-controls';
+import { FIELD_LABEL_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './ui/cl-controls';
 import { PublishReviewNotice } from './publish-review-notice';
+import { YouTubeChannelPicker } from './youtube-channel-picker';
 import { YouTubeMetadataFields } from './youtube-metadata-fields';
 import { YouTubePublishProgress } from './youtube-publish-progress';
 import { YouTubeVisibilityFields } from './youtube-visibility-fields';
@@ -49,7 +51,6 @@ const ISSUE_MESSAGE: Readonly<Record<YouTubePublishIssue, TranslationKey>> = {
   scheduleNotFuture: 'youtube.publish.issue.scheduleNotFuture',
 };
 
-const SELECT_CLASS = `${FIELD_CLASS} w-full disabled:opacity-50`;
 
 const LINK_CLASS = 'focus-cl rounded text-[var(--cl-action-text)] underline hover:text-[var(--cl-action-hover)]';
 
@@ -96,13 +97,20 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
   const { language } = useLanguage();
   const integration = useYouTubeIntegration();
   const connected = integration.data?.connected === true;
-  const channelTitle = integration.data?.channel?.title ?? '';
+  const [chosenChannel, setChosenChannel] = useState<string | null>(null);
 
-  const loadOptions = useCallback(
-    async () => (connected ? client.getYouTubePublishOptions(slug) : null),
-    [client, slug, connected],
+  const loadOptions = useCallback(async () => {
+    if (!connected) {
+      return null;
+    }
+    return chosenChannel === null
+      ? client.getYouTubePublishOptions(slug)
+      : client.getYouTubePublishOptions(slug, chosenChannel);
+  }, [client, slug, connected, chosenChannel]);
+  const options = useAsyncResource<YouTubePublishOptions | null>(
+    loadOptions,
+    `youtube-options:${slug}:${connected}:${chosenChannel ?? ''}`,
   );
-  const options = useAsyncResource<YouTubePublishOptions | null>(loadOptions, `youtube-options:${slug}:${connected}`);
   const loadImages = useCallback(
     async (): Promise<AssetListEntry[]> =>
       connected ? (await client.listAssets(slug)).assets.filter((asset) => asset.role === 'image') : [],
@@ -118,6 +126,10 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
   const [queued, setQueued] = useState<PublishQueueAddResult | null>(null);
 
   const optionsData = options.data;
+  const target = optionsData?.target ?? null;
+  const targetChannelId = target?.channel?.id ?? null;
+  const channelTitle = target?.channel?.title ?? integration.data?.channel?.title ?? '';
+  const channelMissing = target !== null && targetChannelId === null;
   const initialValues = useMemo(
     () => emptyPublishFormValues(optionsData?.defaults.privacy ?? 'public', optionsData?.files[0]?.path ?? ''),
     [optionsData],
@@ -143,7 +155,11 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
   const selectedFile = optionsData?.files.find((file) => file.path === values.file) ?? null;
   const reviewBlocksPublish = selectedFile?.reviewStatus === 'fail' && !ignoreReview;
   const canSubmit =
-    issues.length === 0 && publish.status !== 'pending' && enqueue.status !== 'pending' && !reviewBlocksPublish;
+    issues.length === 0 &&
+    publish.status !== 'pending' &&
+    enqueue.status !== 'pending' &&
+    !reviewBlocksPublish &&
+    !channelMissing;
 
   function close(): void {
     if (jobId !== null) {
@@ -160,7 +176,9 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
   }
 
   async function startUpload() {
-    const job = await publish.run(buildPublishInput(values, ignoreReview && selectedFile?.reviewStatus === 'fail'));
+    const job = await publish.run(
+      buildPublishInput(values, ignoreReview && selectedFile?.reviewStatus === 'fail', targetChannelId),
+    );
     if (job !== null) {
       setJobId(job.id);
       setPhase('job');
@@ -168,7 +186,9 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
   }
 
   async function addToQueue() {
-    const result = await enqueue.run(buildQueueInput(slug, values, ignoreReview && selectedFile?.reviewStatus === 'fail'));
+    const result = await enqueue.run(
+      buildQueueInput(slug, values, ignoreReview && selectedFile?.reviewStatus === 'fail', targetChannelId),
+    );
     if (result !== null) {
       setQueued(result);
       setPhase('queued');
@@ -191,6 +211,11 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
           channel: channelTitle,
           date: formatDateTime(scheduledAt, language),
         });
+  }
+
+  function chooseChannel(channelId: string): void {
+    setChosenChannel(channelId === '' ? null : channelId);
+    patch({ playlistId: '' });
   }
 
   function reloadAll(): void {
@@ -280,28 +305,36 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
             </p>
           ) : (
             <>
-              <p className="m-0 text-xs text-[var(--cl-ink-2)]">{t('youtube.publish.channel', { channel: channelTitle })}</p>
+              {target === null ? (
+                <p className="m-0 text-xs text-[var(--cl-ink-2)]">{t('youtube.publish.channel', { channel: channelTitle })}</p>
+              ) : (
+                <YouTubeChannelPicker
+                  channels={optionsData.channels ?? []}
+                  target={target}
+                  disabled={formDisabled}
+                  onChange={chooseChannel}
+                />
+              )}
 
               <div className="flex flex-col gap-1">
                 <label htmlFor="youtube-file" className={FIELD_LABEL_CLASS}>
                   {t('youtube.publish.file')}
                 </label>
-                <select
+                <Select
                   id="youtube-file"
+                  aria-label={t('youtube.publish.file')}
                   value={values.file}
                   disabled={formDisabled}
-                  onChange={(event) => {
-                    patch({ file: event.target.value });
+                  menuWidth="content"
+                  onSelect={(value) => {
+                    patch({ file: value });
                     setIgnoreReview(false);
                   }}
-                  className={SELECT_CLASS}
-                >
-                  {optionsData.files.map((file) => (
-                    <option key={file.path} value={file.path}>
-                      {file.path} · {formatPublishDuration(file.durationSec)}
-                    </option>
-                  ))}
-                </select>
+                  options={optionsData.files.map((file) => ({
+                    value: file.path,
+                    name: `${file.path} · ${formatPublishDuration(file.durationSec)}`,
+                  }))}
+                />
                 <SelectedFileSummary options={optionsData} path={values.file} />
               </div>
 
@@ -342,39 +375,34 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
                   <label htmlFor="youtube-playlist" className={FIELD_LABEL_CLASS}>
                     {t('youtube.publish.playlist')}
                   </label>
-                  <select
+                  <Select
                     id="youtube-playlist"
+                    aria-label={t('youtube.publish.playlist')}
                     value={values.playlistId}
                     disabled={formDisabled}
-                    onChange={(event) => patch({ playlistId: event.target.value })}
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">{t('youtube.publish.noPlaylist')}</option>
-                    {optionsData.playlists.map((playlist) => (
-                      <option key={playlist.id} value={playlist.id}>
-                        {playlist.title}
-                      </option>
-                    ))}
-                  </select>
+                    onSelect={(value) => patch({ playlistId: value })}
+                    options={[
+                      { value: '', name: t('youtube.publish.noPlaylist') },
+                      ...optionsData.playlists.map((playlist) => ({ value: playlist.id, name: playlist.title })),
+                    ]}
+                  />
                 </div>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="youtube-thumbnail" className={FIELD_LABEL_CLASS}>
                     {t('youtube.publish.thumbnail')}
                   </label>
-                  <select
+                  <Select
                     id="youtube-thumbnail"
+                    aria-label={t('youtube.publish.thumbnail')}
                     value={values.thumbnail}
                     disabled={formDisabled}
-                    onChange={(event) => patch({ thumbnail: event.target.value })}
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">{t('youtube.publish.noThumbnail')}</option>
-                    {(images.data ?? []).map((image) => (
-                      <option key={image.path} value={image.path}>
-                        {image.path}
-                      </option>
-                    ))}
-                  </select>
+                    menuWidth="content"
+                    onSelect={(value) => patch({ thumbnail: value })}
+                    options={[
+                      { value: '', name: t('youtube.publish.noThumbnail') },
+                      ...(images.data ?? []).map((image) => ({ value: image.path, name: image.path })),
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -424,7 +452,7 @@ export function YouTubePublishDialog({ slug, onClose, onPublished }: YouTubePubl
               )}
             </p>
           )}
-          <Link to="/publish-queue" className={LINK_CLASS}>
+          <Link to="/agenda?tab=youtube" className={LINK_CLASS}>
             {t('youtube.publish.goToQueue')}
           </Link>
         </div>

@@ -25,9 +25,25 @@ From `get_capabilities` → `motion`:
   a visual, dashboards, schedules, steps, connections, UI walkthroughs over a screenshot, do/don't,
   galleries and the call to action. Visuals inside a scene can be an image, a brand device with the
   product's screen inside, a phone, tablet or TV frame, an icon, a countdown, a timer, three device
-  captures of the same site, or one of the built-in animations (`animations`).
+  captures of the same site, or one of the built-in animations (`animations`), or a real 3D object (`object3d`).
+- **3D in every video** (on by default; `depth: false` in the storyboard gives a flat one): each scene is a
+  stage where the text and the visual sit on different depth planes and the camera moves (`camera`: orbit,
+  dolly or still; the studio picks it, dolly over captures and still over connections). Entrances turn in
+  from the depth, two title styles are 3D (`flip-words`, `depth-chars`) and three exits are 3D (`fold`,
+  `push-back`, `tumble`).
+- **Real 3D objects** (`object3d` visual): a card, box, phone, screen or coin drawn with lights, reflections
+  and shadow, with any image on its face or screen (a product photo, a capture, a promo; omit the image to
+  use the brand logo) and a motion (`float`, `turntable`, or `reveal`, which turns from its back on the
+  cue). Prefer it over a flat image when a scene presents one product, a capture on a phone or monitor, or
+  the brand: it works for any business.
 - **Title entrances** (`titleStyles`) and **scene exits** (`sceneExits`): the studio rotates them so no two
   neighbor scenes repeat; set one only when the user asks for a look.
+- **Presentation of the whole video** (`look`, optional; without it nothing changes): light theme, large captures,
+  centered opening, scenes that push each other, a last scene that stays on screen. For a video that presents a
+  software product with real captures, this approved set works in 16:9 and 9:16:
+  `{"theme":"light","captures":"large","opening":"centered","transition":"push","ending":"hold","cornerLogo":"auto","beatDots":false}`.
+  `light` needs the `-light` files of the brand logo and isotipo. Approve still frames of each format before
+  rendering, and show exactly the plan or package the video names.
 - **Sound effects**: whooshes on scene changes and an impact on the music drop are automatic and measured
   against the voice.
 - **Intro and outro with the logo** come from the brand.
@@ -139,8 +155,9 @@ Code on screen: one short line per scene, taken literally from the README or doc
 
 1. `view_images` on every project image and `review_material` (skip both when the only image is the
    logo), then, once the user has approved the storyboard, `propose_production` with 2–3 concepts
-   (delivery kind `motion`). It unlocks the full render: the user approves one in the studio ("Approve
-   this approach"). If the user cannot answer (headless), stop here and report.
+   (delivery kind `motion`). It unlocks the full render: the user approves one in the chat (then call
+   `approve_production` with that concept and their message quoted in `userConfirmation`) or in the studio
+   ("Approve this approach"). If the user cannot answer (headless), stop here and report.
 2. `start_job` `{"kind":"motion","phase":"video","output":"video.mp4"}`; `wait_for_job` in steps of up to
    600 s (about 30 s per voiced line plus ~2.5 min per minute of video). After storyboard edits, add
    `overwrite: true`, and start the job only after `write_motion_storyboard` answered OK: the render reads
@@ -149,7 +166,10 @@ Code on screen: one short line per scene, taken literally from the README or doc
    `sceneFrames` with `view_images` and send `record_visual_review` (per scene: what it shows, matches
    the voice, legible, could be another product, verdict, note). Any scene marked fix → change the
    storyboard and render again.
-4. Deliver as the entry skill says (§8 there): duration, format, what it says, review result, credits
+4. Reels built from real product screens: follow `references/reel-review.md` (frames from recordings with
+   `scripts/contact-sheet.sh`, redaction with `scripts/redact-zone.sh`, scene choice, cue rules and the
+   per-scene checklist).
+5. Deliver as the entry skill says (§8 there): duration, format, what it says, review result, credits
    (music credits must go in the publication's description), and that the user publishes from the studio.
 
 ## Errors you may see

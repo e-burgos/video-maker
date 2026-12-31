@@ -1,5 +1,7 @@
 import { toAbsolutePath } from '@video-maker/auto-montage';
 import type { MediaProject } from '@video-maker/auto-montage';
+import { usesStoryboardPipeline } from '@video-maker/local-store';
+import type { ProjectMode } from '@video-maker/local-store';
 import { parseMotionStoryboard } from '@video-maker/motion-graphics';
 
 import type { BrandWrittenName, ProjectBrandContext } from '../brands/project-brand-context';
@@ -28,7 +30,7 @@ export interface YoutubeDraft {
 
 export interface YoutubeDraftInput {
   readonly project: MediaProject;
-  readonly mode: 'motion' | 'footage';
+  readonly mode: ProjectMode;
   readonly brand: ProjectBrandContext | null;
   readonly durationSec: number;
   readonly width: number;
@@ -146,6 +148,14 @@ function withBrandUrl(description: string, brand: ProjectBrandContext | null): s
   return `${description.trimEnd()}\n\n${url}`;
 }
 
+function withBrandFooter(description: string, brand: ProjectBrandContext | null): string {
+  const footer = brand?.youtubeFooter ?? null;
+  if (footer === null || description.includes(footer)) {
+    return description;
+  }
+  return `${description.trimEnd()}\n\n${footer}`;
+}
+
 export function finalizeDraft(
   output: { title: string; description: string; tags: string[] },
   input: YoutubeDraftInput,
@@ -158,11 +168,11 @@ export function finalizeDraft(
     tags: output.tags.map((tag) => restoreWrittenNames(tag, names)),
   };
   const baseTitle = restored.title.trim().slice(0, PUBLISH_TITLE_MAX_LENGTH).trimEnd();
-  const description = appendCreditsOnce(withBrandUrl(restored.description.trim(), input.brand), input.credits);
+  const description = appendCreditsOnce(withBrandFooter(withBrandUrl(restored.description.trim(), input.brand), input.brand), input.credits);
   return {
     title: short ? withShortsHashtag(baseTitle) : baseTitle,
     description: description.slice(0, PUBLISH_DESCRIPTION_MAX_LENGTH),
-    tags: normalizeTags(restored.tags),
+    tags: normalizeTags([...(input.brand?.youtubeTags ?? []), ...restored.tags]),
   };
 }
 
@@ -215,9 +225,9 @@ async function readFootageScript(deps: RenderApiDependencies, project: MediaProj
 export async function collectProjectScript(
   deps: RenderApiDependencies,
   project: MediaProject,
-  mode: 'motion' | 'footage',
+  mode: ProjectMode,
 ): Promise<string> {
-  const script = mode === 'motion' ? await readMotionScript(deps, project) : await readFootageScript(deps, project);
+  const script = usesStoryboardPipeline(mode) ? await readMotionScript(deps, project) : await readFootageScript(deps, project);
   return script.slice(0, SCRIPT_MAX_CHARS);
 }
 

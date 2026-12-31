@@ -71,7 +71,7 @@
         "approx": false,
         "source": "agent-usage-notification",
         "recorded_at": "2026-09-09",
-        "duration_minutes": 6.0
+        "duration_minutes": 6
       }
     },
     {
@@ -185,7 +185,7 @@
         "approx": false,
         "source": "agent-usage-notification",
         "recorded_at": "2026-09-09",
-        "duration_minutes": 18.0
+        "duration_minutes": 18
       }
     },
     {
@@ -521,7 +521,7 @@
         "approx": false,
         "source": "agent-usage-notification",
         "recorded_at": "2026-09-09",
-        "duration_minutes": 4.0
+        "duration_minutes": 4
       }
     },
     {

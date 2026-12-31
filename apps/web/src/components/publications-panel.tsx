@@ -7,6 +7,7 @@ import { useRenderApi } from '../api/render-api-context';
 import { useAsyncResource } from '../hooks/use-async-resource';
 import { useLanguage, useT } from '../i18n/language-context';
 import { ErrorNotice } from './error-notice';
+import { channelLabel } from './youtube-channel-picker';
 import type { Publication } from '../api/youtube-types';
 
 export type PublicationsPanelProps = {
@@ -56,6 +57,9 @@ export function PublicationsPanel({ slug, refreshToken }: PublicationsPanelProps
                 {Number.isNaN(publicationMoment(publication))
                   ? publication.file
                   : formatDateTime(publicationMoment(publication), language)}
+                {publication.channel !== undefined && publication.channel !== null && (
+                  <span data-testid="publication-channel"> · {channelLabel(publication.channel)}</span>
+                )}
               </p>
             </div>
             <div className="flex items-center gap-2">

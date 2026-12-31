@@ -99,4 +99,10 @@ describe('composeFromStoryboard', () => {
     const nowhere = { ...createFakePipelinePorts({}), userBrandsRoot: '/user/brands' };
     await expect(composeFromStoryboard(nowhere, silent, P, P)).rejects.toThrow('/user/brands nor in /repo/assets/brands');
   });
+
+  it('stops with the missing file when the light theme has no light logo', async () => {
+    const files = { '/repo/assets/runtime/gsap.min.js': 'gsap', '/repo/assets/brands/acme/brand.json': JSON.stringify(paletteBrand), [`${P}/images/local.jpg`]: 'jpg' };
+    const light = { ...silent, look: { theme: 'light' as const } };
+    await expect(composeFromStoryboard(createFakePipelinePorts({ files }), light, P, P)).rejects.toThrow('needed by the light theme');
+  });
 });

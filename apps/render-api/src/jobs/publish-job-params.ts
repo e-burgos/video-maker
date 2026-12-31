@@ -30,6 +30,7 @@ export interface PublishJobInput {
   readonly madeForKids: boolean;
   readonly defaultLanguage: string | null;
   readonly ignoreReview: boolean;
+  readonly channelId: string | null;
 }
 
 function invalid(resource: string, expected: string): PipelineStageError {
@@ -170,5 +171,6 @@ export function parsePublishJobInput(body: Readonly<Record<string, unknown>>, no
     madeForKids: parseMadeForKids(body.madeForKids),
     defaultLanguage: parseOptionalText(body.defaultLanguage, 'defaultLanguage'),
     ignoreReview: parseIgnoreReview(body.ignoreReview),
+    channelId: parseOptionalText(body.channelId, 'channelId'),
   };
 }

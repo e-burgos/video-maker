@@ -10,6 +10,7 @@ const REASON_KEY: Readonly<Record<InboxProposalReason, TranslationKey>> = {
   'voice-name-hint': 'inbox.reason.voiceNameHint',
   'music-name-hint': 'inbox.reason.musicNameHint',
   'short-audio': 'inbox.reason.shortAudio',
+  'generative-shot': 'inbox.reason.generativeShot',
 };
 
 export function inboxReasonKey(reason: InboxProposalReason): TranslationKey {

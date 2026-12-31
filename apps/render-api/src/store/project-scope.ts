@@ -1,5 +1,6 @@
 import { resolveMediaProject, timelinePath, toAbsolutePath } from '@video-maker/auto-montage';
 import type { MediaProject } from '@video-maker/auto-montage';
+import { usesStoryboardPipeline } from '@video-maker/local-store';
 import { TimelineSchema } from '@video-maker/timeline-core';
 import type { Timeline } from '@video-maker/timeline-core';
 import { join } from 'node:path/posix';
@@ -99,7 +100,7 @@ export async function assertTimelineNotPersisted(
 }
 
 export function assertMotionProject(deps: RenderApiDependencies, slug: string): void {
-  if (deps.localStore.projects.get(slug)?.mode !== 'motion') {
+  if (!usesStoryboardPipeline(deps.localStore.projects.get(slug)?.mode)) {
     throw new PipelineStageError({ code: 'MOTION_PROJECT_REQUIRED', stage: null, resource: slug });
   }
 }

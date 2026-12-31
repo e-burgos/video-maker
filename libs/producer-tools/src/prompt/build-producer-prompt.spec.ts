@@ -83,8 +83,8 @@ describe('buildProducerPrompt — idioma del texto del usuario', () => {
 describe('buildProducerPrompt — herramientas del estudio', () => {
   const prompt = buildProducerPrompt(CONTEXT);
 
-  it('nombra las 32 herramientas del contrato', () => {
-    expect(STUDIO_TOOL_NAMES).toHaveLength(32);
+  it('nombra las 35 herramientas del contrato', () => {
+    expect(STUDIO_TOOL_NAMES).toHaveLength(35);
     for (const tool of STUDIO_TOOL_NAMES) {
       expect(prompt).toContain(tool);
     }
@@ -340,6 +340,15 @@ describe('buildProducerPrompt — dirección de voz y música por tramos', () =>
   });
 });
 
+describe('buildProducerPrompt 3d mode', () => {
+  it('uses the same storyboard recipe as motion', () => {
+    const prompt = buildProducerPrompt({ ...CONTEXT, mode: '3d' });
+
+    expect(prompt).toContain('Motion project recipe');
+    expect(prompt).toContain('write_motion_brief');
+  });
+});
+
 describe('buildProducerPrompt motion mode', () => {
   const motionPrompt = buildProducerPrompt({ ...CONTEXT, mode: 'motion' });
 
@@ -448,5 +457,17 @@ describe('buildProducerPrompt — publicación en YouTube', () => {
     expect(prompt).toContain('`userConfirmation`');
     expect(prompt).toContain('never queue on your own initiative');
     expect(prompt).toContain('queue is paused');
+  });
+});
+
+describe('buildProducerPrompt — tipo de pieza (FIX-e-burgos-140)', () => {
+  it('suma la guía del spot cuando el video es un spot publicitario', () => {
+    const prompt = buildProducerPrompt({ ...CONTEXT, mode: 'generative', pieceType: 'ad-spot' });
+
+    expect(prompt).toContain('# Piece type: ad spot');
+  });
+
+  it('no habla de tipo de pieza cuando el video no tiene uno', () => {
+    expect(buildProducerPrompt(CONTEXT)).not.toContain('# Piece type');
   });
 });

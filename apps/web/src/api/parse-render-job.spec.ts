@@ -217,6 +217,15 @@ describe('parseRenderJobListing', () => {
     expect(parseRenderJobListing(listing)).toEqual(listing);
   });
 
+  it('accepts a finished version job in its encode stage', () => {
+    const listing = {
+      slug: 'cafe-aroma-crudo',
+      jobs: [{ id: 'job-9', kind: 'reframe', state: 'succeeded', stage: 'encode', errorCode: null, createdAt: '2026-12-15T21:00:00.000Z', startedAt: null, finishedAt: null, sample: false }],
+    };
+
+    expect(parseRenderJobListing(listing)).toEqual(listing);
+  });
+
   it('accepts an empty jobs array', () => {
     expect(parseRenderJobListing({ slug: 'smoke-ingest', jobs: [] })).toEqual({
       slug: 'smoke-ingest',

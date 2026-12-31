@@ -8,7 +8,9 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
 {
   "projectModes": [
     "footage",
-    "motion"
+    "motion",
+    "3d",
+    "generative"
   ],
   "assetRoles": [
     "aroll",
@@ -30,7 +32,10 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
     "reels-9x16",
     "tiktok-9x16",
     "shorts-9x16",
-    "youtube-16x9"
+    "youtube-16x9",
+    "story-9x16",
+    "linkedin-1x1",
+    "linkedin-4x5"
   ],
   "jobKinds": [
     "render",
@@ -93,7 +98,8 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "connections",
       "ui-walkthrough",
       "do-dont",
-      "cta"
+      "cta",
+      "world3d"
     ],
     "sceneExits": [
       "blur-up",
@@ -101,14 +107,21 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "scale-down",
       "wipe",
       "iris",
-      "drop"
+      "drop",
+      "fold",
+      "push-back",
+      "tumble",
+      "whip",
+      "zoom-through"
     ],
     "titleStyles": [
       "split-chars",
       "split-words",
       "split-lines",
       "mask-up",
-      "scramble"
+      "scramble",
+      "flip-words",
+      "depth-chars"
     ],
     "animations": [
       "delivery",
@@ -116,7 +129,19 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "orders",
       "secure-cloud",
       "domain",
-      "publish"
+      "publish",
+      "old-screen",
+      "hdmi-plug",
+      "ai-design",
+      "screen-wall",
+      "group-chat",
+      "campaign-publish",
+      "screen-monitor",
+      "store-map",
+      "chalk-menu",
+      "menu-board",
+      "day-schedule",
+      "ai-menu-promo"
     ],
     "icons": [
       "alert",
@@ -150,7 +175,26 @@ Voices depend on each machine: call the `list_voices` tool (or `get_capabilities
       "wifi-off",
       "x",
       "zap"
-    ]
+    ],
+    "cameras": [
+      "orbit",
+      "dolly",
+      "still"
+    ],
+    "objects3d": {
+      "shapes": [
+        "card",
+        "box",
+        "phone",
+        "screen",
+        "coin"
+      ],
+      "motions": [
+        "turntable",
+        "float",
+        "reveal"
+      ]
+    }
   },
   "bumpers": {
     "backgrounds": [

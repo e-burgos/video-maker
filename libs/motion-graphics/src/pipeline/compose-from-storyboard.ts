@@ -1,9 +1,11 @@
+import { lightLogoFiles } from '../brand/light-theme';
 import { composeStoryboard } from '../compose/compose-storyboard';
+import { usesLightTheme } from '../compose/storyboard-look';
 import { MotionStudioError } from '../errors/motion-studio-error';
 import type { MotionStoryboard } from '../storyboard/motion-storyboard.schema';
 import { joinPath } from './join-path';
 import type { MotionPipelinePorts } from './ports';
-import { brandTrackPath, copyMusic, copySharedAssets, readBrand, SCRIPT_FILE, toJson } from './project-files';
+import { brandTrackPath, copyMusic, copySharedAssets, readBrand, requireBrandFiles, SCRIPT_FILE, toJson } from './project-files';
 
 export async function composeFromStoryboard(
   ports: MotionPipelinePorts,
@@ -13,6 +15,7 @@ export async function composeFromStoryboard(
 ): Promise<{ lines: string[] }> {
   const brand = await readBrand(ports, storyboard.brand);
   const composed = composeStoryboard(storyboard, brand);
+  if (usesLightTheme(storyboard)) await requireBrandFiles(ports, storyboard.brand, lightLogoFiles(brand));
   await copySharedAssets(ports, storyboard.brand, project);
   for (const image of composed.images) {
     const target = joinPath(project, image);

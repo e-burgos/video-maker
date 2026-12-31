@@ -101,6 +101,10 @@
       "file": "SKILL.md"
     },
     {
+      "dir": "sdd-kit",
+      "file": "SKILL.md"
+    },
+    {
       "dir": "sdd-orchestrator",
       "file": "SKILL.md"
     },
@@ -154,6 +158,9 @@
       "file": "api.schema.json"
     },
     {
+      "file": "commands.schema.json"
+    },
+    {
       "file": "components.schema.json"
     },
     {
@@ -181,6 +188,9 @@
       "file": "pricing.schema.json"
     },
     {
+      "file": "reservations.schema.json"
+    },
+    {
       "file": "session-binding.schema.json"
     },
     {
@@ -200,6 +210,15 @@
     }
   ],
   "memory": [
+    {
+      "file": "2026-12-26-fix-e-burgos-168.md"
+    },
+    {
+      "file": "2026-12-16-fix-e-burgos-137.md"
+    },
+    {
+      "file": "2026-12-16-fix-e-burgos-135.md"
+    },
     {
       "file": "2026-11-13-spec-e-burgos-025-liquid-glass-rebrand-cycle-04.md"
     },

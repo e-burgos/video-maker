@@ -25,6 +25,13 @@ describe('planSceneExits', () => {
     expect(new Set(sequence).size).toBeGreaterThan(2);
   });
 
+  it('las escenas de mundo 3D salen con un desenfoque suave', () => {
+    const worlds = [hook('w0', { kind: 'world3d' } as Partial<MotionStoryboardScene>), hook('w1', { kind: 'world3d' } as Partial<MotionStoryboardScene>), hook('end')];
+
+    expect(planSceneExits(storyboardOf(worlds)).get('w0')).toBe('blur-up');
+    expect(planSceneExits(storyboardOf(worlds)).get('w1')).toBe('blur-up');
+  });
+
   it('es determinista para el mismo storyboard y cambia entre videos distintos', () => {
     const sequence = (title: string) => [...planSceneExits(storyboardOf(scenes, title)).values()];
 

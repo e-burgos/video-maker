@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption, optionNames, selectedName } from '../test-support/select';
 import { CaptionStyleSelector } from './caption-style-selector';
 
 function renderSelector(captionStyle?: 'bold-impact' | 'subtle-lower' | 'off') {
@@ -16,15 +17,15 @@ function renderSelector(captionStyle?: 'bold-impact' | 'subtle-lower' | 'off') {
   return dispatch;
 }
 
-function select(): HTMLSelectElement {
-  return screen.getByLabelText('Caption style') as HTMLSelectElement;
+function select(): HTMLElement {
+  return screen.getByLabelText('Caption style');
 }
 
 describe('CaptionStyleSelector (FIX-006-001)', () => {
   it('ofrece las cinco etiquetas del producto, nunca el id del estilo', () => {
     renderSelector('bold-impact');
 
-    expect([...select().options].map((option) => option.textContent)).toEqual([
+    expect(optionNames(select())).toEqual([
       'Big and animated — reels and ads',
       'Big and plain — no uppercase',
       'Outlined — bright or busy backgrounds',
@@ -36,20 +37,20 @@ describe('CaptionStyleSelector (FIX-006-001)', () => {
   it('muestra el estilo del documento', () => {
     renderSelector('subtle-lower');
 
-    expect(select().value).toBe('subtle-lower');
+    expect(selectedName(select())).toBe('Subtitle at the bottom — tutorials and explainers');
   });
 
   it('un documento sin captionStyle muestra el estilo implícito y lo declara vacío', () => {
     renderSelector();
 
-    expect(select().value).toBe('bold-impact');
+    expect(selectedName(select())).toBe('Big and animated — reels and ads');
     expect(screen.getByTestId('caption-style-selector').dataset['captionStyle']).toBe('');
   });
 
   it('elegir el subtítulo abajo despacha caption-style', () => {
     const dispatch = renderSelector('bold-impact');
 
-    fireEvent.change(select(), { target: { value: 'subtle-lower' } });
+    chooseOption(select(), 'Subtitle at the bottom — tutorials and explainers');
 
     expect(dispatch).toHaveBeenCalledWith({ type: 'caption-style', captionStyle: 'subtle-lower' });
   });
@@ -57,7 +58,7 @@ describe('CaptionStyleSelector (FIX-006-001)', () => {
   it('apagar los subtítulos despacha off', () => {
     const dispatch = renderSelector('subtle-lower');
 
-    fireEvent.change(select(), { target: { value: 'off' } });
+    chooseOption(select(), 'No captions');
 
     expect(dispatch).toHaveBeenCalledWith({ type: 'caption-style', captionStyle: 'off' });
   });
@@ -75,14 +76,14 @@ describe('CaptionStyleSelector con marca', () => {
   it('ofrece "De la marca" sólo cuando el proyecto tiene tema', () => {
     render(<CaptionStyleSelector brandTheme={theme} dispatch={vi.fn()} />);
 
-    expect([...select().options].map((option) => option.textContent)).toContain('From the brand — its font and colors');
+    expect(optionNames(select())).toContain('From the brand — its font and colors');
   });
 
   it('elegirlo despacha el estilo con el tema de la marca del proyecto', () => {
     const dispatch = vi.fn();
     render(<CaptionStyleSelector brandTheme={theme} dispatch={dispatch} />);
 
-    fireEvent.change(select(), { target: { value: 'brand' } });
+    chooseOption(select(), 'From the brand — its font and colors');
 
     expect(dispatch).toHaveBeenCalledWith({ type: 'caption-style', captionStyle: 'brand', captionTheme: theme });
   });
@@ -90,6 +91,6 @@ describe('CaptionStyleSelector con marca', () => {
   it('un documento que ya trae el tema también ofrece el estilo', () => {
     render(<CaptionStyleSelector captionStyle="brand" captionTheme={theme} dispatch={vi.fn()} />);
 
-    expect(select().value).toBe('brand');
+    expect(selectedName(select())).toBe('From the brand — its font and colors');
   });
 });

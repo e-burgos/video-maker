@@ -1,3 +1,4 @@
+import { Select } from './ui/select';
 import { useState } from 'react';
 
 import { useRenderApi } from '../api/render-api-context';
@@ -6,7 +7,7 @@ import type { VideoFolder, VideoPlacement } from '../api/render-api-types';
 import { useT } from '../i18n/language-context';
 import { ErrorNotice } from './error-notice';
 import { Modal } from './modal';
-import { FIELD_LABEL_CLASS, FIELD_SMALL_CLASS, PRIMARY_BUTTON_SMALL_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
+import { FIELD_LABEL_CLASS, PRIMARY_BUTTON_SMALL_CLASS, SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
 
 export type AssignVideoModalProps = {
   slug: string;
@@ -83,42 +84,39 @@ export function AssignVideoModal({
     >
       <label className="block space-y-1">
         <span className={FIELD_LABEL_CLASS}>{t('videoMenu.folderLabel')}</span>
-        <select
+        <Select
           data-testid="assign-video-folder"
           aria-label={t('videoMenu.folderLabel')}
+          size="sm"
           value={folderId}
-          onChange={(event) => {
-            setFolderId(event.target.value);
+          onSelect={(value) => {
+            setFolderId(value);
             setCategoryId(NO_FOLDER);
           }}
-          className={`${FIELD_SMALL_CLASS} h-9 w-full text-sm`}
-        >
-          <option value={NO_FOLDER}>{t('projects.unassigned')}</option>
-          {folders.map((folder) => (
-            <option key={folder.id} value={folder.id}>
-              {folder.name}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: NO_FOLDER, name: t('projects.unassigned') },
+            ...folders.map((folder) => ({ value: folder.id, name: folder.name })),
+          ]}
+        />
       </label>
 
       <label className="block space-y-1">
         <span className={FIELD_LABEL_CLASS}>{t('videoMenu.categoryLabel')}</span>
-        <select
+        <Select
           data-testid="assign-video-category"
           aria-label={t('videoMenu.categoryLabel')}
+          size="sm"
           value={categoryId}
           disabled={selectedFolder === null || selectedFolder.categories.length === 0}
-          onChange={(event) => setCategoryId(event.target.value)}
-          className={`${FIELD_SMALL_CLASS} h-9 w-full text-sm disabled:opacity-50`}
-        >
-          <option value={NO_FOLDER}>{t('videoMenu.noCategory')}</option>
-          {(selectedFolder?.categories ?? []).map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
+          onSelect={setCategoryId}
+          options={[
+            { value: NO_FOLDER, name: t('videoMenu.noCategory') },
+            ...(selectedFolder?.categories ?? []).map((category) => ({
+              value: category.id,
+              name: category.name,
+            })),
+          ]}
+        />
       </label>
 
       {selectedFolder !== null && selectedFolder.categories.length === 0 && (

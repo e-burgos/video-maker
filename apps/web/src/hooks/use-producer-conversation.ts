@@ -125,7 +125,7 @@ export function useProducerConversation(slug: string): UseProducerConversationRe
     }
   }, [eventCount, poll.polling, reloadJobs, reloadGenerated, reloadProposal, reloadMaterialReview]);
 
-  const settledTurnId = poll.stopReason === 'terminal' ? (poll.turn?.turnId ?? null) : null;
+  const settledTurnId = poll.stopReason === null ? null : (poll.turn?.turnId ?? turnId);
   useEffect(() => {
     if (settledTurnId !== null && settledTurnRef.current !== settledTurnId) {
       settledTurnRef.current = settledTurnId;

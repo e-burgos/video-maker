@@ -32,4 +32,16 @@ describe('buildVoiceChain', () => {
   it('el segundo elemento usa AUDIO_MIX_SAMPLE_RATE, siempre "aresample=48000"', () => {
     expect(buildVoiceChain(TARGET)[1]).toBe('aresample=48000');
   });
+
+  it('aplica el nivel del canal de voz después de normalizarla', () => {
+    expect(buildVoiceChain(TARGET, MEASURED, -3)).toEqual([
+      buildLoudnormFilter(TARGET, MEASURED),
+      `aresample=${AUDIO_MIX_SAMPLE_RATE}`,
+      'volume=-3dB',
+    ]);
+  });
+
+  it('la voz al mínimo queda en silencio', () => {
+    expect(buildVoiceChain(TARGET, MEASURED, -30).at(-1)).toBe('volume=0');
+  });
 });

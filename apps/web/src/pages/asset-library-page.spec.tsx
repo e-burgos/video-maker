@@ -417,8 +417,10 @@ describe('AssetLibraryPage montage', () => {
     );
   }
 
-  it('offers the montage trigger next to the asset library', async () => {
+  it('offers the montage trigger in its own tab', async () => {
     renderWithPreviewRoute({});
+
+    fireEvent.click(await screen.findByTestId('library-tab-montage'));
 
     await waitFor(() =>
       expect(screen.getByTestId('montage-trigger')).toBeTruthy(),
@@ -461,6 +463,8 @@ describe('AssetLibraryPage montage', () => {
     });
 
     renderWithPreviewRoute({ createMontageJob, getRenderJob });
+
+    fireEvent.click(await screen.findByTestId('library-tab-montage'));
 
     await waitFor(() =>
       expect(
@@ -523,6 +527,22 @@ describe('AssetLibraryPage in a motion project', () => {
     expect(cardsOf('broll')).toHaveLength(0);
     expect(screen.queryByRole('button', { name: /montage/iu })).toBeNull();
     expect(screen.queryByTestId('montage-trigger')).toBeNull();
+    expect(screen.queryByTestId('library-tab-montage')).toBeNull();
     expect(montageCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe('AssetLibraryPage tabs (FIX-e-burgos-139)', () => {
+  it('opens on the material and leaves montage and generated in their tabs', async () => {
+    renderPage({ listAssets: vi.fn().mockResolvedValue(listing) });
+
+    await waitFor(() => expect(screen.getByLabelText('Asset file')).toBeTruthy());
+    expect(screen.queryByTestId('montage-trigger')).toBeNull();
+    expect(screen.queryByTestId('generated-files')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('library-tab-generated'));
+
+    expect(await screen.findByTestId('generated-files')).toBeTruthy();
+    expect(screen.queryByLabelText('Asset file')).toBeNull();
   });
 });

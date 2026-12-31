@@ -57,6 +57,26 @@
         "text": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "highlight": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Highlight color for walkthrough boxes, clicks and accent words; defaults to accent2"
+        },
+        "cta": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Background of the call-to-action button; defaults to the accent gradient"
+        },
+        "progress": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Color of the progress bar; defaults to the accent gradient"
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Color for errors and the bad side of comparisons"
         }
       },
       "required": [
@@ -99,6 +119,11 @@
         "body"
       ],
       "additionalProperties": false
+    },
+    "producerModel": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Model alias the studio producer uses for videos of this brand (for example opus); a model picked in the turn wins"
     },
     "fonts": {
       "minItems": 1,
@@ -365,6 +390,273 @@
         "lengthScale"
       ],
       "additionalProperties": false
+    },
+    "publish": {
+      "type": "object",
+      "properties": {
+        "youtube": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "pattern": "^(UC[A-Za-z0-9_-]{22}|@[A-Za-z0-9._-]{3,30})$",
+              "description": "YouTube channel the brand videos publish to: the channel id (UC…) or the handle (@…)"
+            },
+            "descriptionFooter": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Text appended once to every YouTube description of the brand (signature, landing links)"
+            },
+            "tags": {
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "description": "Tags added first to every YouTube draft of the brand"
+            }
+          },
+          "required": [
+            "channel"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where the brand videos are published"
+    },
+    "social": {
+      "type": "object",
+      "properties": {
+        "closingOffer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Offer the social pieces may name only in the closing slide and at the end of the caption, never a price or a discount amount (for example \"Primer mes gratis\")"
+        },
+        "closingContact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "How the audience reaches the brand, written as it goes in the closing slide and at the end of the caption (for example \"WhatsApp 11 3802-5216 · displayads.com.ar\")"
+        },
+        "planLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Name of the brand in the sales plan (the \"ml\" value of its pieces, for example \"IA Gestión · Webs\")"
+        },
+        "slogan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Brand slogan for the social pieces"
+        },
+        "whatsapp": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "link": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "number",
+            "link"
+          ],
+          "additionalProperties": false,
+          "description": "WhatsApp number as written and its wa.me link"
+        },
+        "website": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Website of the brand"
+        },
+        "publishFrom": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Day (YYYY-MM-DD) the brand starts publishing; earlier weeks do not count for the weekly targets"
+        },
+        "crossPost": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "enum": [
+                  "instagram",
+                  "facebook",
+                  "linkedin",
+                  "whatsapp",
+                  "google-business",
+                  "youtube"
+                ]
+              },
+              "to": {
+                "type": "string",
+                "enum": [
+                  "instagram",
+                  "facebook",
+                  "linkedin",
+                  "whatsapp",
+                  "google-business",
+                  "youtube"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Every item planned on \"from\" is also planned on \"to\" at the same time (for example Instagram to Facebook)"
+        },
+        "weeklyTargets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "network": {
+                "type": "string",
+                "enum": [
+                  "instagram",
+                  "facebook",
+                  "linkedin",
+                  "whatsapp",
+                  "google-business",
+                  "youtube"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "videos": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "formats": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            },
+            "required": [
+              "network",
+              "count"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Posts per week the brand aims for on each network"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "never": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "description": "Words or phrases the pieces never use; a piece that says one gets a warning"
+            },
+            "noPromise": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "description": "Things the pieces never promise"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "description": "Other rules of the brand for its pieces"
+            }
+          },
+          "additionalProperties": false
+        },
+        "reels": {
+          "type": "object",
+          "properties": {
+            "maxSeconds": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 600
+            },
+            "structure": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "voice": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "visuals": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false,
+          "description": "How the brand reels are made"
+        },
+        "utm": {
+          "type": "object",
+          "properties": {
+            "medium": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "campaign": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": [
+            "medium"
+          ],
+          "additionalProperties": false,
+          "description": "UTM tags for the links of the brand pieces"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Rules for the social pieces of the brand"
     }
   },
   "required": [

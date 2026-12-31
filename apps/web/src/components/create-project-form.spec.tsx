@@ -2,12 +2,20 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { chooseOption, optionNames } from '../test-support/select';
 import { CreateProjectForm } from './create-project-form';
 import { RenderApiError } from '../api/render-api-error';
 import { RenderApiProvider } from '../api/render-api-context';
 import type { RenderApiClient } from '../api/render-api-client';
 import { brandSummary } from '../api/__fixtures__/brand';
 import type { BrandSummary } from '../api/brand-types';
+import type { VideoOrganization } from '../api/render-api-types';
+
+const ORGANIZATION: VideoOrganization = {
+  folders: [{ id: 'f1', name: 'Clientes', categories: [{ id: 'c1', name: 'Tutoriales' }] }],
+  videos: {},
+};
+const PLACEMENT = { folder: 'f1', category: 'c1' };
 
 function renderForm(
   createProject: RenderApiClient['createProject'],
@@ -16,7 +24,11 @@ function renderForm(
   onCancel?: () => void,
   brands: BrandSummary[] = [],
 ) {
-  const client = { createProject, listBrands: vi.fn().mockResolvedValue(brands) } as unknown as RenderApiClient;
+  const client = {
+    createProject,
+    listBrands: vi.fn().mockResolvedValue(brands),
+    getOrganization: vi.fn().mockResolvedValue(ORGANIZATION),
+  } as unknown as RenderApiClient;
   render(
     <RenderApiProvider client={client}>
       <MemoryRouter>
@@ -25,6 +37,16 @@ function renderForm(
     </RenderApiProvider>,
   );
   return onCreated;
+}
+
+async function foldersLoaded() {
+  await waitFor(() => expect(optionNames(screen.getByLabelText('Folder'))).toContain('Clientes'));
+}
+
+async function chooseExistingPlacement() {
+  await foldersLoaded();
+  chooseOption(screen.getByLabelText('Folder'), 'Clientes');
+  chooseOption(screen.getByLabelText('Category'), 'Tutoriales');
 }
 
 function typeName(value: string) {
@@ -39,7 +61,9 @@ describe('CreateProjectForm', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Create video' }));
 
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Enter a name'));
+    await waitFor(() =>
+      expect(screen.getAllByRole('alert').map((alert) => alert.textContent).join(' ')).toContain('Enter a name'),
+    );
     expect(createProject).not.toHaveBeenCalled();
   });
 
@@ -47,10 +71,11 @@ describe('CreateProjectForm', () => {
     const createProject = vi.fn().mockResolvedValue({ slug: 'my-next-reel' });
     const onCreated = renderForm(createProject as unknown as RenderApiClient['createProject']);
 
+    await chooseExistingPlacement();
     typeName('My next reel!');
 
-    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('my-next-reel'));
-    expect(createProject).toHaveBeenCalledWith({ slug: 'my-next-reel', title: 'My next reel!', mode: 'footage' });
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('my-next-reel', 'footage'));
+    expect(createProject).toHaveBeenCalledWith({ slug: 'my-next-reel', title: 'My next reel!', mode: 'footage', ...PLACEMENT });
     expect((screen.getByLabelText('Video name') as HTMLInputElement).value).toBe('');
   });
 
@@ -58,9 +83,10 @@ describe('CreateProjectForm', () => {
     const createProject = vi.fn().mockResolvedValue({ slug: 'my-next-reel-2' });
     renderForm(createProject as unknown as RenderApiClient['createProject'], vi.fn(), ['my-next-reel']);
 
+    await chooseExistingPlacement();
     typeName('My next reel');
 
-    await waitFor(() => expect(createProject).toHaveBeenCalledWith({ slug: 'my-next-reel-2', title: 'My next reel', mode: 'footage' }));
+    await waitFor(() => expect(createProject).toHaveBeenCalledWith({ slug: 'my-next-reel-2', title: 'My next reel', mode: 'footage', ...PLACEMENT }));
   });
 
   it('shows the service error code and does not report a creation', async () => {
@@ -69,6 +95,7 @@ describe('CreateProjectForm', () => {
       .mockRejectedValue(new RenderApiError('PROJECT_ALREADY_EXISTS', 'Already there.', 409, null));
     const onCreated = renderForm(createProject as unknown as RenderApiClient['createProject']);
 
+    await chooseExistingPlacement();
     typeName('My reel');
 
     await waitFor(() =>
@@ -81,6 +108,7 @@ describe('CreateProjectForm', () => {
     const createProject = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
     renderForm(createProject as unknown as RenderApiClient['createProject']);
 
+    await chooseExistingPlacement();
     typeName('My reel');
 
     await waitFor(() =>
@@ -108,9 +136,21 @@ describe('CreateProjectForm', () => {
     renderForm(createProject as unknown as RenderApiClient['createProject']);
 
     fireEvent.click(screen.getByRole('radio', { name: /Motion graphics/ }));
+    await chooseExistingPlacement();
     typeName('Promo');
 
-    await waitFor(() => expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: 'motion' }));
+    await waitFor(() => expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: 'motion', ...PLACEMENT }));
+  });
+
+  it('sends mode 3d when 3D video is chosen', async () => {
+    const createProject = vi.fn().mockResolvedValue({ slug: 'promo' });
+    renderForm(createProject as unknown as RenderApiClient['createProject']);
+
+    fireEvent.click(screen.getByRole('radio', { name: /3D video/ }));
+    await chooseExistingPlacement();
+    typeName('Promo');
+
+    await waitFor(() => expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: '3d', ...PLACEMENT }));
   });
 
   it('offers the brands with their logo, none selected for raw footage, and links to manage them', async () => {
@@ -132,10 +172,11 @@ describe('CreateProjectForm', () => {
     ]);
 
     fireEvent.click(await screen.findByRole('radio', { name: 'Acme' }));
+    await chooseExistingPlacement();
     typeName('Promo');
 
     await waitFor(() =>
-      expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: 'footage', brand: 'acme' }),
+      expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: 'footage', ...PLACEMENT, brand: 'acme' }),
     );
   });
 
@@ -151,9 +192,63 @@ describe('CreateProjectForm', () => {
 
     expect((screen.getByRole('radio', { name: 'Acme' }) as HTMLInputElement).checked).toBe(true);
     expect(screen.queryByRole('radio', { name: 'No brand' })).toBeNull();
+    await chooseExistingPlacement();
     typeName('Promo');
     await waitFor(() =>
-      expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: 'motion', brand: 'acme' }),
+      expect(createProject).toHaveBeenCalledWith({ slug: 'promo', title: 'Promo', mode: 'motion', ...PLACEMENT, brand: 'acme' }),
+    );
+  });
+
+  it('does not submit without a folder and category', async () => {
+    const createProject = vi.fn();
+    renderForm(createProject as unknown as RenderApiClient['createProject']);
+    await foldersLoaded();
+
+    typeName('Promo');
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Choose the folder and category'));
+    expect(createProject).not.toHaveBeenCalled();
+  });
+
+  it('creates new folder and category by name', async () => {
+    const createProject = vi.fn().mockResolvedValue({ slug: 'promo' });
+    renderForm(createProject as unknown as RenderApiClient['createProject']);
+    await foldersLoaded();
+
+    chooseOption(screen.getByLabelText('Folder'), 'New folder…');
+    fireEvent.change(screen.getByLabelText('New folder name'), { target: { value: ' Marcas ' } });
+    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Reels' } });
+    typeName('Promo');
+
+    await waitFor(() =>
+      expect(createProject).toHaveBeenCalledWith({
+        slug: 'promo',
+        title: 'Promo',
+        mode: 'footage',
+        folder: 'Marcas',
+        category: 'Reels',
+      }),
+    );
+  });
+
+  it('creates a new category by name inside an existing folder', async () => {
+    const createProject = vi.fn().mockResolvedValue({ slug: 'promo' });
+    renderForm(createProject as unknown as RenderApiClient['createProject']);
+    await foldersLoaded();
+
+    chooseOption(screen.getByLabelText('Folder'), 'Clientes');
+    chooseOption(screen.getByLabelText('Category'), 'New category…');
+    fireEvent.change(screen.getByLabelText('New category name'), { target: { value: 'Casos' } });
+    typeName('Promo');
+
+    await waitFor(() =>
+      expect(createProject).toHaveBeenCalledWith({
+        slug: 'promo',
+        title: 'Promo',
+        mode: 'footage',
+        folder: 'f1',
+        category: 'Casos',
+      }),
     );
   });
 });

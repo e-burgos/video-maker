@@ -82,6 +82,46 @@ describe('createStudioToolHandlers', () => {
     });
   });
 
+  it('get_project_overview reports the 3d mode the server answers', async () => {
+    const { handlers } = handlersWith({
+      getProjectDetail: async () => ({
+        slug: 'mundo',
+        mode: '3d',
+        layout: { raw: true, catalog: false, timeline: false, edl: false, out: false },
+        assetSource: 'raw-scan',
+        assetCounts: {},
+      }),
+      listProjectAssets: async () => [],
+      listPendingAssets: async () => [],
+      listRecentJobs: async () => [],
+      readProducerScriptState: async () => 'none',
+    });
+
+    const result = await handlers.get_project_overview({});
+
+    expect(result.data).toMatchObject({ mode: '3d' });
+  });
+
+  it('get_project_overview lists a recent reframe job', async () => {
+    const { handlers } = handlersWith({
+      getProjectDetail: async () => ({
+        slug: 'cafe',
+        mode: 'motion',
+        layout: { raw: true, catalog: false, timeline: false, edl: false, out: true },
+        assetSource: 'raw-scan',
+        assetCounts: {},
+      }),
+      listProjectAssets: async () => [],
+      listPendingAssets: async () => [],
+      listRecentJobs: async () => [{ id: 'job-1', kind: 'reframe', state: 'succeeded' }] as never,
+      readProducerScriptState: async () => 'none',
+    });
+
+    const result = await handlers.get_project_overview({});
+
+    expect(result.data).toMatchObject({ recentJobs: [{ jobId: 'job-1', kind: 'reframe', status: 'succeeded' }] });
+  });
+
   it('get_project_overview reports the motion mode the server answers', async () => {
     const { handlers } = handlersWith({
       getProjectDetail: async () => ({
@@ -839,19 +879,37 @@ describe('createStudioToolHandlers', () => {
       expect((saved as Timeline).tracks.captions).toEqual(current.tracks.captions);
     });
 
+    it('adds a logo already uploaded to the project that the timeline does not list yet', async () => {
+      const media = { id: 'raw/logo/oscuro.png', kind: 'image', path: 'raw/logo/oscuro.png', durationMs: 0, width: 1780, height: 299, hasAudio: false, probedAt: '2026-12-19T00:00:00.000Z' };
+      let saved: unknown = null;
+      const { handlers } = handlersWith({
+        getTimeline: async () => buildMinimalTimeline(),
+        listProjectAssets: async () => [{ path: media.id, role: 'logo', media }],
+        putTimeline: async (timeline) => {
+          saved = timeline;
+        },
+      });
+      const intro = { enabled: true, durationMs: 2000, backgroundColor: '#ffffff', animation: 'zoom' as const, logoWidthRatio: 0.4, logoAssetId: media.id };
+
+      await handlers.patch_timeline({ bumpers: { intro } });
+
+      expect((saved as Timeline).assets.map((asset) => asset.id)).toContain(media.id);
+      expect((saved as Timeline).bumpers?.intro?.logoAssetId).toBe(media.id);
+    });
+
     it('rejects a logo whose asset is not in timeline.assets and saves nothing', async () => {
-      const { handlers, client } = handlersWith({ getTimeline: async () => buildMinimalTimeline() });
+      const { handlers, client } = handlersWith({ getTimeline: async () => buildMinimalTimeline(), listProjectAssets: async () => [] });
       const logo = { assetId: 'raw/logo/isotipo.png', position: 'bottom-left' as const, widthRatio: 0.4, marginRatio: 0.035, opacity: 1 };
 
       await expect(handlers.patch_timeline({ logo })).rejects.toMatchObject({
         code: 'INVALID_INPUT',
         hint: expect.stringContaining('LOGO_ASSET_NOT_FOUND'),
       });
-      expect(client.calls.map((call) => call.method)).toEqual(['getTimeline']);
+      expect(client.calls.map((call) => call.method)).toEqual(['getTimeline', 'listProjectAssets']);
     });
 
     it('rejects a bumper logo whose asset is not in timeline.assets', async () => {
-      const { handlers } = handlersWith({ getTimeline: async () => buildMinimalTimeline() });
+      const { handlers } = handlersWith({ getTimeline: async () => buildMinimalTimeline(), listProjectAssets: async () => [] });
       const intro = { enabled: true, durationMs: 2000, backgroundColor: '#ffffff', animation: 'zoom' as const, logoWidthRatio: 0.4, logoAssetId: 'missing-logo' };
 
       await expect(handlers.patch_timeline({ bumpers: { intro } })).rejects.toMatchObject({
@@ -1143,6 +1201,24 @@ describe('createStudioToolHandlers', () => {
       expect(client.calls.find((call) => call.method === 'putProposal')?.args).toEqual([DRAFT]);
     });
 
+    it('approve_production approves the concept the user chose in the chat', async () => {
+      const { handlers, client } = handlersWith({
+        approveProposal: async () => ({ status: 'approved', approvedConceptId: 'carta-sola' }),
+      });
+
+      const result = await handlers.approve_production({ conceptId: 'carta-sola', userConfirmation: 'Sí, renderizalo completo' });
+
+      expect(result.data).toEqual({ status: 'approved', approvedConceptId: 'carta-sola' });
+      expect(client.calls.find((call) => call.method === 'approveProposal')?.args).toEqual(['carta-sola']);
+    });
+
+    it('approve_production refuses without the quoted user message', async () => {
+      const { handlers, client } = handlersWith();
+
+      await expect(handlers.approve_production({ conceptId: 'carta-sola', userConfirmation: '   ' })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+      expect(client.calls.map((call) => call.method)).not.toContain('approveProposal');
+    });
+
     it('propose_production fails with MATERIAL_NOT_REVIEWED when the project has no review, without saving', async () => {
       const { handlers, client } = handlersWith({ getMaterialReview: async () => null, listProjectAssets: async () => IMAGE_ASSETS });
 
@@ -1289,7 +1365,7 @@ describe('createStudioToolHandlers', () => {
   describe('publicación en YouTube', () => {
     const QUEUED_ITEM = { id: 'q1', slug: 'pitch-deck', file: 'out/a.mp4', metadata: { title: 'Mi video' }, status: 'queued', url: null, nextAttemptAt: null, lastError: { message: 'cuota' } };
     const QUEUE = {
-      settings: { paused: true, dailyLimit: 6 },
+      settings: { paused: true },
       publishedLast24h: 2,
       nextAttemptAt: null,
       items: [QUEUED_ITEM],
@@ -1302,8 +1378,10 @@ describe('createStudioToolHandlers', () => {
         draftPublication: async () => ({ title: 'T', description: 'D', tags: ['x'] }),
       });
 
-      expect(await handlers.draft_publication({})).toEqual({ data: { file: 'out/nuevo.mp4', title: 'T', description: 'D', tags: ['x'] } });
-      expect(client.calls.find((call) => call.method === 'draftPublication')?.args).toEqual(['out/nuevo.mp4']);
+      expect(await handlers.draft_publication({})).toEqual({
+        data: { file: 'out/nuevo.mp4', title: 'T', description: 'D', tags: ['x'], channel: null, channelSource: null, channelError: null },
+      });
+      expect(client.calls.find((call) => call.method === 'draftPublication')?.args).toEqual(['out/nuevo.mp4', undefined]);
     });
 
     it('draft_publication respeta el archivo pedido y avisa si no hay renders', async () => {
@@ -1325,12 +1403,75 @@ describe('createStudioToolHandlers', () => {
         publications: [{ file: 'out/a.mp4', url: 'https://youtu.be/x' }],
         queue: {
           paused: true,
-          dailyLimit: 6,
           publishedLast24h: 2,
           nextAttemptAt: null,
-          items: [{ id: 'q1', file: 'out/a.mp4', title: 'Mi video', status: 'queued', url: null, nextAttemptAt: null, lastError: 'cuota' }],
+          items: [{ id: 'q1', file: 'out/a.mp4', title: 'Mi video', status: 'queued', url: null, nextAttemptAt: null, lastError: 'cuota', channel: null }],
         },
         },
+      });
+    });
+
+    const GESTION = { id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion' };
+    const DISPLAY = { id: 'UCdisplay', title: 'Display Ads', handle: '@display-ads' };
+
+    it('draft_publication muestra el canal destino resuelto o el motivo por el que no se puede decidir', async () => {
+      const resolved = handlersWith({
+        listPublishableFiles: async () => ['out/a.mp4'],
+        draftPublication: async () => ({ title: 'T', description: 'D', tags: [], target: { channel: GESTION, source: 'brand', error: null } }),
+      });
+      expect(await resolved.handlers.draft_publication({ channel: '@ia.gestion' })).toMatchObject({
+        data: { channel: GESTION, channelSource: 'brand', channelError: null },
+      });
+      expect(resolved.client.calls.find((call) => call.method === 'draftPublication')?.args).toEqual(['out/a.mp4', '@ia.gestion']);
+
+      const unresolved = handlersWith({
+        listPublishableFiles: async () => ['out/a.mp4'],
+        draftPublication: async () => ({
+          title: 'T',
+          description: 'D',
+          tags: [],
+          target: {
+            channel: null,
+            source: null,
+            error: { code: 'YOUTUBE_CHANNEL_NOT_RESOLVED', message: 'Several channels.', hint: 'set publish.youtube.channel in the brand optica-gestion' },
+          },
+        }),
+      });
+      expect(await unresolved.handlers.draft_publication({})).toMatchObject({
+        data: {
+          channel: null,
+          channelError: 'YOUTUBE_CHANNEL_NOT_RESOLVED: Several channels. (set publish.youtube.channel in the brand optica-gestion)',
+        },
+      });
+    });
+
+    it('list_publications muestra el canal de cada publicación y filtra por canal (id o handle)', async () => {
+      const { handlers } = handlersWith({
+        listPublications: async () => [
+          { file: 'out/a.mp4', channel: GESTION },
+          { file: 'out/b.mp4', channel: DISPLAY },
+        ],
+        getPublishQueue: async () => ({ ...QUEUE, items: [{ ...QUEUED_ITEM, channel: DISPLAY }] }),
+      });
+
+      const filtered = await handlers.list_publications({ channel: 'ia.gestion' });
+      expect(filtered).toMatchObject({ data: { publications: [{ file: 'out/a.mp4', channel: GESTION }], queue: { items: [] } } });
+
+      const byId = await handlers.list_publications({ channel: 'UCdisplay' });
+      expect(byId).toMatchObject({ data: { publications: [{ file: 'out/b.mp4' }], queue: { items: [{ id: 'q1', channel: DISPLAY }] } } });
+    });
+
+    it('queue_publication manda el canal pedido y sigue exigiendo la confirmación', async () => {
+      const { handlers, client } = handlersWith({
+        queuePublication: async () => ({ item: QUEUED_ITEM, alreadyPublished: null }),
+        getPublishQueue: async () => QUEUE,
+      });
+
+      await handlers.queue_publication({ ...PROPOSAL, channel: '@ia.gestion', userConfirmation: 'sí, en IA Gestión' });
+
+      expect(client.calls.find((call) => call.method === 'queuePublication')?.args).toEqual([{ ...PROPOSAL, channelId: '@ia.gestion' }]);
+      await expect(handlers.queue_publication({ ...PROPOSAL, channel: '@ia.gestion', userConfirmation: ' ' })).rejects.toMatchObject({
+        code: 'INVALID_INPUT',
       });
     });
 

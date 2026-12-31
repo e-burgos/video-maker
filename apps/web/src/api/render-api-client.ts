@@ -1,5 +1,43 @@
-import type { StoryboardDocument, Timeline, VoiceScriptDirections } from '@video-maker/timeline-core';
+import type { PieceType } from './piece-type';
+import type { OutputPreset, StoryboardDocument, Timeline, VoiceScriptDirections } from '@video-maker/timeline-core';
+import { parseGeminiSettings } from './gemini-settings';
+import type { GeminiSettings, GeminiSettingsPatch, GenerativeShotRequest, GenerativeShotResult } from './gemini-settings';
 import { RENDER_API_BASE_PATH } from './artifact-url';
+import {
+  parseCalendarEntries,
+  parseSocialConnection,
+  parsePublishableVideos,
+  parseSocialConnections,
+  parseSocialFormats,
+  parseSocialHandoff,
+  parseSocialPiece,
+  parseSocialPieces,
+  parseCreatedScheduleItem,
+  parseSocialScheduleItem,
+} from './parse-social';
+import { parseBrandSocial, parseSocialBriefEnvelope, parseSocialBriefs, parseSocialRhythm } from './parse-social-briefs';
+import type {
+  CalendarEntry,
+  CreatedSocialScheduleItem,
+  NewSocialBrief,
+  NewSocialConnection,
+  NewSocialScheduleItem,
+  PublishableVideo,
+  SocialBrief,
+  SocialBriefPatch,
+  SocialBriefQuery,
+  SocialConnection,
+  SocialConnections,
+  SocialFormat,
+  SocialHandoff,
+  SocialNetwork,
+  SocialPiece,
+  SocialPieceText,
+  SocialRhythm,
+  SocialScheduleItem,
+  SocialScheduleItemPatch,
+  SocialScheduleQuery,
+} from './social-types';
 import { parseGeneratedListing } from './parse-generated';
 import {
   parseJob,
@@ -59,6 +97,7 @@ import type {
   InboxDeletion,
   InboxListing,
   Job,
+  ReframeMode,
   MontageJob,
   MontagePresetName,
   SearchFreeMediaInput,
@@ -83,6 +122,7 @@ import type {
   StoryboardJob,
   VideoDeletion,
   VideoFolder,
+  FolderOverview,
   VideoOrganization,
   VideoPlacement,
   VideoPlacementResult,
@@ -186,9 +226,13 @@ export type RenderApiClient = {
   createProject: (input: CreateProjectInput) => Promise<ProjectDetail>;
   getProject: (slug: string) => Promise<ProjectDetail>;
   putProjectBrand: (slug: string, brand: string | null) => Promise<ProjectDetail>;
+  putProjectPieceType: (slug: string, pieceType: PieceType | null) => Promise<ProjectDetail>;
+  putProjectNetworks: (slug: string, networks: readonly SocialNetwork[]) => Promise<ProjectDetail>;
   getOrganization: () => Promise<VideoOrganization>;
   createFolder: (name: string) => Promise<VideoFolder>;
   renameFolder: (folderId: string, name: string) => Promise<VideoFolder>;
+  setFolderBrands: (folderId: string, brands: readonly string[]) => Promise<VideoFolder>;
+  getFolderOverview: (folderId: string) => Promise<FolderOverview>;
   deleteFolder: (folderId: string) => Promise<VideoOrganization>;
   createCategory: (folderId: string, name: string) => Promise<VideoCategory>;
   deleteCategory: (folderId: string, categoryId: string) => Promise<VideoOrganization>;
@@ -230,11 +274,20 @@ export type RenderApiClient = {
   sendProducerMessage: (slug: string, text: string, model?: string) => Promise<ProducerTurnAccepted>;
   getProducerTurn: (slug: string, turnId: string) => Promise<ProducerTurn>;
   cancelProducerTurn: (slug: string, turnId: string) => Promise<ProducerTurn>;
+  getPieceProducer: (folderId: string) => Promise<ProducerConversation>;
+  sendPieceProducerMessage: (folderId: string, text: string, model?: string) => Promise<ProducerTurnAccepted>;
+  getPieceProducerTurn: (folderId: string, turnId: string) => Promise<ProducerTurn>;
+  cancelPieceProducerTurn: (folderId: string, turnId: string) => Promise<ProducerTurn>;
   getProducerSettings: () => Promise<ProducerSettings>;
   updateProducerSettings: (update: ProducerSettingsUpdate) => Promise<ProducerSettings>;
   getOpenRouterModels: (query?: GetOpenRouterModelsQuery) => Promise<OpenRouterModelsResult>;
   putOpenRouterKey: (apiKey: string) => Promise<OpenRouterKeyResult>;
   deleteOpenRouterKey: () => Promise<OpenRouterKeyResult>;
+  getGeminiSettings: () => Promise<GeminiSettings>;
+  createGenerativeShot: (slug: string, request: GenerativeShotRequest) => Promise<GenerativeShotResult>;
+  putGeminiSettings: (patch: GeminiSettingsPatch) => Promise<GeminiSettings>;
+  putGeminiKey: (key: string) => Promise<{ keyConfigured: boolean; keyHint: string | null }>;
+  deleteGeminiKey: () => Promise<{ keyConfigured: boolean; keyHint: string | null }>;
   getElevenLabsSettings: () => Promise<ElevenLabsVoicesSettings>;
   putElevenLabsKey: (key: string) => Promise<ElevenLabsKeyResult>;
   deleteElevenLabsKey: () => Promise<void>;
@@ -264,10 +317,33 @@ export type RenderApiClient = {
   putYouTubeClient: (credentials: YouTubeClientCredentials) => Promise<YouTubeIntegration>;
   connectYouTube: () => Promise<YouTubeConnectStart>;
   disconnectYouTube: () => Promise<void>;
-  getYouTubePublishOptions: (slug: string) => Promise<YouTubePublishOptions>;
+  disconnectYouTubeChannel: (channelId: string) => Promise<void>;
+  setDefaultYouTubeChannel: (channelId: string) => Promise<YouTubeIntegration>;
+  getYouTubePublishOptions: (slug: string, channelId?: string) => Promise<YouTubePublishOptions>;
   draftYouTubeMetadata: (slug: string, file: string) => Promise<YouTubeDraft>;
   createPublishJob: (slug: string, input: YouTubePublishInput) => Promise<PublishJob>;
   listYouTubePlaylists: () => Promise<YouTubePlaylist[]>;
+  listSocialFormats: () => Promise<SocialFormat[]>;
+  listSocialPieces: (brand: string) => Promise<SocialPiece[]>;
+  renderSocialPiece: (id: string) => Promise<SocialPiece>;
+  saveSocialPieceText: (id: string, text: SocialPieceText) => Promise<SocialPiece>;
+  approveSocialPiece: (id: string, userConfirmation: string) => Promise<SocialPiece>;
+  deleteSocialPiece: (id: string) => Promise<void>;
+  listSocialConnections: () => Promise<SocialConnections>;
+  createSocialConnection: (input: NewSocialConnection) => Promise<SocialConnection>;
+  deleteSocialConnection: (id: string) => Promise<void>;
+  linkSocialBrandConnection: (brand: string, network: string, connectionId: string | null) => Promise<SocialConnections>;
+  listSocialCalendar: (query: SocialScheduleQuery) => Promise<CalendarEntry[]>;
+  createSocialScheduleItem: (input: NewSocialScheduleItem) => Promise<CreatedSocialScheduleItem>;
+  listSocialBriefs: (query: SocialBriefQuery) => Promise<SocialBrief[]>;
+  createSocialBrief: (input: NewSocialBrief) => Promise<SocialBrief>;
+  updateSocialBrief: (id: string, patch: SocialBriefPatch) => Promise<SocialBrief>;
+  deleteSocialBrief: (id: string) => Promise<void>;
+  getSocialRhythm: (week?: string) => Promise<SocialRhythm>;
+  listPublishableVideos: (folderId: string) => Promise<PublishableVideo[]>;
+  updateSocialScheduleItem: (id: string, patch: SocialScheduleItemPatch) => Promise<SocialScheduleItem>;
+  deleteSocialScheduleItem: (id: string) => Promise<void>;
+  getSocialHandoff: (id: string) => Promise<SocialHandoff>;
   getPublishQueue: () => Promise<PublishQueue>;
   addToPublishQueue: (input: PublishQueueAddInput) => Promise<PublishQueueAddResult>;
   updatePublishQueueItem: (id: string, patch: PublishQueueItemPatch) => Promise<PublishQueueItem>;
@@ -278,6 +354,7 @@ export type RenderApiClient = {
   orderCategoriesByPlaylists: () => Promise<number>;
   getRenderReview: (slug: string, file: string) => Promise<ReviewReport | null>;
   createReviewJob: (slug: string, file: string) => Promise<ReviewJob>;
+  createReframeJob: (slug: string, input: { file: string; preset: OutputPreset; mode: ReframeMode }) => Promise<Job>;
   listReferences: (slug: string) => Promise<ReferenceSummary[]>;
   getReference: (slug: string, name: string) => Promise<ReferenceBrief>;
   createReferenceJob: (slug: string, file: string) => Promise<ReferenceJob>;
@@ -308,6 +385,11 @@ export type UploadInboxInput = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function withParsedSocial(brand: BrandSummary & { social?: unknown }): BrandSummary {
+  const social = parseBrandSocial(brand.social);
+  return { ...brand, social };
 }
 
 function isVoiceDirectionDocument(value: unknown): boolean {
@@ -369,6 +451,13 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
     }
 
     return body;
+  }
+
+  async function sendDelete(path: string): Promise<void> {
+    const response = await send(path, { method: 'DELETE' });
+    if (!response.ok) {
+      throw fromErrorResponse(response.status, await readJson(response));
+    }
   }
 
   async function requestText(path: string): Promise<string> {
@@ -451,6 +540,34 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       return body as ProjectDetail;
     },
 
+    async putProjectPieceType(slug: string, pieceType: PieceType | null): Promise<ProjectDetail> {
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/piece-type`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ pieceType }),
+        },
+        'a project detail',
+        (value) => isRecord(value) && typeof value['slug'] === 'string',
+      );
+      return body as ProjectDetail;
+    },
+
+    async putProjectNetworks(slug: string, networks: readonly SocialNetwork[]): Promise<ProjectDetail> {
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/networks`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ networks }),
+        },
+        'a project detail',
+        (value) => isRecord(value) && typeof value['slug'] === 'string',
+      );
+      return body as ProjectDetail;
+    },
+
     async getOrganization(): Promise<VideoOrganization> {
       const body = await requestJson('/folders', undefined, 'an organization document', (value) =>
         isRecord(value) && Array.isArray(value['folders']) && isRecord(value['videos']),
@@ -470,6 +587,30 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         (value) => isRecord(value) && typeof value['id'] === 'string',
       );
       return body as VideoFolder;
+    },
+
+    async setFolderBrands(folderId: string, brands: readonly string[]): Promise<VideoFolder> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/brands`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ brands }),
+        },
+        'a folder',
+        (value) => isRecord(value) && typeof value['id'] === 'string',
+      );
+      return body as VideoFolder;
+    },
+
+    async getFolderOverview(folderId: string): Promise<FolderOverview> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/overview`,
+        undefined,
+        'a folder overview',
+        (value) => isRecord(value) && isRecord(value['folder']) && isRecord(value['videos']),
+      );
+      return body as FolderOverview;
     },
 
     async renameFolder(folderId: string, name: string): Promise<VideoFolder> {
@@ -967,6 +1108,50 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       return parseProducerTurn(body);
     },
 
+    async getPieceProducer(folderId: string): Promise<ProducerConversation> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/piece-producer`,
+        undefined,
+        'a piece producer conversation',
+        (value) => isRecord(value),
+      );
+      return parseProducerConversation(body);
+    },
+
+    async sendPieceProducerMessage(folderId: string, text: string, model?: string): Promise<ProducerTurnAccepted> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/piece-producer/messages`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(model === undefined || model === '' ? { text } : { text, model }),
+        },
+        'an accepted piece producer turn',
+        (value) => isRecord(value),
+      );
+      return parseProducerTurnAccepted(body);
+    },
+
+    async getPieceProducerTurn(folderId: string, turnId: string): Promise<ProducerTurn> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/piece-producer/turns/${encodeURIComponent(turnId)}`,
+        undefined,
+        'a piece producer turn',
+        (value) => isRecord(value),
+      );
+      return parseProducerTurn(body);
+    },
+
+    async cancelPieceProducerTurn(folderId: string, turnId: string): Promise<ProducerTurn> {
+      const body = await requestJson(
+        `/folders/${encodeURIComponent(folderId)}/piece-producer/turns/${encodeURIComponent(turnId)}`,
+        { method: 'DELETE' },
+        'a piece producer turn',
+        (value) => isRecord(value),
+      );
+      return parseProducerTurn(body);
+    },
+
     async getProducerSettings(): Promise<ProducerSettings> {
       const body = await requestJson(
         '/settings/producer',
@@ -1035,6 +1220,46 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         (value) => isRecord(value),
       );
       return parseOpenRouterKeyResult(body);
+    },
+
+    async createGenerativeShot(slug: string, request: GenerativeShotRequest): Promise<GenerativeShotResult> {
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/generative-shots`,
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...request, approvedIn: 'studio' }) },
+        'generative shot',
+        (value) => isRecord(value) && typeof value['file'] === 'string' && typeof value['costUsd'] === 'number',
+      );
+      return body as GenerativeShotResult;
+    },
+
+    async getGeminiSettings(): Promise<GeminiSettings> {
+      return parseGeminiSettings(await requestJson('/settings/gemini', undefined, 'gemini settings', (value) => isRecord(value)));
+    },
+
+    async putGeminiSettings(patch: GeminiSettingsPatch): Promise<GeminiSettings> {
+      const body = await requestJson(
+        '/settings/gemini',
+        { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch) },
+        'gemini settings',
+        (value) => isRecord(value),
+      );
+      return parseGeminiSettings(body);
+    },
+
+    async putGeminiKey(key: string): Promise<{ keyConfigured: boolean; keyHint: string | null }> {
+      const body = await requestJson(
+        '/settings/gemini-key',
+        { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key }) },
+        'a gemini key result',
+        (value) => isRecord(value),
+      );
+      const result = isRecord(body) ? body : {};
+      return { keyConfigured: result['keyConfigured'] === true, keyHint: typeof result['keyHint'] === 'string' ? result['keyHint'] : null };
+    },
+
+    async deleteGeminiKey(): Promise<{ keyConfigured: boolean; keyHint: string | null }> {
+      await requestJson('/settings/gemini-key', { method: 'DELETE' }, 'a gemini key result', (value) => isRecord(value));
+      return { keyConfigured: false, keyHint: null };
     },
 
     async getElevenLabsSettings(): Promise<ElevenLabsVoicesSettings> {
@@ -1206,7 +1431,7 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       const body = await requestJson('/brands', undefined, 'a brand array', (value) =>
         Array.isArray(value),
       );
-      return body as BrandSummary[];
+      return (body as (BrandSummary & { social?: unknown })[]).map(withParsedSocial);
     },
 
     async getBrand(id: string): Promise<BrandDetail> {
@@ -1367,9 +1592,27 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       }
     },
 
-    async getYouTubePublishOptions(slug: string): Promise<YouTubePublishOptions> {
+    async disconnectYouTubeChannel(channelId: string): Promise<void> {
+      const response = await send(`/integrations/youtube/channels/${encodeURIComponent(channelId)}`, { method: 'DELETE' });
+      if (!response.ok) {
+        throw fromErrorResponse(response.status, await readJson(response));
+      }
+    },
+
+    async setDefaultYouTubeChannel(channelId: string): Promise<YouTubeIntegration> {
       const body = await requestJson(
-        `/projects/${encodeURIComponent(slug)}/publish/youtube/options`,
+        `/integrations/youtube/channels/${encodeURIComponent(channelId)}/default`,
+        { method: 'PUT' },
+        'a youtube integration document',
+        (value) => isRecord(value),
+      );
+      return parseYouTubeIntegration(body);
+    },
+
+    async getYouTubePublishOptions(slug: string, channelId?: string): Promise<YouTubePublishOptions> {
+      const query = channelId === undefined ? '' : `?channelId=${encodeURIComponent(channelId)}`;
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/publish/youtube/options${query}`,
         undefined,
         'a youtube publish options document',
         (value) => isRecord(value),
@@ -1522,6 +1765,20 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
       }
     },
 
+    async createReframeJob(slug: string, input: { file: string; preset: OutputPreset; mode: ReframeMode }): Promise<Job> {
+      const body = await requestJson(
+        `/projects/${encodeURIComponent(slug)}/jobs`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ kind: 'reframe', ...input }),
+        },
+        'a reframe job document',
+        (value) => isRecord(value),
+      );
+      return parseJob(body);
+    },
+
     async createReviewJob(slug: string, file: string): Promise<ReviewJob> {
       const body = await requestJson(
         `/projects/${encodeURIComponent(slug)}/jobs`,
@@ -1578,6 +1835,192 @@ export function createRenderApiClient(fetchImpl: FetchLike): RenderApiClient {
         (value) => Array.isArray(value),
       );
       return parsePublications(body);
+    },
+
+    async listSocialFormats(): Promise<SocialFormat[]> {
+      const body = await requestJson('/social/formats', undefined, 'a social format listing', isRecord);
+      return parseSocialFormats(body);
+    },
+
+    async listSocialPieces(brand: string): Promise<SocialPiece[]> {
+      const body = await requestJson(
+        `/social/pieces?brand=${encodeURIComponent(brand)}`,
+        undefined,
+        'a social piece listing',
+        isRecord,
+      );
+      return parseSocialPieces(body);
+    },
+
+    async saveSocialPieceText(id: string, text: SocialPieceText): Promise<SocialPiece> {
+      const body = await requestJson(
+        `/social/pieces/${encodeURIComponent(id)}`,
+        { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(text) },
+        'a social piece',
+        isRecord,
+      );
+      return parseSocialPiece(body);
+    },
+
+    async renderSocialPiece(id: string): Promise<SocialPiece> {
+      const body = await requestJson(
+        `/social/pieces/${encodeURIComponent(id)}/render`,
+        { method: 'POST' },
+        'a social piece',
+        isRecord,
+      );
+      return parseSocialPiece(body);
+    },
+
+    async approveSocialPiece(id: string, userConfirmation: string): Promise<SocialPiece> {
+      const body = await requestJson(
+        `/social/pieces/${encodeURIComponent(id)}/approve`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ userConfirmation }),
+        },
+        'a social piece',
+        isRecord,
+      );
+      return parseSocialPiece(body);
+    },
+
+    async deleteSocialPiece(id: string): Promise<void> {
+      await sendDelete(`/social/pieces/${encodeURIComponent(id)}`);
+    },
+
+    async listSocialConnections(): Promise<SocialConnections> {
+      const body = await requestJson('/social/connections', undefined, 'a social connection listing', isRecord);
+      return parseSocialConnections(body);
+    },
+
+    async createSocialConnection(input: NewSocialConnection): Promise<SocialConnection> {
+      const body = await requestJson(
+        '/social/connections',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(input),
+        },
+        'a social connection',
+        isRecord,
+      );
+      return parseSocialConnection(body);
+    },
+
+    async deleteSocialConnection(id: string): Promise<void> {
+      await sendDelete(`/social/connections/${encodeURIComponent(id)}`);
+    },
+
+    async linkSocialBrandConnection(brand: string, network: string, connectionId: string | null): Promise<SocialConnections> {
+      const body = await requestJson(
+        `/social/brands/${encodeURIComponent(brand)}/links/${encodeURIComponent(network)}`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ connectionId }),
+        },
+        'a social connection listing',
+        isRecord,
+      );
+      return parseSocialConnections(body);
+    },
+
+    async listSocialCalendar(query: SocialScheduleQuery): Promise<CalendarEntry[]> {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        params.set(key, value);
+      }
+      const body = await requestJson(`/social/schedule?${params.toString()}`, undefined, 'a social calendar', isRecord);
+      return parseCalendarEntries(body);
+    },
+
+    async listPublishableVideos(folderId: string): Promise<PublishableVideo[]> {
+      const body = await requestJson(`/social/videos?folder=${encodeURIComponent(folderId)}`, undefined, 'publishable videos', isRecord);
+      return parsePublishableVideos(body);
+    },
+
+    async createSocialScheduleItem(input: NewSocialScheduleItem): Promise<CreatedSocialScheduleItem> {
+      const body = await requestJson(
+        '/social/schedule',
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) },
+        'a social schedule item',
+        isRecord,
+      );
+      return parseCreatedScheduleItem(body);
+    },
+
+    async listSocialBriefs(query: SocialBriefQuery): Promise<SocialBrief[]> {
+      const params = new URLSearchParams();
+      if (query.brand !== undefined) {
+        params.set('brand', query.brand);
+      }
+      if (query.unscheduled === true) {
+        params.set('unscheduled', '1');
+      }
+      const queryString = params.toString();
+      const suffix = queryString === '' ? '' : `?${queryString}`;
+      const body = await requestJson(`/social/briefs${suffix}`, undefined, 'a social brief listing', isRecord);
+      return parseSocialBriefs(body);
+    },
+
+    async createSocialBrief(input: NewSocialBrief): Promise<SocialBrief> {
+      const body = await requestJson(
+        '/social/briefs',
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) },
+        'a social brief',
+        isRecord,
+      );
+      return parseSocialBriefEnvelope(body);
+    },
+
+    async updateSocialBrief(id: string, patch: SocialBriefPatch): Promise<SocialBrief> {
+      const body = await requestJson(
+        `/social/briefs/${encodeURIComponent(id)}`,
+        { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch) },
+        'a social brief',
+        isRecord,
+      );
+      return parseSocialBriefEnvelope(body);
+    },
+
+    async deleteSocialBrief(id: string): Promise<void> {
+      await sendDelete(`/social/briefs/${encodeURIComponent(id)}`);
+    },
+
+    async getSocialRhythm(week?: string): Promise<SocialRhythm> {
+      const suffix = week === undefined ? '' : `?week=${encodeURIComponent(week)}`;
+      const body = await requestJson(`/social/rhythm${suffix}`, undefined, 'a social rhythm', isRecord);
+      return parseSocialRhythm(body);
+    },
+
+    async updateSocialScheduleItem(id: string, patch: SocialScheduleItemPatch): Promise<SocialScheduleItem> {
+      const body = await requestJson(
+        `/social/schedule/${encodeURIComponent(id)}`,
+        {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(patch),
+        },
+        'a social schedule item',
+        isRecord,
+      );
+      return parseSocialScheduleItem(body);
+    },
+
+    async deleteSocialScheduleItem(id: string): Promise<void> {
+      await sendDelete(`/social/schedule/${encodeURIComponent(id)}`);
+    },
+
+    async getSocialHandoff(id: string): Promise<SocialHandoff> {
+      const body = await requestJson(
+        `/social/schedule/${encodeURIComponent(id)}/handoff`,
+        undefined,
+        'a social handoff',
+        isRecord,
+      );
+      return parseSocialHandoff(body);
     },
   };
 }

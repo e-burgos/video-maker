@@ -1,7 +1,7 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 
-import { categories, folders, placements } from '../schema/studio-schema';
+import { categories, folderBrands, folders, placements } from '../schema/studio-schema';
 import type * as schema from '../schema/studio-schema';
 
 export interface VideoCategory {
@@ -12,6 +12,7 @@ export interface VideoCategory {
 export interface VideoFolder {
   readonly id: string;
   readonly name: string;
+  readonly brands: readonly string[];
   readonly categories: readonly VideoCategory[];
 }
 
@@ -44,10 +45,12 @@ export function createOrganizationRepository(db: BetterSQLite3Database<typeof sc
     const folderRows = db.select().from(folders).orderBy(asc(folders.position)).all();
     const categoryRows = db.select().from(categories).orderBy(asc(categories.position)).all();
     const placementRows = db.select().from(placements).all();
+    const brandRows = db.select().from(folderBrands).orderBy(asc(folderBrands.position)).all();
 
     const organizationFolders: readonly VideoFolder[] = folderRows.map((folder) => ({
       id: folder.id,
       name: folder.name,
+      brands: brandRows.filter((row) => row.folderId === folder.id).map((row) => row.brand),
       categories: categoryRows
         .filter((category) => category.folderId === folder.id)
         .map((category) => ({ id: category.id, name: category.name })),
@@ -80,6 +83,15 @@ export function createOrganizationRepository(db: BetterSQLite3Database<typeof sc
 
   function deleteFolder(id: string): void {
     db.delete(folders).where(eq(folders.id, id)).run();
+  }
+
+  function setFolderBrands(folderId: string, brands: readonly string[]): void {
+    db.transaction((tx) => {
+      tx.delete(folderBrands).where(eq(folderBrands.folderId, folderId)).run();
+      brands.forEach((brand, position) => {
+        tx.insert(folderBrands).values({ folderId, brand, position }).run();
+      });
+    });
   }
 
   function createCategory(id: string, folderId: string, name: string): void {
@@ -143,6 +155,7 @@ export function createOrganizationRepository(db: BetterSQLite3Database<typeof sc
     createFolder,
     renameFolder,
     deleteFolder,
+    setFolderBrands,
     createCategory,
     deleteCategory,
     setPlacement,

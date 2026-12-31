@@ -9,6 +9,8 @@ import type { MotionBrandSource, RenderApiDependencies } from '../deps/render-ap
 import { PipelineStageError } from '../errors/pipeline-stage-error';
 import type { RenderApiErrorCode } from '../errors/render-api-error';
 import { brandPaletteFromTokens, DEFAULT_BRAND_PALETTE } from './brand-palette';
+import { EMPTY_BRAND_SOCIAL, normalizeBrandSocial } from './brand-social';
+import type { BrandSocial } from './brand-social';
 import { wordmarkSvg } from './wordmark-svg';
 
 export { BRAND_FILE_KINDS };
@@ -21,6 +23,9 @@ export interface BrandListItem {
   readonly logo: string | null;
   readonly palette: BrandPalette | null;
   readonly updatedAt: string | null;
+  readonly closingOffer: string | null;
+  readonly closingContact: string | null;
+  readonly social: BrandSocial;
 }
 
 export interface BrandFiles {
@@ -36,6 +41,7 @@ export interface BrandDetail {
   readonly manifest: BrandManifest;
   readonly tokens: Readonly<Record<string, string>>;
   readonly files: BrandFiles;
+  readonly social: BrandSocial;
 }
 
 export interface CreateBrandInput {
@@ -191,12 +197,32 @@ export async function describeBrand(deps: RenderApiDependencies, brand: LocatedB
     manifest,
     tokens: effectiveBrandTokens(manifest, css),
     files: await listBrandFiles(deps, brand.dir),
+    social: normalizeBrandSocial(manifest.social),
   };
+}
+
+export async function brandSocialOf(deps: RenderApiDependencies, store: StoreConfig, id: string): Promise<BrandSocial> {
+  try {
+    return normalizeBrandSocial((await readManifest(deps, await locateBrand(deps, store, id))).social);
+  } catch {
+    return EMPTY_BRAND_SOCIAL;
+  }
+}
+
+export const HIDDEN_BUILT_IN_BRANDS_SETTING_KEY = 'brands.hiddenBuiltIn';
+
+export function hiddenBuiltInBrands(deps: RenderApiDependencies): readonly string[] {
+  const stored = deps.localStore.settings.get(HIDDEN_BUILT_IN_BRANDS_SETTING_KEY);
+  return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [];
 }
 
 export async function listBrands(deps: RenderApiDependencies, store: StoreConfig): Promise<readonly BrandListItem[]> {
   const items: BrandListItem[] = [];
+  const hidden = new Set(hiddenBuiltInBrands(deps));
   for (const document of await deps.listMotionBrands()) {
+    if (document.source === 'built-in' && hidden.has(document.id)) {
+      continue;
+    }
     let manifest: BrandManifest;
     try {
       manifest = parseBrandManifest(document.manifest);
@@ -212,6 +238,9 @@ export async function listBrands(deps: RenderApiDependencies, store: StoreConfig
       logo: manifest.logo,
       palette: manifest.palette ?? null,
       updatedAt: manifestStat === null ? null : new Date(manifestStat.modifiedAtMs).toISOString(),
+      closingOffer: manifest.social?.closingOffer ?? null,
+      closingContact: manifest.social?.closingContact ?? null,
+      social: normalizeBrandSocial(manifest.social),
     });
   }
   return items.sort((left, right) =>

@@ -9,7 +9,7 @@ import {
   YOUTUBE_API_URL,
   YOUTUBE_UPLOAD_API_URL,
 } from './youtube-constants';
-import type { YoutubeOAuth } from './youtube-oauth';
+import type { YoutubeTokenSource } from './youtube-oauth';
 
 const PLAYLIST_PAGE_SIZE = 50;
 const PLAYLIST_MAX_PAGES = 5;
@@ -109,7 +109,7 @@ function progressFrom(response: GoogleResponse, text: string): UploadProgress {
   throw youtubeApiError(response.status, text);
 }
 
-export function createYoutubeClient(deps: RenderApiDependencies, oauth: YoutubeOAuth): YoutubeClient {
+export function createYoutubeClient(deps: RenderApiDependencies, oauth: YoutubeTokenSource): YoutubeClient {
   async function authorized(build: (accessToken: string) => GoogleRequest): Promise<{ response: GoogleResponse; text: string }> {
     for (let attempt = 0; ; attempt += 1) {
       const token = await oauth.accessToken();

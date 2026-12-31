@@ -3,13 +3,17 @@ import type { MusicMode, VoiceDirection } from '@video-maker/timeline-core';
 import { brandCssFile, brandImageFile, brandIsotipo } from '../brand/brand-manifest';
 import type { BrandManifest } from '../brand/brand-manifest';
 import { impactTrack, IMPACT_VOICE_LEAD_IN_SEC } from './impact-sfx';
+import { isDepthOn, planSceneCameras } from './plan-scene-cameras';
 import { planSceneExits } from './plan-scene-exits';
 import { planTitleStyles } from './plan-title-styles';
+import { lookMarkup } from './storyboard-look';
 import { MotionStudioError } from '../errors/motion-studio-error';
 import { renderScene } from '../scenes/render-scene';
+import { animationSfxCues } from '../scenes/animations';
 import { esc } from '../scenes/scene-html';
 import type { SceneContext } from '../scenes/scene-html';
 import { iconSprite } from '../scenes/icons';
+import { world3dLayer } from '../scenes/world3d-html';
 import type { MotionStoryboard, MotionStoryboardScene } from '../storyboard/motion-storyboard.schema';
 
 export const MOTION_COMPOSITION_ID = 'motion';
@@ -29,7 +33,7 @@ export interface ScriptDocument {
   music: { file: string; credit: string; volume?: number; mode?: MusicMode; floorDb?: number } | null;
   noWhooshOn: string[];
   scenes: Array<{ id: string; vo: string; minBars: number; minSec?: number; anchor?: number; voLeadIn?: number; direction?: VoiceDirection }>;
-  sfx: Array<{ id: string; scene: string; offset: number }>;
+  sfx: Array<{ id: string; scene: string; word?: string; offset: number }>;
 }
 
 export interface ComposedStoryboard {
@@ -122,25 +126,46 @@ function fontFaces(brand: BrandManifest): string {
     .join('\n      ');
 }
 
-export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandManifest): ComposedStoryboard {
-  if (storyboard.brand !== brand.id) throw new MotionStudioError('BRAND_INVALID', `storyboard asks for brand "${storyboard.brand}" but "${brand.id}" was given`);
+export const EVENT_SFX_PREFIX = 'event';
+
+function animationEventSfx(storyboard: MotionStoryboard): Array<{ id: string; scene: string; word?: string; offset: number }> {
+  return storyboard.scenes.flatMap((scene) => {
+    const visual = 'visual' in scene.props ? scene.props.visual : undefined;
+    if (visual === undefined || visual.kind !== 'animation') return [];
+    return animationSfxCues(visual.name, visual.cue, { labels: visual.labels, items: visual.items }).map((cue, index) => ({
+      id: `${EVENT_SFX_PREFIX}-${cue.kind}-${scene.id}-${String(index)}`,
+      scene: scene.id,
+      ...(cue.word === null ? {} : { word: cue.word }),
+      offset: Math.round(cue.offset * 1000) / 1000,
+    }));
+  });
+}
+
+export function composeStoryboard(storyboard: MotionStoryboard, baseBrand: BrandManifest): ComposedStoryboard {
+  if (storyboard.brand !== baseBrand.id) throw new MotionStudioError('BRAND_INVALID', `storyboard asks for brand "${storyboard.brand}" but "${baseBrand.id}" was given`);
+  const look = lookMarkup(storyboard, baseBrand, `${RUNTIME_ASSET_DIR}/look.css`);
+  const { brand } = look;
   assertBrandPhotosExist(storyboard, brand);
   const vertical = storyboard.format === '9:16';
-  const ctx: SceneContext = { brand, format: storyboard.format, imageUrl: (ref) => brandImageUrl(ref, brand) };
+  const ctx: SceneContext = { brand, format: storyboard.format, imageUrl: (ref) => brandImageUrl(ref, brand), highlightPointer: look.highlightPointer };
   const track = resolveMusic(storyboard, brand);
   const dropScene = storyboard.scenes.find((s) => s.anchor === 'drop');
   const exits = planSceneExits(storyboard);
   const titleStyles = planTitleStyles(storyboard);
+  const cameras = planSceneCameras(storyboard);
+  const depth = isDepthOn(storyboard);
+  const usesWorld3d = storyboard.scenes.some((scene) => scene.kind === 'world3d');
+  const usesObject3d = storyboard.scenes.some((scene) => JSON.stringify(scene.props).includes('"kind":"object3d"'));
 
   const sections = storyboard.scenes
-    .map((scene) => {
+    .map((scene, index) => {
       const flash = scene.anchor === 'drop' && storyboard.beatSync ? ' data-flash="1"' : '';
       const chapter = scene.chapter ? ` data-chapter="${esc(scene.chapter)}"` : scene.kind === 'cta' ? ' data-chapter-end="1"' : '';
       const exit = exits.get(scene.id);
       const exitAttr = exit === undefined ? '' : ` data-exit="${exit}"`;
-      const titleAttr = ` data-title-style="${titleStyles.get(scene.id) ?? 'split-words'}"`;
-      return `<section id="s-${scene.id}" class="clip scene" data-scene="${scene.id}"${chapter}${flash}${exitAttr}${titleAttr} data-start="{{start:${scene.id}}}" data-duration="{{dur:${scene.id}}}" data-track-index="1">
-        <div class="scene-in">${renderScene(scene, ctx)}</div>
+      const titleAttr = ` data-title-style="${titleStyles.get(scene.id) ?? 'split-words'}" data-camera="${cameras.get(scene.id) ?? 'still'}"${look.sceneAttributes(scene)}`;
+      return `<section id="s-${scene.id}" class="clip scene" data-scene="${scene.id}"${chapter}${flash}${exitAttr}${titleAttr} data-start="{{start:${scene.id}}}" data-duration="{{${look.overlapsScenes ? 'stay' : 'dur'}:${scene.id}}}" data-track-index="${look.overlapsScenes ? 1 + (index % 2) : 1}">
+        <div class="scene-in"><div class="mg-stage">${renderScene(scene, ctx)}</div></div>
       </section>`;
     })
     .join('\n      ');
@@ -161,26 +186,28 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
     <script src="${RUNTIME_ASSET_DIR}/gsap.min.js"></script>
     <script src="${RUNTIME_ASSET_DIR}/SplitText.min.js"></script>
     <script src="${RUNTIME_ASSET_DIR}/motion-runtime.js"></script>
+    ${usesObject3d ? `<script type="module" src="${RUNTIME_ASSET_DIR}/motion-three.js"></script>` : ''}
+    ${usesWorld3d ? `<script type="module" src="${RUNTIME_ASSET_DIR}/world3d.js"></script>` : ''}
     <link rel="stylesheet" href="${BRAND_ASSET_DIR}/${brandCssFile(brand)}" />
-    <link rel="stylesheet" href="${RUNTIME_ASSET_DIR}/scenes.css" />
+    <link rel="stylesheet" href="${RUNTIME_ASSET_DIR}/scenes.css" />${look.headTags}
     <style>
       ${fontFaces(brand)}
     </style>
   </head>
   <body>
     ${iconSprite()}
-    <div id="root" class="fmt-${vertical ? '9x16' : '16x9'}" data-composition-id="${MOTION_COMPOSITION_ID}" data-start="0" data-width="${width}" data-height="${height}" data-duration="{{duration}}">
+    <div id="root" class="fmt-${vertical ? '9x16' : '16x9'}${depth ? ' mg-depth' : ''}${look.rootClasses}"${look.rootAttributes} data-composition-id="${MOTION_COMPOSITION_ID}" data-start="0" data-width="${width}" data-height="${height}" data-duration="{{duration}}">
       <div class="mg-layer" data-layout-allow-overflow>
         <div class="mg-bg"></div>
         <div class="mg-dots" id="mg-dots"></div>
         <div class="mg-glow" id="mg-glow-a"></div>
         <div class="mg-glow b" id="mg-glow-b"></div>
       </div>
+      ${world3dLayer(storyboard, width, height)}
       ${sections}
       <div class="mg-layer" id="mg-hud">
         <div id="mg-bug">${cornerBug(brand)}</div>
-        <div id="mg-chapter"></div>
-        <div id="mg-ticks"><i></i><i></i><i></i><i></i></div>
+        <div id="mg-chapter"></div>${look.beatDots}
       </div>
       <div id="mg-flash"></div>
       <div class="mg-layer mg-vignette"></div>
@@ -188,6 +215,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
       {{music_track}}
       {{voice_tracks}}
       {{whoosh_tracks}}
+      {{event_tracks}}
       ${sfx}
     </div>
     <script>
@@ -216,7 +244,7 @@ export function composeStoryboard(storyboard: MotionStoryboard, brand: BrandMani
         ...(scene === dropScene && track ? { voLeadIn: IMPACT_VOICE_LEAD_IN_SEC } : {}),
       };
     }),
-    sfx: dropScene && track ? [{ id: 'riser', scene: dropScene.id, offset: -3.4 }] : [],
+    sfx: [...(dropScene && track ? [{ id: 'riser', scene: dropScene.id, offset: -3.4 }] : []), ...animationEventSfx(storyboard)],
   };
 
   return { template, script, images: storyboardImages(storyboard), musicSource: track ? track.file : null };

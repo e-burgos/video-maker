@@ -25,6 +25,28 @@ forty minutes and a single take.
 | Final take | video length + 2 min |
 | Frames, upload, handover | 10 min |
 
+## Demo data between rehearsal and take
+
+- A rehearsal that saves records (a sale, a form, a payment) changes what the take will show. Reset the
+  demo data between the last rehearsal and the take; a rehearsal that failed before saving changed
+  nothing.
+- Date-dependent screens ("today", open cash register, due dates) need the data anchored to the recording
+  day before the take.
+- When other people or sessions share the demo environment, agree a window before recording. A reset of
+  the data during a take means recording that take again.
+- Record what the take created (ids, names) in the handover, so whoever owns the data can clean it up.
+
+## Selectors that cost a rehearsal
+
+| Situation | Selector |
+| --- | --- |
+| Custom select of a UI library (button that opens a listbox) | the trigger by its `id` (often the field name, `role="combobox"`), then `getByRole('option', { name, exact: true })` |
+| The same control twice on one screen (one per cart row, per eye, per item) | scope to the row (`filter({ hasText })`) or pick `.first()`/`.last()` on purpose, and verify which row opened |
+| A search that keeps the previous results while typing | wait for the expected result text, not for a loader |
+
+When a selector fails, probe once with a rehearsal that prints roles, ids and texts of that area; do not
+guess again.
+
 ## Traps already handled by the recorder
 
 | Trap | Handled by |
@@ -51,12 +73,50 @@ writeTimedScript({ milestones: joined.milestones, narration, file: '/abs/final/s
 Milestones outside each take's range are dropped; the others shift to the joined timeline. Narration and
 milestones must stay 1:1.
 
+## Producing a series (many tutorials of one product)
+
+Lessons from a series of 168 recorded tutorials and 15 motion videos. Most of the cost was in re-recording, never in
+writing.
+
+1. **Record only the exact version whose last rehearsal was clean.** Any change of text, route, data or screen
+   moves the timing of everything after it: rehearse again.
+2. **An app bug found in a rehearsal is fixed in the app**, installed and rehearsed again. Do not route around it
+   or cut it in the edit: the customer has the same bug.
+3. **One recording or render at a time; scripts and rehearsals go ahead in parallel.** Never queue takes of
+   versions that may still change.
+4. **Record with the final voice.** The studio stores each sentence, so a mistake costs one sentence, not a video.
+5. **Shared flow files are frozen while a video is in progress**: editing one invalidates every rehearsal.
+
+### Voice against screen
+
+- Compare each click with the second its word is spoken (about 14 to 17 letters per second). A click more than 1 s
+  before its word: reorder the sentence. More than 3 s after it: split the sentence, with its own milestone.
+- An action glued to the end of another sentence gets its own line and milestone.
+- No silence of 5 s or more, unless something the voice announced is visibly advancing.
+- Keep the pointer beside the text it shows, never on top of it, and away from charts and column titles: hovering
+  opens tooltips and buttons.
+
+### Loading screens
+
+- Visit every route of the flow, and the details and photo dialogs it opens, off camera at the start.
+- Preload also when the machine is idle in the rehearsal: the take may run with it loaded, and a screen that took
+  1 s takes 8 s.
+- In a single-page app move with its own navigation, which keeps the cache. If a preloaded screen then shows old
+  data, it is an app bug (a mutation that does not refresh that query): report it, a full reload only hides it.
+
+### Read the frames, not the exit code
+
+A flow that ends well only proves that the steps ran. In the frames, at full size: add up the totals on screen, again
+after each charge, refund or cancellation; compare the same figure in every screen that shows it; check dates,
+names and plan names; look for cut text, empty states and loaders of 0.5 s or more.
+
 ## Timing
 
 - A line needs `words / 2.5 + 0.6` seconds; `lineWindow(n)` waits exactly that after the action.
 - `VIDEO_MAKER_PACE=0.7` (or `config.pace`) shortens every reading pause without touching cursor speed,
   typing or the narration windows.
-- Marks in `script.txt` refer to the final recording, after trimming and sped-up waits.
+- Marks in `script.txt` refer to the final recording, after trimming and sped-up waits. They are rounded up to the
+  next second, so a sentence never starts before its scene.
 
 ## When the studio reports a line that did not fit
 

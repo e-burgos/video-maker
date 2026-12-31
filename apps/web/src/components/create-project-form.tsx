@@ -1,5 +1,7 @@
+import { Select } from './ui/select';
 import { useCallback, useId, useState } from 'react';
 
+import { usesStoryboardPipeline } from '../api/project-mode';
 import { slugifyFileName, uniqueProjectSlug } from '../api/project-slug';
 import { useRenderApi } from '../api/render-api-context';
 import type { ProjectMode } from '../api/render-api-types';
@@ -17,19 +19,32 @@ const MODE_OPTIONS = [
     hintKey: 'createProject.mode.motionHint',
   },
   {
+    value: '3d',
+    titleKey: 'createProject.mode.3d',
+    hintKey: 'createProject.mode.3dHint',
+  },
+  {
     value: 'footage',
     titleKey: 'createProject.mode.footage',
     hintKey: 'createProject.mode.footageHint',
   },
+  {
+    value: 'generative',
+    titleKey: 'createProject.mode.generative',
+    hintKey: 'createProject.mode.generativeHint',
+  },
 ] as const;
+
+const NEW_OPTION = '__new__';
 
 export type CreateProjectFormProps = {
   existingSlugs: readonly string[];
-  onCreated: (slug: string) => void;
+  initialFolderId?: string;
+  onCreated: (slug: string, mode: ProjectMode) => void;
   onCancel?: () => void;
 };
 
-export function CreateProjectForm({ existingSlugs, onCreated, onCancel }: CreateProjectFormProps) {
+export function CreateProjectForm({ existingSlugs, initialFolderId, onCreated, onCancel }: CreateProjectFormProps) {
   const client = useRenderApi();
   const [name, setName] = useState('');
   const [localProblem, setLocalProblem] = useState(false);
@@ -37,6 +52,11 @@ export function CreateProjectForm({ existingSlugs, onCreated, onCancel }: Create
   const [submitting, setSubmitting] = useState(false);
   const [mode, setMode] = useState<ProjectMode>('footage');
   const [chosenBrand, setChosenBrand] = useState<string | null>(null);
+  const [folderChoice, setFolderChoice] = useState(initialFolderId ?? '');
+  const [newFolderName, setNewFolderName] = useState('');
+  const [categoryChoice, setCategoryChoice] = useState('');
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [placementProblem, setPlacementProblem] = useState(false);
   const t = useT();
   const modeLabelId = useId();
   const brandLabelId = useId();
@@ -44,26 +64,46 @@ export function CreateProjectForm({ existingSlugs, onCreated, onCancel }: Create
     useCallback(() => client.listBrands(), [client]),
     'create-project-brands',
   );
+  const organization = useAsyncResource(
+    useCallback(() => client.getOrganization(), [client]),
+    'create-project-organization',
+  );
+  const folders = organization.data?.folders ?? [];
+  const knownFolder = folders.find((folder) => folder.id === folderChoice);
+  const folderIsNew = folderChoice === NEW_OPTION;
+  const categoryOptions = knownFolder?.categories ?? [];
+  const categoryIsNew = folderIsNew || categoryChoice === NEW_OPTION;
   const brandList = brands.data ?? [];
-  const brand = chosenBrand ?? (mode === 'motion' ? (brandList[0]?.id ?? null) : null);
+  const brand = chosenBrand ?? (usesStoryboardPipeline(mode) ? (brandList[0]?.id ?? null) : null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setServiceError(null);
 
     const trimmed = name.trim();
-    if (trimmed === '') {
-      setLocalProblem(true);
+    const folder = folderIsNew ? newFolderName.trim() : knownFolder === undefined ? '' : knownFolder.id;
+    const category = categoryIsNew ? newCategoryName.trim() : categoryChoice;
+    const nameMissing = trimmed === '';
+    const placementMissing = folder === '' || category === '';
+    setLocalProblem(nameMissing);
+    setPlacementProblem(placementMissing);
+    if (nameMissing || placementMissing) {
       return;
     }
 
-    setLocalProblem(false);
     const slug = uniqueProjectSlug(slugifyFileName(trimmed), existingSlugs);
     setSubmitting(true);
     try {
-      const detail = await client.createProject({ slug, title: trimmed, mode, ...(brand === null ? {} : { brand }) });
+      const detail = await client.createProject({
+        slug,
+        title: trimmed,
+        mode,
+        folder,
+        category,
+        ...(brand === null ? {} : { brand }),
+      });
       setName('');
-      onCreated(detail.slug);
+      onCreated(detail.slug, mode);
     } catch (cause) {
       setServiceError(cause instanceof RenderApiError ? cause : serviceUnreachable(cause));
     } finally {
@@ -93,6 +133,17 @@ export function CreateProjectForm({ existingSlugs, onCreated, onCancel }: Create
           </button>
         )}
       </div>
+      {placementProblem && (
+        <p role="alert" className="text-sm text-[var(--tucu-state-orange-ink)]">
+          {t('createProject.placementRequired')}
+        </p>
+      )}
+      {localProblem && (
+        <p role="alert" className="text-sm text-[var(--tucu-state-orange-ink)]">
+          {t('createProject.nameRequired')}
+        </p>
+      )}
+      {serviceError !== null && <ErrorNotice error={serviceError} />}
       <div className="space-y-2">
         <p id={modeLabelId} className={FIELD_LABEL_CLASS}>
           {t('createProject.mode.label')}
@@ -126,18 +177,80 @@ export function CreateProjectForm({ existingSlugs, onCreated, onCancel }: Create
         <BrandPicker
           brands={brandList}
           value={brand}
-          allowNone={mode !== 'motion'}
+          allowNone={!usesStoryboardPipeline(mode)}
           name="project-brand"
           labelledBy={brandLabelId}
           onChange={setChosenBrand}
         />
       </div>
-      {localProblem && (
-        <p role="alert" className="text-sm text-[var(--tucu-state-orange-ink)]">
-          {t('createProject.nameRequired')}
-        </p>
-      )}
-      {serviceError !== null && <ErrorNotice error={serviceError} />}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label htmlFor="project-folder" className={FIELD_LABEL_CLASS}>
+            {t('createProject.folder.label')}
+          </label>
+          <Select
+            id="project-folder"
+            aria-label={t('createProject.folder.label')}
+            value={folderChoice}
+            placeholder={t('createProject.folder.placeholder')}
+            onSelect={(value) => {
+              setFolderChoice(value);
+              setCategoryChoice('');
+            }}
+            options={[
+              ...folders.map((folder) => ({ value: folder.id, name: folder.name })),
+              { value: NEW_OPTION, name: t('createProject.folder.new') },
+            ]}
+          />
+          {folderIsNew && (
+            <input
+              aria-label={t('createProject.folder.newPlaceholder')}
+              value={newFolderName}
+              onChange={(event) => setNewFolderName(event.target.value)}
+              placeholder={t('createProject.folder.newPlaceholder')}
+              className={`${FIELD_CLASS} w-full`}
+            />
+          )}
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="project-category" className={FIELD_LABEL_CLASS}>
+            {t('createProject.category.label')}
+          </label>
+          {folderIsNew ? (
+            <input
+              id="project-category"
+              value={newCategoryName}
+              onChange={(event) => setNewCategoryName(event.target.value)}
+              placeholder={t('createProject.category.newPlaceholder')}
+              className={`${FIELD_CLASS} w-full`}
+            />
+          ) : (
+            <>
+              <Select
+                id="project-category"
+                aria-label={t('createProject.category.label')}
+                value={categoryChoice}
+                disabled={knownFolder === undefined}
+                placeholder={t('createProject.category.placeholder')}
+                onSelect={setCategoryChoice}
+                options={[
+                  ...categoryOptions.map((category) => ({ value: category.id, name: category.name })),
+                  { value: NEW_OPTION, name: t('createProject.category.new') },
+                ]}
+              />
+              {categoryIsNew && (
+                <input
+                  aria-label={t('createProject.category.newPlaceholder')}
+                  value={newCategoryName}
+                  onChange={(event) => setNewCategoryName(event.target.value)}
+                  placeholder={t('createProject.category.newPlaceholder')}
+                  className={`${FIELD_CLASS} w-full`}
+                />
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </form>
   );
 }

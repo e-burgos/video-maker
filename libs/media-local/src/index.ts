@@ -121,6 +121,8 @@ export {
   kenBurnsFilter,
 } from './ffmpeg/ken-burns-clip';
 export type { BuildKenBurnsClipOptions } from './ffmpeg/ken-burns-clip';
+export { reframeFilter, reframeVideo } from './ffmpeg/reframe-video';
+export type { ReframeMode, ReframeTarget, ReframeVideoOptions } from './ffmpeg/reframe-video';
 
 export { concatVideoClips } from './ffmpeg/concat-video-clips';
 export type { ConcatVideoClipsOptions } from './ffmpeg/concat-video-clips';
@@ -161,7 +163,7 @@ export {
 } from './mix/audio-mix-format';
 export { UnresolvedAudioAssetError } from './errors/unresolved-audio-asset-error';
 
-export { mixTimelineAudio } from './ffmpeg/mix-timeline-audio';
+export { measureIntegratedLufsOrUndefined, mixTimelineAudio } from './ffmpeg/mix-timeline-audio';
 export type { MixTimelineAudioOptions, MixTimelineAudioResult } from './ffmpeg/mix-timeline-audio';
 
 export {

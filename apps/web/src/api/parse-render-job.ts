@@ -374,6 +374,11 @@ function isJob(value: unknown): value is Job {
     );
   }
 
+  if (value['kind'] === 'reframe') {
+    const report = value['report'];
+    return report === null || (isRecord(report) && typeof report['path'] === 'string' && typeof report['preset'] === 'string');
+  }
+
   if (value['kind'] === 'reference') {
     return (
       (value['progress'] === null || isReferenceJobProgress(value['progress'])) &&
@@ -450,6 +455,7 @@ function isRenderJobSummary(value: unknown): value is RenderJobSummary {
       isStoryboardStage(value['stage']) ||
       isVoiceStage(value['stage']) ||
       ((value['kind'] === 'publish' || value['kind'] === 'review') && typeof value['stage'] === 'string') ||
+      (value['kind'] === 'reframe' && value['stage'] === 'encode') ||
       isReferenceStage(value['stage']) ||
       (MOTION_STAGES as readonly string[]).includes(value['stage'] as string)) &&
     isStringOrNull(value['errorCode']) &&

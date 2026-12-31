@@ -6,6 +6,7 @@ import { canAddTextOverlay } from '../../api/timeline-edit/text-overlays';
 import type { TimelineEditAction } from '../../api/timeline-edit/timeline-edit-state';
 import { useT } from '../../i18n/language-context';
 import { CaptionEditor } from '../caption-editor';
+import { ChannelLevelsEditor } from '../channel-levels-editor';
 import { CaptionStyleSelector } from '../caption-style-selector';
 import { ClipTrackEditor } from '../clip-track-editor';
 import { LogoOverlayEditor } from '../logo-overlay-editor';
@@ -38,6 +39,7 @@ export function PreviewSettingsPanel({ slug, draft, brandTheme, dispatch }: Prev
         dispatch={dispatch}
       />
     ),
+    volume: <ChannelLevelsEditor audioMix={draft.audioMix} dispatch={dispatch} />,
     music: <MusicMixEditor music={draft.audioMix.music} dispatch={dispatch} />,
     aroll: <ClipTrackEditor track="aroll" clips={draft.tracks.aroll} dispatch={dispatch} />,
     broll: <ClipTrackEditor track="broll" clips={draft.tracks.broll} dispatch={dispatch} />,

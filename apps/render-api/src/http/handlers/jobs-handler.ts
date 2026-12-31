@@ -27,6 +27,7 @@ import { parseStoryboardInput, parseStoryboardOverwrite } from '../../jobs/story
 import { parseVoiceJobInput } from '../../jobs/voice-job-params';
 import { parsePublishJobInput } from '../../jobs/publish-job-params';
 import { parseReferenceJobInput } from '../../jobs/reference-job-params';
+import { parseReframeJobInput } from '../../jobs/reframe-job-params';
 import { parseReviewJobInput } from '../../jobs/review-job-params';
 import { parseSampleInput } from '../../jobs/sample-job-params';
 import {
@@ -35,6 +36,7 @@ import {
   assertRenderReviewAllowsPublish,
   assertYoutubeReady,
 } from '../../youtube/publish-preconditions';
+import { resolveProjectPublishChannel } from '../../youtube/resolve-project-publish-channel';
 import { resolvePublishLanguage } from '../../youtube/resolve-publish-language';
 import { assertVoiceTracksNotPersisted, selectVoiceScenes } from '../../voice/select-voice-scenes';
 import {
@@ -49,6 +51,7 @@ import type {
   CreateJobInput,
   CreatePublishJobInput,
   CreateReferenceJobInput,
+  CreateReframeJobInput,
   CreateReviewJobInput,
   Job,
   JobKind,
@@ -108,7 +111,8 @@ function resolveJobKind(value: unknown): JobKind | 'invalid' {
     raw === 'motion' ||
     raw === 'publish' ||
     raw === 'review' ||
-    raw === 'reference'
+    raw === 'reference' ||
+    raw === 'reframe'
   ) {
     return raw;
   }
@@ -354,8 +358,27 @@ async function createReferenceJobResponse(
   return jobAcceptedResponse(job);
 }
 
+type ReframeParams = Omit<CreateReframeJobInput, 'kind' | 'slug' | 'projectRoot'>;
+
+async function createReframeJobResponse(
+  deps: RenderApiDependencies,
+  project: MediaProject,
+  runtime: RenderApiRuntime,
+  slug: string,
+  params: ReframeParams,
+  retryOf: string | null,
+): Promise<HttpResponse> {
+  const stat = await deps.storage.stat(toAbsolutePath(project, params.file));
+  if (stat === null || stat.kind !== 'file') {
+    throw new PipelineStageError({ code: 'FILE_NOT_FOUND', stage: null, resource: params.file });
+  }
+  const job = registerJob(runtime, { kind: 'reframe', slug, projectRoot: project.root, ...params }, retryOf);
+  return jobAcceptedResponse(job);
+}
+
 async function createPublishJobResponse(
   deps: RenderApiDependencies,
+  store: StoreConfig,
   project: MediaProject,
   runtime: RenderApiRuntime,
   slug: string,
@@ -368,8 +391,13 @@ async function createPublishJobResponse(
     await assertPublishableThumbnail(deps.storage, project, params.thumbnail);
   }
   await assertYoutubeReady(runtime.youtube.oauth);
+  const { channel } = await resolveProjectPublishChannel(deps, store, runtime.youtube.oauth, slug, params.channelId ?? null);
 
-  const job = registerJob(runtime, { kind: 'publish', slug, projectRoot: project.root, ...params }, retryOf);
+  const job = registerJob(
+    runtime,
+    { kind: 'publish', slug, projectRoot: project.root, ...params, channelId: channel.id },
+    retryOf,
+  );
   return jobAcceptedResponse(job);
 }
 
@@ -405,7 +433,7 @@ export async function handleCreateRenderJob(
     throw new PipelineStageError({
       code: 'JOB_KIND_INVALID',
       stage: null,
-      expected: "'render', 'montage', 'storyboard', 'voice', 'photo-aroll', 'motion', 'publish', 'review' or 'reference'",
+      expected: "'render', 'montage', 'storyboard', 'voice', 'photo-aroll', 'motion', 'publish', 'review', 'reference' or 'reframe'",
     });
   }
 
@@ -476,6 +504,7 @@ export async function handleCreateRenderJob(
     const { defaultLanguage, ...rest } = input;
     return createPublishJobResponse(
       deps,
+      store,
       project,
       runtime,
       slug,
@@ -490,6 +519,10 @@ export async function handleCreateRenderJob(
 
   if (jobKind === 'reference') {
     return createReferenceJobResponse(deps, project, runtime, slug, parseReferenceJobInput(bodyObject), null);
+  }
+
+  if (jobKind === 'reframe') {
+    return createReframeJobResponse(deps, project, runtime, slug, parseReframeJobInput(bodyObject), null);
   }
 
   if (jobKind === 'photo-aroll') {
@@ -635,10 +668,12 @@ export async function handleRetryRenderJob(
     case 'motion':
       return createMotionJobResponse(deps, project, runtime, job.slug, retryParams, true, jobId);
     case 'publish':
-      return createPublishJobResponse(deps, project, runtime, job.slug, retryParams, jobId);
+      return createPublishJobResponse(deps, store, project, runtime, job.slug, retryParams, jobId);
     case 'review':
       return createReviewJobResponse(deps, project, runtime, job.slug, retryParams, jobId);
     case 'reference':
       return createReferenceJobResponse(deps, project, runtime, job.slug, retryParams, jobId);
+    case 'reframe':
+      return createReframeJobResponse(deps, project, runtime, job.slug, retryParams, jobId);
   }
 }

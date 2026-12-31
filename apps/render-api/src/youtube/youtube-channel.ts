@@ -7,6 +7,7 @@ import { GOOGLE_API_TIMEOUT_MS, YOUTUBE_API_URL } from './youtube-constants';
 export interface YoutubeChannel {
   readonly id: string;
   readonly title: string;
+  readonly handle: string | null;
   readonly thumbnailUrl: string | null;
 }
 
@@ -14,18 +15,27 @@ function bearer(accessToken: string): Readonly<Record<string, string>> {
   return { authorization: `Bearer ${accessToken}` };
 }
 
+function asHandle(customUrl: string): string {
+  return customUrl.startsWith('@') ? customUrl : `@${customUrl}`;
+}
+
 function toChannel(item: unknown): YoutubeChannel | null {
   if (typeof item !== 'object' || item === null) {
     return null;
   }
-  const record = item as { id?: unknown; snippet?: { title?: unknown; thumbnails?: { default?: { url?: unknown } } } };
+  const record = item as {
+    id?: unknown;
+    snippet?: { title?: unknown; customUrl?: unknown; thumbnails?: { default?: { url?: unknown } } };
+  };
   if (typeof record.id !== 'string') {
     return null;
   }
   const thumbnail = record.snippet?.thumbnails?.default?.url;
+  const customUrl = record.snippet?.customUrl;
   return {
     id: record.id,
     title: typeof record.snippet?.title === 'string' ? record.snippet.title : record.id,
+    handle: typeof customUrl === 'string' && customUrl !== '' ? asHandle(customUrl) : null,
     thumbnailUrl: typeof thumbnail === 'string' ? thumbnail : null,
   };
 }

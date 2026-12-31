@@ -30,6 +30,25 @@ describe('createOrganizationRepository', () => {
     expect(repository.getOrganization()).toEqual(EMPTY_ORGANIZATION);
   });
 
+  it('links brands to a folder in the given order and replaces them on the next call', () => {
+    const repository = createOrganizationRepository(db);
+    repository.createFolder('clients', 'Clients');
+    repository.setFolderBrands('clients', ['brand-b', 'brand-a']);
+    expect(repository.getOrganization().folders[0]?.brands).toEqual(['brand-b', 'brand-a']);
+
+    repository.setFolderBrands('clients', ['brand-c']);
+    expect(repository.getOrganization().folders[0]?.brands).toEqual(['brand-c']);
+  });
+
+  it('drops the linked brands when the folder is deleted', () => {
+    const repository = createOrganizationRepository(db);
+    repository.createFolder('clients', 'Clients');
+    repository.setFolderBrands('clients', ['brand-a']);
+    repository.deleteFolder('clients');
+    repository.createFolder('clients', 'Clients');
+    expect(repository.getOrganization().folders[0]?.brands).toEqual([]);
+  });
+
   it('creates folders and categories keeping insertion order as position', () => {
     const repository = createOrganizationRepository(db);
     repository.createFolder('clients', 'Clients');

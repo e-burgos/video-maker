@@ -5,6 +5,10 @@ import { preloadFallbackMessages } from './i18n/language-context';
 
 await preloadFallbackMessages();
 
+if (typeof Element !== 'undefined') {
+  Element.prototype.scrollIntoView = () => undefined;
+}
+
 afterEach(() => {
   cleanup();
 });

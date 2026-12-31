@@ -15,6 +15,7 @@ import {
 } from '../api/__fixtures__/voice';
 import { RenderApiError } from '../api/render-api-error';
 import { RenderApiProvider } from '../api/render-api-context';
+import { chooseOption, optionNames, selectedName } from '../test-support/select';
 import { ShellToolbar } from '../components/shell/shell-toolbar';
 import { ToolbarActionProvider } from '../components/shell/toolbar-action-provider';
 import { VoicePage, recordedTakes } from './voice-page';
@@ -215,8 +216,7 @@ describe('VoicePage', () => {
     });
 
     await waitFor(() => expect(screen.getByTestId('voice-scene-scene-01')).toBeDefined());
-    const select = screen.getByLabelText('Recorded take for scene-01') as HTMLSelectElement;
-    expect(Array.from(select.options).map((option) => option.value)).toEqual(['take-07.wav']);
+    expect(optionNames(screen.getByLabelText('Recorded take for scene-01'))).toEqual(['take-07.wav']);
   });
 
   it('reloads the manifest after a take is attached to a scene', async () => {
@@ -384,7 +384,7 @@ describe('VoicePage — dirección de voz en modo guion', () => {
 
     const line = within(await lineTwo());
     await waitFor(() => expect(line.getByTestId('voice-direction-badge')).toBeTruthy());
-    expect((line.getByRole('combobox', { name: 'Pace of line 2' }) as HTMLSelectElement).value).toBe('slow');
+    expect(selectedName(line.getByRole('combobox', { name: 'Pace of line 2' }))).toBe('Slow');
     expect(line.getByRole('button', { name: 'editor' }).getAttribute('aria-pressed')).toBe('true');
     expect(within(await lineOne()).queryByTestId('voice-direction-badge')).toBeNull();
     expect(screen.getByTestId('voice-direction-count').textContent).toBe('(Lines with direction: 1)');
@@ -404,7 +404,7 @@ describe('VoicePage — dirección de voz en modo guion', () => {
     await waitFor(() => expect(line.getByRole('combobox', { name: 'Pace of line 2' })).toBeTruthy());
     expect((save as HTMLButtonElement).disabled).toBe(true);
 
-    fireEvent.change(line.getByRole('combobox', { name: 'Pace of line 2' }), { target: { value: 'fast' } });
+    chooseOption(line.getByRole('combobox', { name: 'Pace of line 2' }), 'Fast');
     fireEvent.click(line.getByRole('button', { name: 'editor' }));
     expect((screen.getByRole('button', { name: 'Save direction' }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Save direction' }));
@@ -424,7 +424,7 @@ describe('VoicePage — dirección de voz en modo guion', () => {
 
     const line = within(await lineTwo());
     await waitFor(() => expect(line.getByRole('combobox', { name: 'Energy of line 2' })).toBeTruthy());
-    fireEvent.change(line.getByRole('combobox', { name: 'Energy of line 2' }), { target: { value: 'calm' } });
+    chooseOption(line.getByRole('combobox', { name: 'Energy of line 2' }), 'Calm');
     fireEvent.click(screen.getByRole('button', { name: 'Regenerate voice with the direction' }));
 
     await waitFor(() =>

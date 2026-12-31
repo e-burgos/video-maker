@@ -29,10 +29,13 @@ export const STUDIO_TOOL_NAMES = [
   'record_visual_review',
   'review_material',
   'propose_production',
+  'approve_production',
   'get_reference_brief',
   'draft_publication',
   'list_publications',
   'queue_publication',
+  'quote_generative_shots',
+  'generate_generative_shot',
 ] as const;
 
 export type StudioToolName = (typeof STUDIO_TOOL_NAMES)[number];

@@ -9,6 +9,7 @@ import { createFakeRenderApiDependencies } from '../../__fixtures__/fake-render-
 import { requestLine } from '../../__fixtures__/http-request';
 import type { StoreConfig } from '../../config/store-config';
 import { createRenderApiRuntime } from '../render-api-runtime';
+import { createMontageMusicProvisioner } from '../../music/provision-montage-music';
 import { handleImportBrandMusic, handleImportMusic, handleSearchFreeMusic } from './music-handler';
 
 const STORE: StoreConfig = { mediaRoot: '/media', dbPath: '/media/.studio/studio.db', maxUploadBytes: 2_147_483_648, objectStore: 'fs', motionAssetsRoot: '/repo/libs/motion-graphics/assets', brandsRoot: '/brands' };
@@ -264,6 +265,37 @@ function bankSetup(commons: Parameters<typeof createFakeFetchRemote>[0], usage: 
   deps.localStore.projects.insert('pitch-deck', null, 'footage', projectBrand);
   return { deps, storage, runtime: createRenderApiRuntime(deps) };
 }
+
+describe('the brand music a montage takes when the project has none', () => {
+  it('copies the least recently used publishable bank track, credits it and records its use', async () => {
+    const { deps, storage } = bankSetup(new Error('offline'), { 'acme-tutoriales/calma': '2026-11-09T10:00:00.000Z' }, 'acme-tutoriales');
+
+    const path = await createMontageMusicProvisioner(deps, STORE)('pitch-deck', PROJECT_ROOT, 'youtube-16x9');
+
+    expect(path).toBe('raw/audio/Serena.mp3');
+    expect(await storage.readTextFile(`${PROJECT_ROOT}/raw/audio/Serena.mp3`)).toBe('serena');
+    expect(JSON.parse(await storage.readTextFile(`${PROJECT_ROOT}/work/credits.json`))).toEqual([
+      expect.objectContaining({ path: 'raw/audio/Serena.mp3', license: 'CC BY 4.0' }),
+    ]);
+    expect(JSON.parse(await storage.readTextFile('/media/.music-usage.json'))).toHaveProperty(['acme-tutoriales/serena']);
+  });
+
+  it('never picks a local-only track that cannot be published', async () => {
+    const { deps } = bankSetup(new Error('offline'), { 'acme/calma': '2026-11-09T10:00:00.000Z', 'acme/serena': '2026-11-10T10:00:00.000Z' });
+
+    const path = await createMontageMusicProvisioner(deps, STORE)('pitch-deck', PROJECT_ROOT, 'youtube-16x9');
+
+    expect(path).toBe('raw/audio/Calma.mp3');
+  });
+
+  it('leaves the project alone when it already has its own music', async () => {
+    const { deps, storage } = bankSetup(new Error('offline'));
+    await storage.ensureDirectory(`${PROJECT_ROOT}/raw/audio`);
+    await storage.writeTextFile(`${PROJECT_ROOT}/raw/audio/Elegida.mp3`, 'elegida');
+
+    expect(await createMontageMusicProvisioner(deps, STORE)('pitch-deck', PROJECT_ROOT, 'youtube-16x9')).toBeNull();
+  });
+});
 
 describe('the brand music bank in search_free_music and import_music', () => {
   it('answers the matching bank tracks first, least recently used first, and fills the rest from Commons', async () => {

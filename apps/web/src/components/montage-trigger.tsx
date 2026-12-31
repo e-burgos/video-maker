@@ -1,3 +1,4 @@
+import { Select } from './ui/select';
 import { useCallback, useState } from 'react';
 
 import { floorTextOf, parseFloorDb } from '../api/music-mode';
@@ -110,20 +111,16 @@ export function MontageTrigger({ slug, onCreated }: MontageTriggerProps) {
       <div className="flex flex-wrap items-end gap-3">
         <label className={`flex flex-col gap-1 ${FIELD_LABEL_CLASS}`}>
           {t('montage.presetLabel')}
-          <select
+          <Select
             aria-label={t('montage.presetLabel')}
+            size="sm"
             value={preset}
-            onChange={(event) =>
-              setPreset(event.target.value as MontagePresetName)
-            }
-            className={FIELD_SMALL_CLASS}
-          >
-            {MONTAGE_PRESET_DETAILS.map((candidate) => (
-              <option key={candidate.name} value={candidate.name}>
-                {t(candidate.labelKey)}
-              </option>
-            ))}
-          </select>
+            onSelect={(value) => setPreset(value as MontagePresetName)}
+            options={MONTAGE_PRESET_DETAILS.map((candidate) => ({
+              value: candidate.name,
+              name: t(candidate.labelKey),
+            }))}
+          />
         </label>
 
         <label className={`flex flex-col gap-1 ${FIELD_LABEL_CLASS}`}>

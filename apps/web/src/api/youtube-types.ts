@@ -9,12 +9,37 @@ export type YouTubeChannel = {
   id: string;
   title: string;
   thumbnailUrl: string | null;
+  handle?: string | null;
+};
+
+export type YouTubeConnectedChannel = {
+  id: string;
+  title: string;
+  handle: string | null;
+  thumbnailUrl: string | null;
+  connectedAt: string;
+};
+
+export type YouTubeChannelSummary = {
+  id: string;
+  title: string;
+  handle: string | null;
+};
+
+export type YouTubeChannelSource = 'request' | 'project' | 'brand' | 'default';
+
+export type YouTubePublishTarget = {
+  channel: YouTubeChannelSummary | null;
+  source: YouTubeChannelSource | null;
+  error: RenderApiErrorPayload | null;
 };
 
 export type YouTubeIntegration = {
   clientConfigured: boolean;
   connected: boolean;
   channel: YouTubeChannel | null;
+  channels?: YouTubeConnectedChannel[];
+  defaultChannelId?: string | null;
 };
 
 export type YouTubeClientCredentials = {
@@ -45,6 +70,8 @@ export type YouTubePublishOptions = {
   files: YouTubePublishFile[];
   playlists: YouTubePlaylist[];
   defaults: { privacy: YouTubePrivacy };
+  channels?: YouTubeChannelSummary[];
+  target?: YouTubePublishTarget | null;
 };
 
 export type YouTubeDraft = {
@@ -63,6 +90,7 @@ export type YouTubePublishInput = {
   playlistId?: string;
   thumbnail?: string;
   ignoreReview?: true;
+  channelId?: string;
 };
 
 export type Publication = {
@@ -77,6 +105,7 @@ export type Publication = {
   publishAt: string | null;
   publishedAt: string | null;
   createdAt: string;
+  channel?: YouTubeChannelSummary | null;
 };
 
 export type PublishStage = string;

@@ -15,8 +15,7 @@ import { useRenderApi } from '../api/render-api-context';
 import { useAsyncResource } from '../hooks/use-async-resource';
 import { useT } from '../i18n/language-context';
 import { ErrorNotice } from './error-notice';
-import { RenderReviewPanel } from './render-review-panel';
-import { StateBadge } from '@e-burgos/tucu-ui';
+import { DeliverablesTable } from './library/deliverables/deliverables-table';
 import type { VoiceScriptManifest } from '@video-maker/timeline-core';
 import type {
   AssetListing,
@@ -125,10 +124,7 @@ export function GeneratedFilesPanel({
       )}
 
       {generated.status === 'error' && generated.error !== null && (
-        <ErrorNotice
-          error={generated.error}
-          onRetry={generated.reload}
-        />
+        <ErrorNotice error={generated.error} onRetry={generated.reload} />
       )}
 
       {generated.status === 'ready' && !hasGeneratedOutput(group) && (
@@ -194,37 +190,7 @@ export function GeneratedFilesPanel({
           <p className="m-0 text-sm text-[var(--cl-ink)]">
             {t('generated.deliverables')}
           </p>
-          <ul className="m-0 grid list-none gap-3 p-0">
-            {group.deliverables.map((file) => (
-              <li
-                key={file.path}
-                className="glass-sub space-y-1 rounded-[14px] p-3"
-              >
-                <video
-                  data-testid="generated-deliverable-video"
-                  src={artifactUrl(slug, file.path)}
-                  controls
-                  preload="metadata"
-                  className="aspect-video w-full rounded-[10px] bg-[#0b0d14]"
-                />
-                <div className="flex flex-wrap items-center gap-3">
-                  {file.sample && (
-                    <StateBadge tone="purple" size="sm">
-                      {t('sample.badge')}
-                    </StateBadge>
-                  )}
-                  <a
-                    href={artifactUrl(slug, file.path)}
-                    className="font-data text-xs text-[var(--cl-action-text)] underline"
-                  >
-                    {t('generated.download')}
-                  </a>
-                  <FileMeta file={file} />
-                </div>
-                {!file.sample && <RenderReviewPanel slug={slug} file={file.path} />}
-              </li>
-            ))}
-          </ul>
+          <DeliverablesTable slug={slug} files={group.deliverables} />
         </div>
       )}
     </section>

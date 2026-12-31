@@ -28,8 +28,66 @@ describe('render api client — youtube', () => {
     const integration = await client.getYouTubeIntegration();
 
     expect(calls[0]?.url).toBe('/api/integrations/youtube');
-    expect(Object.keys(integration).sort()).toEqual(['channel', 'clientConfigured', 'connected']);
+    expect(Object.keys(integration).sort()).toEqual(['channel', 'channels', 'clientConfigured', 'connected', 'defaultChannelId']);
     expect(integration.channel).toEqual({ id: 'UC1', title: 'Chan', thumbnailUrl: null });
+    expect(integration.channels).toEqual([]);
+    expect(integration.defaultChannelId).toBe('UC1');
+  });
+
+  it('reads every connected channel and the default one', async () => {
+    const { client } = clientAnswering(() =>
+      json({
+        clientConfigured: true,
+        connected: true,
+        channel: { id: 'UCdisplay', title: 'Display Ads', handle: '@display-ads', thumbnailUrl: null },
+        channels: [
+          { id: 'UCdisplay', title: 'Display Ads', handle: '@display-ads', thumbnailUrl: null, connectedAt: '2026-12-01T10:00:00.000Z' },
+          { id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion', thumbnailUrl: 'https://img/g.png', connectedAt: '2026-12-14T10:00:00.000Z' },
+        ],
+        defaultChannelId: 'UCdisplay',
+      }),
+    );
+
+    const integration = await client.getYouTubeIntegration();
+
+    expect(integration.channels?.map((channel) => channel.handle)).toEqual(['@display-ads', '@ia.gestion']);
+    expect(integration.channel?.handle).toBe('@display-ads');
+    expect(integration.defaultChannelId).toBe('UCdisplay');
+  });
+
+  it('disconnects one channel and sets the default one by id', async () => {
+    const disconnect = clientAnswering(() => new Response(null, { status: 204 }));
+    await disconnect.client.disconnectYouTubeChannel('UCgestion');
+    expect(disconnect.calls[0]?.url).toBe('/api/integrations/youtube/channels/UCgestion');
+    expect(disconnect.calls[0]?.init?.method).toBe('DELETE');
+
+    const makeDefault = clientAnswering(() => json({ clientConfigured: true, connected: true, channel: null, channels: [], defaultChannelId: 'UCgestion' }));
+    expect((await makeDefault.client.setDefaultYouTubeChannel('UCgestion')).defaultChannelId).toBe('UCgestion');
+    expect(makeDefault.calls[0]?.url).toBe('/api/integrations/youtube/channels/UCgestion/default');
+    expect(makeDefault.calls[0]?.init?.method).toBe('PUT');
+  });
+
+  it('asks the publish options for a chosen channel and reads the resolved target', async () => {
+    const { client, calls } = clientAnswering(() =>
+      json({
+        files: [],
+        playlists: [],
+        defaults: { privacy: 'public' },
+        channels: [{ id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion' }],
+        target: {
+          channel: null,
+          source: null,
+          error: { code: 'YOUTUBE_CHANNEL_NOT_RESOLVED', stage: null, message: 'Several channels.' },
+        },
+      }),
+    );
+
+    const options = await client.getYouTubePublishOptions('demo', 'UCgestion');
+
+    expect(calls[0]?.url).toBe('/api/projects/demo/publish/youtube/options?channelId=UCgestion');
+    expect(options.channels).toEqual([{ id: 'UCgestion', title: 'IA Gestión', handle: '@ia.gestion' }]);
+    expect(options.target?.error?.code).toBe('YOUTUBE_CHANNEL_NOT_RESOLVED');
+    expect(options.target?.channel).toBeNull();
   });
 
   it('puts the client credential as json', async () => {

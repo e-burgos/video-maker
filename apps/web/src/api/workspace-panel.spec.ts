@@ -47,8 +47,10 @@ describe('materialSummary', () => {
   });
 
   it('expects images for motion videos and footage otherwise', () => {
-    expect(primaryAssetRole(true)).toBe('image');
-    expect(primaryAssetRole(false)).toBe('aroll');
+    expect(primaryAssetRole('motion')).toBe('image');
+    expect(primaryAssetRole('3d')).toBe('image');
+    expect(primaryAssetRole('footage')).toBe('aroll');
+    expect(primaryAssetRole('generative')).toBe('broll');
   });
 });
 

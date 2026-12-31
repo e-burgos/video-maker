@@ -99,6 +99,61 @@
         ],
         "additionalProperties": false
       }
+    },
+    "levels": {
+      "type": "object",
+      "properties": {
+        "voiceDb": {
+          "default": 0,
+          "type": "number",
+          "minimum": -30,
+          "maximum": 6
+        },
+        "musicDb": {
+          "default": 0,
+          "type": "number",
+          "minimum": -30,
+          "maximum": 6
+        },
+        "videosDb": {
+          "default": 0,
+          "type": "number",
+          "minimum": -30,
+          "maximum": 6
+        }
+      },
+      "required": [
+        "voiceDb",
+        "musicDb",
+        "videosDb"
+      ],
+      "additionalProperties": false,
+      "description": "Final level of each channel in dB, applied after normalization: voice, music and the sound of the video clips."
+    },
+    "videos": {
+      "type": "object",
+      "properties": {
+        "targetLufs": {
+          "default": -24,
+          "type": "number",
+          "maximum": 0
+        },
+        "measuredLufs": {
+          "description": "Integrated loudness of each sounding video asset, by asset id; the studio measures it when the timeline is saved.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "targetLufs"
+      ],
+      "additionalProperties": false,
+      "description": "Every unmuted video clip is normalized to targetLufs before videosDb is applied."
     }
   },
   "required": [

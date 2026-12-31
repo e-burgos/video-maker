@@ -7,6 +7,7 @@ import { previewTimelineFixture } from '../api/__fixtures__/timeline';
 import { RenderApiError } from '../api/render-api-error';
 import { RenderApiProvider } from '../api/render-api-context';
 import type { RenderApiClient } from '../api/render-api-client';
+import { chooseOption } from '../test-support/select';
 import { ShellToolbar } from '../components/shell/shell-toolbar';
 import { ToolbarActionProvider } from '../components/shell/toolbar-action-provider';
 
@@ -235,7 +236,7 @@ describe('ProjectPreviewPage', () => {
     expect(screen.getByTestId('timeline-player').getAttribute('data-composition-width')).toBe('1080');
     expect(screen.getByTestId('timeline-player').getAttribute('data-composition-height')).toBe('1920');
 
-    fireEvent.change(screen.getByLabelText('Output preset — saved with the timeline'), { target: { value: 'youtube-16x9' } });
+    chooseOption(screen.getByLabelText('Output preset — saved with the timeline'), /youtube-16x9$/);
 
     await waitFor(() =>
       expect(screen.getByTestId('timeline-player').getAttribute('data-composition-width')).toBe(

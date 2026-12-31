@@ -53,7 +53,7 @@ export const STUDIO_JOB_KINDS = ['render', 'montage', 'storyboard', 'voice', 'ph
 export type StudioJobKind = (typeof STUDIO_JOB_KINDS)[number];
 export const StudioJobKindSchema = z.enum(STUDIO_JOB_KINDS);
 
-export const STUDIO_BACKGROUND_JOB_KINDS = ['publish', 'review'] as const;
+export const STUDIO_BACKGROUND_JOB_KINDS = ['publish', 'review', 'reframe'] as const;
 export const StudioListedJobKindSchema = z.enum([...STUDIO_JOB_KINDS, ...STUDIO_BACKGROUND_JOB_KINDS]);
 
 export const STUDIO_JOB_STATUSES = [
@@ -86,7 +86,7 @@ export const RenderApiJobErrorSchema = z.looseObject({
 const MONTAGE_PRESET_NAMES = ['software-demo', 'hardware', 'recipe', 'educational'] as const;
 const MontagePresetNameSchema = z.enum(MONTAGE_PRESET_NAMES);
 
-const OUTPUT_PRESETS = ['reels-9x16', 'tiktok-9x16', 'shorts-9x16', 'youtube-16x9'] as const;
+const OUTPUT_PRESETS = ['reels-9x16', 'tiktok-9x16', 'shorts-9x16', 'youtube-16x9', 'story-9x16', 'linkedin-1x1', 'linkedin-4x5'] as const;
 const OutputPresetSchema = z.enum(OUTPUT_PRESETS);
 
 const MONTAGE_LOGO_MODES = ['auto', 'off'] as const;
@@ -251,8 +251,11 @@ const StartJobOutputSchema = z.strictObject({
 
 const GetProjectOverviewInputSchema = z.strictObject({});
 
-export const PROJECT_MODES = ['footage', 'motion'] as const;
+export const PROJECT_MODES = ['footage', 'motion', '3d', 'generative'] as const;
 export type ProjectMode = (typeof PROJECT_MODES)[number];
+export function usesStoryboardPipeline(mode: ProjectMode | null | undefined): boolean {
+  return mode === 'motion' || mode === '3d';
+}
 export const ProjectModeSchema = z.enum(PROJECT_MODES);
 
 const GetProjectOverviewOutputSchema = z.strictObject({
@@ -598,6 +601,19 @@ const ProposeProductionOutputSchema = z.strictObject({
   concepts: z.number().int().min(2).max(3),
 });
 
+const ApproveProductionInputSchema = z.strictObject({
+  conceptId: z.string().min(1).describe('Id of the concept the user approved; use the recommendedId when the user approved without naming one.'),
+  userConfirmation: z
+    .string()
+    .min(1, 'userConfirmation must quote the user message that approves the proposal or asks for the full render')
+    .describe('Verbatim quote of the user chat message that approves this proposal or asks to render the full video.'),
+});
+
+const ApproveProductionOutputSchema = z.strictObject({
+  status: z.literal('approved'),
+  approvedConceptId: z.string(),
+});
+
 const GetMotionBrandsInputSchema = z.strictObject({});
 
 const GetMotionBrandsOutputSchema = z.strictObject({
@@ -702,8 +718,23 @@ const PublicationFileSchema = z
   .string()
   .regex(/^out\/[^/]+\.mp4$/u, 'file is a finished render such as out/video.mp4');
 
+const PublicationChannelReferenceSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .describe('YouTube channel connected in the studio: its id (UC…) or its handle (@…)');
+
+const PublicationChannelSchema = z.strictObject({
+  id: z.string(),
+  title: z.string(),
+  handle: z.string().nullable(),
+});
+
 const DraftPublicationInputSchema = z.strictObject({
   file: PublicationFileSchema.optional().describe('Finished render to publish; the most recent full render when omitted.'),
+  channel: PublicationChannelReferenceSchema.optional().describe(
+    'Channel to check the draft against; omit it to see the channel the studio resolves (project choice, then the brand publish.youtube.channel).',
+  ),
 });
 
 const DraftPublicationOutputSchema = z.strictObject({
@@ -711,15 +742,19 @@ const DraftPublicationOutputSchema = z.strictObject({
   title: z.string(),
   description: z.string(),
   tags: z.array(z.string()),
+  channel: PublicationChannelSchema.nullable().describe('YouTube channel this video would be published to; null when it cannot be decided.'),
+  channelSource: z.string().nullable().describe('Where the channel came from: request, project, brand or default.'),
+  channelError: z.string().nullable().describe('Why the channel cannot be decided; tell the user and do not queue until it is fixed.'),
 });
 
-const ListPublicationsInputSchema = z.strictObject({});
+const ListPublicationsInputSchema = z.strictObject({
+  channel: PublicationChannelReferenceSchema.optional().describe('Only the publications and queue items of this channel.'),
+});
 
 const ListPublicationsOutputSchema = z.strictObject({
   publications: z.array(z.looseObject({})),
   queue: z.strictObject({
     paused: z.boolean(),
-    dailyLimit: z.number(),
     publishedLast24h: z.number(),
     nextAttemptAt: z.string().nullable(),
     items: z.array(
@@ -731,6 +766,7 @@ const ListPublicationsOutputSchema = z.strictObject({
         url: z.string().nullable(),
         nextAttemptAt: z.string().nullable(),
         lastError: z.string().nullable(),
+        channel: PublicationChannelSchema.nullable(),
       }),
     ),
   }),
@@ -744,6 +780,9 @@ const QueuePublicationInputSchema = z.strictObject({
   privacy: z.enum(['public', 'unlisted', 'private']),
   publishAt: z.string().min(1).optional().describe('ISO 8601 moment in the future; omit to publish as soon as the queue allows.'),
   playlistIds: z.array(z.string().min(1)).optional(),
+  channel: PublicationChannelReferenceSchema.optional().describe(
+    'Channel to publish to; omit it to use the one draft_publication showed. It must be the channel the user approved.',
+  ),
   userConfirmation: z
     .string()
     .min(1, 'userConfirmation must quote the user message that authorises publishing this video')
@@ -754,6 +793,45 @@ const QueuePublicationOutputSchema = z.strictObject({
   item: z.looseObject({}),
   alreadyPublished: z.strictObject({ url: z.string().nullable() }).nullable(),
   queuePaused: z.boolean(),
+});
+
+const ShotResolutionSchema = z.enum(['360p', '720p', '1080p']);
+const ShotSecondsSchema = z.number().int().min(3).max(15);
+
+const QuoteGenerativeShotsInputSchema = z.strictObject({
+  shots: z
+    .array(z.strictObject({ seconds: ShotSecondsSchema, resolution: ShotResolutionSchema }))
+    .min(1)
+    .max(20)
+    .describe('Every shot you plan to generate, with its length in seconds (3 to 15) and resolution'),
+});
+
+const QuoteGenerativeShotsOutputSchema = z.strictObject({
+  model: z.string(),
+  configured: z.boolean(),
+  shots: z.array(z.strictObject({ seconds: z.number(), resolution: z.string(), usd: z.number() })),
+  totalUsd: z.number(),
+  spentTodayUsd: z.number(),
+  dailyBudgetUsd: z.number(),
+  remainingTodayUsd: z.number(),
+});
+
+const GenerateGenerativeShotInputSchema = z.strictObject({
+  prompt: z.string().min(10).max(4000).describe('What the shot shows, the camera and the light, in one paragraph; no text, logos or captions inside the shot'),
+  aspectRatio: z.enum(['9:16', '16:9']),
+  resolution: ShotResolutionSchema,
+  seconds: ShotSecondsSchema,
+  approvedUsd: z.number().positive().describe('The price of this shot as quote_generative_shots gave it and the user approved it'),
+  userConfirmation: z
+    .string()
+    .min(1, 'userConfirmation must quote the user message that approves this cost')
+    .describe('Verbatim quote of the user chat message that approves generating at this cost'),
+});
+
+const GenerateGenerativeShotOutputSchema = z.strictObject({
+  file: z.string(),
+  costUsd: z.number(),
+  spentTodayUsd: z.number(),
 });
 
 export interface StudioToolDefinition<Input extends z.ZodTypeAny = z.ZodTypeAny, Output extends z.ZodTypeAny = z.ZodTypeAny> {
@@ -850,7 +928,11 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
       'phrases) — without touching captions, voice or any other word. ' +
       'Reads the current timeline, replaces just those sections, validates the result and saves it. Use this ' +
       'for a logo, an intro/outro plate, the music level, the caption style or on-screen titles instead of put_timeline, which ' +
-      'forces you to re-send every caption word. Fails if the project has no timeline yet.',
+      'forces you to re-send every caption word. To lower or raise the voice, the music or the sound of the video clips, ' +
+      'send the whole audioMix with `levels` set (`voiceDb`, `musicDb`, `videosDb`, -30 to +6 dB, 0 neutral, -30 silences ' +
+      'the channel); unmuted ' +
+      'video clips are normalized to `audioMix.videos.targetLufs` (default -24 LUFS) before videosDb. ' +
+      'Fails if the project has no timeline yet.',
     input: PatchTimelineInputSchema,
     output: PatchTimelineOutputSchema,
   },
@@ -918,9 +1000,15 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
       '({kind: tutorial, motion or short, ...}), and optionally voiceId, musicMode and notes, plus the ' +
       'recommendedId. It first requires review_material to cover every project image (MATERIAL_NOT_REVIEWED) and the studio copies the unfit and doubtful images and the gaps into the proposal as warnings. ' +
       'It replaces any earlier proposal and leaves it pending: only the user approves it, ' +
-      'in the studio. Time and cost estimates are computed by the studio, never by you.',
+      'in the studio or by saying so in the chat (then call approve_production). Time and cost estimates are computed by the studio, never by you.',
     input: ProposeProductionInputSchema,
     output: ProposeProductionOutputSchema,
+  },
+  approve_production: {
+    description:
+      'Approve one concept of the pending production proposal on behalf of the user, so the full render is unlocked. Call it ONLY when the user said in the chat that they approve the proposal or asked to render the full video, and quote that message verbatim in `userConfirmation`; never on your own judgment. `conceptId` is the concept they chose, or the recommendedId when they did not name one.',
+    input: ApproveProductionInputSchema,
+    output: ApproveProductionOutputSchema,
   },
   get_reference_brief: {
     description:
@@ -936,21 +1024,33 @@ export const STUDIO_TOOLS: Readonly<Record<StudioToolName, StudioToolDefinition>
   },
   draft_publication: {
     description:
-      'Ask the studio for a YouTube title, description and tags drafted from the video itself. Without `file` it uses the most recent full render. Nothing is published or queued: show the draft to the user.',
+      'Ask the studio for a YouTube title, description and tags drafted from the video itself, plus the channel it would be published to (`channel`, or `channelError` when the studio cannot decide it). Without `file` it uses the most recent full render. Nothing is published or queued: show the draft and the channel to the user.',
     input: DraftPublicationInputSchema,
     output: DraftPublicationOutputSchema,
   },
   list_publications: {
     description:
-      'List what this project already published on YouTube, its items waiting in the publish queue (status, url, nextAttemptAt, lastError) and the queue state (paused, dailyLimit, publishedLast24h). Call it before proposing a publication.',
+      'List what this project already published on YouTube, its items waiting in the publish queue (status, url, nextAttemptAt, lastError) and the queue state (paused, publishedLast24h), each publication and item with its channel. `channel` keeps only those of one channel. Call it before proposing a publication.',
     input: ListPublicationsInputSchema,
     output: ListPublicationsOutputSchema,
   },
   queue_publication: {
     description:
-      'Add a video to the YouTube publish queue; it never publishes directly. Call it ONLY after the user explicitly said yes to the exact proposal (title, description, tags, privacy, lists) and quote that message in `userConfirmation`; without it the call is rejected. Without playlistIds the queue uses the list of the project category plus the general one. The queue may be paused: the user resumes it from the Publication view.',
+      'Add a video to the YouTube publish queue; it never publishes directly. Call it ONLY after the user explicitly said yes to the exact proposal (title, description, tags, privacy, lists) and quote that message in `userConfirmation`; without it the call is rejected. Without playlistIds the queue uses the list of the project category plus the general one of the channel. The channel is the one draft_publication showed unless `channel` names another; it fails when the studio cannot decide it. The queue may be paused: the user resumes it from the Publication view.',
     input: QueuePublicationInputSchema,
     output: QueuePublicationOutputSchema,
+  },
+  quote_generative_shots: {
+    description:
+      'Price the video shots you plan to generate with Gemini (each one 3 to 15 seconds at 360p, 720p or 1080p) before generating anything: it returns the price of each shot, the total, what was spent today and what is left of the daily budget, and whether the Gemini API key is configured. Show the shots and the total to the user and wait for their yes. Spends nothing.',
+    input: QuoteGenerativeShotsInputSchema,
+    output: QuoteGenerativeShotsOutputSchema,
+  },
+  generate_generative_shot: {
+    description:
+      'Generate ONE video shot with Gemini and save it in the project raw b-roll, where the montage takes it. It spends real money: call it ONLY after quote_generative_shots and after the user answered yes to that cost in a later message; copy that last user message whole and verbatim in `userConfirmation` and the quoted price in `approvedUsd`. The studio rejects a fragment, a message older than the quote, shots beyond what was quoted and anything over the daily budget; never quote again in the same turn as the yes. It takes from one to several minutes. Generate the shots one by one and tell the user each time how much was spent.',
+    input: GenerateGenerativeShotInputSchema,
+    output: GenerateGenerativeShotOutputSchema,
   },
   get_motion_brands: {
     description:

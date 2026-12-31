@@ -1,0 +1,148 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { FolderActionsMenu } from './folder-actions-menu';
+import { RenderApiError } from '../../api/render-api-error';
+import { RenderApiProvider } from '../../api/render-api-context';
+import type { VideoFolder } from '../../api/render-api-types';
+import type { RenderApiClient } from '../../api/render-api-client';
+
+const FOLDER: VideoFolder = {
+  id: 'display-ads',
+  name: 'Display Ads',
+  categories: [{ id: 'campanas', name: 'Campañas' }],
+};
+
+function renderHeading(client: Partial<RenderApiClient>, folder: VideoFolder = FOLDER, onChanged = vi.fn()) {
+  render(
+    <RenderApiProvider client={client as RenderApiClient}>
+      <FolderActionsMenu folder={folder} onChanged={onChanged} />
+    </RenderApiProvider>,
+  );
+  return onChanged;
+}
+
+function chooseFolderAction(testId: string): void {
+  fireEvent.click(screen.getByTestId('folder-menu-open'));
+  fireEvent.click(screen.getByTestId(testId));
+}
+
+describe('FolderActionsMenu', () => {
+  it('offers rename, new category and delete', () => {
+    renderHeading({});
+    fireEvent.click(screen.getByTestId('folder-menu-open'));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Rename folder', 'New category', 'Delete folder']);
+  });
+
+  it('renames the folder, starting from its current name', async () => {
+    const renameFolder = vi.fn().mockResolvedValue({ id: 'display-ads', name: 'DA Q1', categories: [] });
+    const onChanged = renderHeading({ renameFolder });
+
+    chooseFolderAction('folder-rename-open');
+    expect((screen.getByTestId('folder-rename-name') as HTMLInputElement).value).toBe('Display Ads');
+
+    fireEvent.change(screen.getByTestId('folder-rename-name'), { target: { value: 'DA Q1' } });
+    fireEvent.click(screen.getByTestId('folder-rename-submit'));
+
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    expect(renameFolder).toHaveBeenCalledWith('display-ads', 'DA Q1');
+    expect(screen.queryByTestId('folder-rename-form')).toBeNull();
+  });
+
+  it('never submits a blank name or the exact same name', () => {
+    const renameFolder = vi.fn();
+    renderHeading({ renameFolder });
+
+    chooseFolderAction('folder-rename-open');
+    expect((screen.getByTestId('folder-rename-submit') as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.change(screen.getByTestId('folder-rename-name'), { target: { value: '   ' } });
+    fireEvent.click(screen.getByTestId('folder-rename-submit'));
+    expect(renameFolder).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByTestId('folder-rename-name'), { target: { value: 'Display Ads' } });
+    expect((screen.getByTestId('folder-rename-submit') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('cancels the rename without calling the service', () => {
+    const renameFolder = vi.fn();
+    renderHeading({ renameFolder });
+
+    chooseFolderAction('folder-rename-open');
+    fireEvent.change(screen.getByTestId('folder-rename-name'), { target: { value: 'DA Q1' } });
+    fireEvent.click(screen.getByTestId('folder-rename-cancel'));
+
+    expect(screen.queryByTestId('folder-rename-form')).toBeNull();
+    expect(renameFolder).not.toHaveBeenCalled();
+  });
+
+  it('shows the typed error when renaming fails', async () => {
+    const renameFolder = vi
+      .fn()
+      .mockRejectedValue(new RenderApiError('FOLDER_NAME_TAKEN', 'taken', null, null));
+    renderHeading({ renameFolder });
+
+    chooseFolderAction('folder-rename-open');
+    fireEvent.change(screen.getByTestId('folder-rename-name'), { target: { value: 'DA Q1' } });
+    fireEvent.click(screen.getByTestId('folder-rename-submit'));
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('FOLDER_NAME_TAKEN'));
+  });
+
+  it('creates a category inside this folder', async () => {
+    const createCategory = vi.fn().mockResolvedValue({ id: 'reportes', name: 'Reportes' });
+    const onChanged = renderHeading({ createCategory });
+
+    chooseFolderAction('folder-add-category-open');
+    fireEvent.change(screen.getByTestId('folder-category-name'), { target: { value: 'Reportes' } });
+    fireEvent.click(screen.getByTestId('folder-category-submit'));
+
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    expect(createCategory).toHaveBeenCalledWith('display-ads', 'Reportes');
+  });
+
+  it('does not send an empty category name', () => {
+    const createCategory = vi.fn();
+    renderHeading({ createCategory });
+
+    chooseFolderAction('folder-add-category-open');
+    fireEvent.click(screen.getByTestId('folder-category-submit'));
+
+    expect(createCategory).not.toHaveBeenCalled();
+  });
+
+  it('asks before deleting the folder and says the videos survive', () => {
+    renderHeading({});
+
+    chooseFolderAction('folder-delete');
+
+    expect(screen.getByTestId('folder-delete-confirm').textContent).toContain(
+      'none of them is deleted',
+    );
+  });
+
+  it('deletes the folder only after the confirmation', async () => {
+    const deleteFolder = vi.fn().mockResolvedValue({ folders: [], videos: {} });
+    const onChanged = renderHeading({ deleteFolder });
+
+    chooseFolderAction('folder-delete');
+    expect(deleteFolder).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('folder-delete-accept'));
+
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    expect(deleteFolder).toHaveBeenCalledWith('display-ads');
+  });
+
+  it('shows the typed error when the service refuses', async () => {
+    const deleteFolder = vi
+      .fn()
+      .mockRejectedValue(new RenderApiError('FOLDER_NOT_FOUND', 'gone', null, null));
+    renderHeading({ deleteFolder });
+
+    chooseFolderAction('folder-delete');
+    fireEvent.click(screen.getByTestId('folder-delete-accept'));
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('FOLDER_NOT_FOUND'));
+  });
+});

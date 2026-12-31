@@ -8,6 +8,7 @@ import { ProducerMarkdown } from './producer-message-list';
 import { SECONDARY_BUTTON_SMALL_CLASS } from './ui/cl-controls';
 import type { RenderApiError } from '../api/render-api-error';
 import type { ProducerTurn } from '../api/render-api-types';
+import { stripSuggestionsFence } from '../api/producer-suggestions-fence';
 
 export type ProducerTurnActivityProps = {
   turn: ProducerTurn | null;
@@ -90,7 +91,8 @@ export function ProducerTurnActivity({
   const failure = turn?.error ?? null;
   const failureKey = failure === null ? null : producerFailureKey(failure.code);
   const running = status === 'running';
-  const events = turn?.events ?? [];
+  const answer = turn?.assistantMessage == null ? null : stripSuggestionsFence(turn.assistantMessage);
+  const events = (turn?.events ?? []).filter((event) => running || answer === null || event.type !== 'text' || !answer.includes(stripSuggestionsFence(event.text)));
 
   return (
     <div
@@ -136,7 +138,7 @@ export function ProducerTurnActivity({
             </span>
           </li>
         ))}
-        {eventCount === 0 && (
+        {eventCount === 0 && running && (
           <li className="flex items-center gap-2 text-[var(--cl-ink-3)]">
             <Spinner />
             {t('producer.waitingFirstStep')}

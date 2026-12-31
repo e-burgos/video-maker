@@ -129,6 +129,8 @@ function summarizeStudioTool(tool: StudioToolName, input: Record<string, unknown
       return 'Reviewing the supplied material';
     case 'propose_production':
       return 'Saving the production proposal';
+    case 'approve_production':
+      return 'Approving the production proposal';
     case 'get_reference_brief': {
       const name = stringField(input, 'name');
       return name === null ? 'Listing the analysed references' : truncate(`Reading the analysis of ${name}`);
@@ -139,6 +141,10 @@ function summarizeStudioTool(tool: StudioToolName, input: Record<string, unknown
       return 'Checking the publications and the publish queue';
     case 'queue_publication':
       return 'Adding the video to the publish queue';
+    case 'quote_generative_shots':
+      return 'Pricing the Gemini video shots';
+    case 'generate_generative_shot':
+      return 'Generating a video shot with Gemini';
     case 'get_motion_brands':
       return 'Listing the available brands';
     case 'read_motion_brief':

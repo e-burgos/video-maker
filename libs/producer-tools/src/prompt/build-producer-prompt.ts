@@ -1,5 +1,9 @@
 import type { StudioToolName } from '../contract/tool-names';
 import { STUDIO_TOOL_NAMES } from '../contract/tool-names';
+import { usesStoryboardPipeline } from '../contract/tool-schemas';
+import type { ProjectMode } from '../contract/tool-schemas';
+import { pieceTypeSection } from './piece-type-section';
+import type { ProducerPieceType } from './piece-type-section';
 
 export interface ProducerPromptAsset {
   readonly path: string;
@@ -31,7 +35,8 @@ export interface ProducerPromptContext {
   readonly pendingAssets: readonly ProducerPromptPendingAsset[];
   readonly hasTimeline: boolean;
   readonly producerScript: 'none' | 'plain' | 'timed';
-  readonly mode?: 'footage' | 'motion';
+  readonly mode?: ProjectMode;
+  readonly pieceType?: ProducerPieceType | null;
   readonly brand?: ProducerPromptBrand | null;
 }
 
@@ -58,7 +63,8 @@ const TOOL_DESCRIPTIONS: Readonly<Record<StudioToolName, string>> = {
   patch_timeline:
     'replace only the logo, bumpers, audioMix, captionStyle, safeZone, music and/or textOverlays sections of the ' +
     'already saved timeline, leaving captions and voice untouched. Use this for a logo, an intro/outro plate, the ' +
-    'music level, the caption style or on-screen titles — never put_timeline, which forces you to re-send every caption word.',
+    'music level, the caption style or on-screen titles — never put_timeline, which forces you to re-send every caption word. ' +
+    'The level of each audio channel (voice, music, the sound of the videos) is `audioMix.levels`.',
   search_free_music: 'search for freely licensed music by mood and get back candidates.',
   import_music: "bring a searched result into the project; its credit is recorded automatically.",
   search_free_media:
@@ -73,12 +79,17 @@ const TOOL_DESCRIPTIONS: Readonly<Record<StudioToolName, string>> = {
     'record what each image you looked at really shows and whether it fits, plus the gaps of the material; propose_production refuses to run without it.',
   propose_production:
     'save the 2 or 3 approaches (concepts) the user must choose from and approve before the first full render. The studio adds the time and cost estimate; you never write one.',
+  approve_production:
+    'approve the concept the user chose when they approved the proposal or asked for the full render in the chat, quoting their message; never on your own judgment.',
   get_reference_brief:
     'read the analysis of a reference video the user supplied (raw/reference/): pace, scenes with keyframes, voice and audio. Without a name it lists the analysed references.',
-  draft_publication: 'draft the YouTube title, description and tags of a finished render; nothing is published.',
-  list_publications: 'what the project already published on YouTube, its items in the publish queue and the queue state (paused, daily limit).',
+  draft_publication: 'draft the YouTube title, description and tags of a finished render and show the channel it goes to; nothing is published.',
+  list_publications: 'what the project already published on YouTube (with the channel of each), its items in the publish queue and the queue state (paused, published in the last 24 hours).',
   queue_publication:
     'add a video to the YouTube publish queue (never publishes directly); requires the verbatim quote of the user explicit yes in userConfirmation.',
+  quote_generative_shots: 'price the Gemini video shots you plan before generating any; show the total to the user and wait for their yes. Spends nothing.',
+  generate_generative_shot:
+    'generate one Gemini video shot into raw b-roll; real cost, only after quote_generative_shots and the user yes quoted verbatim in userConfirmation.',
   get_motion_brands: 'the brands a motion video can use (built-in and user-made, each with its `source`), with their formats and music tracks; a brand may have no music at all. Motion projects only.',
   read_motion_brief: 'read the motion brief saved for this project.',
   write_motion_brief:
@@ -170,7 +181,8 @@ export function buildProducerProjectSection(context: ProducerPromptContext): str
           '  none, propose the timing after watching frames of the video and confirm it in one round.',
         ];
   const pendingSection = pendingAssetSection(context);
-  const brandSection = context.brand === undefined || context.brand === null ? null : brandContextSection(context.brand, context.mode === 'motion');
+  const brandSection = context.brand === undefined || context.brand === null ? null : brandContextSection(context.brand, usesStoryboardPipeline(context.mode));
+  const pieceSection = pieceTypeSection(context.pieceType);
 
   return [
     '# This project',
@@ -181,8 +193,21 @@ export function buildProducerProjectSection(context: ProducerPromptContext): str
     assetSection(context),
     ...(pendingSection === null ? [] : ['', pendingSection]),
     ...scriptLines,
+    ...(context.mode === 'generative' ? ['', GENERATIVE_SECTION] : []),
+    ...(pieceSection === null ? [] : ['', pieceSection]),
   ].join('\n');
 }
+
+const GENERATIVE_SECTION = [
+  '# Generative project: shots made with Gemini, all from this chat',
+  '',
+  '1. Write the script and split it into shots of 3 to 15 seconds; describe each shot in one paragraph (subject, camera, light), never text or logos inside it.',
+  '2. Call quote_generative_shots with every planned shot. Show the user the list of shots with their seconds, resolution and price, the total and what is left of today budget. Suggest 720p unless they ask otherwise.',
+  '3. Wait for an explicit yes to that cost. A yes to the script is not a yes to the cost.',
+  '4. Generate the shots ONE BY ONE with generate_generative_shot, quoting that yes verbatim and the quoted price; after each one say what was spent. If the key is missing (configured: false) ask the user to load it in Settings › Gemini, never ask for the key in the chat.',
+  '5. Look at each shot with extract_frames; if one fails what was asked, say it and ask before paying to redo it.',
+  '6. Then build the video as usual: voice, timeline with the shots and the brand, render and review.',
+].join('\n');
 
 function buildProducerCraftSection(): string {
   return [
@@ -283,6 +308,8 @@ function buildProducerCraftSection(): string {
     '## Publishing on YouTube',
     '',
     'To publish a video on YouTube, first call list_publications and draft_publication. Show the user',
+    'the channel it goes to (draft_publication `channel`; it comes from the brand publish.youtube.channel',
+    'unless the project chose another; when `channelError` is set, say why and do not queue),',
     'the title, description, tags, visibility and lists (if they name none, the queue uses the list of',
     'the project category plus the general one), warn if that file is already published, and say if the',
     'queue is paused (the user resumes it from `Publicación`). Call queue_publication ONLY after an',
@@ -323,6 +350,12 @@ function buildProducerCraftSection(): string {
     '- "render / export / make the video" → the `render` job plus the verification step.',
     '- "faster / more dynamic" → `"preset":"software-demo"` or `"preset":"hardware"`; "calmer /',
     '  educational" → `"preset":"educational"`.',
+    '- "lower / raise the voice, the music or the sound of the videos" → one patch_timeline with',
+    '  `audioMix.levels` (`voiceDb`, `musicDb`, `videosDb`, from -30 to +6 dB, 0 is neutral, -30 silences the channel), keeping',
+    '  the rest of the audioMix you read with get_timeline. Every unmuted video clip is already',
+    '  normalized to `audioMix.videos.targetLufs` (-24 LUFS): never normalize the shots by hand and',
+    '  never change `voice.integratedLufs` to move the voice. Then render: the browser preview plays',
+    '  without the sound of the videos.',
     '',
     'When the user gives a complete instruction in one message, do not ask again what they already',
     'decided: restate the plan in two lines in their words and execute it end to end. Ask only about',
@@ -581,7 +614,10 @@ function buildProducerRecipesSection(): string {
     'The Tutorial recipe above with three deltas and nothing else:',
     '',
     '- `"format":"shorts-9x16"` on the montage — `"reels-9x16"` and `"tiktok-9x16"` render exactly',
-    '  the same today, so never ask the user which network it is for.',
+    '  the same today, so never ask the user which network it is for. Use `"story-9x16"` only when',
+    '  the user asks for an Instagram story (more margin above and below for the story controls).',
+    '- `"linkedin-1x1"` (1080×1080) and `"linkedin-4x5"` (1080×1350) are for the LinkedIn, Instagram',
+    '  or Facebook feed. Use them only when the user asks for that feed format.',
     '- THE RECORDING HAS TO BE VERTICAL ALREADY. Call probe_media on the A-roll before anything',
     '  else: the engine does not reframe, so a 16:9 recording renders with black bars and looks',
     '  stretched. If `video.width < video.height` is false, STOP, tell the user the recording is',
@@ -656,7 +692,7 @@ function buildProducerSuggestionsSection(): string {
 }
 
 export function buildProducerPrompt(context: ProducerPromptContext): string {
-  const recipes = context.mode === 'motion' ? buildProducerMotionRecipeSection() : buildProducerRecipesSection();
+  const recipes = usesStoryboardPipeline(context.mode) ? buildProducerMotionRecipeSection() : buildProducerRecipesSection();
   return [
     buildProducerToolsSection(),
     buildProducerProjectSection(context),

@@ -548,9 +548,20 @@ describe('autoMontage — niveles del preset y logo (spec-014)', () => {
     expect(validation.ok ? [] : validation.issues).toEqual([]);
   });
 
-  it('con marca prefiere el logo raw/logo/brand-<id> y escribe captionTheme en la Timeline', async () => {
+  it('un logo propio del proyecto gana al de la marca', async () => {
     const brandLogo: MediaAsset = { ...logoAsset, id: 'raw/logo/brand-acme.png', path: 'raw/logo/brand-acme.png' };
     const fileSystem = buildFixtureFileSystem([catalogAsset('logo', brandLogo), catalogAsset('logo', logoAsset)]);
+    const captionTheme = { fontFamily: 'Outfit', fontFiles: [{ path: 'work/brand/fonts/outfit.woff2' }], textColor: '#ffffff', accentColor: '#0ea5e9', boxColor: '#09090b' };
+
+    const result = await run(fileSystem, { preset: 'hardware', seed: 0, brand: { id: 'acme', captionTheme } });
+
+    expect(result.logoAssetId).toBe('raw/logo/brand.png');
+  });
+
+  it('con marca y sin logo propio usa raw/logo/brand-<id> y escribe captionTheme en la Timeline', async () => {
+    const brandLogo: MediaAsset = { ...logoAsset, id: 'raw/logo/brand-acme.png', path: 'raw/logo/brand-acme.png' };
+    const otherBrandLogo: MediaAsset = { ...logoAsset, id: 'raw/logo/brand-aaa.png', path: 'raw/logo/brand-aaa.png' };
+    const fileSystem = buildFixtureFileSystem([catalogAsset('logo', otherBrandLogo), catalogAsset('logo', brandLogo)]);
     const captionTheme = {
       fontFamily: 'Outfit',
       fontFiles: [{ path: 'work/brand/fonts/outfit.woff2' }],

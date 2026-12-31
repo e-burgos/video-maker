@@ -14,7 +14,15 @@ import type {
   TimelineTransition,
   VideoClip,
 } from '@video-maker/timeline-core';
-import { msToFrames, musicNormalizationGainDb } from '@video-maker/timeline-core';
+import {
+  isChannelSilenced,
+  measuredVideoSoundLufs,
+  msToFrames,
+  musicNormalizationGainDb,
+  resolveChannelLevels,
+  resolveVideoSoundTargetLufs,
+  videoSoundNormalizationGainDb,
+} from '@video-maker/timeline-core';
 import { assetSrc } from './asset-src';
 import { gainDbToVolume } from './audio-gain';
 import type {
@@ -39,6 +47,7 @@ export interface VideoSequenceProps {
   transform: ClipTransform;
   fit: ClipFit;
   muted: boolean;
+  volume: number;
 }
 
 export interface AudioSequenceProps {
@@ -51,6 +60,7 @@ export interface AudioSequenceProps {
   trimBefore: Frame;
   gainDb: Db;
   normalizationGainDb: Db;
+  levelDb: Db;
   volume: number;
   fadeInFrames: Frame | null;
   fadeOutFrames: Frame | null;
@@ -105,7 +115,25 @@ function resolveAsset(assets: readonly MediaAsset[], assetId: AssetId): MediaAss
   return assets.find((asset) => asset.id === assetId);
 }
 
-function toVideoSequenceProps(clip: VideoClip, asset: MediaAsset, fps: Fps): VideoSequenceProps {
+function videoSoundVolume(clip: VideoClip, asset: MediaAsset, audioMix: Timeline['audioMix']): number {
+  const { videosDb } = resolveChannelLevels(audioMix);
+  if (clip.muted !== false || asset.hasAudio !== true || isChannelSilenced(videosDb)) {
+    return 0;
+  }
+  const normalizationDb = videoSoundNormalizationGainDb(
+    measuredVideoSoundLufs(audioMix, asset.id),
+    resolveVideoSoundTargetLufs(audioMix),
+  );
+
+  return gainDbToVolume(normalizationDb + videosDb);
+}
+
+function toVideoSequenceProps(
+  clip: VideoClip,
+  asset: MediaAsset,
+  fps: Fps,
+  audioMix: Timeline['audioMix'],
+): VideoSequenceProps {
   return {
     clipId: clip.id,
     assetId: clip.assetId,
@@ -118,6 +146,7 @@ function toVideoSequenceProps(clip: VideoClip, asset: MediaAsset, fps: Fps): Vid
     transform: clip.transform,
     fit: clip.fit ?? 'cover',
     muted: clip.muted ?? false,
+    volume: videoSoundVolume(clip, asset, audioMix),
   };
 }
 
@@ -126,6 +155,7 @@ function toAudioSequenceProps(
   asset: MediaAsset,
   fps: Fps,
   normalizationGainDb: Db,
+  levelDb: Db,
 ): AudioSequenceProps {
   return {
     clipId: clip.id,
@@ -137,7 +167,8 @@ function toAudioSequenceProps(
     trimBefore: msToFrames(clip.trimStartMs, fps),
     gainDb: clip.gainDb,
     normalizationGainDb,
-    volume: gainDbToVolume(clip.gainDb + normalizationGainDb),
+    levelDb,
+    volume: isChannelSilenced(levelDb) ? 0 : gainDbToVolume(clip.gainDb + normalizationGainDb + levelDb),
     fadeInFrames: clip.fadeInFrames ?? null,
     fadeOutFrames: clip.fadeOutFrames ?? null,
   };
@@ -159,6 +190,7 @@ function mapVideoTrack(
   assets: readonly MediaAsset[],
   fps: Fps,
   unresolvedAssetIds: Set<AssetId>,
+  audioMix: Timeline['audioMix'],
 ): VideoSequenceProps[] {
   const mapped: VideoSequenceProps[] = [];
 
@@ -168,7 +200,7 @@ function mapVideoTrack(
       unresolvedAssetIds.add(clip.assetId);
       continue;
     }
-    mapped.push(toVideoSequenceProps(clip, asset, fps));
+    mapped.push(toVideoSequenceProps(clip, asset, fps, audioMix));
   }
 
   return mapped;
@@ -179,6 +211,7 @@ function mapAudioTrack(
   assets: readonly MediaAsset[],
   fps: Fps,
   unresolvedAssetIds: Set<AssetId>,
+  levelDb: Db,
   referenceLufs?: number,
 ): AudioSequenceProps[] {
   const mapped: AudioSequenceProps[] = [];
@@ -193,7 +226,7 @@ function mapAudioTrack(
       referenceLufs === undefined
         ? 0
         : musicNormalizationGainDb(asset.audio?.integratedLufs, referenceLufs);
-    mapped.push(toAudioSequenceProps(clip, asset, fps, normalizationGainDb));
+    mapped.push(toAudioSequenceProps(clip, asset, fps, normalizationGainDb, levelDb));
   }
 
   return mapped;
@@ -271,14 +304,16 @@ export function timelineToSequenceProps(timeline: Timeline): SequencePropsPlan {
   const { fps } = timeline.format;
   const unresolvedAssetIds = new Set<AssetId>();
 
-  const aroll = mapVideoTrack(timeline.tracks.aroll, timeline.assets, fps, unresolvedAssetIds);
-  const broll = mapVideoTrack(timeline.tracks.broll, timeline.assets, fps, unresolvedAssetIds);
-  const voice = mapAudioTrack(timeline.tracks.voice, timeline.assets, fps, unresolvedAssetIds);
+  const levels = resolveChannelLevels(timeline.audioMix);
+  const aroll = mapVideoTrack(timeline.tracks.aroll, timeline.assets, fps, unresolvedAssetIds, timeline.audioMix);
+  const broll = mapVideoTrack(timeline.tracks.broll, timeline.assets, fps, unresolvedAssetIds, timeline.audioMix);
+  const voice = mapAudioTrack(timeline.tracks.voice, timeline.assets, fps, unresolvedAssetIds, levels.voiceDb);
   const music = mapAudioTrack(
     timeline.tracks.music,
     timeline.assets,
     fps,
     unresolvedAssetIds,
+    levels.musicDb,
     timeline.audioMix.music.referenceLufs,
   );
   const captions = timeline.tracks.captions.map(toCaptionSequenceProps);

@@ -20,7 +20,16 @@ export function transitionFramesBetween(
   return transition?.durationFrames ?? 0;
 }
 
+export function isIndependentNarration(tracks: Timeline['tracks']): boolean {
+  const arollAssetIds = new Set(tracks.aroll.map((clip) => clip.assetId));
+
+  return tracks.voice.length > 0 && tracks.voice.every((clip) => !arollAssetIds.has(clip.assetId));
+}
+
 export function mirrorVoiceFromAroll(tracks: Timeline['tracks']): Timeline['tracks'] {
+  if (isIndependentNarration(tracks)) {
+    return tracks;
+  }
   const { aroll, voice } = tracks;
   if (voice.length !== aroll.length) {
     return tracks;
@@ -41,7 +50,7 @@ export function mirrorVoiceFromAroll(tracks: Timeline['tracks']): Timeline['trac
 }
 
 export function voiceMirrorIssue(tracks: Timeline['tracks']): VoiceMirrorIssue | null {
-  if (tracks.voice.length === tracks.aroll.length) {
+  if (tracks.voice.length === tracks.aroll.length || isIndependentNarration(tracks)) {
     return null;
   }
 

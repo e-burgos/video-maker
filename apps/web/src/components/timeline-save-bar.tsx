@@ -22,7 +22,7 @@ export function TimelineSaveBar({ slug, state, dispatch }: TimelineSaveBarProps)
   async function save() {
     const result = await saveAction.run();
     if (result !== null) {
-      dispatch({ type: 'saved', timeline: state.draft });
+      dispatch({ type: 'saved', timeline: result.timeline ?? state.draft });
     }
   }
 

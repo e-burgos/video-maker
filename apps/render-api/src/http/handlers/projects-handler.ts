@@ -6,8 +6,9 @@ import {
   toAbsolutePath,
 } from '@video-maker/auto-montage';
 import type { MediaProject } from '@video-maker/auto-montage';
-import { PROJECT_MODES } from '@video-maker/local-store';
-import type { ProjectMode, PublicationRecord } from '@video-maker/local-store';
+import { isPieceType, PROJECT_MODES, SOCIAL_NETWORKS, UNPLACED_VIDEO } from '@video-maker/local-store';
+import { usesFootagePipeline, usesStoryboardPipeline } from '@video-maker/local-store';
+import type { PieceType, ProjectMode, PublicationRecord, SocialNetwork } from '@video-maker/local-store';
 import type { CaptionTheme } from '@video-maker/timeline-core';
 import { join } from 'node:path/posix';
 
@@ -21,6 +22,8 @@ import { createKeyedSerializer } from '../../store/serialize-by-key';
 import type { KeyedSerializer } from '../../store/serialize-by-key';
 import { assertBrandExists, brandExists } from '../../store/project-brand';
 import { isValidProjectSlug } from '../../store/project-slug';
+import { ensurePlacement, namedPlacement, readPlacementRequest } from '../../store/ensure-placement';
+import type { NamedPlacement } from '../../store/ensure-placement';
 import { findCategory, findFolder, placementOf } from '../../store/organization';
 import type { Organization, VideoPlacement } from '../../store/organization';
 import { directoryHasAnyFile, layoutFlagsFrom } from '../../store/project-layout';
@@ -43,11 +46,15 @@ export interface ProjectSummary {
   readonly mode: ProjectMode;
   readonly brand: string | null;
   readonly title: string | null;
+  readonly pieceType: PieceType | null;
+  readonly targetNetworks: readonly SocialNetwork[];
   readonly layout: ProjectLayoutFlags;
   readonly lastPublication: ProjectLastPublication | null;
+  readonly folder: NamedPlacement['folder'];
+  readonly category: NamedPlacement['category'];
 }
 
-export interface ProjectDetail extends Omit<ProjectSummary, 'lastPublication'> {
+export interface ProjectDetail extends Omit<ProjectSummary, 'lastPublication' | 'folder' | 'category'> {
   readonly brandMissing: boolean;
   readonly captionTheme: CaptionTheme | null;
   readonly assetSource: 'catalog' | 'raw-scan';
@@ -116,6 +123,39 @@ function extractBrandFromBody(value: unknown): string | null {
   return candidate;
 }
 
+function extractPieceTypeFromBody(value: unknown): PieceType | null {
+  const candidate = (value as { pieceType?: unknown }).pieceType;
+  if (candidate === undefined || candidate === null) {
+    return null;
+  }
+  if (!isPieceType(candidate)) {
+    throw new PipelineStageError({
+      code: 'REQUEST_BODY_INVALID_JSON',
+      stage: null,
+      resource: 'pieceType',
+      expected: 'ad-spot, brand-story, explainer or null',
+    });
+  }
+  return candidate;
+}
+
+function isSocialNetwork(value: unknown): value is SocialNetwork {
+  return typeof value === 'string' && (SOCIAL_NETWORKS as readonly string[]).includes(value);
+}
+
+function extractTargetNetworksFromBody(value: unknown): readonly SocialNetwork[] {
+  const candidate = (value as { networks?: unknown }).networks;
+  if (!Array.isArray(candidate) || !candidate.every(isSocialNetwork)) {
+    throw new PipelineStageError({
+      code: 'REQUEST_BODY_INVALID_JSON',
+      stage: null,
+      resource: 'networks',
+      expected: `an array of ${SOCIAL_NETWORKS.join(', ')}`,
+    });
+  }
+  return [...new Set(candidate)];
+}
+
 function assertValidProjectSlug(slug: string): void {
   if (!isValidProjectSlug(slug)) {
     throw new PipelineStageError({
@@ -147,6 +187,8 @@ async function buildProjectDetail(
   title: string | null,
   brandMissing: boolean,
   captionTheme: CaptionTheme | null,
+  pieceType: PieceType | null = null,
+  targetNetworks: readonly SocialNetwork[] = [],
 ): Promise<ProjectDetail> {
   const layout = await computeLayoutFlags(storage, project);
   const projectAssets = await resolveProjectAssets(storage, project);
@@ -156,12 +198,19 @@ async function buildProjectDetail(
     mode,
     brand,
     title,
+    pieceType,
+    targetNetworks,
     brandMissing,
     captionTheme,
     layout,
     assetSource: projectAssets.source,
     assetCounts: countAssetsByRole(projectAssets.assets),
   };
+}
+
+function placementSummary(organization: Organization, slug: string): NamedPlacement {
+  const placement = placementOf(organization, slug);
+  return namedPlacement(organization, placement.folderId, placement.categoryId);
 }
 
 function toLastPublication(record: PublicationRecord | undefined): ProjectLastPublication | null {
@@ -174,6 +223,7 @@ export async function handleListProjects(
 ): Promise<HttpResponse> {
   const summaries: ProjectSummary[] = [];
   const latestPublications = deps.localStore.publications.latestByProject();
+  const organization = deps.localStore.organization.getOrganization();
 
   for (const record of deps.localStore.projects.list()) {
     const project = resolveMediaProject(join(store.mediaRoot, record.slug));
@@ -186,8 +236,11 @@ export async function handleListProjects(
       mode: record.mode,
       brand: record.brand,
       title: record.title,
+      pieceType: record.pieceType,
+      targetNetworks: record.targetNetworks,
       layout: await computeLayoutFlags(deps.storage, project),
       lastPublication: toLastPublication(latestPublications.get(record.slug)),
+      ...placementSummary(organization, record.slug),
     });
   }
 
@@ -231,6 +284,7 @@ export async function handleCreateProject(
   const mode = extractModeFromBody(bodyResult.value);
   const brand = extractBrandFromBody(bodyResult.value);
   const title = extractTitleFromBody(bodyResult.value);
+  const placementRequest = readPlacementRequest(bodyResult.value);
   if (brand !== null) {
     await assertBrandExists(deps, store, brand);
   }
@@ -243,6 +297,9 @@ export async function handleCreateProject(
   }
 
   deps.localStore.projects.insert(slug, null, mode, brand, title);
+  if (placementRequest !== null) {
+    deps.localStore.organization.setPlacement(slug, { ...ensurePlacement(deps.localStore.organization, placementRequest), archived: false });
+  }
 
   const directoriesInOrder = [
     join(project.rawDir, 'aroll'),
@@ -253,14 +310,14 @@ export async function handleCreateProject(
     join(project.rawDir, 'logo'),
     project.workDir,
     project.outDir,
-    ...(mode === 'motion' ? [join(project.root, 'motion')] : []),
+    ...(usesStoryboardPipeline(mode) ? [join(project.root, 'motion')] : []),
   ];
   for (const directory of directoriesInOrder) {
     await deps.storage.ensureDirectory(directory);
   }
 
   let captionTheme: CaptionTheme | null = null;
-  if (mode === 'footage' && brand !== null) {
+  if (usesFootagePipeline(mode) && brand !== null) {
     try {
       captionTheme = (await applyProjectBrand(deps, store, serializer, slug, brand)).captionTheme;
     } catch (cause) {
@@ -322,8 +379,19 @@ async function describeStoredProject(
   const brandMissing = brand !== null && !(await brandExists(deps, store, brand));
   const mode = record?.mode ?? 'footage';
   const captionTheme =
-    mode === 'footage' && brand !== null && !brandMissing ? await readBrandCaptionTheme(deps, store, brand) : null;
-  return buildProjectDetail(deps.storage, project, slug, mode, brand, record?.title ?? null, brandMissing, captionTheme);
+    usesFootagePipeline(mode) && brand !== null && !brandMissing ? await readBrandCaptionTheme(deps, store, brand) : null;
+  return buildProjectDetail(
+    deps.storage,
+    project,
+    slug,
+    mode,
+    brand,
+    record?.title ?? null,
+    brandMissing,
+    captionTheme,
+    record?.pieceType ?? null,
+    record?.targetNetworks ?? [],
+  );
 }
 
 export async function handlePutProjectBrand(
@@ -363,10 +431,70 @@ export async function handlePutProjectBrand(
   if (!deps.localStore.projects.exists(slug)) {
     deps.localStore.projects.insert(slug, deps.clock.nowIso());
   }
-  if ((deps.localStore.projects.get(slug)?.mode ?? 'footage') === 'footage') {
+  if (usesFootagePipeline(deps.localStore.projects.get(slug)?.mode)) {
     await applyProjectBrand(deps, store, serializer, slug, brand);
   }
   deps.localStore.projects.setBrand(slug, brand);
+
+  return jsonResponse(200, await describeStoredProject(deps, store, project, slug));
+}
+
+export async function handlePutProjectPieceType(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  params: RouteParams,
+  request: HttpRequestLine,
+): Promise<HttpResponse> {
+  const slug = params.slug ?? '';
+  assertValidProjectSlug(slug);
+
+  const project = resolveMediaProject(join(store.mediaRoot, slug));
+  await assertProjectDirectoryExists(deps, project, slug);
+
+  const bodyResult = await readJsonBody(request.body.stream(), MAX_JSON_BODY_BYTES);
+  if (bodyResult.kind !== 'parsed' || typeof bodyResult.value !== 'object' || bodyResult.value === null || Array.isArray(bodyResult.value)) {
+    throw new PipelineStageError({
+      code: 'REQUEST_BODY_INVALID_JSON',
+      stage: null,
+      expected: 'a JSON object',
+    });
+  }
+
+  const pieceType = extractPieceTypeFromBody(bodyResult.value);
+  if (!deps.localStore.projects.exists(slug)) {
+    deps.localStore.projects.insert(slug, deps.clock.nowIso());
+  }
+  deps.localStore.projects.setPieceType(slug, pieceType);
+
+  return jsonResponse(200, await describeStoredProject(deps, store, project, slug));
+}
+
+export async function handlePutProjectNetworks(
+  deps: RenderApiDependencies,
+  store: StoreConfig,
+  params: RouteParams,
+  request: HttpRequestLine,
+): Promise<HttpResponse> {
+  const slug = params.slug ?? '';
+  assertValidProjectSlug(slug);
+
+  const project = resolveMediaProject(join(store.mediaRoot, slug));
+  await assertProjectDirectoryExists(deps, project, slug);
+
+  const bodyResult = await readJsonBody(request.body.stream(), MAX_JSON_BODY_BYTES);
+  if (bodyResult.kind !== 'parsed' || typeof bodyResult.value !== 'object' || bodyResult.value === null || Array.isArray(bodyResult.value)) {
+    throw new PipelineStageError({
+      code: 'REQUEST_BODY_INVALID_JSON',
+      stage: null,
+      expected: 'a JSON object',
+    });
+  }
+
+  const networks = extractTargetNetworksFromBody(bodyResult.value);
+  if (!deps.localStore.projects.exists(slug)) {
+    deps.localStore.projects.insert(slug, deps.clock.nowIso());
+  }
+  deps.localStore.projects.setTargetNetworks(slug, networks);
 
   return jsonResponse(200, await describeStoredProject(deps, store, project, slug));
 }
@@ -421,6 +549,11 @@ function extractPlacementFromBody(value: unknown): {
   };
 }
 
+function readArchived(value: unknown): boolean | null {
+  const archived = (value as { archived?: unknown }).archived;
+  return typeof archived === 'boolean' ? archived : null;
+}
+
 function assertPlacementExists(
   organization: Organization,
   folderId: string | null,
@@ -449,6 +582,10 @@ function assertPlacementExists(
       resource: `${folderId}/${categoryId}`,
     });
   }
+}
+
+async function isRecordWithoutDirectory(deps: RenderApiDependencies, project: MediaProject, slug: string): Promise<boolean> {
+  return deps.localStore.projects.exists(slug) && (await deps.storage.stat(project.root)) === null;
 }
 
 async function assertProjectDirectoryExists(
@@ -490,7 +627,8 @@ export async function handlePutProjectPlacement(
     });
   }
 
-  const requested = extractPlacementFromBody(bodyResult.value);
+  const named = readPlacementRequest(bodyResult.value);
+  const requested = named === null ? extractPlacementFromBody(bodyResult.value) : { ...ensurePlacement(deps.localStore.organization, named), archived: readArchived(bodyResult.value) };
   const current = deps.localStore.organization.getOrganization();
   assertPlacementExists(current, requested.folderId, requested.categoryId);
 
@@ -513,6 +651,11 @@ export async function handleDeleteProject(
   assertValidProjectSlug(slug);
 
   const project = resolveMediaProject(join(store.mediaRoot, slug));
+  if (await isRecordWithoutDirectory(deps, project, slug)) {
+    deps.localStore.organization.setPlacement(slug, UNPLACED_VIDEO);
+    deps.localStore.projects.delete(slug);
+    return jsonResponse(200, { slug, deleted: true });
+  }
   await assertProjectDirectoryExists(deps, project, slug);
 
   await deps.storage.removeDirectory(project.root);

@@ -1,4 +1,20 @@
+import type { SocialNetwork } from './social-types';
+
 export type BrandSource = 'built-in' | 'user';
+
+export type BrandSocial = {
+  closingOffer?: string;
+  closingContact?: string;
+  planLabel?: string;
+  slogan?: string;
+  whatsapp?: { number: string; link: string };
+  website?: string;
+  publishFrom?: string;
+  crossPost: { from: SocialNetwork; to: SocialNetwork }[];
+  weeklyTargets: { network: SocialNetwork; count: number; videos: number | null; formats: string[] }[];
+  rules: { never: string[]; noPromise: string[]; notes: string[] };
+  reels: { maxSeconds?: number; structure: string[]; voice?: string; visuals?: string };
+};
 
 export type BrandPalette = {
   background: string;
@@ -14,6 +30,7 @@ export type BrandSummary = {
   logo: string | null;
   palette: BrandPalette | null;
   updatedAt: string;
+  social?: BrandSocial;
 };
 
 export type BrandTypography = {

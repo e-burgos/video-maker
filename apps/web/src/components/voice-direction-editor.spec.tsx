@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { VoiceDirection } from '@video-maker/timeline-core';
 
+import { chooseOption, selectedName } from '../test-support/select';
 import { VoiceDirectionEditor } from './voice-direction-editor';
 
 function Harness({ initial, onChange }: { initial?: VoiceDirection; onChange: (next: VoiceDirection | undefined) => void }) {
@@ -24,8 +25,8 @@ describe('VoiceDirectionEditor', () => {
   it('shows the voice defaults when there is no direction', () => {
     render(<Harness onChange={vi.fn()} />);
 
-    expect((screen.getByRole('combobox', { name: 'Pace of line 2' }) as HTMLSelectElement).value).toBe('normal');
-    expect((screen.getByRole('combobox', { name: 'Energy of line 2' }) as HTMLSelectElement).value).toBe('neutral');
+    expect(selectedName(screen.getByRole('combobox', { name: 'Pace of line 2' }))).toBe('Normal');
+    expect(selectedName(screen.getByRole('combobox', { name: 'Energy of line 2' }))).toBe('Neutral');
     expect((screen.getByRole('spinbutton', { name: 'Pause after line 2 (ms)' }) as HTMLInputElement).value).toBe('0');
     expect(screen.queryByRole('button', { name: 'Clear direction of line 2' })).toBeNull();
   });
@@ -34,10 +35,10 @@ describe('VoiceDirectionEditor', () => {
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Pace of line 2' }), { target: { value: 'slow' } });
+    chooseOption(screen.getByRole('combobox', { name: 'Pace of line 2' }), 'Slow');
     expect(onChange).toHaveBeenLastCalledWith({ pace: 'slow' });
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Energy of line 2' }), { target: { value: 'lively' } });
+    chooseOption(screen.getByRole('combobox', { name: 'Energy of line 2' }), 'Lively');
     expect(onChange).toHaveBeenLastCalledWith({ pace: 'slow', energy: 'lively' });
 
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Pause after line 2 (ms)' }), { target: { value: '600' } });
@@ -67,6 +68,6 @@ describe('VoiceDirectionEditor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear direction of line 2' }));
 
     expect(onChange).toHaveBeenLastCalledWith(undefined);
-    expect((screen.getByRole('combobox', { name: 'Pace of line 2' }) as HTMLSelectElement).value).toBe('normal');
+    expect(selectedName(screen.getByRole('combobox', { name: 'Pace of line 2' }))).toBe('Normal');
   });
 });

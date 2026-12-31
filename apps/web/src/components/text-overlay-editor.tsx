@@ -1,3 +1,4 @@
+import { Select } from './ui/select';
 import type { TextOverlay, TextOverlayKind } from '@video-maker/timeline-core';
 import { MAX_TEXT_OVERLAY_EYEBROW_LENGTH, MAX_TEXT_OVERLAY_TEXT_LENGTH } from '@video-maker/timeline-core';
 
@@ -95,18 +96,16 @@ function OverlayRow({ overlay, dispatch, t }: { overlay: TextOverlay; dispatch: 
           className={`w-20 ${INPUT_CLASS}`}
         />
       </label>
-      <select
+      <Select
         aria-label={t('textOverlay.variant', { id: overlay.id })}
+        size="sm"
         value={overlay.variant ?? TEXT_OVERLAY_AUTO_VARIANT}
-        onChange={(event) => dispatch({ type: 'text-overlay-update', id: overlay.id, patch: variantPatch(event.target.value) })}
-        className={INPUT_CLASS}
-      >
-        {textOverlayVariantChoices(overlay.kind).map((choice) => (
-          <option key={choice} value={choice}>
-            {t(`textOverlay.variant.${choice}`)}
-          </option>
-        ))}
-      </select>
+        onSelect={(value) => dispatch({ type: 'text-overlay-update', id: overlay.id, patch: variantPatch(value) })}
+        options={textOverlayVariantChoices(overlay.kind).map((choice) => ({
+          value: choice,
+          name: t(`textOverlay.variant.${choice}`),
+        }))}
+      />
       <button
         type="button"
         onClick={() => dispatch({ type: 'text-overlay-remove', id: overlay.id })}

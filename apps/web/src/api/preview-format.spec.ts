@@ -5,8 +5,8 @@ import { previewTimelineFixture } from './__fixtures__/timeline';
 import { PREVIEW_PRESETS, previewFormat, previewPresetFor } from './preview-format';
 
 describe('previewFormat', () => {
-  it('ofrece exactamente los dos formatos de la spec', () => {
-    expect(PREVIEW_PRESETS).toEqual(['reels-9x16', 'youtube-16x9']);
+  it('ofrece los formatos de cada forma de pantalla: 9:16, 4:5, 1:1 y 16:9', () => {
+    expect(PREVIEW_PRESETS).toEqual(['reels-9x16', 'linkedin-4x5', 'linkedin-1x1', 'youtube-16x9']);
   });
 
   it('devuelve la misma referencia cuando el preset pedido ya es el de la timeline', () => {
@@ -40,8 +40,8 @@ describe('previewFormat', () => {
     expect(previewPresetFor(previewFormat(timeline, 'youtube-16x9'))).toBe('youtube-16x9');
   });
 
-  it('T-20 (regresión, CA-215): sigue en exactamente dos presets y nunca omite el box de un caption, a diferencia del preset persistido de output-preset-selector', () => {
-    expect(PREVIEW_PRESETS).toHaveLength(2);
+  it('T-20 (regresión, CA-215): sigue en exactamente cuatro presets y nunca omite el box de un caption, a diferencia del preset persistido de output-preset-selector', () => {
+    expect(PREVIEW_PRESETS).toHaveLength(4);
 
     const timeline = previewTimelineFixture();
     const withBox: Timeline = {

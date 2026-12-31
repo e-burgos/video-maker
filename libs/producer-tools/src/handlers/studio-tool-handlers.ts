@@ -1,13 +1,14 @@
 import { z } from 'zod';
 
-import { TimelineSchema, assetReferenceIssues, canonicalMaterialPath } from '@video-maker/timeline-core';
-import type { MaterialReview, SceneVisualReview, Timeline, TimelineBumpers } from '@video-maker/timeline-core';
+import { MediaAssetSchema, TimelineSchema, assetReferenceIssues, canonicalMaterialPath } from '@video-maker/timeline-core';
+import type { MaterialReview, MediaAsset, SceneVisualReview, Timeline, TimelineBumpers } from '@video-maker/timeline-core';
 import type { RenderApiQueuePublicationRequest, RenderApiRenderReview } from '../client/render-api-client';
 
 import { PATCH_TIMELINE_SECTIONS, STUDIO_TOOLS } from '../contract/tool-schemas';
 import type { PatchTimelineInput, PatchTimelineSection } from '../contract/tool-schemas';
 import type { StudioToolName } from '../contract/tool-names';
 import { StudioToolRuntimeError } from '../errors/studio-tool-runtime-error';
+import { channelFilter, publicationTarget } from './publication-channel';
 import type { RenderApiClient } from '../client/render-api-client';
 
 export const DEFAULT_WAIT_FOR_JOB_POLL_INTERVAL_MS = 2000;
@@ -88,8 +89,8 @@ async function assertProposalApproved(client: RenderApiClient): Promise<void> {
   throw new StudioToolRuntimeError(
     'PROPOSAL_NOT_APPROVED',
     proposal === null
-      ? 'this project has no production proposal yet: present 2 or 3 approaches with propose_production, then ask the user to approve one in the studio (the Proposal card) before any full render. A sample (job.sample = {seconds: 8 to 20}) is not blocked.'
-      : 'the production proposal is still pending: ask the user to approve one of its concepts in the studio (the Proposal card) before any full render. A sample (job.sample = {seconds: 8 to 20}) is not blocked.',
+      ? 'this project has no production proposal yet: present 2 or 3 approaches with propose_production, then ask the user to approve one, in the chat (approve_production) or in the studio (the Proposal card), before any full render. A sample (job.sample = {seconds: 8 to 20}) is not blocked.'
+      : 'the production proposal is still pending: when the user already approved it or asked for the full render in the chat, call approve_production quoting that message; otherwise ask them to approve one of its concepts, in the chat or in the studio (the Proposal card), before any full render. A sample (job.sample = {seconds: 8 to 20}) is not blocked.',
   );
 }
 
@@ -187,6 +188,25 @@ async function getExistingTimelineOrNull(client: RenderApiClient): Promise<Timel
   }
   const result = TimelineSchema.safeParse(existing);
   return result.success ? result.data : null;
+}
+
+function referencedLogoAssetIds(timeline: Timeline): string[] {
+  const ids = [timeline.logo?.assetId, timeline.bumpers?.intro?.logoAssetId, timeline.bumpers?.outro?.logoAssetId];
+  return ids.filter((id): id is string => id !== undefined && !timeline.assets.some((asset) => asset.id === id));
+}
+
+async function withMissingProjectLogos(client: RenderApiClient, timeline: Timeline): Promise<Timeline> {
+  const missing = [...new Set(referencedLogoAssetIds(timeline))];
+  if (missing.length === 0) {
+    return timeline;
+  }
+  const entries = await client.listProjectAssets();
+  const found = missing.flatMap((id): MediaAsset[] => {
+    const entry = entries.find((candidate) => candidate.role === 'logo' && candidate.path === id);
+    const parsed = MediaAssetSchema.safeParse(entry?.media);
+    return parsed.success ? [parsed.data] : [];
+  });
+  return found.length === 0 ? timeline : { ...timeline, assets: [...timeline.assets, ...found] };
 }
 
 function patchTimelineSummary(sections: readonly PatchTimelineSection[]): string {
@@ -472,17 +492,18 @@ export function createStudioToolHandlers(
         throw new StudioToolRuntimeError('INVALID_INPUT', z.prettifyError(validated.error));
       }
 
-      const referenceIssues = assetReferenceIssues(validated.data);
+      const withProjectLogos = await withMissingProjectLogos(client, validated.data);
+      const referenceIssues = assetReferenceIssues(withProjectLogos);
       if (referenceIssues.length > 0) {
         throw new StudioToolRuntimeError(
           'INVALID_INPUT',
           `patch_timeline would leave the timeline invalid: ${referenceIssues
             .map((issue) => `${issue.code} (${issue.path}): ${issue.message}`)
-            .join(' ')} Add the asset to the project first (upload_asset or import_media) and rebuild the timeline so it lists it in assets.`,
+            .join(' ')} Upload the logo to the project first (upload_asset with role logo); a logo already uploaded is added to the timeline by itself.`,
         );
       }
 
-      await client.putTimeline(validated.data);
+      await client.putTimeline(withProjectLogos);
 
       const changed = PATCH_TIMELINE_SECTIONS.filter((section) => input[section] !== undefined);
       return withOutput('patch_timeline', { changed, summary: patchTimelineSummary(changed) });
@@ -587,27 +608,42 @@ export function createStudioToolHandlers(
       return withOutput('propose_production', { saved: true, status: 'pending', concepts: saved.concepts });
     },
 
+    approve_production: async (rawInput) => {
+      const { conceptId, userConfirmation } = parseInput<{ conceptId: string; userConfirmation: string }>(STUDIO_TOOLS.approve_production.input, rawInput);
+      if (userConfirmation.trim().length === 0) {
+        throw new StudioToolRuntimeError('INVALID_INPUT', 'falta la confirmación del usuario: citá textual el mensaje del chat donde aprueba la propuesta o pide el render completo');
+      }
+      const approved = await client.approveProposal(conceptId);
+      return withOutput('approve_production', { status: 'approved', approvedConceptId: approved.approvedConceptId ?? conceptId });
+    },
+
     draft_publication: async (rawInput) => {
-      const input = parseInput<{ file?: string }>(STUDIO_TOOLS.draft_publication.input, rawInput);
+      const input = parseInput<{ file?: string; channel?: string }>(STUDIO_TOOLS.draft_publication.input, rawInput);
       const file = input.file ?? (await client.listPublishableFiles())[0];
       if (file === undefined) {
         throw new StudioToolRuntimeError('FILE_NOT_FOUND', 'este proyecto no tiene ningún render completo en out/ para publicar: renderizá el video primero');
       }
-      const draft = await client.draftPublication(file);
-      return withOutput('draft_publication', { file, title: draft.title, description: draft.description, tags: [...draft.tags] });
+      const draft = await client.draftPublication(file, input.channel);
+      return withOutput('draft_publication', {
+        file,
+        title: draft.title,
+        description: draft.description,
+        tags: [...draft.tags],
+        ...publicationTarget(draft.target ?? null),
+      });
     },
 
     list_publications: async (rawInput) => {
-      parseInput(STUDIO_TOOLS.list_publications.input, rawInput);
+      const input = parseInput<{ channel?: string }>(STUDIO_TOOLS.list_publications.input, rawInput);
       const [publications, queue] = await Promise.all([client.listPublications(), client.getPublishQueue()]);
+      const inChannel = channelFilter(input.channel);
       return withOutput('list_publications', {
-        publications,
+        publications: publications.filter((publication) => inChannel(publication.channel ?? null)),
         queue: {
           paused: queue.settings.paused,
-          dailyLimit: queue.settings.dailyLimit,
           publishedLast24h: queue.publishedLast24h,
           nextAttemptAt: queue.nextAttemptAt,
-          items: queue.items.map((item) => ({
+          items: queue.items.filter((item) => inChannel(item.channel ?? null)).map((item) => ({
             id: item.id,
             file: item.file,
             title: typeof item.metadata?.title === 'string' ? item.metadata.title : null,
@@ -615,29 +651,42 @@ export function createStudioToolHandlers(
             url: item.url,
             nextAttemptAt: item.nextAttemptAt,
             lastError: item.lastError?.message ?? null,
+            channel: item.channel ?? null,
           })),
         },
       });
     },
 
     queue_publication: async (rawInput) => {
-      const { userConfirmation, ...publication } = parseInput<{ userConfirmation: string } & RenderApiQueuePublicationRequest>(
-        STUDIO_TOOLS.queue_publication.input,
-        rawInput,
-      );
+      const { userConfirmation, channel, ...publication } = parseInput<
+        { userConfirmation: string; channel?: string } & RenderApiQueuePublicationRequest
+      >(STUDIO_TOOLS.queue_publication.input, rawInput);
       if (userConfirmation.trim().length === 0) {
         throw new StudioToolRuntimeError(
           'INVALID_INPUT',
           'falta la confirmación del usuario: pedile un «sí» explícito a esta propuesta de publicación y citá su mensaje textual en userConfirmation',
         );
       }
-      const queued = await client.queuePublication(publication);
+      const queued = await client.queuePublication(channel === undefined ? publication : { ...publication, channelId: channel });
       const queue = await client.getPublishQueue();
       return withOutput('queue_publication', {
         item: queued.item,
         alreadyPublished: queued.alreadyPublished,
         queuePaused: queue.settings.paused,
       });
+    },
+
+    quote_generative_shots: async (rawInput) => {
+      const { shots } = parseInput<{ shots: { seconds: number; resolution: string }[] }>(STUDIO_TOOLS.quote_generative_shots.input, rawInput);
+      return withOutput('quote_generative_shots', await client.quoteGenerativeShots(shots));
+    },
+
+    generate_generative_shot: async (rawInput) => {
+      const shot = parseInput<Record<string, unknown> & { userConfirmation: string }>(STUDIO_TOOLS.generate_generative_shot.input, rawInput);
+      if (shot.userConfirmation.trim().length === 0) {
+        throw new StudioToolRuntimeError('INVALID_INPUT', 'falta la confirmación del usuario: mostrale el costo con quote_generative_shots y citá textual su «sí»');
+      }
+      return withOutput('generate_generative_shot', await client.createGenerativeShot(shot));
     },
 
     get_motion_brands: async (rawInput) => {

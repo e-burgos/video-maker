@@ -13,6 +13,8 @@ import {
   handleGetProject,
   handleListProjects,
   handlePutProjectBrand,
+  handlePutProjectNetworks,
+  handlePutProjectPieceType,
   handlePutProjectPlacement,
 } from './projects-handler';
 
@@ -41,8 +43,8 @@ async function caughtErrorPayload(promise: Promise<unknown>): Promise<ReturnType
   );
 }
 
-const PROJECT_SUMMARY_KEYS = ['brand', 'lastPublication', 'layout', 'mode', 'slug', 'title'];
-const PROJECT_DETAIL_KEYS = ['assetCounts', 'assetSource', 'brand', 'brandMissing', 'captionTheme', 'layout', 'mode', 'slug', 'title'];
+const PROJECT_SUMMARY_KEYS = ['brand', 'category', 'folder', 'lastPublication', 'layout', 'mode', 'pieceType', 'slug', 'targetNetworks', 'title'];
+const PROJECT_DETAIL_KEYS = ['assetCounts', 'assetSource', 'brand', 'brandMissing', 'captionTheme', 'layout', 'mode', 'pieceType', 'slug', 'targetNetworks', 'title'];
 const PLACEMENT_BODY_KEYS = ['placement', 'slug'];
 const PLACEMENT_KEYS = ['archived', 'categoryId', 'folderId'];
 const DELETE_BODY_KEYS = ['deleted', 'slug'];
@@ -113,15 +115,25 @@ describe('handleListProjects', () => {
         mode: 'footage',
         brand: null,
         title: null,
+        pieceType: null,
+      targetNetworks: [],
+        targetNetworks: [],
         layout: { raw: true, catalog: true, timeline: false, edl: false, out: true },
         lastPublication: { platform: 'youtube', url: 'https://youtu.be/abc', status: 'published' },
+        folder: null,
+        category: null,
       },
       {
         slug: 'zeta-project',
         mode: 'footage',
         brand: null,
         title: null,
+        pieceType: null,
+      targetNetworks: [],
+        targetNetworks: [],
         lastPublication: null,
+        folder: null,
+        category: null,
         layout: { raw: false, catalog: false, timeline: false, edl: false, out: false },
       },
     ]);
@@ -148,7 +160,12 @@ describe('handleListProjects', () => {
         mode: 'footage',
         brand: null,
         title: null,
+        pieceType: null,
+      targetNetworks: [],
+        targetNetworks: [],
         lastPublication: null,
+        folder: null,
+        category: null,
         layout: { raw: false, catalog: false, timeline: false, edl: false, out: false },
       },
     ]);
@@ -187,6 +204,8 @@ describe('handleCreateProject', () => {
       mode: 'footage',
       brand: null,
       title: null,
+      pieceType: null,
+      targetNetworks: [],
       brandMissing: false,
       captionTheme: null,
       layout: { raw: false, catalog: false, timeline: false, edl: false, out: false },
@@ -507,6 +526,19 @@ describe('handleDeleteProject', () => {
     expect(callLog.ports()).not.toContain('removeDirectory');
   });
 
+  it('forgets a registered video whose directory no longer exists, with its placement', async () => {
+    const { deps, callLog } = projectFixture('editar-campana');
+    deps.localStore.projects.insert('motion');
+    deps.localStore.organization.setPlacement('motion', { folderId: null, categoryId: null, archived: true });
+
+    const response = await handleDeleteProject(deps, STORE, { slug: 'motion' });
+
+    expect(response.body).toEqual({ slug: 'motion', deleted: true });
+    expect(deps.localStore.projects.exists('motion')).toBe(false);
+    expect(deps.localStore.organization.getOrganization().videos).not.toHaveProperty('motion');
+    expect(callLog.ports()).not.toContain('removeDirectory');
+  });
+
   it('refuses a slug that is not a single kebab-case segment, so no path escapes the media root', async () => {
     const { deps, callLog } = projectFixture('editar-campana');
 
@@ -550,6 +582,16 @@ describe('project mode', () => {
     expect(Object.keys(detail.body as object).sort()).toEqual(PROJECT_DETAIL_KEYS);
     expect(detail.body).toMatchObject({ mode: 'motion' });
     expect((list.body as { mode: string }[]).map((entry) => entry.mode)).toEqual(['motion']);
+  });
+
+  it('creates a 3d project with its motion directory and reports the mode', async () => {
+    const { deps, storage, run } = await createWith({ slug: 'mundo', mode: '3d' });
+
+    const created = await run();
+
+    expect((created.body as { mode: string }).mode).toBe('3d');
+    expect(deps.localStore.projects.get('mundo')?.mode).toBe('3d');
+    expect((await storage.stat('/media/mundo/motion'))?.kind).toBe('directory');
   });
 
   it('rejects an unknown mode with 400 and creates nothing', async () => {
@@ -600,6 +642,36 @@ describe('project title', () => {
     const request = requestLine({ method: 'POST', path: '/projects', body: jsonBody({ slug: 'sin-titulo', title: '   ' }) });
 
     await expect(handleCreateProject(deps, STORE, undefined, request)).rejects.toThrow();
+  });
+});
+
+describe('project placement on create', () => {
+  it('places the new video in the folder and category it names, creating them when missing', async () => {
+    const callLog = createCallLog();
+    const deps = createFakeRenderApiDependencies(callLog, { storage: createFakeObjectStorage(callLog) });
+    const request = requestLine({
+      method: 'POST',
+      path: '/projects',
+      body: jsonBody({ slug: 'ubicado', folder: 'IA Gestión', category: 'Contable - Tutoriales' }),
+    });
+
+    const response = await handleCreateProject(deps, STORE, undefined, request);
+
+    expect(response.status).toBe(201);
+    const list = await handleListProjects(deps, STORE);
+    expect((list.body as readonly object[])[0]).toMatchObject({
+      folder: { id: 'ia-gestion', name: 'IA Gestión' },
+      category: { id: 'contable-tutoriales', name: 'Contable - Tutoriales' },
+    });
+  });
+
+  it('rejects a category without a folder before creating the project', async () => {
+    const callLog = createCallLog();
+    const deps = createFakeRenderApiDependencies(callLog, { storage: createFakeObjectStorage(callLog) });
+    const request = requestLine({ method: 'POST', path: '/projects', body: jsonBody({ slug: 'sin-carpeta', category: 'Reels' }) });
+
+    await expect(handleCreateProject(deps, STORE, undefined, request)).rejects.toThrow();
+    expect(deps.localStore.projects.get('sin-carpeta')).toBeNull();
   });
 });
 
@@ -663,6 +735,68 @@ describe('project brand', () => {
       requestLine({ method: 'PUT', path: '/projects/cambiar/brand', body: jsonBody({ brand: null }) }),
     );
     expect(cleared.body).toMatchObject({ brand: null, brandMissing: false });
+  });
+
+  it('guarda y borra el tipo de pieza con PUT y lo devuelve en el detalle (FIX-e-burgos-140)', async () => {
+    const { deps } = brandedFixture('spot');
+
+    const set = await handlePutProjectPieceType(
+      deps,
+      STORE,
+      { slug: 'spot' },
+      requestLine({ method: 'PUT', path: '/projects/spot/piece-type', body: jsonBody({ pieceType: 'ad-spot' }) }),
+    );
+    expect(set.status).toBe(200);
+    expect(set.body).toMatchObject({ slug: 'spot', pieceType: 'ad-spot' });
+    expect(deps.localStore.projects.get('spot')?.pieceType).toBe('ad-spot');
+
+    const cleared = await handlePutProjectPieceType(
+      deps,
+      STORE,
+      { slug: 'spot' },
+      requestLine({ method: 'PUT', path: '/projects/spot/piece-type', body: jsonBody({ pieceType: null }) }),
+    );
+    expect(cleared.body).toMatchObject({ pieceType: null });
+  });
+
+  it('guarda las redes de destino con PUT, sin repetidas, y las devuelve en el detalle (FIX-e-burgos-143)', async () => {
+    const { deps } = brandedFixture('reel');
+
+    const set = await handlePutProjectNetworks(
+      deps,
+      STORE,
+      { slug: 'reel' },
+      requestLine({ method: 'PUT', path: '/projects/reel/networks', body: jsonBody({ networks: ['instagram', 'facebook', 'instagram'] }) }),
+    );
+    expect(set.status).toBe(200);
+    expect(set.body).toMatchObject({ slug: 'reel', targetNetworks: ['instagram', 'facebook'] });
+    expect(deps.localStore.projects.get('reel')?.targetNetworks).toEqual(['instagram', 'facebook']);
+  });
+
+  it('rechaza una red de destino desconocida', async () => {
+    const { deps } = brandedFixture('reel');
+
+    await expect(
+      handlePutProjectNetworks(
+        deps,
+        STORE,
+        { slug: 'reel' },
+        requestLine({ method: 'PUT', path: '/projects/reel/networks', body: jsonBody({ networks: ['myspace'] }) }),
+      ),
+    ).rejects.toMatchObject({ code: 'REQUEST_BODY_INVALID_JSON' });
+  });
+
+  it('rechaza un tipo de pieza desconocido', async () => {
+    const { deps } = brandedFixture('spot');
+
+    await expect(
+      handlePutProjectPieceType(
+        deps,
+        STORE,
+        { slug: 'spot' },
+        requestLine({ method: 'PUT', path: '/projects/spot/piece-type', body: jsonBody({ pieceType: 'software-demo' }) }),
+      ),
+    ).rejects.toMatchObject({ code: 'REQUEST_BODY_INVALID_JSON' });
   });
 
   it('rejects an unknown brand and a missing project on PUT', async () => {

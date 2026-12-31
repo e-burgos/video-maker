@@ -1,6 +1,9 @@
 import { resolveMediaProject } from '@video-maker/auto-montage';
 import type { LogoMode, MontagePresetName, VoiceSource } from '@video-maker/auto-montage';
+import { usesStoryboardPipeline } from '@video-maker/local-store';
+import { defaultFormat } from '@video-maker/timeline-core';
 import type { CaptionStyle, MusicMode, OutputPreset, Timeline } from '@video-maker/timeline-core';
+import { join } from 'node:path';
 
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
 import type { RenderApiErrorPayload } from '../errors/render-api-error';
@@ -25,6 +28,7 @@ import { mergePhotoArollJobProgress, startPhotoArollJobStage } from './photo-aro
 import { isPhotoArollPipelineCanceled } from './photo-aroll-pipeline-observer';
 import type { PhotoArollPipelineObserver } from './photo-aroll-pipeline-observer';
 import { runPhotoArollPipeline } from './run-photo-aroll-pipeline';
+import type { MontageMusicProvisioner } from '../music/provision-montage-music';
 import type { RenderPipelineObserver } from '../pipeline/render-pipeline-observer';
 import { isRenderPipelineCanceled } from '../pipeline/render-pipeline-observer';
 import type { RenderPipelineReport } from '../pipeline/run-render-pipeline';
@@ -51,6 +55,9 @@ import type {
   RenderJobState,
   ReferenceJobProgress,
   ReferenceJobReport,
+  ReframeJobProgress,
+  ReframeJobReport,
+  ReframeMode,
   ReviewJobProgress,
   ReviewJobReport,
   SampleSpec,
@@ -76,7 +83,7 @@ import type { PublishPipelineObserver } from './publish-pipeline-observer';
 import { runPublishPipeline } from './run-publish-pipeline';
 import type { PublishPipelineOptions } from './run-publish-pipeline';
 import { createYoutubeServices } from '../youtube/youtube-services';
-import type { YoutubeClient } from '../youtube/youtube-client';
+import type { YoutubeClientFactory } from '../youtube/youtube-services';
 
 const PROGRESS_PERSIST_THROTTLE_MS = 1_000;
 const JOB_INTERRUPTED_MESSAGE = 'The service restarted while this job was still in progress.';
@@ -214,6 +221,7 @@ interface PublishJobRecord extends JobRecordBase {
   readonly madeForKids: boolean;
   readonly defaultLanguage: string;
   readonly ignoreReview: boolean;
+  readonly channelId: string | null;
   progress: PublishJobProgress | null;
   report: PublishJobReport | null;
 }
@@ -223,6 +231,16 @@ interface ReviewJobRecord extends JobRecordBase {
   readonly file: string;
   progress: ReviewJobProgress | null;
   report: ReviewJobReport | null;
+}
+
+interface ReframeJobRecord extends JobRecordBase {
+  readonly kind: 'reframe';
+  readonly file: string;
+  readonly preset: OutputPreset;
+  readonly mode: ReframeMode;
+  readonly output: string;
+  progress: ReframeJobProgress | null;
+  report: ReframeJobReport | null;
 }
 
 interface ReferenceJobRecord extends JobRecordBase {
@@ -241,15 +259,17 @@ type JobRecord =
   | MotionJobRecord
   | PublishJobRecord
   | ReviewJobRecord
-  | ReferenceJobRecord;
+  | ReferenceJobRecord
+  | ReframeJobRecord;
 
 export function createRenderJobQueue(
   deps: RenderApiDependencies,
   resolveProjectBrand: ProjectBrandResolver = async () => null,
-  youtube: YoutubeClient = createYoutubeServices(deps).client,
+  youtubeFor: YoutubeClientFactory = createYoutubeServices(deps).clientFor,
   publishOptions: Omit<PublishPipelineOptions, 'youtube'> = {},
   reviewOptions: ReviewPipelineOptions = {},
   referenceOptions: ReferencePipelineOptions = {},
+  provisionMontageMusic: MontageMusicProvisioner = async () => null,
 ): RenderJobQueue {
   const jobsStore = deps.localStore.jobs;
   const records = new Map<string, JobRecord>();
@@ -353,6 +373,7 @@ export function createRenderJobQueue(
     let failure: RenderApiErrorPayload | null = null;
 
     try {
+      await provisionMontageMusic(record.slug, record.projectRoot, record.format);
       report = await runMontagePipeline(
         {
           project: resolveMediaProject(record.projectRoot),
@@ -500,6 +521,7 @@ export function createRenderJobQueue(
       report = await runMotionPipeline(
         {
           project: resolveMediaProject(record.projectRoot),
+          projectMode: deps.localStore.projects.get(record.slug)?.mode === '3d' ? '3d' : 'motion',
           phase: record.phase,
           output: record.output,
           takes: record.takes,
@@ -553,10 +575,11 @@ export function createRenderJobQueue(
           categoryId: record.categoryId,
           madeForKids: record.madeForKids,
           defaultLanguage: record.defaultLanguage,
+          channelId: record.channelId,
         },
         deps,
         observer,
-        { ...publishOptions, youtube },
+        { ...publishOptions, youtube: youtubeFor(record.channelId) },
       );
     } catch (cause) {
       failure = isPublishPipelineCanceled(cause) ? null : toErrorPayload(cause);
@@ -585,7 +608,7 @@ export function createRenderJobQueue(
         {
           project: resolveMediaProject(record.projectRoot),
           file: record.file,
-          mode: deps.localStore.projects.get(record.slug)?.mode === 'motion' ? 'motion' : 'footage',
+          mode: usesStoryboardPipeline(deps.localStore.projects.get(record.slug)?.mode) ? 'motion' : 'footage',
         },
         deps,
         observer,
@@ -626,6 +649,34 @@ export function createRenderJobQueue(
 
     if (report !== null) {
       record.progress = completeReferenceJobProgress(record.progress);
+    }
+    settle(record, report, failure);
+  }
+
+  async function runReframeJob(record: ReframeJobRecord): Promise<void> {
+    record.progress = { stage: 'encode', percent: null };
+    persistProgress(record, true);
+    const format = defaultFormat(record.preset);
+    const path = `out/${record.output}`;
+    let report: ReframeJobReport | null = null;
+    let failure: RenderApiErrorPayload | null = null;
+
+    try {
+      await deps.reframeVideo({
+        path: join(record.projectRoot, record.file),
+        outPath: join(record.projectRoot, path),
+        width: format.width,
+        height: format.height,
+        mode: record.mode,
+        projectRoot: record.projectRoot,
+      });
+      report = { source: record.file, path, preset: record.preset, mode: record.mode, width: format.width, height: format.height };
+    } catch (cause) {
+      failure = toErrorPayload(cause);
+    }
+
+    if (report !== null) {
+      record.progress = { stage: 'encode', percent: 100 };
     }
     settle(record, report, failure);
   }
@@ -686,6 +737,9 @@ export function createRenderJobQueue(
         break;
       case 'reference':
         await runReferenceJob(record);
+        break;
+      case 'reframe':
+        await runReframeJob(record);
         break;
     }
 
@@ -819,6 +873,7 @@ export function createRenderJobQueue(
           madeForKids: input.madeForKids,
           defaultLanguage: input.defaultLanguage,
           ignoreReview: input.ignoreReview,
+          channelId: input.channelId ?? null,
           progress: null,
           report: null,
         };
@@ -826,6 +881,17 @@ export function createRenderJobQueue(
         return { ...base, kind: 'review', file: input.file, progress: null, report: null };
       case 'reference':
         return { ...base, kind: 'reference', file: input.file, progress: null, report: null };
+      case 'reframe':
+        return {
+          ...base,
+          kind: 'reframe',
+          file: input.file,
+          preset: input.preset,
+          mode: input.mode,
+          output: input.output,
+          progress: null,
+          report: null,
+        };
     }
   }
 

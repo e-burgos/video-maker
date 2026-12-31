@@ -5,7 +5,7 @@ export const STUDIO_API_TOKEN_ENV_VAR = 'STUDIO_API_TOKEN';
 export interface StudioMcpLaunchInput {
   readonly repoRoot: string;
   readonly apiUrl: string;
-  readonly project: string;
+  readonly project: string | null;
   readonly model: string;
   readonly nodeExecutable?: string;
   readonly accessToken?: string;
@@ -25,7 +25,7 @@ function tokenEnv(accessToken: string | undefined): Readonly<Record<string, stri
 
 export function buildStudioMcpLaunchCommand(input: StudioMcpLaunchInput): StudioMcpLaunchCommand {
   const command = input.nodeExecutable ?? process.execPath;
-  const cliArgs = ['--api-url', input.apiUrl, '--project', input.project, '--model', input.model];
+  const cliArgs = ['--api-url', input.apiUrl, ...(input.project === null ? [] : ['--project', input.project]), '--model', input.model];
 
   if (input.compiledEntryPath !== undefined) {
     return {

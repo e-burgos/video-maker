@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { editableTimelineFixture } from '../__fixtures__/editable-timeline';
 import {
   VOICE_TRACK_NOT_MIRRORED_CODE,
+  isIndependentNarration,
   clampTracksToDuration,
   mirrorVoiceFromAroll,
   relayoutArollTrack,
@@ -220,5 +221,21 @@ describe('clampTracksToDuration', () => {
 
     expect(clamped.aroll).toBe(fixture.tracks.aroll);
     expect(clamped.voice).toBe(fixture.tracks.voice);
+  });
+});
+
+describe('isIndependentNarration', () => {
+  it('una voz en off sobre varias tomas no pide espejo, no avisa y no se mueve', () => {
+    const fixture = editableTimelineFixture();
+    const narration = { ...fixture.tracks.voice[0], id: 'narration', assetId: 'work/voice/voice.wav', from: 0 };
+    const tracks = { ...fixture.tracks, voice: [narration] };
+
+    expect(isIndependentNarration(tracks)).toBe(true);
+    expect(voiceMirrorIssue(tracks)).toBeNull();
+    expect(mirrorVoiceFromAroll(tracks)).toBe(tracks);
+  });
+
+  it('la voz sacada del A-roll sigue necesitando espejo', () => {
+    expect(isIndependentNarration(editableTimelineFixture().tracks)).toBe(false);
   });
 });

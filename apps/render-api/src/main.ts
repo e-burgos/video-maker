@@ -5,6 +5,8 @@ import { readRemotionConfig } from './config/remotion-config';
 import { readServerConfig } from './config/server-config';
 import { readStoreConfig } from './config/store-config';
 import { createNodeRenderApiDependencies } from './deps/node-render-api-dependencies';
+import { readGeminiConfig } from './gemini/gemini-settings';
+import { cachedGeminiSubscription } from './gemini/gemini-subscription';
 import { toErrorPayload } from './errors/to-error-payload';
 import { isRenderApiError } from './errors/render-api-error';
 import { publishStudioDiscovery } from './discovery/publish-studio-discovery';
@@ -40,6 +42,7 @@ async function main(): Promise<void> {
   process.stdout.write(`${JSON.stringify({ event: 'legacy-media-import', ...importReport })}\n`);
 
   const address = await server.listen();
+  void cachedGeminiSubscription(deps, readGeminiConfig(deps).agyPath).catch(() => undefined);
 
   process.stdout.write(`${JSON.stringify({ event: 'listening', host: address.host, port: address.port })}\n`);
 

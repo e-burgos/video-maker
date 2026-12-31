@@ -32,6 +32,10 @@ import {
   createPublicationsRepository,
   createPublishQueueRepository,
   createSettingsRepository,
+  createSocialConnectionsRepository,
+  createSocialPiecesRepository,
+  createSocialScheduleRepository,
+  createSocialBriefsRepository,
   currentUserVersion,
   openStudioDatabase,
 } from '@video-maker/local-store';
@@ -41,6 +45,7 @@ import { listMotionBrandDocuments, createMotionPipelinePorts } from './motion-pi
 import { HYPERFRAMES_RESOLVE_FROM_ENV_VAR, resolveHyperframesCli } from './hyperframes-cli';
 import { startOAuthLoopbackServer } from './oauth-loopback';
 import { rasterizeSvgWithBrowser, resolveHeadlessBrowser } from './svg-rasterizer';
+import { captureHtmlWithBrowser, jpegArguments } from './html-capture';
 import { createClaudeCliAiAgent } from '../ai/claude-cli-ai-agent';
 import { createEffectiveAiAgent } from '../ai/effective-ai-agent';
 import { readAiAgentConfig } from '../config/ai-agent-config';
@@ -81,6 +86,7 @@ import type {
 } from './render-api-dependencies';
 
 const HYPERFRAMES_TIMEOUT_MS = 3 * 60 * 60 * 1000;
+const SOCIAL_CAPTURE_TIMEOUT_MS = 120_000;
 const HYPERFRAMES_PASSTHROUGH_KEYS = ['REMOTION_BROWSER_EXECUTABLE', HYPERFRAMES_RESOLVE_FROM_ENV_VAR] as const;
 
 function pickEnv(env: NodeJS.ProcessEnv, keys: readonly string[]): NodeJS.ProcessEnv {
@@ -458,6 +464,10 @@ export function createNodeRenderApiDependencies(
         assets: createAssetsRepository(database.db, nowIso),
         publications: createPublicationsRepository(database.db),
         publishQueue: createPublishQueueRepository(database.db),
+        socialConnections: createSocialConnectionsRepository(database.db),
+        socialPieces: createSocialPiecesRepository(database.db),
+        socialSchedule: createSocialScheduleRepository(database.db),
+        socialBriefs: createSocialBriefsRepository(database.db),
         schemaVersion: currentUserVersion(database.sqlite),
         close: () => database.close(),
       };
@@ -590,6 +600,12 @@ export function createNodeRenderApiDependencies(
       return { outputPath: result.outputPath, filterComplex: result.filterComplex, sfxCredits: sfx.used.map(toMixedSfxCredit) };
     },
 
+    measureVideoSoundLufs: async (absolutePath) => {
+      const { measureIntegratedLufsOrUndefined } = await loadMediaLocal();
+      const [{ ffmpeg }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);
+      return measureIntegratedLufsOrUndefined(absolutePath, runner, ffmpeg, undefined);
+    },
+
     muxAudioIntoVideo: async ({ videoPath, audioPath, outPath }) => {
       const { muxAudioIntoVideo } = await loadMediaLocal();
       const [{ ffmpeg, ffprobe }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);
@@ -706,6 +722,15 @@ export function createNodeRenderApiDependencies(
       const [{ ffmpeg }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);
       await runBuildKenBurnsClip(photoPath, frames, outPath, runner, {
         fps,
+        ffmpegPath: ffmpeg,
+        runOptions: { cwd: projectRoot },
+      });
+    },
+
+    reframeVideo: async ({ path, outPath, width, height, mode, projectRoot }) => {
+      const { reframeVideo: runReframeVideo } = await loadMediaLocal();
+      const [{ ffmpeg }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);
+      await runReframeVideo(path, outPath, { width, height, mode }, runner, {
         ffmpegPath: ffmpeg,
         runOptions: { cwd: projectRoot },
       });
@@ -900,6 +925,31 @@ export function createNodeRenderApiDependencies(
           hint: cause instanceof Error ? cause.message : String(cause),
           cause,
         });
+      }
+    },
+
+    captureHtml: async (input) => {
+      const browser = await resolveHeadlessBrowser(remotion.browserExecutable, process.cwd());
+      if (browser === null) {
+        throw new PipelineStageError({
+          code: 'SOCIAL_RENDER_FAILED',
+          stage: null,
+          resource: input.htmlPath,
+          expected: 'a headless browser (REMOTION_BROWSER_EXECUTABLE or the Remotion chrome-headless-shell)',
+        });
+      }
+      const runner = await loadCommandRunner();
+      return captureHtmlWithBrowser(input, browser, async (binary, args) => {
+        const result = await runner.run(binary, args, { timeoutMs: SOCIAL_CAPTURE_TIMEOUT_MS });
+        return { exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr };
+      });
+    },
+
+    encodeJpeg: async ({ pngPath, outPath, quality }) => {
+      const [{ ffmpeg }, runner] = await Promise.all([loadBinaries(), loadCommandRunner()]);
+      const result = await runner.run(ffmpeg, jpegArguments(pngPath, outPath, quality), { timeoutMs: SOCIAL_CAPTURE_TIMEOUT_MS });
+      if (result.exitCode !== 0) {
+        throw new PipelineStageError({ code: 'SOCIAL_RENDER_FAILED', stage: null, resource: pngPath, hint: result.stderr.slice(-300) });
       }
     },
 

@@ -12,4 +12,9 @@ describe('isValidProjectSlug', () => {
       expect(isValidProjectSlug(value)).toBe(false);
     }
   });
+
+  it('rejects the folders the studio keeps for social pieces', () => {
+    expect(isValidProjectSlug('social')).toBe(false);
+    expect(isValidProjectSlug('social-images')).toBe(false);
+  });
 });

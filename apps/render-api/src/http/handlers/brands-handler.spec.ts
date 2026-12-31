@@ -24,6 +24,7 @@ import {
   handleGetBrandFile,
   handleListBrands,
   handlePutBrand,
+  handlePutHiddenBuiltInBrands,
   handlePutBrandFile,
 } from './brands-handler';
 
@@ -42,9 +43,9 @@ const BRAND_JSON = readFileSync(`${REAL_BRAND}brand.json`, 'utf8');
 const BRAND_CSS = readFileSync(`${REAL_BRAND}brand.css`, 'utf8');
 const BUILT_IN = '/assets/brands/displayads';
 
-const DETAIL_KEYS = ['files', 'id', 'manifest', 'source', 'tokens'];
+const DETAIL_KEYS = ['files', 'id', 'manifest', 'social', 'source', 'tokens'];
 const FILES_KEYS = ['fonts', 'images', 'logos', 'music'];
-const LIST_ITEM_KEYS = ['id', 'logo', 'name', 'palette', 'source', 'updatedAt'];
+const LIST_ITEM_KEYS = ['closingContact', 'closingOffer', 'id', 'logo', 'name', 'palette', 'social', 'source', 'updatedAt'];
 
 const BUILT_IN_FILES: FakeObjectStorageFileSeed[] = [
   { path: `${BUILT_IN}/brand.json`, contents: BRAND_JSON },
@@ -133,6 +134,24 @@ describe('GET /brands', () => {
     const items = (await handleListBrands(deps, STORE)).body as BrandListItem[];
 
     expect(items.map((item) => item.id)).toEqual(['displayads']);
+  });
+
+  it('leaves out the built-in brands the studio hides, keeping the user ones', async () => {
+    const { deps } = setup(USER_FILES, [{ id: 'mine', source: 'user', manifest: USER_MANIFEST }]);
+
+    const saved = await handlePutHiddenBuiltInBrands(deps, jsonRequest('PUT', '/settings/brands/hidden-built-in', { ids: ['displayads'] }));
+    const items = (await handleListBrands(deps, STORE)).body as BrandListItem[];
+
+    expect(saved.body).toEqual({ ids: ['displayads'] });
+    expect(items.map((item) => item.id)).toEqual(['mine']);
+  });
+
+  it('rejects hidden brands that are not a list of ids', async () => {
+    const { deps } = setup();
+
+    const payload = await caught(handlePutHiddenBuiltInBrands(deps, jsonRequest('PUT', '/settings/brands/hidden-built-in', { ids: 'displayads' })));
+
+    expect(payload.code).toBe('INVALID_INPUT');
   });
 });
 

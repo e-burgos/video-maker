@@ -111,7 +111,11 @@ export function localDateTimeValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function buildPublishInput(values: YouTubePublishFormValues, ignoreReview = false): YouTubePublishInput {
+export function buildPublishInput(
+  values: YouTubePublishFormValues,
+  ignoreReview = false,
+  channelId: string | null = null,
+): YouTubePublishInput {
   const scheduledAt = values.scheduled ? parseLocalDateTime(values.publishAtLocal) : null;
 
   return {
@@ -124,6 +128,7 @@ export function buildPublishInput(values: YouTubePublishFormValues, ignoreReview
     ...(values.playlistId === '' ? {} : { playlistId: values.playlistId }),
     ...(values.thumbnail === '' ? {} : { thumbnail: values.thumbnail }),
     ...(ignoreReview ? { ignoreReview: true as const } : {}),
+    ...(channelId === null ? {} : { channelId }),
   };
 }
 
@@ -131,6 +136,7 @@ export function buildQueueInput(
   slug: string,
   values: YouTubePublishFormValues,
   ignoreReview = false,
+  channelId: string | null = null,
 ): PublishQueueAddInput {
   const scheduledAt = values.scheduled ? parseLocalDateTime(values.publishAtLocal) : null;
 
@@ -145,6 +151,7 @@ export function buildQueueInput(
     ...(values.playlistId === '' ? {} : { playlistIds: [values.playlistId] }),
     ...(values.thumbnail === '' ? {} : { thumbnail: values.thumbnail }),
     ...(ignoreReview ? { ignoreReview: true } : {}),
+    ...(channelId === null ? {} : { channelId }),
   };
 }
 

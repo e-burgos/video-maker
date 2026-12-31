@@ -1,15 +1,18 @@
 import { brandIsotipo } from '../brand/brand-manifest';
 import type { BrandManifest } from '../brand/brand-manifest';
-import { animationVisual, isMockupAnimation } from './animations';
+import { animationVisual, isMockupAnimation, isPanelAnimation } from './animations';
 import { screenHomography } from './screen-perspective';
 import { MotionStudioError } from '../errors/motion-studio-error';
-import type { IconName, MotionChip, MotionScreen, MotionVisual } from '../storyboard/motion-storyboard.schema';
+import type { AccentColor, IconName, MotionChip, MotionScreen, MotionVisual } from '../storyboard/motion-storyboard.schema';
 
 export interface SceneContext {
   brand: BrandManifest;
   format: '16:9' | '9:16';
   imageUrl: (ref: string) => string;
+  highlightPointer?: HighlightPointer;
 }
+
+export type HighlightPointer = 'center' | 'corner';
 
 export interface Anim {
   anim: string;
@@ -51,9 +54,13 @@ function keepHyphenatedWordsTogether(text: string): string {
   return text.replace(/(?<=\p{L})-(?=\p{L})/gu, NON_BREAKING_HYPHEN);
 }
 
-export function headline(title: string, accent: string | undefined, size: '' | 'lg' | 'xl' = '', a: Anim | null = { anim: 'rise' }): string {
-  const accentHtml = accent ? ` <span class="mg-grad">${esc(keepHyphenatedWordsTogether(accent))}</span>` : '';
-  return `<h2 class="mg-h ${size}"${animAttrs(a)}>${esc(keepHyphenatedWordsTogether(title))}${accentHtml}</h2>`;
+export function accentClass(color: AccentColor | undefined): string {
+  return color === undefined ? 'mg-grad' : `mg-grad ${color}`;
+}
+
+export function headline(title: string, accent: string | undefined, size: '' | 'lg' | 'xl' = '', a: Anim | null = { anim: 'rise' }, color?: AccentColor): string {
+  const accentHtml = accent ? ` <span class="${accentClass(color)}">${esc(keepHyphenatedWordsTogether(accent))}</span>` : '';
+  return `<h2 class="mg-h ${size}"${animAttrs(a)}><span class="mg-h-title">${esc(keepHyphenatedWordsTogether(title))}</span>${accentHtml}</h2>`;
 }
 
 export function chip(c: MotionChip, size: '' | 'lg' = '', fallback: Anim = { anim: 'rise' }): string {
@@ -202,6 +209,11 @@ function deviceVisual(deviceId: string, states: Array<{ screen: MotionScreen; cu
   return `<div class="mg-device${device.plate === true ? ' plate' : ''}" style="height:${height}px"${animAttrs({ anim: 'right' })}><div class="mg-device-glow"></div>${img}<div class="face" style="clip-path:${clip}">${layers}</div></div>`;
 }
 
+function object3dVisual(v: Extract<MotionVisual, { kind: 'object3d' }>, ctx: SceneContext): string {
+  const spec = { shape: v.shape, motion: v.motion ?? 'float', image: ctx.imageUrl(v.image ?? `brand:${brandIsotipo(ctx.brand)}`), logo: v.image === undefined };
+  return `<div class="mg-object3d ${v.shape}" data-object3d='${esc(JSON.stringify(spec))}'${animAttrs({ anim: 'object3d', cue: v.cue })}></div>`;
+}
+
 export function visual(v: MotionVisual, ctx: SceneContext): string {
   switch (v.kind) {
     case 'image':
@@ -217,7 +229,9 @@ export function visual(v: MotionVisual, ctx: SceneContext): string {
     case 'devices':
       return devicesVisual(v.images, v.scroll === true, ctx);
     case 'animation':
-      return `<div class="mg-anim-fit${isMockupAnimation(v.name) ? ' mockup' : ''}">${animationVisual(v.name, v.cue)}</div>`;
+      return `<div class="mg-anim-fit${isMockupAnimation(v.name) ? ' mockup' : ''}${isPanelAnimation(v.name) ? ' panel' : ''}">${animationVisual(v.name, v.cue, { labels: v.labels, items: v.items, motifUrl: v.motif ? ctx.imageUrl(v.motif) : undefined })}</div>`;
+    case 'object3d':
+      return object3dVisual(v, ctx);
     case 'icon':
       return `<div class="mg-big-icon"${animAttrs({ anim: 'pop' })}>${icon(v.icon)}</div>`;
     case 'countdown': {

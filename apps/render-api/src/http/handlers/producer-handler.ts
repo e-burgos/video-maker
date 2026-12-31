@@ -1,6 +1,7 @@
 import { describeProducerModel } from '../../config/producer-config';
 import type { ProducerModelOption } from '../../config/producer-config';
 import type { StoreConfig } from '../../config/store-config';
+import { loadProjectBrandContext } from '../../brands/project-brand-context';
 import type { RenderApiDependencies } from '../../deps/render-api-dependencies';
 import { PipelineStageError } from '../../errors/pipeline-stage-error';
 import { readProducerConversation, readProducerSession } from '../../producer/producer-store';
@@ -33,6 +34,14 @@ export interface ProducerTurnAcceptedBody {
   readonly turnId: string;
   readonly startedAt: string;
   readonly status: 'running';
+}
+
+async function projectBrandModel(deps: RenderApiDependencies, store: StoreConfig, slug: string): Promise<string | null> {
+  const brand = deps.localStore.projects.get(slug)?.brand ?? null;
+  if (brand === null) return null;
+  return loadProjectBrandContext(deps, store, brand)
+    .then((context) => context.producerModel)
+    .catch(() => null);
 }
 
 function jsonResponse(status: number, body: unknown): HttpResponse {
@@ -109,7 +118,7 @@ export async function handleCreateProducerMessage(
   const started = await startProducerTurn(
     deps,
     runtime.producerTurns,
-    { project, text, model: value.model, config: runtime.producer },
+    { project, text, model: value.model, brandModel: await projectBrandModel(deps, store, slug), config: runtime.producer },
     createOpenRouterProducerAgent,
     runtime.openRouterModelCatalog,
   );

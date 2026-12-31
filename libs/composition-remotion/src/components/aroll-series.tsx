@@ -48,7 +48,7 @@ function ArollScene({ scene }: { scene: VideoSequenceProps }) {
     return <Img src={scene.src} style={style} />;
   }
 
-  return <TimelineVideo src={scene.src} trimBefore={scene.trimBefore} style={style} />;
+  return <TimelineVideo src={scene.src} trimBefore={scene.trimBefore} style={style} volume={scene.volume} />;
 }
 
 export function ArollSeries({ scenes, transitions, fps }: ArollSeriesProps) {

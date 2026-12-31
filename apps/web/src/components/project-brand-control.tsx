@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { brandFileUrl } from '../api/brand-files';
 import type { BrandSummary } from '../api/brand-types';
+import { usesStoryboardPipeline } from '../api/project-mode';
 import type { ProjectDetail } from '../api/render-api-types';
 import { useRenderApi } from '../api/render-api-context';
 import { useApiAction } from '../hooks/use-api-action';
@@ -54,7 +55,7 @@ export function ProjectBrandControl({ slug, project, onChanged }: ProjectBrandCo
 
   const brandId = project.brand ?? null;
   const current = brands.data?.find((candidate) => candidate.id === brandId);
-  const isMotion = project.mode === 'motion';
+  const isMotion = usesStoryboardPipeline(project.mode);
 
   async function select(next: string | null) {
     const saved = await change.run(next);

@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RenderApiProvider } from '../api/render-api-context';
 import { RenderApiError } from '../api/render-api-error';
+import { chooseOption, optionNames, selectedName } from '../test-support/select';
 import { MontageTrigger } from './montage-trigger';
 import type { RenderApiClient } from '../api/render-api-client';
 import type { MontageJob, ServiceHealth } from '../api/render-api-types';
@@ -83,7 +84,7 @@ describe('MontageTrigger', () => {
     renderTrigger(createMontageJob);
 
     await waitFor(() => expect(generateButton().disabled).toBe(false));
-    fireEvent.change(screen.getByLabelText('Montage preset'), { target: { value: 'educational' } });
+    chooseOption(screen.getByLabelText('Montage preset'), 'Explainer or class');
     fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '42' } });
     fireEvent.click(generateButton());
 
@@ -101,7 +102,7 @@ describe('MontageTrigger', () => {
 
     await waitFor(() => expect(generateButton().disabled).toBe(false));
 
-    expect((screen.getByRole('combobox', { name: 'Music mode' }) as HTMLSelectElement).value).toBe('bed');
+    expect(selectedName(screen.getByRole('combobox', { name: 'Music mode' }))).toBe('Continuous bed');
     expect(screen.queryByLabelText('Music floor while speaking (dB)')).toBeNull();
   });
 
@@ -110,7 +111,7 @@ describe('MontageTrigger', () => {
     renderTrigger(createMontageJob);
 
     await waitFor(() => expect(generateButton().disabled).toBe(false));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Music mode' }), { target: { value: 'segments' } });
+    chooseOption(screen.getByRole('combobox', { name: 'Music mode' }), 'By segments');
     expect((screen.getByLabelText('Music floor while speaking (dB)') as HTMLInputElement).value).toBe('-30');
     fireEvent.change(screen.getByLabelText('Music floor while speaking (dB)'), { target: { value: '-24' } });
     fireEvent.click(generateButton());
@@ -129,7 +130,7 @@ describe('MontageTrigger', () => {
     renderTrigger(vi.fn());
 
     await waitFor(() => expect(generateButton().disabled).toBe(false));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Music mode' }), { target: { value: 'segments' } });
+    chooseOption(screen.getByRole('combobox', { name: 'Music mode' }), 'By segments');
     fireEvent.change(screen.getByLabelText('Music floor while speaking (dB)'), { target: { value: '-3' } });
 
     expect(screen.getByRole('alert').textContent).toBe('The floor has to be a number between -60 and -6 dB.');
@@ -140,15 +141,12 @@ describe('MontageTrigger', () => {
     renderTrigger(vi.fn());
 
     await waitFor(() => expect(generateButton().disabled).toBe(false));
-    const presets = within(screen.getByRole('combobox', { name: 'Montage preset' }));
-    const options = presets
-      .getAllByRole('option')
-      .map((option) => (option as HTMLOptionElement).value);
-
-    expect(options).toEqual(['software-demo', 'hardware', 'recipe', 'educational']);
-    expect(
-      presets.getAllByRole('option').map((option) => (option as HTMLOptionElement).textContent),
-    ).toEqual(['Software tutorial', 'Product ad', 'Step by step', 'Explainer or class']);
+    expect(optionNames(screen.getByRole('combobox', { name: 'Montage preset' }))).toEqual([
+      'Software tutorial',
+      'Product ad',
+      'Step by step',
+      'Explainer or class',
+    ]);
   });
 
   it('explains what the selected preset does with the material, without hiding its contract id', async () => {
@@ -160,7 +158,7 @@ describe('MontageTrigger', () => {
       'Screen recording',
     );
 
-    fireEvent.change(screen.getByLabelText('Montage preset'), { target: { value: 'recipe' } });
+    chooseOption(screen.getByLabelText('Montage preset'), 'Step by step');
 
     expect(screen.getByTestId('montage-preset-description').textContent).toContain('recipe');
     expect(screen.getByTestId('montage-preset-description').textContent).toContain(

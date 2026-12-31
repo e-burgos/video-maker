@@ -27,7 +27,7 @@ describe('ShellSidebar', () => {
     const nav = screen.getByRole('navigation', { name: 'Main navigation' });
 
     const hrefs = within(nav).getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/', '/brands', '/publish-queue', '/settings', '/learn', '/about']);
+    expect(hrefs).toEqual(['/', '/producer', '/pieces', '/brands', '/agenda', '/settings', '/learn', '/about']);
     expect(within(nav).getByText('Produce')).toBeTruthy();
     expect(within(nav).getByText('Output')).toBeTruthy();
     expect(within(nav).getByText('System')).toBeTruthy();
@@ -50,15 +50,17 @@ describe('ShellSidebar', () => {
       expect(link.tagName).toBe('A');
       expect(link.tabIndex).toBeGreaterThanOrEqual(0);
     });
-    links[1]?.focus();
+    links[3]?.focus();
     expect(document.activeElement).toBe(screen.getByTestId('brands-nav'));
   });
 
-  it('renders the video block right after My videos', () => {
+  it('renders the video block right after Producer and marks Producer as current inside a video', () => {
     renderSidebar('/projects/a', <div data-testid="block">block</div>);
-    const videos = screen.getByTestId('videos-nav');
+    const producer = screen.getByTestId('producer-nav');
 
-    expect(videos.parentElement?.contains(screen.getByTestId('block'))).toBe(true);
+    expect(producer.parentElement?.contains(screen.getByTestId('block'))).toBe(true);
+    expect(producer.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByTestId('videos-nav').getAttribute('aria-current')).toBeNull();
     expect(screen.getByTestId('brands-nav').parentElement?.contains(screen.getByTestId('block'))).toBe(false);
   });
 
@@ -94,9 +96,9 @@ describe('ShellSidebar', () => {
     expect(screen.getByTestId('shell-sidebar-brand').className).toContain('shrink-0');
   });
 
-  it('renders the rail variant of the video steps after My videos', () => {
+  it('renders the rail variant of the video steps after Producer', () => {
     renderSidebar('/projects/a', null, <div data-testid="rail">rail</div>);
 
-    expect(screen.getByTestId('videos-nav').parentElement?.contains(screen.getByTestId('rail'))).toBe(true);
+    expect(screen.getByTestId('producer-nav').parentElement?.contains(screen.getByTestId('rail'))).toBe(true);
   });
 });

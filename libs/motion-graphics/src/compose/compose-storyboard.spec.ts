@@ -34,7 +34,7 @@ describe('composeStoryboard', () => {
     expect(template).toContain('data-chapter="Plataforma" data-flash="1"');
     expect(template).toContain('<title>Catálogo &lt;completo&gt;</title>');
     expect(template).toContain('url("assets/brand/fonts/mono.woff2") format("woff2"); font-weight: 400;');
-    expect(template).toContain('class="fmt-16x9"');
+    expect(template).toContain('class="fmt-16x9 mg-depth"');
     expect(template).toContain('data-scene="cta" data-chapter-end="1"');
     expect(template).toContain('data-width="1920" data-height="1080"');
     expect(template).toContain('{{music_track}}');
@@ -119,7 +119,7 @@ describe('composeStoryboard', () => {
 
   it('composes vertical videos at 1080x1920', () => {
     const { template } = composeStoryboard({ ...base, format: '9:16' }, testBrand);
-    expect(template).toContain('class="fmt-9x16"');
+    expect(template).toContain('class="fmt-9x16 mg-depth"');
     expect(template).toContain('data-width="1080" data-height="1920"');
   });
 
@@ -173,6 +173,35 @@ describe('brand photos', () => {
     expect(() => composeStoryboard(withGone as MotionStoryboard, testBrand)).toThrow(/brand photo "escena-04" is not in the brand kit/u);
   });
 });
+});
+
+describe('3D staging', () => {
+  it('stages every scene with a camera and loads Three.js only when an object3d is used', () => {
+    const { template } = composeStoryboard(base, testBrand);
+
+    expect(template).toMatch(/data-camera="orbit"/u);
+    expect(template).toContain('<div class="mg-stage">');
+    expect(template).not.toContain('motion-three.js');
+  });
+
+  it('draws an object3d with the brand logo when no image is given', () => {
+    const withObject: MotionStoryboard = {
+      ...base,
+      scenes: [...base.scenes.slice(0, -1), { id: 'obj', kind: 'feature', vo: 'Mirá esto', props: { title: 'Mirá', bullets: [], visual: { kind: 'object3d', shape: 'coin', cue: 'esto' } } }, ...base.scenes.slice(-1)],
+    };
+
+    const { template } = composeStoryboard(withObject, testBrand);
+
+    expect(template).toContain('assets/runtime/motion-three.js');
+    expect(template).toMatch(/class="mg-object3d coin" data-object3d='[^']*&quot;logo&quot;:true/u);
+  });
+
+  it('keeps a flat video when depth is off', () => {
+    const { template } = composeStoryboard({ ...base, depth: false }, testBrand);
+
+    expect(template).toContain('class="fmt-16x9"');
+    expect(template).not.toMatch(/data-camera="(orbit|dolly)"/u);
+  });
 });
 
 describe('minimal brand', () => {

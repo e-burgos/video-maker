@@ -305,7 +305,7 @@ describe('handleCreateRenderJob', () => {
         ),
       ).rejects.toMatchObject({
         code: 'MONTAGE_FORMAT_INVALID',
-        expected: 'one of reels-9x16, tiktok-9x16, shorts-9x16, youtube-16x9',
+        expected: 'one of reels-9x16, tiktok-9x16, shorts-9x16, youtube-16x9, story-9x16, linkedin-1x1, linkedin-4x5',
       });
       expect(runtime.jobs.listBySlug('acme-launch')).toEqual([]);
     });
@@ -721,7 +721,7 @@ describe('handleCreateRenderJob', () => {
       expect(runtime.jobs.listBySlug('smoke-ingest')).toEqual([]);
     });
 
-    it('rejects an unknown kind and names the nine valid ones', async () => {
+    it('rejects an unknown kind and names the ten valid ones', async () => {
       const { deps, runtime } = storyboardHarness();
 
       await expect(
@@ -734,7 +734,7 @@ describe('handleCreateRenderJob', () => {
         ),
       ).rejects.toMatchObject({
         code: 'JOB_KIND_INVALID',
-        expected: "'render', 'montage', 'storyboard', 'voice', 'photo-aroll', 'motion', 'publish', 'review' or 'reference'",
+        expected: "'render', 'montage', 'storyboard', 'voice', 'photo-aroll', 'motion', 'publish', 'review', 'reference' or 'reframe'",
       });
       expect(runtime.jobs.listBySlug('smoke-ingest')).toEqual([]);
     });

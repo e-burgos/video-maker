@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { ReactNode } from 'react';
 
-import { projectModeOf } from '../api/project-mode';
+import { projectModeOf, usesStoryboardPipeline } from '../api/project-mode';
 import { useRenderApi } from '../api/render-api-context';
 import { useAsyncResource } from '../hooks/use-async-resource';
 import { useT } from '../i18n/language-context';
@@ -25,5 +25,5 @@ export function ProjectModeGate({ slug, footage, motion }: ProjectModeGateProps)
     return <LoadingState message={t('projectMode.loading')} />;
   }
 
-  return project.data !== null && projectModeOf(project.data) === 'motion' ? motion : footage;
+  return project.data !== null && usesStoryboardPipeline(projectModeOf(project.data)) ? motion : footage;
 }

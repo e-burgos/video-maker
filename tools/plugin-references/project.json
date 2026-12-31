@@ -3,7 +3,10 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "tools/plugin-references/src",
   "projectType": "application",
-  "tags": ["scope:engine", "type:tool"],
+  "tags": [
+    "scope:engine",
+    "type:tool"
+  ],
   "targets": {
     "lint": {
       "executor": "@nx/eslint:lint"
@@ -19,7 +22,18 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "node -r @swc-node/register ./tools/plugin-references/src/generate.ts",
-        "env": { "SWC_NODE_PROJECT": "tsconfig.base.json" }
+        "env": {
+          "SWC_NODE_PROJECT": "tsconfig.base.json"
+        }
+      }
+    },
+    "sync-local": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node -r @swc-node/register ./tools/plugin-references/src/sync-local-plugin.ts",
+        "env": {
+          "SWC_NODE_PROJECT": "tsconfig.base.json"
+        }
       }
     }
   }

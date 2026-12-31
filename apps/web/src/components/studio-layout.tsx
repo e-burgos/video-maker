@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
-import { projectModeOf } from '../api/project-mode';
+import { projectModeOf, usesStoryboardPipeline } from '../api/project-mode';
 import { projectDisplayName } from '../api/humanize-slug';
 import { useRenderApi } from '../api/render-api-context';
 import { useAsyncResource } from '../hooks/use-async-resource';
@@ -38,7 +38,7 @@ export function StudioLayout() {
       <VideoStepsNav
         slug={slug}
         title={videoTitle}
-        isMotion={project.data !== null && projectModeOf(project.data) === 'motion'}
+        isMotion={project.data !== null && usesStoryboardPipeline(projectModeOf(project.data))}
         statusByPath={stepStatuses}
         footer={
           project.data === null ? undefined : (
@@ -53,7 +53,7 @@ export function StudioLayout() {
       <VideoStepsRail
         slug={slug}
         title={videoTitle}
-        isMotion={project.data !== null && projectModeOf(project.data) === 'motion'}
+        isMotion={project.data !== null && usesStoryboardPipeline(projectModeOf(project.data))}
         statusByPath={stepStatuses}
       />
     );

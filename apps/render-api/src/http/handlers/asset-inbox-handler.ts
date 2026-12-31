@@ -152,7 +152,7 @@ export async function handleUploadToInbox(
       throw translateEngineError(cause, null, assetId);
     }
 
-    const proposal = proposeAssetRole(probeSummary, finalFileName);
+    const proposal = proposeAssetRole(probeSummary, finalFileName, deps.localStore.projects.get(slug)?.mode === 'generative');
 
     const record = deps.localStore.assets.insertPending({
       id: deps.randomId(),

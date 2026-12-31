@@ -30,6 +30,17 @@ describe('textOverlayLayout', () => {
     expect(layout.slideFrom).toBe('right');
   });
 
+  it('en vertical un lower third usa casi todo el ancho para que la frase entre completa', () => {
+    const layout = textOverlayLayout({
+      kind: 'lower-third',
+      placement: 'bottom-left',
+      format: PORTRAIT,
+      safeZone: safeZoneFor(PORTRAIT),
+      reserveCaptionBand: false,
+    });
+    expect(layout.box).toMatchObject({ maxWidth: 778 });
+  });
+
   it('centrado arriba ocupa un ancho fijo centrado y entra desde arriba', () => {
     const layout = textOverlayLayout({
       kind: 'kinetic-text',

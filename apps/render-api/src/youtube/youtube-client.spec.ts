@@ -6,18 +6,14 @@ import type { FakeFetchRemoteAnswer } from '../__fixtures__/fake-fetch-remote';
 import { emptyRoute, jsonRoute } from '../__fixtures__/fake-google';
 import { createFakeRenderApiDependencies } from '../__fixtures__/fake-render-api-dependencies';
 import { createYoutubeClient } from './youtube-client';
-import type { YoutubeOAuth } from './youtube-oauth';
+import type { YoutubeTokenSource } from './youtube-oauth';
 
-function oauthWith(tokens: string[]): { oauth: YoutubeOAuth; invalidated: () => number } {
+function oauthWith(tokens: string[]): { oauth: YoutubeTokenSource; invalidated: () => number } {
   let invalidated = 0;
   let issued = 0;
   return {
     invalidated: () => invalidated,
     oauth: {
-      status: async () => ({ clientConfigured: true, connected: true, channel: null }),
-      saveClient: async () => ({ clientConfigured: true, connected: true, channel: null }),
-      startConnect: async () => ({ authUrl: '' }),
-      disconnect: async () => undefined,
       accessToken: async () => tokens[Math.min(issued++, tokens.length - 1)] ?? '',
       invalidateAccessToken: () => {
         invalidated += 1;

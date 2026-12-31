@@ -29,6 +29,13 @@ describe('ProjectModeGate', () => {
     expect(screen.queryByText('footage view')).toBeNull();
   });
 
+  it('shows the motion view for a 3d project', async () => {
+    renderGate(vi.fn().mockResolvedValue({ slug: 'promo', mode: '3d' }));
+
+    expect(await screen.findByText('motion view')).toBeTruthy();
+    expect(screen.queryByText('footage view')).toBeNull();
+  });
+
   it('shows the footage view for a footage project, with or without an explicit mode', async () => {
     renderGate(vi.fn().mockResolvedValue({ slug: 'promo' }));
 

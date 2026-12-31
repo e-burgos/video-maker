@@ -1,8 +1,10 @@
+import type { PublishQueueRecord } from '@video-maker/local-store';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createCallLog } from '../__fixtures__/call-log';
 import { createFakeRenderApiDependencies } from '../__fixtures__/fake-render-api-dependencies';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
+import { PipelineStageError } from '../errors/pipeline-stage-error';
 import type { RenderApiErrorPayload } from '../errors/render-api-error';
 import type { Job, PublishJob } from '../jobs/render-job';
 import { createPublishQueueScheduler } from './publish-queue-scheduler';
@@ -12,6 +14,8 @@ import {
   GENERAL_PLAYLIST_SETTINGS_KEY,
   PUBLISH_QUEUE_SETTINGS_KEY,
   readPublishQueueSettings,
+  writeGeneralPlaylistFor,
+  writePublishQueueSettings,
 } from './publish-queue-settings';
 
 const START = Date.parse('2026-10-13T10:00:00.000Z');
@@ -128,7 +132,7 @@ function build(): Harness {
 }
 
 function resume(h: Harness): void {
-  h.deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false, dailyLimit: 10 });
+  h.deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false });
 }
 
 function quotaError(): RenderApiErrorPayload {
@@ -147,7 +151,7 @@ describe('createPublishQueueScheduler', () => {
 
     await h.scheduler.poke();
 
-    expect(readPublishQueueSettings(h.deps.localStore.settings)).toEqual({ paused: true, dailyLimit: 10 });
+    expect(readPublishQueueSettings(h.deps.localStore.settings)).toEqual({ paused: true });
     expect(h.launched).toEqual([]);
   });
 
@@ -194,33 +198,26 @@ describe('createPublishQueueScheduler', () => {
     expect(h.statusOf(second)).toBe('publishing');
   });
 
-  it('stops at the daily limit counting published and scheduled publications of the last 24 hours', async () => {
-    h.deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false, dailyLimit: 2 });
-    const insertPublication = (id: string, status: 'published' | 'scheduled' | 'failed', createdAt: string) => {
+  it('keeps publishing no matter how many videos went up in the last 24 hours', async () => {
+    resume(h);
+    for (let index = 0; index < 600; index += 1) {
       h.deps.localStore.publications.insert({
-        id,
+        id: `p${String(index)}`,
         slug: 'other',
         platform: 'youtube',
-        file: `out/${id}.mp4`,
-        title: id,
+        file: `out/p${String(index)}.mp4`,
+        title: `p${String(index)}`,
         privacy: 'public',
-        status,
+        status: 'published',
         publishAt: null,
         jobId: null,
-        createdAt,
+        createdAt: new Date(START - HOUR_MS).toISOString(),
       });
-    };
-    insertPublication('p1', 'published', new Date(START - HOUR_MS).toISOString());
-    insertPublication('p2', 'scheduled', new Date(START - 2 * HOUR_MS).toISOString());
-    insertPublication('p3', 'failed', new Date(START - HOUR_MS).toISOString());
-    insertPublication('p4', 'published', new Date(START - 30 * HOUR_MS).toISOString());
+    }
     const item = h.enqueue('promo', 'out/a.mp4');
 
     await h.scheduler.poke();
-    expect(h.launched).toEqual([]);
 
-    h.advance(23 * HOUR_MS);
-    await h.scheduler.poke();
     expect(h.launched.map((entry) => entry.itemId)).toEqual([item]);
   });
 
@@ -355,3 +352,107 @@ describe('createPublishQueueScheduler', () => {
     expect(h.deps.localStore.settings.get(GENERAL_PLAYLIST_SETTINGS_KEY)).toBe('PLG');
   });
 });
+
+describe('createPublishQueueScheduler with several channels', () => {
+  function enqueueFor(h: Harness, id: string, file: string, channelId: string | null): void {
+    h.deps.localStore.publishQueue.insert({
+      id,
+      slug: 'promo',
+      file,
+      metadata: { title: id, description: '', tags: [], privacy: 'public' },
+      channelId,
+      createdAt: h.deps.clock.nowIso(),
+    });
+  }
+
+  it('skips the items of a paused channel and publishes the next channel in line', async () => {
+    const h = build();
+    resume(h);
+    writePublishQueueSettings(h.deps.localStore.settings, { paused: true }, 'UCdisplay');
+    enqueueFor(h, 'display', 'out/a.mp4', 'UCdisplay');
+    enqueueFor(h, 'gestion', 'out/b.mp4', 'UCgestion');
+
+    await h.scheduler.poke();
+
+    expect(h.launched.map((entry) => entry.itemId)).toEqual(['gestion']);
+    expect(h.statusOf('display')).toBe('queued');
+  });
+
+  it('pauses only the channel whose connection is gone', async () => {
+    const h = build();
+    resume(h);
+    enqueueFor(h, 'display', 'out/a.mp4', 'UCdisplay');
+    await h.scheduler.poke();
+
+    h.finishJob('job-1', { error: { code: 'YOUTUBE_NOT_CONNECTED', stage: null, message: 'gone' } });
+    await h.scheduler.poke();
+
+    expect(readPublishQueueSettings(h.deps.localStore.settings, 'UCdisplay').paused).toBe(true);
+    expect(readPublishQueueSettings(h.deps.localStore.settings, 'UCgestion').paused).toBe(false);
+  });
+
+  it('uses the general playlist of the destination channel', async () => {
+    const h = build();
+    resume(h);
+    writeGeneralPlaylistFor(h.deps.localStore.settings, 'UCgestion', 'PLgestion');
+    writeGeneralPlaylistFor(h.deps.localStore.settings, 'UCdisplay', 'PLdisplay');
+    enqueueFor(h, 'gestion', 'out/b.mp4', 'UCgestion');
+
+    await h.scheduler.poke();
+
+    expect(h.launched).toEqual([{ itemId: 'gestion', playlistIds: ['PLgestion'] }]);
+  });
+});
+
+describe('createPublishQueueScheduler channel resolution', () => {
+  function buildResolving(resolveItemChannelId: (item: PublishQueueRecord) => Promise<string | null>) {
+    const deps = createFakeRenderApiDependencies(createCallLog(), { clock: { nowIso: () => new Date(START).toISOString() } });
+    deps.localStore.projects.insert('promo');
+    const launched: PublishQueueRecord[] = [];
+    const scheduler = createPublishQueueScheduler({
+      localStore: deps.localStore,
+      clock: deps.clock,
+      timer: { every: () => () => undefined, after: () => () => undefined },
+      jobs: { get: () => null },
+      resolveItemChannelId,
+      launchPublishJob: async (item) => {
+        launched.push(item);
+        deps.localStore.jobs.insert({ id: 'job-1', slug: item.slug, kind: 'publish', state: 'running', params: {}, createdAt: 'x' });
+        return publishJob('job-1', 'running');
+      },
+    });
+    deps.localStore.publishQueue.insert({
+      id: 'item',
+      slug: 'promo',
+      file: 'out/a.mp4',
+      metadata: { title: 't', description: '', tags: [], privacy: 'public' },
+      createdAt: 'x',
+    });
+    deps.localStore.settings.set(PUBLISH_QUEUE_SETTINGS_KEY, { paused: false });
+    return { deps, scheduler, launched };
+  }
+
+  it('stores the resolved channel on the item before launching it', async () => {
+    const h = buildResolving(async () => 'UCgestion');
+
+    await h.scheduler.poke();
+
+    expect(h.launched.map((item) => item.channelId)).toEqual(['UCgestion']);
+    expect(h.deps.localStore.publishQueue.get('item')?.channelId).toBe('UCgestion');
+  });
+
+  it('fails the item with the resolution error when its channel cannot be decided', async () => {
+    const h = buildResolving(async () => {
+      throw new PipelineStageError({ code: 'YOUTUBE_CHANNEL_NOT_RESOLVED', stage: null, resource: 'optica-gestion' });
+    });
+
+    await h.scheduler.poke();
+
+    expect(h.launched).toEqual([]);
+    expect(h.deps.localStore.publishQueue.get('item')).toMatchObject({
+      status: 'failed',
+      lastError: { code: 'YOUTUBE_CHANNEL_NOT_RESOLVED' },
+    });
+  });
+});
+

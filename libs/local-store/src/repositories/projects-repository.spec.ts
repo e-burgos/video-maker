@@ -34,6 +34,8 @@ describe('createProjectsRepository', () => {
       mode: 'footage',
       brand: null,
       title: null,
+      pieceType: null,
+      targetNetworks: [],
     });
     expect(repository.exists('my-video')).toBe(true);
     expect(repository.exists('missing')).toBe(false);
@@ -43,6 +45,13 @@ describe('createProjectsRepository', () => {
     const repository = createProjectsRepository(db, () => '2026-09-23T00:00:00.000Z');
     const record = repository.insert('imported-video', '2026-01-01T00:00:00.000Z');
     expect(record.importedAt).toBe('2026-01-01T00:00:00.000Z');
+  });
+
+  it('inserts a 3d project and returns its mode', () => {
+    const repository = createProjectsRepository(db);
+    repository.insert('world-one', null, '3d');
+
+    expect(repository.get('world-one')?.mode).toBe('3d');
   });
 
   it('inserts a motion project and returns its mode from get and list', () => {
@@ -130,5 +139,28 @@ describe('createProjectsRepository', () => {
     expect(db.select().from(schema.producerSessions).all()).toHaveLength(0);
     expect(db.select().from(schema.producerMessages).all()).toHaveLength(0);
     expect(db.select().from(schema.jobs).all()).toHaveLength(0);
+  });
+
+  it('guarda y borra el tipo de pieza de un video', () => {
+    const repository = createProjectsRepository(db);
+    repository.insert('spot-one', null, 'generative');
+
+    expect(repository.get('spot-one')?.pieceType).toBeNull();
+    repository.setPieceType('spot-one', 'ad-spot');
+    expect(repository.get('spot-one')?.pieceType).toBe('ad-spot');
+    repository.setPieceType('spot-one', null);
+    expect(repository.get('spot-one')?.pieceType).toBeNull();
+  });
+
+  it('guarda las redes de destino de un video y las devuelve vacías por defecto', () => {
+    const repository = createProjectsRepository(db);
+    repository.insert('reel-one', null, 'motion');
+
+    expect(repository.get('reel-one')?.targetNetworks).toEqual([]);
+    repository.setTargetNetworks('reel-one', ['instagram', 'facebook']);
+    expect(repository.get('reel-one')?.targetNetworks).toEqual(['instagram', 'facebook']);
+    expect(repository.list().find((record) => record.slug === 'reel-one')?.targetNetworks).toEqual(['instagram', 'facebook']);
+    repository.setTargetNetworks('reel-one', []);
+    expect(repository.get('reel-one')?.targetNetworks).toEqual([]);
   });
 });

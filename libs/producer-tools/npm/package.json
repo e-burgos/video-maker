@@ -1,6 +1,6 @@
 {
   "name": "@e-burgos/video-maker-mcp",
-  "version": "0.1.0",
+  "version": "0.2.24",
   "description": "MCP server that lets any Claude Code project drive a local Video Maker studio: create projects and brands, upload material, write briefs and storyboards, run jobs and review renders.",
   "license": "MIT",
   "type": "commonjs",
@@ -20,7 +20,12 @@
     "url": "git+https://github.com/e-burgos/video-maker.git",
     "directory": "libs/producer-tools"
   },
-  "keywords": ["mcp", "model-context-protocol", "video", "claude-code"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "video",
+    "claude-code"
+  ],
   "publishConfig": {
     "access": "public"
   }

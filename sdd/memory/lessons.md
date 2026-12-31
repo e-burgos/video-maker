@@ -1,6 +1,6 @@
 # 🧠 Memoria del proyecto — lecciones destiladas
 
-> Versión 1.9 | Última destilación: 2026-10-13 (spec-018 cycle-02/03/04, spec-019 cycle-01, spec-020 cycle-02/03/04, spec-021 cycle-02, spec-023 cycle-01/04/05/06, fix-e-burgos-006/015/027)
+> Versión 1.10 | Última destilación: 2026-10-13 (spec-018 cycle-02/03/04, spec-019 cycle-01, spec-020 cycle-02/03/04, spec-021 cycle-02, spec-023 cycle-01/04/05/06, fix-e-burgos-006/015/027)
 > **Cap duro: 120 líneas.** Se lee COMPLETO al inicio de cada sesión: cada línea cuesta tokens en
 > todas las futuras. Al destilar, primero podar lo obsoleto o ya absorbido por constitutions/skills.
 
@@ -43,15 +43,13 @@ se edita nada durante un ciclo/fix. Lo de un subproyecto va a su `constitution.m
 - Abrir la captura que respalda cada "verificado" antes de aceptarlo (un implementor puede reportar verificado sin que su propia captura muestre lo esperado) y medir el peso real de la carga inicial sumando `index.js` y todo lo que precarga `index.html`.
 - Matar procesos propios sólo por el PID guardado al lanzarlos, nunca por patrón (`pkill -f "main.ts"` mató el studio del dev), y antes de reiniciar el studio mirar `publish-queue.log` y jobs `publish` en curso: esperar o frenar la cola primero.
 - Nivelar cada pista a una referencia propia antes de mezclar y medir el margen voz/música (≥15 dB) con `ebur128` por separado antes de publicar: normalizar el máster no corrige el balance; calibrar todo umbral de calidad contra un caso aprobado por el dueño antes de darlo por bueno.
+- Producir una tanda de videos grabando solo la versión exacta cuyo último ensayo salió limpio, de a un trabajo pesado por vez y corrigiendo en la app lo que el ensayo encuentra (`recording-guide.md` del plugin; antes, 95 renders para 46 videos).
 
 ## Técnica (stack, herramientas, gotchas transversales)
 
-- No dar por verde nada sin correr `nx run-many -t lint test build`: `sdd:validate` no compila y
-  Vitest no tipa (un `const facts = [media.kind]` rompió `build` con `test` verde).
-- Verificar para qué runtime está tipado un proyecto antes de leer archivos desde un test/spec: un
-  `node:fs` en uno tipado para navegador no compila aunque Vitest no tipe specs.
-- Ejecutar un `.ts` suelto con `node -r @swc-node/register` (CJS) **acotado a TypeScript** (patrón
-  `cli-register.cjs`): el hook ESM no anda acá y el loader `.js` de swc panica sin nombrar archivo.
+- No dar por verde nada sin correr `nx run-many -t lint test build`: `sdd:validate` no compila y Vitest no tipa (un `const facts = [media.kind]` rompió `build` con `test` verde).
+- Verificar para qué runtime está tipado un proyecto antes de leer archivos desde un test/spec: un `node:fs` en uno tipado para navegador no compila aunque Vitest no tipe specs.
+- Ejecutar un `.ts` suelto con `node -r @swc-node/register` (CJS) **acotado a TypeScript** (patrón `cli-register.cjs`): el hook ESM no anda acá y el loader `.js` de swc panica sin nombrar archivo.
 - Declarar el alias `@video-maker/*` de una lib en los **TRES** resolvedores cuando otra lib importa
   un valor: `tsconfig.base.json → paths` (tsc), `resolve.alias` de `vite.config.ts` (Vitest) y
   `webpackOverride` de `@remotion/bundler` (render) — verde en los tres targets no prueba nada.
@@ -102,6 +100,11 @@ se edita nada durante un ciclo/fix. Lo de un subproyecto va a su `constitution.m
 - Probar cada tool MCP nueva leyendo el `tool_result` que ve el MODELO en el `stream-json` del CLI, no la respuesta del servidor: `outputSchema` tapa los bloques de imagen, y un input que no es `z.object` en la raíz llega vacío al modelo.
 - Levantar el servidor con su loader real (p. ej. `@swc-node/register`) en la misma task que suma un paquete CJS o nativo: `tsc` y Vitest/esbuild resuelven el default import distinto que el loader de producción.
 - Al lanzar una app Electron empaquetada desde este arnés, armar el `env` del spawn a mano en vez de heredar `process.env` (trae `ELECTRON_RUN_AS_NODE=1`, que arranca Electron como Node headless); para matar un huérfano filtrar por **comando** (no por `ppid`) y nunca disparar limpieza async sin `await` antes de una llamada síncrona bloqueante (`showMessageBoxSync`).
+- Hacer que toda pista que el timeline declara con sonido entre al grafo de ffmpeg: Remotion siempre silencia el video y la mezcla real se arma aparte (`build-audio-mix-graph`), así que un clip `muted: false` sonaba mudo (FIX-135).
+- Reiniciar `pnpm studio` tras tocar `apps/render-api` o `libs/media-local` (la API corre desde el código sin recarga) antes de juzgar un render; `composition-remotion` entra sola porque se empaqueta en cada render.
+- Componer pantallas de tomas generativas con mate por dominancia de verde (`g − max(r,b)`), no con `colorkey` amplio: la piel con reflejo verde queda transparente (guía `generative-reel.md` del plugin).
+- Probar un constructor de filtros de ffmpeg con cientos de términos y ffmpeg real: una expresión admite 100 niveles y `a+b+c…` usa uno por término; agrupar con paréntesis.
+- Redondear para arriba las marcas `[m:ss]` del guion: para abajo, la voz arranca antes que su escena.
 
 ## Costo (qué gastó tokens/tiempo de más y cómo evitarlo)
 
@@ -113,3 +116,4 @@ se edita nada durante un ciclo/fix. Lo de un subproyecto va a su `constitution.m
   sólo verifica lo que corre de su lado del `return`, y lo que quedó atrás se paga con la corrida cara.
 - Sembrar el artefacto caro desde una corrida anterior y validar la mecánica del guion con esa sonda
   barata ANTES de la primera corrida E2E completa (20 s vs ~70 s de `claude -p`), reusar el proyecto que una corrida cara ya produjo para capturar la evidencia visual, y hacer que el primer request del smoke pruebe que habla con el build bajo prueba (un campo de `capabilities` que sólo existe en el nuevo), no que responde `200`.
+- (FIX-e-burgos-138) Un campo numérico controlado que despacha en cada tecla rompe al tipear negativos («-» vale vacío y vuelve a 0): confirmar el número en blur/Enter y dejar el deslizador en vivo.

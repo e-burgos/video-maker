@@ -84,7 +84,10 @@ const cursorScript = (color) => `(() => {
 
 const maskStyle = (selectors) => `${selectors.join(',')}{filter:blur(7px)!important;}`;
 
-export const mmss = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+export const mmss = (seconds) => {
+  const wholeSeconds = Math.ceil(seconds);
+  return `${Math.floor(wholeSeconds / 60)}:${String(wholeSeconds % 60).padStart(2, '0')}`;
+};
 const randomBetween = (low, high) => low + Math.random() * (high - low);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const wordCount = (sentence) => sentence.trim().split(/\s+/u).length;

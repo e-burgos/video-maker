@@ -130,7 +130,7 @@ describe('runMotionPipeline', () => {
   it('phase storyboard copies the brief images, drafts the storyboard and stores it without rendering', async () => {
     const { deps, observer, events } = setup();
 
-    const report = await runMotionPipeline({ project: PROJECT, phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, observer);
+    const report = await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, observer);
 
     expect(steps.order).toEqual(['autoStoryboard']);
     expect(events).toEqual(['stage:storyboard']);
@@ -153,9 +153,9 @@ describe('runMotionPipeline', () => {
     const storage = createFakeObjectStorage(callLog, { directories: ['/media'], files: [{ path: '/media/.music-usage.json', contents: JSON.stringify(usage) }] });
     const deps = createFakeRenderApiDependencies(callLog, { storage, motionPorts: () => fakePorts() });
 
-    await runMotionPipeline({ project: PROJECT, phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, setup().observer);
+    await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, setup().observer);
 
-    expect(steps.storyboardOptions).toEqual({ recentTracks: ['loopster', 'werq'] });
+    expect(steps.storyboardOptions).toEqual({ recentTracks: ['loopster', 'werq'], videoMode: 'motion' });
     expect(JSON.parse(await storage.readTextFile('/media/.music-usage.json'))).toMatchObject({ 'displayads/newer-wave': '2026-09-08T00:00:00.000Z', 'displayads/werq': '2026-11-01T00:00:00.000Z' });
   });
 
@@ -165,7 +165,7 @@ describe('runMotionPipeline', () => {
     store.files.set('/media/promo/motion/storyboard.json', JSON.stringify(previous));
     const { deps, observer } = setup();
 
-    await runMotionPipeline({ project: PROJECT, phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, observer);
+    await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, observer);
 
     const stored = JSON.parse(store.files.get('/media/promo/motion/storyboard.json') ?? '{}') as { music: { volume: number } };
     expect(stored.music.volume).toBe(0.3);
@@ -177,7 +177,7 @@ describe('runMotionPipeline', () => {
     store.files.set('/media/promo/motion/storyboard.json', JSON.stringify(previous));
     const { deps, observer } = setup();
 
-    await runMotionPipeline({ project: PROJECT, phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, observer);
+    await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, observer);
 
     const stored = JSON.parse(store.files.get('/media/promo/motion/storyboard.json') ?? '{}') as { music: { volume: number } };
     expect(stored.music.volume).toBe(0.15);
@@ -186,7 +186,7 @@ describe('runMotionPipeline', () => {
   it('voices with reuseUnchanged so only edited scenes are re-synthesized', async () => {
     const { deps, observer } = setup();
 
-    await runMotionPipeline({ project: PROJECT, phase: 'video', output: 'promo.mp4', takes: 3 }, deps, observer);
+    await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'video', output: 'promo.mp4', takes: 3 }, deps, observer);
 
     expect(steps.voiceOptions).toMatchObject({ takes: 3, reuseUnchanged: true });
   });
@@ -194,7 +194,7 @@ describe('runMotionPipeline', () => {
   it('phase video runs compose, voice, plan, compose and render in order with voice progress', async () => {
     const { deps, observer, events } = setup();
 
-    const report = await runMotionPipeline({ project: PROJECT, phase: 'video', output: 'promo.mp4', takes: 3 }, deps, observer);
+    const report = await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'video', output: 'promo.mp4', takes: 3 }, deps, observer);
 
     expect(steps.order).toEqual([
       'composeFromStoryboard',
@@ -220,7 +220,7 @@ describe('runMotionPipeline', () => {
     const { deps, observer } = setup();
 
     const report = await runMotionPipeline(
-      { project: PROJECT, phase: 'video', output: 'promo.mp4', takes: 3, sampleSeconds: 10 },
+      { project: PROJECT, projectMode: 'motion', phase: 'video', output: 'promo.mp4', takes: 3, sampleSeconds: 10 },
       deps,
       observer,
     );
@@ -232,7 +232,7 @@ describe('runMotionPipeline', () => {
   it('renders the full video without a sample key in the options or the report', async () => {
     const { deps, observer } = setup();
 
-    const report = await runMotionPipeline({ project: PROJECT, phase: 'video', output: 'promo.mp4', takes: 3 }, deps, observer);
+    const report = await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'video', output: 'promo.mp4', takes: 3 }, deps, observer);
 
     expect(steps.renderOptions).not.toHaveProperty('sampleSeconds');
     expect(report).not.toHaveProperty('sample');
@@ -241,7 +241,7 @@ describe('runMotionPipeline', () => {
   it('phase all chains the storyboard step and the video steps and reports the storyboard usage', async () => {
     const { deps, observer } = setup();
 
-    const report = await runMotionPipeline({ project: PROJECT, phase: 'all', output: 'video.mp4', takes: 5 }, deps, observer);
+    const report = await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'all', output: 'video.mp4', takes: 5 }, deps, observer);
 
     expect(steps.order[0]).toBe('autoStoryboard');
     expect(steps.order.at(-1)).toBe('renderProject');
@@ -253,7 +253,7 @@ describe('runMotionPipeline', () => {
     steps.failAt = 'voiceProject';
     const { deps, observer } = setup();
 
-    const failure = await runMotionPipeline({ project: PROJECT, phase: 'video', output: 'video.mp4', takes: 5 }, deps, observer).then(
+    const failure = await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'video', output: 'video.mp4', takes: 5 }, deps, observer).then(
       () => null,
       (error: unknown) => toErrorPayload(error),
     );
@@ -266,7 +266,7 @@ describe('runMotionPipeline', () => {
     steps.failAt = 'autoStoryboard';
     const { deps, observer } = setup();
 
-    const failure = await runMotionPipeline({ project: PROJECT, phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, observer).then(
+    const failure = await runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'storyboard', output: 'video.mp4', takes: 5 }, deps, observer).then(
       () => null,
       (error: unknown) => toErrorPayload(error),
     );
@@ -278,7 +278,7 @@ describe('runMotionPipeline', () => {
     const { deps, observer } = setup(2);
 
     await expect(
-      runMotionPipeline({ project: PROJECT, phase: 'video', output: 'video.mp4', takes: 5 }, deps, observer),
+      runMotionPipeline({ project: PROJECT, projectMode: 'motion', phase: 'video', output: 'video.mp4', takes: 5 }, deps, observer),
     ).rejects.toMatchObject({ name: 'MotionPipelineCanceledError', stage: 'plan' });
     expect(steps.order).toEqual(['composeFromStoryboard', 'voiceProject']);
   });

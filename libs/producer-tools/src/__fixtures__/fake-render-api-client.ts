@@ -54,6 +54,7 @@ export function createFakeRenderApiClient(overrides: Partial<RenderApiClient> = 
     getReference: (...args) => record('getReference', args, overrides.getReference),
     getProposalState: (...args) => record('getProposalState', args, overrides.getProposalState),
     putProposal: (...args) => record('putProposal', args, overrides.putProposal),
+    approveProposal: (...args) => record('approveProposal', args, overrides.approveProposal),
     getMaterialReview: (...args) => record('getMaterialReview', args, overrides.getMaterialReview),
     putMaterialReview: (...args) => record('putMaterialReview', args, overrides.putMaterialReview),
     listMotionBrands: (...args) => record('listMotionBrands', args, overrides.listMotionBrands),
@@ -67,5 +68,7 @@ export function createFakeRenderApiClient(overrides: Partial<RenderApiClient> = 
     listPublications: (...args) => record('listPublications', args, overrides.listPublications),
     getPublishQueue: (...args) => record('getPublishQueue', args, overrides.getPublishQueue),
     queuePublication: (...args) => record('queuePublication', args, overrides.queuePublication),
+    quoteGenerativeShots: (...args) => record('quoteGenerativeShots', args, overrides.quoteGenerativeShots),
+    createGenerativeShot: (...args) => record('createGenerativeShot', args, overrides.createGenerativeShot),
   };
 }

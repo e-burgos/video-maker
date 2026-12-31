@@ -1,5 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 
 import { ASSET_ROLES } from '../api/render-api-types';
 import { assetFileName } from '../api/asset-path';
@@ -16,6 +21,9 @@ import { LibraryFilterBar } from '../components/library/library-filter-bar';
 import { FreeMediaPanel } from '../components/library/free-media/free-media-panel';
 import { tabsForMode } from '../components/library/free-media/free-media-model';
 import { LibraryGrid } from '../components/library/library-grid';
+import { LibraryTabs, toLibraryTab } from '../components/library/library-tabs';
+import { MontageTab } from '../components/library/montage-tab';
+import type { LibraryTab } from '../components/library/library-tabs';
 import {
   filterAssets,
   filterableRoles,
@@ -31,12 +39,13 @@ import { SelectionBar } from '../components/library/selection-bar';
 import { useUploaderFocus } from '../components/library/use-uploader-focus';
 import { MediaViewer } from '../components/media-viewer/media-viewer';
 import { viewerItemOf } from '../components/media-viewer/viewer-model';
-import { MontageJobPanel } from '../components/montage-job-panel';
-import { MontageTrigger } from '../components/montage-trigger';
 import { ReferenceAnalysis } from '../components/reference-analysis';
 import { ToolbarStatus } from '../components/shell/toolbar-status';
 import { useToolbarAction } from '../components/shell/use-toolbar-action';
-import { SECONDARY_BUTTON_SMALL_CLASS, TOOLBAR_SECONDARY_BUTTON_CLASS } from '../components/ui/cl-controls';
+import {
+  SECONDARY_BUTTON_SMALL_CLASS,
+  TOOLBAR_SECONDARY_BUTTON_CLASS,
+} from '../components/ui/cl-controls';
 import type { TranslationKey } from '../i18n/messages-en';
 import type { DeleteTarget } from '../components/library/asset-delete-dialog';
 import type {
@@ -96,6 +105,33 @@ function AssetLibraryContent({ mode }: { mode: ProjectMode }) {
   const t = useT();
   const tn = useTn();
   const isMotion = mode === 'motion';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab: LibraryTab = isMotion
+    ? 'material'
+    : toLibraryTab(searchParams.get('tab'));
+
+  const selectTab = useCallback(
+    (next: LibraryTab) => {
+      setSearchParams(
+        (current) => {
+          const params = new URLSearchParams(current);
+          if (next === 'material') {
+            params.delete('tab');
+          } else {
+            params.set('tab', next);
+          }
+          return params;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
+  const showUploader = useCallback(() => {
+    selectTab('material');
+    requestAnimationFrame(focusUploader);
+  }, [selectTab, focusUploader]);
   const roles = isMotion ? MOTION_LIBRARY_ROLES : ASSET_ROLES;
 
   const openPreview = useCallback(() => {
@@ -104,7 +140,7 @@ function AssetLibraryContent({ mode }: { mode: ProjectMode }) {
 
   useToolbarAction({
     label: t('library.upload.action'),
-    onClick: focusUploader,
+    onClick: showUploader,
   });
 
   const closeFreeMedia = useCallback(() => setFreeMediaOpen(false), []);
@@ -134,7 +170,7 @@ function AssetLibraryContent({ mode }: { mode: ProjectMode }) {
     [review.data],
   );
   const summary = useMemo(
-    () => roleSummary(allAssets, roles, primaryAssetRole(isMotion), flagged),
+    () => roleSummary(allAssets, roles, primaryAssetRole(mode), flagged),
     [allAssets, roles, isMotion, flagged],
   );
   const viewerItems = useMemo(
@@ -205,104 +241,105 @@ function AssetLibraryContent({ mode }: { mode: ProjectMode }) {
         )}
       </div>
 
-      {listing.status === 'loading' && (
+      {!isMotion && <LibraryTabs tab={tab} onChange={selectTab} />}
+
+      {tab === 'material' && listing.status === 'loading' && (
         <p className="m-0 text-sm text-[var(--cl-ink-2)]">
           {t('library.loading')}
         </p>
       )}
-      {listing.status === 'error' && listing.error !== null && (
-        <ErrorNotice
-          error={listing.error}
-          onRetry={listing.reload}
+      {tab === 'material' &&
+        listing.status === 'error' &&
+        listing.error !== null && (
+          <ErrorNotice error={listing.error} onRetry={listing.reload} />
+        )}
+
+      {tab === 'material' &&
+        listing.status === 'ready' &&
+        listing.data !== null && (
+          <>
+            <RoleSummary entries={summary} />
+
+            {listing.data.probeFailures.length > 0 && (
+              <div
+                role="note"
+                className="rounded-[12px] border border-[var(--tucu-state-orange-line)] bg-[var(--tucu-state-orange-soft)] p-3"
+              >
+                <p className="m-0 text-sm font-semibold text-[var(--tucu-state-orange-ink)]">
+                  {t('library.probeFailures')}
+                </p>
+                <ul className="font-data m-0 mt-1 list-none space-y-0.5 p-0 text-xs text-[var(--cl-ink)]">
+                  {listing.data.probeFailures.map((failure) => (
+                    <li key={failure.path}>
+                      {failure.path} — {failure.errorCode}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <section className="glass space-y-3 rounded-[20px] p-4">
+              <LibraryFilterBar
+                total={allAssets.length}
+                roles={filterRoles}
+                filter={activeFilter}
+                onFilterChange={setFilter}
+                size={size}
+                onSizeChange={setSize}
+              />
+              <LibraryGrid
+                slug={slug}
+                assets={visibleAssets}
+                selected={selectedPaths}
+                size={size}
+                filtered={activeFilter !== 'all'}
+                onToggleSelected={(path) =>
+                  setSelected((current) =>
+                    toggleSelection(pruneSelection(current, allAssets), path),
+                  )
+                }
+                onOpen={(path, trigger) => openViewer(path, trigger)}
+                onDelete={(asset) => setDeleteTargets([toDeleteTarget(asset)])}
+                onUpload={focusUploader}
+              />
+            </section>
+          </>
+        )}
+
+      {tab === 'material' && (
+        <div ref={uploaders} className="flex flex-col gap-4">
+          {isMotion ? (
+            <>
+              <AssetUploader
+                slug={slug}
+                roles={MOTION_UPLOAD_ROLES}
+                fileInputLabel={t('motionLibrary.uploadLabel')}
+                roleHint={t('motionLibrary.imageHint')}
+                onUploaded={listing.reload}
+              />
+              <AssetUploader
+                slug={slug}
+                roles={MOTION_REFERENCE_ROLES}
+                onUploaded={listing.reload}
+              />
+            </>
+          ) : (
+            <AssetUploader slug={slug} onUploaded={listing.reload} />
+          )}
+        </div>
+      )}
+
+      {tab === 'montage' && (
+        <MontageTab
+          slug={slug}
+          montageJobId={montageJobId}
+          onMontageCreated={(job) => setMontageJobId(job.id)}
+          onMontageSucceeded={openPreview}
+          onMontageRetried={(job) => setMontageJobId(job.id)}
         />
       )}
 
-      {listing.status === 'ready' && listing.data !== null && (
-        <>
-          <RoleSummary entries={summary} />
-
-          {listing.data.probeFailures.length > 0 && (
-            <div
-              role="note"
-              className="rounded-[12px] border border-[var(--tucu-state-orange-line)] bg-[var(--tucu-state-orange-soft)] p-3"
-            >
-              <p className="m-0 text-sm font-semibold text-[var(--tucu-state-orange-ink)]">
-                {t('library.probeFailures')}
-              </p>
-              <ul className="font-data m-0 mt-1 list-none space-y-0.5 p-0 text-xs text-[var(--cl-ink)]">
-                {listing.data.probeFailures.map((failure) => (
-                  <li key={failure.path}>
-                    {failure.path} — {failure.errorCode}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <section className="glass space-y-3 rounded-[20px] p-4">
-            <LibraryFilterBar
-              total={allAssets.length}
-              roles={filterRoles}
-              filter={activeFilter}
-              onFilterChange={setFilter}
-              size={size}
-              onSizeChange={setSize}
-            />
-            <LibraryGrid
-              slug={slug}
-              assets={visibleAssets}
-              selected={selectedPaths}
-              size={size}
-              filtered={activeFilter !== 'all'}
-              onToggleSelected={(path) =>
-                setSelected((current) =>
-                  toggleSelection(pruneSelection(current, allAssets), path),
-                )
-              }
-              onOpen={(path, trigger) => openViewer(path, trigger)}
-              onDelete={(asset) => setDeleteTargets([toDeleteTarget(asset)])}
-              onUpload={focusUploader}
-            />
-          </section>
-        </>
-      )}
-
-      <div ref={uploaders} className="flex flex-col gap-4">
-        {isMotion ? (
-          <>
-            <AssetUploader
-              slug={slug}
-              roles={MOTION_UPLOAD_ROLES}
-              fileInputLabel={t('motionLibrary.uploadLabel')}
-              roleHint={t('motionLibrary.imageHint')}
-              onUploaded={listing.reload}
-            />
-            <AssetUploader
-              slug={slug}
-              roles={MOTION_REFERENCE_ROLES}
-              onUploaded={listing.reload}
-            />
-          </>
-        ) : (
-          <AssetUploader slug={slug} onUploaded={listing.reload} />
-        )}
-      </div>
-
-      {!isMotion && (
-        <>
-          <MontageTrigger
-            slug={slug}
-            onCreated={(job) => setMontageJobId(job.id)}
-          />
-          <MontageJobPanel
-            jobId={montageJobId}
-            onSucceeded={openPreview}
-            onRetried={(job) => setMontageJobId(job.id)}
-          />
-        </>
-      )}
-
-      {referenceAssets.length > 0 && (
+      {tab === 'material' && referenceAssets.length > 0 && (
         <section
           data-testid="library-references"
           className="glass space-y-3 rounded-[20px] p-4"
@@ -324,7 +361,9 @@ function AssetLibraryContent({ mode }: { mode: ProjectMode }) {
         </section>
       )}
 
-      {!isMotion && <GeneratedFilesPanel slug={slug} assets={listing.data} />}
+      {tab === 'generated' && (
+        <GeneratedFilesPanel slug={slug} assets={listing.data} />
+      )}
 
       {selectedPaths.length > 0 && (
         <SelectionBar

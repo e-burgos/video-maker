@@ -1,3 +1,4 @@
+import { Select } from './ui/select';
 import {
   MUSIC_FLOOR_DB_MAX,
   MUSIC_FLOOR_DB_MIN,
@@ -35,18 +36,13 @@ export function MusicModeFields({
       <div className="flex flex-wrap items-end gap-3">
         <label className={`flex flex-col gap-1 ${FIELD_LABEL_CLASS}`}>
           {t('musicMode.label')}
-          <select
+          <Select
             aria-label={t('musicMode.label')}
+            size="sm"
             value={mode}
-            onChange={(event) => onModeChange(event.target.value as MusicMode)}
-            className={FIELD_SMALL_CLASS}
-          >
-            {MUSIC_MODES.map((candidate) => (
-              <option key={candidate} value={candidate}>
-                {t(MODE_KEYS[candidate])}
-              </option>
-            ))}
-          </select>
+            onSelect={(value) => onModeChange(value as MusicMode)}
+            options={MUSIC_MODES.map((candidate) => ({ value: candidate, name: t(MODE_KEYS[candidate]) }))}
+          />
         </label>
 
         {mode === 'segments' && (

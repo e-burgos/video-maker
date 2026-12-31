@@ -1,4 +1,6 @@
-import type { CaptionTheme } from '@video-maker/timeline-core';
+import type { PieceType } from './piece-type';
+import type { SocialNetwork } from './social-types';
+import type { CaptionTheme, OutputPreset, Timeline } from '@video-maker/timeline-core';
 
 import type { MotionJob, MotionStage } from './motion-types';
 import type { ReviewJob } from './review-types';
@@ -134,7 +136,7 @@ export type ProjectLayout = {
   out: boolean;
 };
 
-export type ProjectMode = 'footage' | 'motion';
+export type ProjectMode = 'footage' | 'motion' | '3d' | 'generative';
 
 export type PublicationStatus = 'uploading' | 'published' | 'scheduled' | 'failed';
 
@@ -150,6 +152,8 @@ export type ProjectSummary = {
   mode?: ProjectMode;
   brand?: string | null;
   title?: string | null;
+  pieceType?: PieceType | null;
+  targetNetworks?: readonly SocialNetwork[];
   lastPublication?: LastPublication | null;
 };
 
@@ -158,6 +162,8 @@ export type CreateProjectInput = {
   title?: string;
   mode?: ProjectMode;
   brand?: string;
+  folder?: string;
+  category?: string;
 };
 
 export type VideoCategory = {
@@ -168,7 +174,47 @@ export type VideoCategory = {
 export type VideoFolder = {
   id: string;
   name: string;
+  brands?: string[];
   categories: VideoCategory[];
+};
+
+export type FolderOverviewVideo = {
+  slug: string;
+  title: string | null;
+  brand: string | null;
+  mode: string;
+  categoryId: string | null;
+  updatedAt: string;
+};
+
+export type FolderOverview = {
+  folder: VideoFolder;
+  videos: {
+    total: number;
+    byCategory: Record<string, number>;
+    byMode: Record<string, number>;
+    recent: FolderOverviewVideo[];
+  };
+  youtube: {
+    publishedCount: number;
+    recent: { slug: string; title: string; url: string; publishedAt: string }[];
+    scheduled: { slug: string; title: string; at: string }[];
+    queued: { slug: string; title: string; status: string }[];
+  };
+  social: {
+    piecesByStatus: Record<string, number>;
+    recentPieces: {
+      id: string;
+      title: string;
+      brand: string;
+      format: string;
+      status: string;
+      scheduledAt: string | null;
+      scheduleStatus: string | null;
+    }[];
+    upcoming: { id: string; brand: string; network: string; pieceId: string | null; title: string; scheduledAt: string; status: string }[];
+    links: { brand: string; network: string; connectionId: string; label: string; handle: string | null }[];
+  };
 };
 
 export type VideoPlacement = {
@@ -294,6 +340,7 @@ export const INBOX_PROPOSAL_REASONS = [
   'voice-name-hint',
   'music-name-hint',
   'short-audio',
+  'generative-shot',
 ] as const;
 
 export type InboxProposalReason = (typeof INBOX_PROPOSAL_REASONS)[number];
@@ -360,7 +407,7 @@ export const RENDER_PIPELINE_STAGES = ['prepare', 'render', 'mix', 'mux', 'verif
 
 export type RenderPipelineStage = (typeof RENDER_PIPELINE_STAGES)[number];
 
-export const JOB_KINDS = ['render', 'montage', 'storyboard', 'voice', 'motion', 'publish', 'review', 'reference'] as const;
+export const JOB_KINDS = ['render', 'montage', 'storyboard', 'voice', 'motion', 'publish', 'review', 'reference', 'reframe'] as const;
 
 export type JobKind = (typeof JOB_KINDS)[number];
 
@@ -551,7 +598,34 @@ export type VoiceJob = {
   error: RenderApiErrorPayload | null;
 };
 
+export const REFRAME_MODES = ['fit-blur', 'crop'] as const;
+
+export type ReframeMode = (typeof REFRAME_MODES)[number];
+
+export type ReframeJobReport = {
+  source: string;
+  path: string;
+  preset: OutputPreset;
+  mode: ReframeMode;
+  width: number;
+  height: number;
+};
+
+export type ReframeJob = {
+  id: string;
+  kind: 'reframe';
+  slug: string;
+  state: RenderJobState;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  progress: { stage: 'encode'; percent: number | null } | null;
+  report: ReframeJobReport | null;
+  error: RenderApiErrorPayload | null;
+};
+
 export type Job =
+  | ReframeJob
   | RenderJob
   | MontageJob
   | StoryboardJob
@@ -589,6 +663,7 @@ export type RenderJobListing = {
 export type TimelineWriteResult = {
   slug: string;
   path: string;
+  timeline?: Timeline;
 };
 
 export type StoryboardWriteResult = {
@@ -706,6 +781,7 @@ export type ProducerModelOption = {
   id: string;
   label: string;
   description: string;
+  engine?: 'claude' | 'gemini';
 };
 
 export type ProducerModelCatalog = {
@@ -767,6 +843,7 @@ export type ProducerConversation = {
   session: ProducerSession | null;
   activeTurn: ProducerTurn | null;
   models: ProducerModelCatalog;
+  gemini?: { models: ProducerModelOption[] };
 };
 
 export type ProducerTurnAccepted = {

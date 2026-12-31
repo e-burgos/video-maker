@@ -4,8 +4,10 @@ export type { StudioDatabase } from './database/open-studio-database';
 export { applyMigrations, currentUserVersion, MIGRATIONS } from './database/migrations';
 export type { Migration } from './database/migrations';
 
-export { PROJECT_MODES } from './schema/project-mode';
+export { PROJECT_MODES, usesFootagePipeline, usesStoryboardPipeline } from './schema/project-mode';
 export type { ProjectMode } from './schema/project-mode';
+export { isPieceType, PIECE_TYPES } from './schema/piece-type';
+export type { PieceType } from './schema/piece-type';
 
 export * as studioSchema from './schema/studio-schema';
 
@@ -73,3 +75,58 @@ export type {
   PublishQueueStatus,
   PublishQueueUpdate,
 } from './repositories/publish-queue-repository';
+
+export {
+  SOCIAL_CONNECTION_METHODS,
+  SOCIAL_NETWORKS,
+  createSocialConnectionsRepository,
+} from './repositories/social-connections-repository';
+export type {
+  BrandSocialLink,
+  NewSocialConnectionRecord,
+  SocialConnectionAccount,
+  SocialConnectionMethod,
+  SocialConnectionRecord,
+  SocialConnectionUpdate,
+  SocialConnectionsRepository,
+  SocialNetwork,
+} from './repositories/social-connections-repository';
+
+export { SOCIAL_PIECE_STATUSES, createSocialPiecesRepository } from './repositories/social-pieces-repository';
+export type {
+  NewSocialPieceRecord,
+  SocialPieceApproval,
+  SocialPieceRecord,
+  SocialPieceRender,
+  SocialPieceStatus,
+  SocialPieceUpdate,
+  SocialPiecesRepository,
+} from './repositories/social-pieces-repository';
+
+export { SOCIAL_SCHEDULE_STATUSES, createSocialScheduleRepository } from './repositories/social-schedule-repository';
+export type {
+  NewSocialScheduleRecord,
+  SocialScheduleRange,
+  SocialScheduleRecord,
+  SocialScheduleStatus,
+  SocialScheduleRepository,
+  SocialScheduleUpdate,
+} from './repositories/social-schedule-repository';
+
+export {
+  SOCIAL_BRIEF_CASTS,
+  SOCIAL_BRIEF_FORMATS,
+  SOCIAL_BRIEF_STAGES,
+  createSocialBriefsRepository,
+} from './repositories/social-briefs-repository';
+export type {
+  NewSocialBriefRecord,
+  SocialBriefAttachment,
+  SocialBriefCast,
+  SocialBriefFields,
+  SocialBriefFormat,
+  SocialBriefRecord,
+  SocialBriefStage,
+  SocialBriefUpdate,
+  SocialBriefsRepository,
+} from './repositories/social-briefs-repository';

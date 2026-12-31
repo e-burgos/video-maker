@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { storyboardFixture } from '../api/__fixtures__/storyboard';
+import { chooseOption, optionNames } from '../test-support/select';
 import { StoryboardSceneEditor } from './storyboard-scene-editor';
 import type { StoryboardDocument } from '@video-maker/timeline-core';
 
@@ -96,9 +97,7 @@ describe('StoryboardSceneEditor', () => {
   it('switches the visual source and lets the model drop the props of the previous one', () => {
     const { onChange } = renderScene('scene-03');
 
-    fireEvent.change(screen.getByLabelText('Visual source for scene-03'), {
-      target: { value: 'upload' },
-    });
+    chooseOption(screen.getByLabelText('Visual source for scene-03'), 'upload');
 
     const next = onChange.mock.calls[0]?.[0] as StoryboardDocument;
     expect(next.scenes[2]?.visualSource).toBe('upload');
@@ -113,9 +112,7 @@ describe('StoryboardSceneEditor', () => {
   it('edits the props a code scene requires and offers the four scene kinds', () => {
     const { onChange } = renderScene('scene-02');
 
-    const kinds = Array.from(
-      (screen.getByLabelText('Remotion scene kind for scene-02') as HTMLSelectElement).options,
-    ).map((option) => option.value);
+    const kinds = optionNames(screen.getByLabelText('Remotion scene kind for scene-02'));
     expect(kinds).toEqual(['title', 'text', 'code', 'image-kenburns']);
 
     fireEvent.change(screen.getByLabelText('code for scene-02'), { target: { value: 'ls -la' } });
@@ -130,9 +127,7 @@ describe('StoryboardSceneEditor', () => {
   it('replaces the whole Remotion scene when its kind changes', () => {
     const { onChange } = renderScene('scene-02');
 
-    fireEvent.change(screen.getByLabelText('Remotion scene kind for scene-02'), {
-      target: { value: 'title' },
-    });
+    chooseOption(screen.getByLabelText('Remotion scene kind for scene-02'), 'title');
 
     expect(onChange.mock.calls[0]?.[0].scenes[1].remotionScene).toEqual({
       kind: 'title',

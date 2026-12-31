@@ -345,6 +345,7 @@ export async function autoMontage(
     preserveBrandDecisions(
       { ...brandedTimeline, bumpers: { style: rotatingBumperStyle(options.seed, options.brand) } },
       previousTimeline,
+      catalog.assets.filter((entry) => entry.role === 'logo').map((entry) => entry.asset),
     ),
   );
 

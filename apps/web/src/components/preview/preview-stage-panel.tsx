@@ -8,6 +8,8 @@ import { TimelinePlayer } from '../timeline-player';
 
 const PRESET_LABELS: Record<PreviewPreset, string> = {
   'reels-9x16': '9:16',
+  'linkedin-4x5': '4:5',
+  'linkedin-1x1': '1:1',
   'youtube-16x9': '16:9',
 };
 
@@ -20,13 +22,13 @@ export type PreviewStagePanelProps = {
 
 function stageClass(portrait: boolean): string {
   return portrait
-    ? 'relative mx-auto aspect-[9/16] h-[min(66vh,640px)] max-w-full overflow-hidden rounded-[12px] bg-[#0b0d14]'
+    ? 'relative mx-auto h-[min(66vh,640px)] max-w-full overflow-hidden rounded-[12px] bg-[#0b0d14]'
     : 'relative aspect-video w-full overflow-hidden rounded-[12px] bg-[#0b0d14]';
 }
 
 export function PreviewStagePanel({ playable, captureFrame, onPresetChange, summary }: PreviewStagePanelProps) {
   const t = useT();
-  const portrait = playable.format.height > playable.format.width;
+  const portrait = playable.format.height >= playable.format.width;
   const options = PREVIEW_PRESETS.map((candidate) => ({
     value: candidate,
     label: PRESET_LABELS[candidate],
@@ -51,7 +53,7 @@ export function PreviewStagePanel({ playable, captureFrame, onPresetChange, summ
         </div>
       </div>
 
-      <div data-testid="preview-stage" className={stageClass(portrait)}>
+      <div data-testid="preview-stage" className={stageClass(portrait)} style={portrait ? { aspectRatio: `${playable.format.width} / ${playable.format.height}` } : undefined}>
         <TimelinePlayer
           timeline={playable}
           fit

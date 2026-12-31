@@ -8,7 +8,7 @@ import { isStudioToolError } from '../contract/tool-errors';
 import { STUDIO_TOOLS } from '../contract/tool-schemas';
 import type { StudioToolHandler } from '../handlers/studio-tool-handlers';
 
-const STUDIO_MCP_SERVER_VERSION = '0.1.0';
+const STUDIO_MCP_SERVER_VERSION = '0.2.0';
 
 // Claude Code CLI 2.1.123 forwards structuredContent to the model instead of image content blocks, so image-carrying tools must omit outputSchema entirely.
 const TOOLS_WITHOUT_OUTPUT_SCHEMA: ReadonlySet<StudioToolName> = new Set(['extract_frames', 'view_images']);
@@ -51,7 +51,19 @@ export interface McpToolRegistration {
   readonly handler: StudioToolHandler;
 }
 
-export function createMcpServerFromRegistrations(registrations: readonly McpToolRegistration[]): McpServer {
+export interface McpResourceRegistration {
+  readonly name: string;
+  readonly uri: string;
+  readonly title: string;
+  readonly description: string;
+  readonly mimeType: string;
+  readonly read: () => string;
+}
+
+export function createMcpServerFromRegistrations(
+  registrations: readonly McpToolRegistration[],
+  resources: readonly McpResourceRegistration[] = [],
+): McpServer {
   const server = new McpServer(
     { name: STUDIO_MCP_SERVER_NAME, version: STUDIO_MCP_SERVER_VERSION },
     { capabilities: { tools: {} } },
@@ -71,6 +83,15 @@ export function createMcpServerFromRegistrations(registrations: readonly McpTool
           return toErrorResult(cause);
         }
       },
+    );
+  }
+
+  for (const resource of resources) {
+    server.registerResource(
+      resource.name,
+      resource.uri,
+      { title: resource.title, description: resource.description, mimeType: resource.mimeType },
+      async () => ({ contents: [{ uri: resource.uri, mimeType: resource.mimeType, text: resource.read() }] }),
     );
   }
 

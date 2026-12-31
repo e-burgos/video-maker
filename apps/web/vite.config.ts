@@ -67,7 +67,7 @@ export default defineConfig(({ command }) => {
         reporter: ['text', 'lcov'],
         reportsDirectory: '../../coverage/apps/web',
         include: ['src/**/*.ts', 'src/**/*.tsx'],
-        exclude: ['src/**/*.spec.ts', 'src/**/*.spec.tsx', 'src/main.tsx', 'src/test-setup.ts'],
+        exclude: ['src/**/*.spec.ts', 'src/**/*.spec.tsx', 'src/main.tsx', 'src/test-setup.ts', 'src/test-support/**'],
         thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
       },
     },

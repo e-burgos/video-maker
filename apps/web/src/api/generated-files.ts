@@ -24,6 +24,13 @@ export function groupGeneratedFiles(listing: GeneratedListing | null): Generated
   };
 }
 
+export function newestDeliverable(listing: GeneratedListing | null): GeneratedFile | null {
+  const [newest] = [...groupGeneratedFiles(listing).deliverables].sort(
+    (left, right) => right.modifiedAtMs - left.modifiedAtMs,
+  );
+  return newest ?? null;
+}
+
 export function hasGeneratedOutput(group: GeneratedGroup): boolean {
   return group.narration !== null || group.script !== null || group.deliverables.length > 0;
 }

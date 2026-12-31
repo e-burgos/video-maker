@@ -1,3 +1,4 @@
+import { Select } from './ui/select';
 import type {
   RemotionSceneKind,
   StoryboardDocument,
@@ -117,22 +118,15 @@ export function StoryboardSceneEditor({
       <div className="flex flex-wrap items-end gap-3">
         <label className={LABEL_CLASS}>
           {t('storyboardScene.visualSource', { sceneId: scene.id })}
-          <select
+          <Select
             aria-label={t('storyboardScene.visualSource', { sceneId: scene.id })}
+            size="sm"
             value={scene.visualSource}
-            onChange={(event) =>
-              onChange(
-                setSceneVisualSource(storyboard, scene.id, event.target.value as VisualSource),
-              )
+            onSelect={(value) =>
+              onChange(setSceneVisualSource(storyboard, scene.id, value as VisualSource))
             }
-            className={`${FIELD_SMALL_CLASS} font-data`}
-          >
-            {VISUAL_SOURCES.map((source) => (
-              <option key={source} value={source}>
-                {source}
-              </option>
-            ))}
-          </select>
+            options={VISUAL_SOURCES.map((source) => ({ value: source, name: source }))}
+          />
         </label>
 
         <label className={LABEL_CLASS}>
@@ -165,22 +159,17 @@ export function StoryboardSceneEditor({
         <div className="glass-sub flex flex-col gap-2 rounded-[14px] p-3">
           <label className={LABEL_CLASS}>
             {t('storyboardScene.remotionKind', { sceneId: scene.id })}
-            <select
-              aria-label={t('storyboardScene.remotionKind', { sceneId: scene.id })}
-              value={remotionScene.kind}
-              onChange={(event) =>
-                onChange(
-                  setRemotionSceneKind(storyboard, scene.id, event.target.value as RemotionSceneKind),
-                )
-              }
-              className={`${FIELD_SMALL_CLASS} font-data w-48`}
-            >
-              {REMOTION_SCENE_KINDS.map((kind) => (
-                <option key={kind} value={kind}>
-                  {kind}
-                </option>
-              ))}
-            </select>
+            <div className="w-48">
+              <Select
+                aria-label={t('storyboardScene.remotionKind', { sceneId: scene.id })}
+                size="sm"
+                value={remotionScene.kind}
+                onSelect={(value) =>
+                  onChange(setRemotionSceneKind(storyboard, scene.id, value as RemotionSceneKind))
+                }
+                options={REMOTION_SCENE_KINDS.map((kind) => ({ value: kind, name: kind }))}
+              />
+            </div>
           </label>
 
           {REMOTION_TEXT_FIELDS_BY_KIND[remotionScene.kind].map((field) => (

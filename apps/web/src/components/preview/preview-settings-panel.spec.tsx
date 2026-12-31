@@ -31,7 +31,7 @@ describe('PreviewSettingsPanel', () => {
   it('starts with every section collapsed and a summary visible for each', () => {
     renderPanel();
 
-    ['output', 'logo', 'music', 'aroll', 'broll', 'captions', 'textOverlays'].forEach((id) => {
+    ['output', 'logo', 'volume', 'music', 'aroll', 'broll', 'captions', 'textOverlays'].forEach((id) => {
       expect(trigger(id).getAttribute('aria-expanded')).toBe('false');
       expect(screen.getByTestId(`preview-summary-${id}`).textContent?.length).toBeGreaterThan(0);
     });

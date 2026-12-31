@@ -33,7 +33,7 @@ function mediaStyleFor(fit: VideoSequenceProps['fit']): CSSProperties {
 
 const BrollMedia: FC<{ clip: VideoSequenceProps; style: CSSProperties }> = ({ clip, style }) => {
   if (clip.kind === 'video') {
-    return <TimelineVideo src={clip.src} trimBefore={clip.trimBefore} style={style} />;
+    return <TimelineVideo src={clip.src} trimBefore={clip.trimBefore} style={style} volume={clip.volume} />;
   }
   if (clip.kind === 'image') {
     return <Img src={clip.src} style={style} />;

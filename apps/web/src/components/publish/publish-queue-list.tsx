@@ -7,7 +7,6 @@ import type { Language } from '../../i18n/language';
 import { useT } from '../../i18n/language-context';
 import type { TranslationKey } from '../../i18n/messages-en';
 import { PANEL_CLASS } from '../ui/cl-controls';
-import { PublishQueueLimitForm } from './publish-queue-limit-form';
 import { PublishQueueRow } from './publish-queue-row';
 import type { PublishQueueRowActions } from './publish-queue-row';
 
@@ -23,10 +22,9 @@ export type PublishQueueListProps = {
   language: Language;
   actions: PublishQueueRowActions;
   onFilterChange: (filter: PublishQueueFilter) => void;
-  onSaveLimit: (limit: number) => void;
 };
 
-export function PublishQueueList({ queue, filter, language, actions, onFilterChange, onSaveLimit }: PublishQueueListProps) {
+export function PublishQueueList({ queue, filter, language, actions, onFilterChange }: PublishQueueListProps) {
   const t = useT();
   const visible: PublishQueueItem[] = filterQueueItems(queue.items, filter);
   const options = PUBLISH_QUEUE_FILTERS.map((value) => ({
@@ -80,10 +78,7 @@ export function PublishQueueList({ queue, filter, language, actions, onFilterCha
         </ol>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tucu-glass-sub-line)] pt-3">
-        <p className="m-0 text-xs text-[var(--cl-ink-3)]">{t('publishQueue.hint')}</p>
-        <PublishQueueLimitForm dailyLimit={queue.settings.dailyLimit} busy={actions.busy} onSave={onSaveLimit} />
-      </div>
+      <p className="m-0 border-t border-[var(--tucu-glass-sub-line)] pt-3 text-xs text-[var(--cl-ink-3)]">{t('publishQueue.hint')}</p>
     </section>
   );
 }

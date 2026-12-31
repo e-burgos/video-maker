@@ -3,7 +3,7 @@ import type { SceneOf } from '../storyboard/motion-storyboard.schema';
 import { resolveWalkthroughStep } from '../storyboard/resolve-walkthrough-boxes';
 import type { ResolvedWalkthroughStep } from '../storyboard/resolve-walkthrough-boxes';
 import { animAttrs, esc, headline } from './scene-html';
-import type { SceneContext } from './scene-html';
+import type { HighlightPointer, SceneContext } from './scene-html';
 import { cameraKeyframes, focusWindow, pointRect } from './ui-auto-zoom';
 import type { CameraFocus, UnitRect } from './ui-auto-zoom';
 
@@ -21,6 +21,7 @@ const DEFAULT_ZOOM_SCALE = 2;
 const MIN_ZOOM_SCALE = 1.4;
 const MAX_ZOOM_SCALE = 3;
 const ZOOM_REGION_MARGIN = 0.9;
+const POINTER_CORNER_LIMIT = 0.97;
 const CALLOUT_ALIGN_EDGE = 0.28;
 const CALLOUT_BELOW_UNTIL = 0.25;
 const AUTO_CAMERA_MARK = '<i class="mg-ui-mark" data-ui-autocamera="1" data-anim="ui-autocamera" data-parallel="1"></i>';
@@ -29,7 +30,12 @@ const fraction = (value: number): string => String(Math.round(value * 10000) / 1
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 const percentStyle = (entries: Record<string, number>): string => Object.entries(entries).map(([key, value]) => `${key}:${fraction(value)}%`).join(';');
 
-export function resolveStepGeometry(step: ResolvedWalkthroughStep): StepGeometry {
+function highlightCursor(box: UnitRect, pointer: HighlightPointer): { x: number; y: number } {
+  if (pointer === 'center') return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  return { x: Math.min(box.x + box.w, POINTER_CORNER_LIMIT), y: Math.min(box.y + box.h, POINTER_CORNER_LIMIT) };
+}
+
+export function resolveStepGeometry(step: ResolvedWalkthroughStep, pointer: HighlightPointer = 'center'): StepGeometry {
   const sized = (fallback: { w: number; h: number }) => ({ x: step.x, y: step.y, w: Math.min(step.w ?? fallback.w, 1 - step.x), h: Math.min(step.h ?? fallback.h, 1 - step.y) });
   switch (step.action) {
     case 'move':
@@ -42,7 +48,7 @@ export function resolveStepGeometry(step: ResolvedWalkthroughStep): StepGeometry
     }
     case 'highlight': {
       const box = sized(DEFAULT_HIGHLIGHT_BOX);
-      return { box, cursor: { x: box.x + box.w / 2, y: box.y + box.h / 2 }, zoom: null };
+      return { box, cursor: highlightCursor(box, pointer), zoom: null };
     }
     case 'zoom': {
       if (step.w === undefined || step.h === undefined) return { box: null, cursor: null, zoom: { scale: DEFAULT_ZOOM_SCALE, cx: step.x, cy: step.y } };
@@ -109,8 +115,8 @@ function cameraAttrs(focus: CameraFocus | null | undefined): Record<string, numb
   return { 'cam-scale': round(focus.scale), 'cam-cx': round(focus.cx), 'cam-cy': round(focus.cy) };
 }
 
-function stepHtml(step: ResolvedWalkthroughStep, index: number, count: number, camera?: CameraFocus | null, view?: UnitRect): string {
-  const geometry = resolveStepGeometry(step);
+function stepHtml(step: ResolvedWalkthroughStep, index: number, count: number, camera?: CameraFocus | null, view?: UnitRect, pointer?: HighlightPointer): string {
+  const geometry = resolveStepGeometry(step, pointer);
   const cam = cameraAttrs(camera);
   const { box } = geometry;
   switch (step.action) {
@@ -145,10 +151,13 @@ export function uiWalkthrough(props: WalkthroughProps, ctx: SceneContext): strin
   });
   const camera = resolveAutoCamera(resolved, props.autoZoom);
   const views = visibleViews(resolved, camera);
-  const steps = resolved.map((step, index) => stepHtml(step, index, resolved.length, camera?.[index], views[index])).join('');
-  const layer = `<div class="mg-ui-layer">${camera ? AUTO_CAMERA_MARK : ''}${steps}<div class="mg-ui-track" data-ui-cursor="1"${animAttrs({ anim: 'ui-cursor', parallel: true })}>${CURSOR_SVG}</div></div>`;
-  const shot = `<div class="mg-ui-shot"><div class="mg-ui-zoom"><img src="${esc(ctx.imageUrl(props.image))}" alt="" />${layer}</div></div>`;
+  const steps = resolved.map((step, index) => stepHtml(step, index, resolved.length, camera?.[index], views[index], ctx.highlightPointer)).join('');
+  const pointer = resolved.length ? `<div class="mg-ui-track" data-ui-cursor="1"${animAttrs({ anim: 'ui-cursor', parallel: true })}>${CURSOR_SVG}</div>` : '';
+  const swaps = (props.swaps ?? []).map((swap) => `<img class="mg-ui-swap" src="${esc(ctx.imageUrl(swap.image))}" alt=""${animAttrs({ anim: 'swap', cue: swap.cue, parallel: true })} />`).join('');
+  const layer = `<div class="mg-ui-layer">${camera ? AUTO_CAMERA_MARK : ''}${steps}${pointer}</div>`;
+  const shot = `<div class="mg-ui-shot"><div class="mg-ui-zoom"><img src="${esc(ctx.imageUrl(props.image))}" alt="" />${swaps}${layer}</div></div>`;
   const device = `<div class="mg-ui-device ${kind}"${animAttrs({ anim: 'rise', parallel: true })}>${kind === 'browser' ? browserBar(props.url) : ''}${shot}</div>`;
-  const head = props.title ? headline(props.title, props.accent) : '';
-  return `${head}<div class="mg-ui-stage ${props.title ? 'with-title' : 'no-title'}">${device}</div>`;
+  const head = props.title ? headline(props.title, props.accent, '', undefined, props.accentColor) : '';
+  const note = props.title && props.note ? `<p class="mg-ui-note">${esc(props.note)}</p>` : '';
+  return `${head}${note}<div class="mg-ui-stage ${props.title ? 'with-title' : 'no-title'}">${device}</div>`;
 }

@@ -1,5 +1,5 @@
 import type { RenderApiErrorPayload } from './render-api-types';
-import type { YouTubePrivacy } from './youtube-types';
+import type { YouTubeChannelSummary, YouTubePrivacy } from './youtube-types';
 
 export const PUBLISH_QUEUE_STATUSES = ['queued', 'publishing', 'published', 'already-published', 'failed'] as const;
 
@@ -31,11 +31,12 @@ export type PublishQueueItem = {
   nextAttemptAt: string | null;
   jobId: string | null;
   url: string | null;
+  channelId?: string | null;
+  channel?: YouTubeChannelSummary | null;
 };
 
 export type PublishQueueSettings = {
   paused: boolean;
-  dailyLimit: number;
 };
 
 export type PublishQueue = {
@@ -56,6 +57,7 @@ export type PublishQueueAddInput = {
   playlistIds?: string[];
   thumbnail?: string;
   ignoreReview?: boolean;
+  channelId?: string;
 };
 
 export type PublishQueueAddResult = {
@@ -71,7 +73,6 @@ export type PublishQueueItemPatch = {
 
 export type PublishQueueSettingsPatch = {
   paused?: boolean;
-  dailyLimit?: number;
 };
 
 export type CategoryPlaylists = {

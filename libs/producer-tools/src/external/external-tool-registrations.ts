@@ -20,7 +20,12 @@ import {
 } from './external-tool-definitions';
 import type { ExternalOnlyToolName } from './external-tool-definitions';
 import type { StudioConnection } from './studio-connection';
+import { studioCatalogGap } from './studio-catalog-gap';
 import type { StudioEndpoint } from './studio-endpoint';
+import { SOCIAL_TOOLS, SOCIAL_TOOL_NAMES } from './social-tool-definitions';
+import { STUDIO_GUIDE_SECTIONS, studioGuide } from './studio-guide';
+import type { StudioGuideSection } from './studio-guide';
+import { createSocialToolHandlers } from './social-tool-handlers';
 
 export interface ExternalRegistrationsOptions {
   readonly connection: StudioConnection;
@@ -50,15 +55,22 @@ function createExternalOnlyHandlers(
   const input = <T>(name: ExternalOnlyToolName, raw: unknown): T => parseWith<T>(EXTERNAL_ONLY_TOOLS[name].input, raw);
 
   return {
+    describe_studio: async (raw) => {
+      const { section } = input<{ section?: StudioGuideSection }>('describe_studio', raw);
+      return { data: { guide: studioGuide(section), sections: [...STUDIO_GUIDE_SECTIONS] } };
+    },
     studio_status: async (raw) => {
       input('studio_status', raw);
       const { client, endpoint } = await studioFor();
       const health = await client.getHealth();
+      const version = typeof health.version === 'string' ? health.version : 'unknown';
+      const capabilities = await client.getCapabilities().catch(() => null);
       return {
         data: {
           apiUrl: endpoint.apiUrl,
           source: endpoint.source,
-          version: typeof health.version === 'string' ? health.version : 'unknown',
+          version,
+          outdated: studioCatalogGap(capabilities, version),
           status: typeof health.status === 'string' ? health.status : 'unknown',
           capabilities: health.capabilities ?? null,
           engine: health.engine ?? null,
@@ -74,16 +86,41 @@ function createExternalOnlyHandlers(
       input('list_projects', raw);
       return { data: { projects: await (await studioFor()).client.listProjects() } };
     },
+    list_folders: async (raw) => {
+      input('list_folders', raw);
+      return { data: asRecord(await (await studioFor()).client.listFolders()) };
+    },
+    place_project: async (raw) => {
+      const { slug, folder, category, networks } = input<{ slug: string; folder: string; category: string; networks?: readonly string[] }>(
+        'place_project',
+        raw,
+      );
+      const { client } = await studioFor();
+      const placed = asRecord(await client.placeProject(slug, { folder, category }));
+      if (networks === undefined) {
+        return { data: placed };
+      }
+      const detail = asRecord(await client.putProjectNetworks(slug, networks));
+      return { data: { ...placed, targetNetworks: detail['targetNetworks'] ?? networks } };
+    },
     create_project: async (raw) => {
       const body = input<Record<string, unknown>>('create_project', raw);
       return { data: asRecord(await (await studioFor()).client.createProject(body)) };
     },
     upload_asset: async (raw) => {
-      const { slug, role, filePath, filename } = input<{ slug: string; role: string; filePath: string; filename?: string }>('upload_asset', raw);
-      const uploaded = await (await studioFor()).client.uploadProjectAsset(slug, role, {
-        filePath,
-        ...(filename === undefined ? {} : { fileName: filename }),
-      });
+      const { slug, role, filePath, filename, replace } = input<{
+        slug: string;
+        role: string;
+        filePath: string;
+        filename?: string;
+        replace?: boolean;
+      }>('upload_asset', raw);
+      const uploaded = await (await studioFor()).client.uploadProjectAsset(
+        slug,
+        role,
+        { filePath, ...(filename === undefined ? {} : { fileName: filename }) },
+        { replace: replace === true },
+      );
       return { data: asRecord(uploaded) };
     },
     list_brands: async (raw) => {
@@ -114,6 +151,32 @@ function createExternalOnlyHandlers(
     import_brand_music: async (raw) => {
       const { id, ...body } = input<{ id: string } & Record<string, unknown>>('import_brand_music', raw);
       return { data: asRecord(await (await studioFor()).client.importBrandMusic(id, body)) };
+    },
+  };
+}
+
+const EXTERNAL_SHOT_TIMEOUT_MS = 16 * 60_000;
+
+const EXTERNAL_SHOT_DESCRIPTION =
+  'Generate ONE realistic video shot with Gemini and save it in the project raw b-roll. It spends real money from the user Gemini key. ' +
+  'Call it only after quote_generative_shots in this project (the quote lasts one hour), after showing the user every shot with its price and the total in US$, ' +
+  'and after the user answered yes to that amount in a later message. Copy that answer verbatim in `userConfirmation` and the shot price in `approvedUsd`. ' +
+  'The studio rejects a missing or older quote, an answer that does not approve, shots beyond the quoted total and anything over the daily budget. ' +
+  'Generate the shots one by one and tell the user each time how much was spent.';
+
+function externalShotRegistration(clientFor: () => Promise<StudioApiClient>): McpToolRegistration {
+  const definition = STUDIO_TOOLS.generate_generative_shot;
+  const baseInput = definition.input as z.ZodObject;
+  return {
+    name: 'generate_generative_shot',
+    description: `${EXTERNAL_SHOT_DESCRIPTION} Pass \`slug\`: the project this applies to.`,
+    input: z.object({ slug: ProjectSlugSchema, ...baseInput.shape }),
+    output: definition.output,
+    handler: async (raw) => {
+      const slug = parseWith<string>(ProjectSlugSchema, asRecord(raw)['slug']);
+      const shot = parseWith<Record<string, unknown>>(baseInput, omitKeys(asRecord(raw), ['slug']));
+      const client = await clientFor();
+      return { data: asRecord(await client.sendJson('POST', `/projects/${encodeURIComponent(slug)}/generative-shots`, { ...shot, approvedIn: 'external' }, EXTERNAL_SHOT_TIMEOUT_MS)) };
     },
   };
 }
@@ -178,6 +241,16 @@ export function createExternalToolRegistrations(options: ExternalRegistrationsOp
     handler: guarded(externalOnlyHandlers[name]),
   }));
 
+  const approvalChannel = options.model === undefined ? 'external' : 'chat';
+  const socialHandlers = createSocialToolHandlers(async () => (await studioFor()).client, approvalChannel);
+  const social: McpToolRegistration[] = SOCIAL_TOOL_NAMES.map((name) => ({
+    name,
+    description: SOCIAL_TOOLS[name].description,
+    input: SOCIAL_TOOLS[name].input,
+    output: SOCIAL_TOOLS[name].output,
+    handler: guarded(socialHandlers[name]),
+  }));
+
   const reusedNames = STUDIO_TOOL_NAMES.filter((name) => !EXTERNAL_EXCLUDED_TOOL_NAMES.includes(name));
   const reused: McpToolRegistration[] = reusedNames.map((name) => {
     const definition = STUDIO_TOOLS[name];
@@ -206,5 +279,8 @@ export function createExternalToolRegistrations(options: ExternalRegistrationsOp
     };
   });
 
-  return [...externalOnly, ...reused];
+  const shot = externalShotRegistration(async () => (await studioFor()).client);
+  const shots: McpToolRegistration[] = approvalChannel === 'external' ? [{ ...shot, handler: guarded(shot.handler) }] : [];
+
+  return [...externalOnly, ...social, ...reused, ...shots];
 }

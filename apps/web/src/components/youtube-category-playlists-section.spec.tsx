@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RenderApiProvider } from '../api/render-api-context';
+import { chooseOption, selectedName } from '../test-support/select';
 import { YouTubeCategoryPlaylistsSection } from './youtube-category-playlists-section';
 import type { RenderApiClient } from '../api/render-api-client';
 
@@ -34,12 +35,12 @@ describe('YouTubeCategoryPlaylistsSection', () => {
     const client = renderSection();
 
     await waitFor(() => expect(screen.getByLabelText('Tutorials › Basics')).toBeTruthy());
-    expect((screen.getByLabelText('Tutorials › Basics') as HTMLSelectElement).value).toBe('PL1');
-    expect((screen.getByLabelText('Tutorials › Advanced') as HTMLSelectElement).value).toBe('');
+    expect(selectedName(screen.getByLabelText('Tutorials › Basics'))).toBe('List one');
+    expect(selectedName(screen.getByLabelText('Tutorials › Advanced'))).toBe('None');
 
-    fireEvent.change(screen.getByLabelText('Tutorials › Advanced'), { target: { value: 'PL2' } });
-    fireEvent.change(screen.getByLabelText('Tutorials › Basics'), { target: { value: '' } });
-    fireEvent.change(screen.getByLabelText('General playlist'), { target: { value: 'PL1' } });
+    chooseOption(screen.getByLabelText('Tutorials › Advanced'), 'List two');
+    chooseOption(screen.getByLabelText('Tutorials › Basics'), 'None');
+    chooseOption(screen.getByLabelText('General playlist'), 'List one');
     fireEvent.click(screen.getByRole('button', { name: 'Save playlists' }));
 
     await waitFor(() =>

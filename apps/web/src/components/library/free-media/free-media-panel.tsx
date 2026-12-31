@@ -1,4 +1,5 @@
 import { SegmentedControl, segmentedControlPanelId, segmentedControlTabId } from '@e-burgos/tucu-ui';
+import { Select } from '../../ui/select';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -97,18 +98,13 @@ export function FreeMediaPanel({ slug, tabs, onImported, onClose }: FreeMediaPan
             </label>
             <label className="flex flex-col gap-1">
               <span className={FIELD_LABEL_CLASS}>{t('library.freeMedia.cap')}</span>
-              <select
+              <Select
                 data-testid="free-media-cap"
-                value={cap}
-                onChange={(event) => setCap(Number(event.target.value))}
-                className={FIELD_CLASS}
-              >
-                {RESULT_CAP_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+                aria-label={t('library.freeMedia.cap')}
+                value={String(cap)}
+                onSelect={(value) => setCap(Number(value))}
+                options={RESULT_CAP_OPTIONS.map((option) => ({ value: String(option), name: String(option) }))}
+              />
             </label>
             <button type="submit" data-testid="free-media-search" disabled={!searchable} className={PRIMARY_BUTTON_CLASS}>
               {t('library.freeMedia.search')}
