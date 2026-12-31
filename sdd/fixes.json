@@ -11524,6 +11524,39 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-29"
       }
+    },
+    {
+      "id": "FIX-e-burgos-171",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-171.md",
+      "type": "IMPROVEMENT",
+      "severity": "medium",
+      "created_at": "2026-12-31",
+      "resolved_at": "2026-12-31",
+      "title": "Regla general: planificación de redes en un artefacto",
+      "estimation_hours": 1,
+      "description": "Regla general: planificación de redes en un artefacto",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [
+        "plugins/video-maker/skills/video-maker-social/SKILL.md",
+        "plugins/video-maker/skills/video-maker-social/references/plan-in-artifact.md"
+      ],
+      "test_reference": "pnpm nx test plugin-references (33 verdes)",
+      "status": "implemented",
+      "cycle": null,
+      "usage": {
+        "provider_model": "opus",
+        "effort": "low",
+        "agent": "orchestrator",
+        "tokens_in": 51000,
+        "tokens_out": 9000,
+        "tokens_total": 60000,
+        "approx": true,
+        "source": "declared-estimate",
+        "recorded_at": "2026-12-31"
+      }
     }
   ]
 }

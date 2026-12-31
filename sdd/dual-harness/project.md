@@ -54,6 +54,8 @@ un cambio del studio suma, cambia o quita algo que una sesión necesita saber o 
   Drive (`drive.google.com/file/d/<id>/preview`), dentro de un marco. Probado el 2026-12-30. No ocupan espacio.
 - Instagram y las imágenes sueltas de otros sitios quedan bloqueadas: la portada va en el artefacto y la red, como enlace.
 - Un video privado o programado de YouTube no se ve hasta que sale; uno privado de Drive pide permitir cookies.
+- **Regla general para toda marca con plan en un artefacto** (también las que se sumen, como Esteban Burgos): el detalle está en
+  `plugins/video-maker/skills/video-maker-social/references/plan-in-artifact.md`.
 - **Todo lo planificado va comprimido al artefacto** (decisión del dev, 2026-12-31): es solo una vista previa. Los videos van
   como copia liviana de 1 a 3 MB (540 px de ancho, H.264 con crf 29, audio de 64 kb/s) con su portada; las imágenes, optimizadas.
   YouTube queda para publicar. Objetivo: 150 MB por mes entre todas las marcas; máximo, 250 MB.
