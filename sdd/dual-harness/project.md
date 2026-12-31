@@ -61,6 +61,9 @@ un cambio del studio suma, cambia o quita algo que una sesión necesita saber o 
   YouTube queda para publicar. Objetivo: 150 MB por mes entre todas las marcas; máximo, 250 MB.
 - **Limpieza por antigüedad:** pasado un trimestre, al empezar cada mes se borran los archivos del mes más viejo (a principios de
   abril, los de diciembre). Siempre con la lista a la vista y el sí del dev, porque no se deshace.
+- **Borrado bloqueado en el plan de ventas** (probado el 2026-12-31): `delete_asset` lo rechaza porque no puede confirmar que nadie
+  más tenga acceso al artefacto, que tiene invitados. Quedaron 5 copias viejas de reels (29,5 MB). Antes de la limpieza de abril,
+  volver a probar; si sigue igual, avisar al dev. Mientras tanto, no subir copias de más: 139,8 MB y 264 archivos ese día.
 - **La ficha no se borra: quedan los enlaces.** Antes de borrar los archivos de una pieza se comprueba que tenga el enlace de lo
   publicado: `pub` (y las demás redes en `nota`) para carruseles, posts y reels, e `y` (id de YouTube) en el adjunto de video. En su
   lugar queda un adjunto con el enlace (`u`) y la portada (`p`). La ficha muestra «Ver publicación» con cada red. Las historias no
