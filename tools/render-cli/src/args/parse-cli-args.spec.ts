@@ -205,7 +205,7 @@ describe('parseCliArgs — --format (FIX-e-burgos-007-001)', () => {
     expect(parsed.command === 'plan' && parsed.options.format).toBe('reels-9x16');
   });
 
-  it('rechaza un formato desconocido nombrando los cuatro válidos', () => {
+  it('rechaza un formato desconocido nombrando los siete válidos', () => {
     try {
       parseCliArgs(['plan', 'media/demo-01', '--preset', 'software-demo', '--format', '4k']);
       expect.unreachable('parseCliArgs debe rechazar un formato desconocido');
@@ -214,7 +214,7 @@ describe('parseCliArgs — --format (FIX-e-burgos-007-001)', () => {
       expect((error as CliArgumentError).reason).toBe('unknown-format');
       expect((error as CliArgumentError).resource).toBe('--format=4k');
       expect((error as CliArgumentError).expected).toBe(
-        'reels-9x16 | tiktok-9x16 | shorts-9x16 | youtube-16x9',
+        'reels-9x16 | tiktok-9x16 | shorts-9x16 | youtube-16x9 | story-9x16 | linkedin-1x1 | linkedin-4x5',
       );
       expect((error as CliArgumentError).stage).toBe('plan');
     }

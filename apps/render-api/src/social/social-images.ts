@@ -1,5 +1,4 @@
 import { extname, join } from 'node:path/posix';
-import type { Readable } from 'node:stream';
 
 import type { StoreConfig } from '../config/store-config';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
@@ -14,7 +13,7 @@ const UPLOADS_DIRECTORY = '.uploads';
 export interface SocialImageUpload {
   readonly name: string;
   readonly contentLength: number;
-  readonly body: Readable;
+  readonly body: AsyncIterable<Uint8Array>;
 }
 
 export function socialImagePath(store: StoreConfig, source: string): string {

@@ -11557,6 +11557,25 @@
         "source": "declared-estimate",
         "recorded_at": "2026-12-31"
       }
+    },
+    {
+      "id": "FIX-e-burgos-172",
+      "author": "e-burgos",
+      "spec_id": null,
+      "fix_document": "sdd/fixes/fix-e-burgos-172.md",
+      "type": "BUGFIX",
+      "severity": "high",
+      "created_at": "2026-12-31",
+      "resolved_at": null,
+      "title": "Build y pruebas en rojo antes de subir a main: tipos de la API, resumen de approve_production y pruebas viejas",
+      "estimation_hours": 1,
+      "description": "Build y pruebas en rojo antes de subir a main: tipos de la API, resumen de approve_production y pruebas viejas",
+      "justification": "Change outside an open cycle, registered through the FIX GATE.",
+      "related_modules": [],
+      "affected_files": [],
+      "test_reference": null,
+      "status": "in-progress",
+      "cycle": null
     }
   ]
 }

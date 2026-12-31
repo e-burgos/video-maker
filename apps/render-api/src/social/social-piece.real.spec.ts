@@ -12,6 +12,7 @@ import { createBrand } from '../brands/brand-library';
 import type { StoreConfig } from '../config/store-config';
 import { createNodeRenderApiDependencies } from '../deps/node-render-api-dependencies';
 import type { RenderApiDependencies } from '../deps/render-api-dependencies';
+import { resolveHeadlessBrowser } from '../deps/svg-rasterizer';
 import { saveSocialImage } from './social-images';
 import { createSocialPiece, renderSocialPieceById } from './social-pieces-service';
 
@@ -54,7 +55,9 @@ const SLIDES = [
   { kind: 'template', layout: 'cta', title: 'Escribinos y la armamos juntos', footer: 'iagestion.com.ar' },
 ];
 
-describe('social pieces rendered for real', () => {
+const browserAvailable = (await resolveHeadlessBrowser(process.env.REMOTION_BROWSER_EXECUTABLE ?? null, process.cwd())) !== null;
+
+describe.skipIf(!browserAvailable)('social pieces rendered for real', () => {
   it('renders an Instagram carousel to 1080×1350 JPGs', async () => {
     const piece = await createSocialPiece(deps, store, { brand: brandId, format: 'instagram-carousel', title: 'Carrusel real', content: { slides: SLIDES, caption: 'Prueba' } });
 

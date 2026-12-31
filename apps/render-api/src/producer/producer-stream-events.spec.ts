@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { interpretProducerStreamLine, summarizeToolUse } from './producer-stream-events';
 
 describe('summarizeToolUse', () => {
+  it('names the approval of a production proposal', () => {
+    expect(summarizeToolUse('mcp__studio__approve_production', {})).toBe('Approving the production proposal');
+  });
+
   it('describes reading the reference analyses', () => {
     expect(summarizeToolUse('mcp__studio__get_reference_brief', {})).toBe('Listing the analysed references');
     expect(summarizeToolUse('mcp__studio__get_reference_brief', { name: 'modelo' })).toBe(
