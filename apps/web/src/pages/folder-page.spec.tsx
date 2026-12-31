@@ -125,6 +125,7 @@ describe('FolderPage', () => {
     fireEvent.click(await screen.findByRole('option', { name: /Reportes/ }));
     await waitFor(() => expect(visibleSlugs()).toEqual(['linea-de-tiempo']));
     expect((screen.getByTestId('category-searcher') as HTMLInputElement).value).toBe('Reportes');
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
 
     fireEvent.change(screen.getByTestId('category-searcher'), { target: { value: '' } });
     fireEvent.focus(screen.getByTestId('category-searcher'));

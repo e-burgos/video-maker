@@ -10,12 +10,16 @@ compilar los tipos, y por eso nadie lo había visto:
 - La prueba de formatos de la línea de comandos esperaba cuatro formatos y hoy hay siete.
 - La prueba real de piezas de redes fallaba donde no está instalado el navegador de Remotion, como en GitHub.
 
+- Dos pruebas de la web fallaban con la máquina cargada: una reabría el buscador de categorías antes de que terminara de
+  cerrarse (100 ms) y otra simulaba un estado del studio sin la lista de programas.
+
 ## Solución aplicada
 
 - El cuerpo de la imagen se declara `AsyncIterable<Uint8Array>`, que es lo que el almacenamiento necesita.
 - `approve_production` tiene su resumen y su prueba.
 - La prueba de formatos nombra los siete.
 - La prueba real se saltea si no hay navegador, igual que la de vista previa de marcas.
+- La prueba de categorías espera el cierre de la lista y la otra trae el estado completo.
 
 ### Archivos modificados
 

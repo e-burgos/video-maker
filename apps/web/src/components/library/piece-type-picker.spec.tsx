@@ -9,7 +9,7 @@ function renderTab(project: Record<string, unknown>, putProjectPieceType = vi.fn
   const client = {
     getProject: vi.fn().mockResolvedValue({ slug: 'spot', layout: {}, ...project }),
     putProjectPieceType,
-    getHealth: vi.fn().mockResolvedValue({ status: 'ok', capabilities: {}, jobs: { running: 0, queued: 0 } }),
+    getHealth: vi.fn().mockResolvedValue({ status: 'ok', capabilities: {}, engine: [], binaries: [], jobs: { running: 0, queued: 0 } }),
   } as unknown as RenderApiClient;
   render(
     <RenderApiProvider client={client}>

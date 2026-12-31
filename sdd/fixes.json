@@ -11577,7 +11577,9 @@
         "apps/render-api/src/producer/producer-stream-events.ts",
         "apps/render-api/src/social/social-images.ts",
         "apps/render-api/src/social/social-piece.real.spec.ts",
-        "tools/render-cli/src/args/parse-cli-args.spec.ts"
+        "tools/render-cli/src/args/parse-cli-args.spec.ts",
+        "apps/web/src/components/library/piece-type-picker.spec.tsx",
+        "apps/web/src/pages/folder-page.spec.tsx"
       ],
       "test_reference": "pnpm ci:local",
       "status": "implemented",
