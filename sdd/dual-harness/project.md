@@ -54,3 +54,8 @@ un cambio del studio suma, cambia o quita algo que una sesión necesita saber o 
   Drive (`drive.google.com/file/d/<id>/preview`), dentro de un marco. Probado el 2026-12-30. No ocupan espacio.
 - Instagram y las imágenes sueltas de otros sitios quedan bloqueadas: la portada va en el artefacto y la red, como enlace.
 - Un video privado o programado de YouTube no se ve hasta que sale; uno privado de Drive pide permitir cookies.
+- **Los videos de redes van a YouTube y se reproducen desde ahí** (decisión del dev, 2026-12-31). Las imágenes y las portadas
+  siguen en el artefacto: pesan poco. En `piezas`, cada adjunto de video lleva `y` (id de YouTube) y, si está programado, `yd`
+  (AAAA-MM-DD en que sale): hasta el día siguiente a esa fecha se usa la copia liviana `u`. Al escribir una ficha, conservar `y`, `yd` y `p`.
+- **Limpieza por antigüedad:** pasado un trimestre, se borra mes a mes la planificación más vieja (por ejemplo, la de hace 4
+  meses). Siempre con la lista a la vista y el sí del dev, porque no se deshace.
